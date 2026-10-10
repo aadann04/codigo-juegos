@@ -1,110 +1,234 @@
 # Pendientes
 
-Última actualización: 9 de octubre de 2026, al cerrar la primera sesión.
+Última actualización: 10 de octubre de 2026, al cerrar la segunda sesión.
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
-**Siguiente paso:** confirmar las tres decisiones abiertas (abajo) y agregar «Pasar asiento» y la edición de perfil, que faltan de la identidad de la Fase 0.
+**Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
+
+## Para el martes 13 de octubre
+
+Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final.
+
+### 1. Instalar en la Mac desde cero
+
+Sigue `docs/INSTALAR-MAC.md` paso a paso, sin saltarte nada. Es la primera vez que se prueba la instalación desde cero (nvm, Node 24 y pnpm con `scripts/mac-setup.sh`).
+
+Anota:
+- El modelo de la Mac y la versión de macOS (menú Apple › Acerca de esta Mac).
+- En qué paso de la guía falló, si falló, y el texto exacto del error: copia las últimas 20 líneas de la Terminal.
+- Si `mac-setup.sh` terminó con «Listo. Para jugar: …».
+- Si `mac-start.sh` abrió el navegador en `/host` y mostró el QR.
+- Si apareció el aviso del firewall y qué elegiste.
+- Cuánto tardó la instalación completa, más o menos.
+
+### 2. Red de la escuela
+
+Con la Mac y **un** celular conectados a la red de la escuela, arranca Recreo con `mac-start.sh` y abre en el celular la dirección que muestra la Mac (o escanea el QR).
+
+Anota:
+- El nombre de la red Wi-Fi.
+- Si la página **cargó** o se quedó girando. Si se quedó girando más de 30 segundos, la red aísla dispositivos: es el riesgo que el plan resuelve con un router de viaje o el hotspot de un celular.
+- Si probaste con el hotspot de un celular como respaldo y si funcionó.
+- La dirección que mostró la Mac (por ejemplo `192.168.1.50:8080`).
+
+### 3. Tu celular
+
+Con la Mac funcionando en una red que sí sirvió:
+
+1. Escanea el QR, escribe tu nombre y espera a que la Mac te acepte.
+2. Cambia de modo desde la Mac (botón o tecla **M**) varias veces.
+3. Abre tu **Perfil**, cambia nombre y avatar y guarda.
+4. Desde la consola, inicia «eco» (sección Pruebas). Sube y baja tu número.
+5. **Bloquea la pantalla del celular 5 minutos completos**, desbloquéalo y revisa que vuelvas con el mismo número.
+6. En la consola, toca «Terminar partida».
+
+Anota:
+- Modelo de celular, sistema (iOS o Android con versión) y navegador.
+- En cada paso: si funcionó, y si algo se vio raro (texto cortado, botones chicos, colores).
+- Al volver del bloqueo: cuántos segundos tardó en quitarse la franja «Reconectando…».
+- Si el cambio de modo se sintió inmediato o tardó.
+
+### 4. Los 8 celulares (cierre de la Fase 0)
+
+Con 8 personas y sus celulares, mezclando iPhone y Android si se puede:
+
+1. Todos entran por el QR; acepta a cada uno desde la Mac (prueba también «Aceptar siempre» en alguno).
+2. Cambia de modo con todos dentro.
+3. Inicia «eco»; que todos suban y bajen su número un rato.
+4. Una persona bloquea su celular **5 minutos** y vuelve.
+5. **Reinicia el servidor**: en la Terminal de la Mac, Control + C, y vuelve a correr `mac-start.sh`. Todos deben regresar a su asiento con su número.
+6. Prueba «Pasar asiento»: alguien abre la dirección en otro celular, escribe cualquier nombre, y desde la consola pasas el asiento de esa persona al celular nuevo.
+
+Anota:
+- Cuántos entraron y cuánto tardó en entrar el grupo completo.
+- Si alguien no pudo entrar: su modelo de celular y qué vio.
+- Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron.
+- El valor de «Retraso del servidor» en la consola con los 8 dentro.
+- Si «Pasar asiento» conservó el número de esa persona.
+
+### 5. Cuatro en línea con dos personas
+
+1. Dos personas en la sala tocan **Listo**.
+2. En la consola, sección Juegos, toca **Iniciar** junto a Cuatro en línea.
+3. Jueguen una partida completa en modo **Pantalla Mac** (botones de columna en el celular, tablero en la Mac).
+4. Al terminar, los dos tocan **Revancha**: debe empezar la otra persona.
+5. Jueguen otra en modo **Cada celular** (tocando el tablero en el celular).
+6. Una persona sola: **Listo**, marca «Completar con bots» y juega contra el bot.
+
+Anota:
+- Si en algún momento una jugada válida fue rechazada (mensaje «Tu pantalla iba atrasada» o parecido). **Esto es importante**: si pasa, se detiene el trabajo para revisarlo antes de seguir.
+- Si «¡Te toca!» fue claro y si en Android vibró al llegar tu turno.
+- Si el tablero se lee bien desde 3 metros en la Mac y si las fichas se distinguen sin depender del color (● y ★).
+- Si el bot se sintió demasiado fácil o demasiado difícil.
+
+### Cómo reportarme lo que falle
+
+Al empezar la siguiente sesión, pega un mensaje así por cada prueba:
+
+```
+Prueba 3 · Tu celular
+Resultado: pasó / falló / a medias
+Dispositivo: iPhone 13, iOS 18.1, Safari
+Qué hice: paso 5, bloqueé la pantalla 5 minutos
+Qué esperaba: volver con el mismo número
+Qué pasó: se quedó en «Reconectando…» unos 40 segundos y luego volvió
+Texto exacto del error (si hubo): …
+Hora aproximada: 11:40
+```
+
+- Las capturas de pantalla ayudan; guárdalas con el número de prueba en el nombre.
+- Si falló el servidor, copia lo que salga en la Terminal de la Mac.
+- **No me mandes** el archivo `data/recreo.db`: tiene los nombres de los jugadores.
 
 ## Estado de la Fase 0 (Cimientos)
 
-El código de la fase está hecho y probado en casa con pruebas automáticas. **La fase no está cerrada**: su lista de cierre pide celulares reales y la Mac.
+El código está terminado y probado en casa con pruebas automáticas. **La fase no está cerrada:** su lista de cierre pide celulares reales y la Mac (pruebas 1 a 4 del martes).
 
 ### Lista de cierre
 
-| Punto | En casa (Linux, automático) | En la Mac / celulares reales | Estado |
+| Punto | En casa (automático) | En la Mac / celulares reales | Estado |
 | --- | --- | --- | --- |
-| 8 celulares reales entran por QR y quedan aprobados | `pnpm sim` con 8 y 12 jugadores: entran y quedan aprobados. E2E con 2 celulares emulados. El QR se genera, pero ningún celular real lo ha escaneado | Falta | **A medias** |
-| Un celular que se desconecta 5 minutos vuelve a su asiento | Prueba de integración con 5 min de reloj simulado: vuelve al mismo asiento y con el mismo secreto. E2E: cierra la página y vuelve. `pnpm sim --chaos`: cortes de 1 a 6 s | Falta: bloquear un iPhone 5 min reales y volver | **A medias** |
-| Reiniciar el servidor no borra la sala | Prueba de integración (código, modo, asientos y partida con 25 acciones). `pnpm sim --restart` con 8 jugadores conectados | Falta: reiniciar el servidor en la Mac con celulares conectados | **Terminado en casa**; falta confirmarlo en la Mac |
-| Cambiar de modo se refleja en todos en menos de 1 s | Prueba de integración y E2E con límite de 1 s | Falta medirlo en el Wi-Fi real | **Terminado en casa**; falta confirmarlo en la red real |
+| 8 celulares reales entran por QR y quedan aprobados | `pnpm sim` con 8 y 12 jugadores; E2E con celulares emulados (Android e iPhone) | Prueba 4 del martes | **A medias** |
+| Un celular que se desconecta 5 minutos vuelve a su asiento | Prueba de integración con 5 min de reloj simulado; E2E cerrando la página; `pnpm sim --chaos` | Pruebas 3 y 4 del martes | **A medias** |
+| Reiniciar el servidor no borra la sala | Prueba de integración y `pnpm sim --restart` con 8 jugadores | Prueba 4 del martes | **Terminado en casa**; falta en la Mac |
+| Cambiar de modo se refleja en todos en menos de 1 s | Prueba de integración y E2E con límite de 1 s | Pruebas 3 y 4 del martes | **Terminado en casa**; falta en la red real |
 
 ### Alcance de la fase
 
 | Pieza | Estado |
 | --- | --- |
-| Monorepo (pnpm, TypeScript, Vitest, Playwright) | Terminado |
-| Servidor Fastify + Socket.IO en el puerto 8080, Vite como middleware | Terminado |
-| QR, dirección y código de sala en la Mac | Terminado |
-| Identidad: token en cookie HttpOnly, pista pública, «¿Es el mismo celular?» | Terminado |
+| Monorepo, servidor (Fastify + Socket.IO en 8080, Vite como middleware), QR y código de sala | Terminado |
+| Identidad: cookie HttpOnly, pista pública, «¿Es el mismo celular?» | Terminado |
 | Aprobación: Aceptar (12 h), Aceptar siempre, Rechazar, Expulsar, Bloquear, «Aceptar a cualquiera» | Terminado |
-| Identidad: «Pasar asiento» a otro dispositivo | **Falta** |
-| Identidad: cambiar nombre y avatar desde el perfil (pantalla Perfil) | **Falta** |
-| Privacidad: que cada jugador borre sus datos y el anfitrión borre todo | **Falta** |
-| Sala: jugadores, «Listo», conectado o desconectado | Terminado |
-| Modos de pantalla vacíos con cambio en caliente (300 ms) y atajo M | Terminado |
-| Clave de anfitrión para delegar en un celular | Terminado (la clave se guarda en sessionStorage del celular) |
-| Atajo Espacio (pausa) de la Mac | Falta; depende de que haya juegos con pausa |
-| SQLite con bitácora, instantáneas cada 20 acciones y restauración | Terminado |
-| Contrato `GameModule`, azar con semilla y prueba genérica de secretos | Terminado |
-| Módulo interno «eco» | Terminado |
-| Simulador `pnpm sim` (`--chaos`, `--restart`) | Terminado |
-| Retraso del ciclo de eventos en la consola | Terminado (1 a 1.4 ms p99 con 12 jugadores; meta: menos de 10) |
-| `scripts/mac-start.sh` y `scripts/mac-setup.sh` | Probados en Linux; **falta probarlos en la Mac** |
-| Modo túnel | Solo existe el ajuste en la base de datos; sin interfaz. No es de esta fase |
+| **Pasar asiento** (perfil, asiento de sala, asiento de partida y secretos) | Terminado el 10 de octubre |
+| **Perfil**: cambiar nombre y avatar fuera de partida | Terminado el 10 de octubre |
+| **Borrar datos**: el jugador los suyos (apaga la cookie) y el anfitrión todo (con doble confirmación); SQLite con `secure_delete` | Terminado el 10 de octubre |
+| Sala con «Listo», modos de pantalla con cambio en caliente y atajo M | Terminado |
+| Clave de anfitrión para delegar en un celular | Terminado |
+| SQLite con bitácora, instantáneas y restauración | Terminado |
+| Contrato `GameModule`, azar con semilla, prueba genérica de secretos (con `secrets` declarado) | Terminado |
+| Módulo interno «eco» y simulador `pnpm sim` (`--chaos`, `--restart`) | Terminado |
+| `scripts/mac-start.sh` y `scripts/mac-setup.sh` | Probados en Linux; **falta la Mac** (prueba 1) |
+| Atajo Espacio (pausa) | Falta; depende de juegos con pausa |
+| Estadísticas en el Perfil | Falta; no hay partidas que contar todavía |
+| Modo túnel | Solo el ajuste en la base; sin interfaz. Ver la condición en «Decisiones confirmadas» |
+
+## Estado de la Fase 1 (Primeros juegos)
+
+Empezó el 10 de octubre con autorización, mientras la Fase 0 espera sus pruebas reales.
+
+Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la prueba de secretos pasa en los cuatro juegos.
+
+| Juego | Reglas y pruebas | Vistas | Interfaz | E2E | Registrado | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| Cuatro en línea | Sí (17 pruebas, bot minimax a 6 jugadas) | Sí | Sí | Sí (Android e iPhone) | Sí | **Listo para la prueba 5 del martes** |
+| Impostor | Sí (25 pruebas, tres variantes) | No | No (espera al martes) | No | No | **Solo reglas** |
+| Basta | No | No | No | No | No | Pendiente |
+| Trivia | No | No | No | No | No | Pendiente |
+
+Cuatro en línea trae también, para todos los juegos:
+- **Quién juega:** si alguien marcó «Listo», solo los listos; si no, todos los de la sala.
+- **Asientos de bot:** con «Completar con bots», el servidor juega por los asientos vacíos con una pausa de 700 ms, y sigue tras un reinicio.
+- **Revancha:** cuando todos los humanos la piden, o la ordena el anfitrión; mismos jugadores, rotados un asiento.
 
 ## Resultado de las pruebas al cerrar
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **75 de 75 pasan** (8 archivos) |
-| `pnpm e2e` | **6 de 6** desde el 10 de octubre, ya con `libmanette-0.2-0` instalada |
-| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (última corrida en la sesión) |
-| `pnpm build` | Pasa; carga inicial del celular: 128 KB comprimidos (meta: menos de 300) |
+| `pnpm test` | **141 de 141** (12 archivos) |
+| `pnpm e2e` | **16 de 16** (8 en Android y 8 en iPhone) |
+| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.2 ms; retraso del ciclo de eventos p99 1.2 ms |
+| `pnpm sim --game cuatro --players 2` | Sin problemas |
+| `pnpm build` | Pasa; carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
 
-## Decisiones de esta sesión
+## Decisiones
+
+### Primera sesión (9 de octubre)
 
 | Decisión | Dónde quedó |
 | --- | --- |
-| **a.** Vite como middleware dentro de Fastify, puerto 8080, sin proxy. El permiso de anfitrión nunca depende de cabeceras como `X-Forwarded-For` | `apps/server/src/web.ts`, `apps/server/src/room/socket.ts`, `apps/server/src/app.ts` (`trustProxy: false`); regla en `CLAUDE.md`; `docs/PLAN.md` (Límites de acceso) |
-| **b.** Token solo en cookie HttpOnly; en `localStorage` solo el identificador público; «¿Es el mismo celular de <nombre>?» liga al mismo perfil con token nuevo | `apps/server/src/identity/http.ts`, `apps/server/src/room/service.ts` (`requestRelink`, `link`), `apps/server/src/db/store.ts` (`relink`), `apps/web/src/play/PlayApp.tsx`; `docs/PLAN.md` (Flujo de entrada) |
+| **a.** Vite como middleware dentro de Fastify, puerto 8080, sin proxy. El permiso de anfitrión nunca depende de cabeceras como `X-Forwarded-For` | `apps/server/src/web.ts`, `apps/server/src/room/socket.ts`, `apps/server/src/app.ts` (`trustProxy: false`); `CLAUDE.md`; `docs/PLAN.md` (Límites de acceso) |
+| **b.** Token solo en cookie HttpOnly; en `localStorage` solo el identificador público; «¿Es el mismo celular de <nombre>?» | `apps/server/src/identity/http.ts`, `apps/server/src/room/service.ts` (`requestRelink`, `link`), `apps/server/src/db/store.ts` (`relink`), `apps/web/src/play/PlayApp.tsx`; `docs/PLAN.md` (Flujo de entrada) |
 | **c.** Tablas `rooms` y `room_seats` | `apps/server/src/db/sqlite.ts`; `docs/PLAN.md` (Qué se guarda) |
 | **d.** Una sala visible y `roomId` en todo el modelo | `apps/server/src/db/sqlite.ts`, `apps/server/src/room/service.ts`; `docs/PLAN.md` (Fase 0) |
 | **e.** Se permiten binarios precompilados; `node_modules` nunca se copia entre máquinas | `CLAUDE.md`; `docs/INSTALAR-MAC.md` |
-| **f.** Módulo interno «eco», oculto del catálogo | `packages/games/eco/`, `packages/games/secrets.test.ts`, `tools/sim/games.ts`; `docs/PLAN.md` (Fase 0); `CLAUDE.md` |
+| **f.** Módulo interno «eco», oculto del catálogo | `packages/games/eco/`, `tools/sim/games.ts`; `docs/PLAN.md` (Fase 0); `CLAUDE.md` |
 | **g.** El plan vive en `docs/PLAN.md` | `docs/PLAN.md`; `CLAUDE.md` |
-| **h.** La carpeta en Linux sigue siendo «Proyecto Recreo»; rutas entre comillas en scripts | `scripts/*.sh`; regla en `CLAUDE.md` |
-| **i.** «Aceptar» sobrevive a reinicios y caduca tras 12 h sin actividad; «Aceptar siempre» es permanente | `apps/server/src/room/service.ts` (`SESSION_IDLE_MS`, `authenticate`, `sweep`), `apps/server/src/db/store.ts` (`expireSessions`); `docs/PLAN.md` (Flujo de entrada) |
-| **j.** Rangos: loopback, privados, `169.254/16`, `fe80::/10`, `fc00::/7`; `100.64/10` solo con modo túnel | `apps/server/src/net/ip.ts` y `ip.test.ts`; `docs/PLAN.md` (Límites de acceso) |
-| **k.** `CLAUDE.md` es la fuente; el plan solo lo referencia | `docs/PLAN.md` (sección CLAUDE.md del proyecto) |
+| **h.** La carpeta en Linux sigue siendo «Proyecto Recreo»; rutas entre comillas | `scripts/*.sh`; `CLAUDE.md` |
+| **i.** «Aceptar» sobrevive a reinicios y caduca tras 12 h sin actividad; «Aceptar siempre» es permanente | `apps/server/src/room/service.ts` (`SESSION_IDLE_MS`), `apps/server/src/db/store.ts` (`expireSessions`); `docs/PLAN.md` |
+| **j.** Rangos: loopback, privados, `169.254/16`, `fe80::/10`, `fc00::/7`; `100.64/10` solo con modo túnel | `apps/server/src/net/ip.ts`; `docs/PLAN.md` (Límites de acceso) |
+| **k.** `CLAUDE.md` es la fuente; el plan solo lo referencia | `docs/PLAN.md` |
 | **l.** Enlace de Socket.IO corregido | `docs/PLAN.md` |
-| Repo privado **codigo-juegos** (la app sigue siendo Recreo); en la Mac se clona en `~/codigo-juegos` | https://github.com/aadann04/codigo-juegos; `docs/PLAN.md`, `docs/INSTALAR-MAC.md`, `scripts/mac-start.sh`, `scripts/mac-setup.sh` |
-| **pnpm 12.10.1** fijo | `package.json` (`packageManager`); la Mac lo toma con corepack |
-| `@fastify/static` fijado en 10.1.5: la 10.1.6 salió el mismo día y pnpm la bloquea por recién publicada | `apps/server/package.json` |
-| Node 24 con nvm leyendo `.nvmrc`; pnpm con corepack; `mac-start.sh` carga nvm por su cuenta | `.nvmrc`, `scripts/mac-setup.sh`, `scripts/mac-start.sh`, `docs/INSTALAR-MAC.md` |
+| Repo privado **codigo-juegos** (la app sigue siendo Recreo); en la Mac se clona en `~/codigo-juegos` | https://github.com/aadann04/codigo-juegos; `docs/PLAN.md`, `docs/INSTALAR-MAC.md`, `scripts/*.sh` |
+| **pnpm 12.10.1** fijo | `package.json` (`packageManager`) |
+| `@fastify/static` fijado en 10.1.5 (la 10.1.6 era del mismo día) | `apps/server/package.json` |
+| Node 24 con nvm leyendo `.nvmrc`; pnpm con corepack | `.nvmrc`, `scripts/mac-setup.sh`, `scripts/mac-start.sh`, `docs/INSTALAR-MAC.md` |
 | Commit y push al terminar cada pieza que funcione | Forma de trabajo acordada |
 
 ### Decisiones confirmadas el 10 de octubre
 
-1. **`perturbSecret` en el contrato:** aprobado, con dos ajustes. La prueba genérica también comprueba que la vista privada del asiento perturbado sí cambie, y los juegos sin secretos lo declaran en el contrato en vez de implementar una función vacía.
+1. **Secretos en el contrato:** aprobado con dos ajustes, ya aplicados. Cada juego declara `secrets: { kind: 'perSeat', perturb }` o `{ kind: 'none' }`, y la prueba genérica también exige que la vista privada del asiento perturbado cambie. Está en `packages/engine/src/contract.ts`, `packages/engine/src/testing.ts` y `packages/games/secrets.test.ts`.
 2. **La propia Mac no tiene límite de entradas:** aprobado. **Antes de activar el modo túnel**, el tráfico de Cloudflare debe entrar por un puerto interno aparte (por ejemplo 8081, solo en localhost) que el servidor trate siempre como remoto: nunca anfitrión y con límite de entradas.
 3. **Aprobación por servidor y asiento por sala:** aprobado.
 
 ### Cambios de plan del 10 de octubre
 
-- Todas las pruebas con dispositivos reales (tu celular, la Mac, la red de la escuela y los 8 celulares) son el **martes 13 de octubre**. Hasta entonces no hay pruebas manuales.
-- La Fase 0 queda con su cierre pendiente de esas pruebas; la Fase 1 empezó mientras tanto.
-- **La revisión de secuencia (`error.vistaVieja`) se revisa después de la Fase 1.** Si en algún juego rechaza acciones válidas, se detiene el trabajo y se avisa antes de rodearla.
+- Todas las pruebas con dispositivos reales son el **martes 13 de octubre**. Hasta entonces no hay pruebas manuales.
+- La Fase 0 queda con su cierre pendiente de esas pruebas; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice).
+- **La revisión de secuencia (`error.vistaVieja`) se revisa después de la Fase 1.** Si en algún juego rechaza acciones válidas, se detiene el trabajo y se avisa antes de rodearla. En Cuatro en línea no rechazó ninguna: 0 en el simulador.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
 
-### Avisos para la Fase 1
+### Decisiones de Impostor que tomé yo (falta que las confirmes)
 
-- La revisión de secuencia rechaza acciones cuando todos actúan a la vez; en el simulador fueron entre 34 y 151 por corrida. Ver «Cambios de plan» arriba.
-- La interfaz del anfitrión va en el mismo paquete que la del celular. Separarla cuando el peso inicial se acerque a 300 KB.
+El plan no fija estos puntos. Están en `packages/games/impostor/rules.ts` y se pueden cambiar antes de hacer la interfaz.
+
+1. **Contenido en la configuración:** la partida recibe en su configuración los lugares, categorías o pares de esa partida, para que la bitácora se repita igual aunque el banco cambie.
+2. **Una ronda por partida por defecto** (el catálogo dice «5 a 8 min»), configurable hasta 10 con puntos acumulados.
+3. **La votación** empieza al vencer el reloj, o antes si más de la mitad toca «Votar ya». Cada quien vota una vez y nunca por sí mismo; hay 60 s para votar.
+4. **«Mayoría simple» = el más votado.** Empate: segunda vuelta entre empatados. Si vuelve a empatar, o nadie votó, gana el impostor.
+5. **«Quien lo acusó primero»** es el primero, en orden de llegada, que votó por el impostor expulsado en la votación que decidió.
+6. **Adivinanza:** 30 s. Si se acaba el tiempo, cuenta como fallo. En «encubierto» no hay adivinanza, porque el impostor no sabe que lo es.
+7. **Con dos impostores:** atrapar a uno cierra la ronda; los inocentes puntúan, el atrapado tiene su adivinanza y el otro gana 2 por sobrevivir. Si uno detiene el reloj y acierta: 4 para él y 2 para el otro; si falla, 0 para los dos.
+8. **Turno de preguntas:** la app indica a quién le toca; esa persona toca «Ya pregunté» y pasa al siguiente.
+
+### Avisos técnicos
+
+- **Reloj de los juegos:** las reglas de Impostor exponen `deadline(s)` y `onDeadline(s, ctx)`, pero el servidor todavía no llama temporizadores ni `onSeatLost`. Para la interfaz de Impostor hará falta agregar al contrato un reloj opcional; **lo consulto contigo antes de hacerlo**.
+- **El bot de Cuatro en línea corre en el hilo principal:** mediana de 6 ms y máximo de 17 ms por jugada; no mueve el p99 del ciclo de eventos. Si un bot futuro pesa más, va a un `worker_thread`.
+- **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 133 KB).
 
 ## Lo que te toca a ti
 
-2. **Probar con tu celular en casa:** en Linux corre `pnpm dev` y abre la dirección que imprime (por ejemplo `http://192.168.0.9:8080/play`) desde tu celular en el mismo Wi-Fi. Prueba entrar, que la Mac (aquí, `localhost:8080/host`) te acepte, cambiar de modo, iniciar «eco», bloquear la pantalla unos minutos y volver. Si Linux tiene firewall activo, puede que haya que permitir el puerto 8080.
-3. **Instalar en la Mac** siguiendo `docs/INSTALAR-MAC.md`, **incluida la instalación desde cero**, que no se ha probado: nvm, Node 24 y pnpm con `scripts/mac-setup.sh`. Anota cualquier mensaje raro.
-4. **Prueba de la red de la escuela:** Mac y un celular en esa red, arrancar Recreo y abrir la dirección. Si se queda cargando, la red aísla dispositivos (ver «Red y seguridad práctica» en el plan).
-5. **Sesión con 8 celulares** (iPhone y Android) para cerrar la Fase 0: entrar por QR y quedar aprobados, desconectar uno 5 minutos, reiniciar el servidor y cambiar de modo.
+Solo las pruebas del martes 13 de octubre, en el orden de la sección «Para el martes».
 
 ## Lo que sigue, en orden
 
-1. Confirmar las tres decisiones abiertas.
-2. Completar la identidad de la Fase 0: «Pasar asiento», pantalla Perfil con cambio de nombre y avatar fuera de partida, y borrar datos (jugador y anfitrión).
-3. Instalar `libmanette-0.2-0` y dejar `pnpm e2e` en verde con el iPhone emulado.
-4. Revisar contigo lo que salga de la prueba en casa y corregirlo.
-5. Instalar en la Mac desde cero y corregir lo que falle de `mac-setup.sh` o `mac-start.sh`.
-6. Prueba de la red de la escuela.
-7. Sesión con 8 celulares; si pasa la lista de cierre, marcar la Fase 0 como cerrada en `CLAUDE.md`.
-8. Fase 1, empezando por Cuatro en línea: `rules.ts` con pruebas, `views.ts`, interfaz, E2E.
+1. Revisar contigo los resultados del martes y corregir lo que haya fallado.
+2. Si las pruebas 1 a 4 pasan, cerrar la Fase 0 en `CLAUDE.md`.
+3. Confirmar las ocho decisiones de Impostor.
+4. Consultar contigo el reloj opcional en el contrato y conectarlo en el servidor (temporizadores y `onSeatLost`).
+5. Impostor: `views.ts` con la prueba genérica de secretos, `bots.ts`, registro, interfaz y E2E.
+6. Banco de Impostor: 150 lugares con roles, 1,200 palabras en 60 categorías y 400 pares cercanos (`packages/content`).
+7. Basta, con su validación básica.
+8. Trivia, con 300 preguntas.
+9. Sesión real de 30 minutos sin reiniciar nada para cerrar la Fase 1.
