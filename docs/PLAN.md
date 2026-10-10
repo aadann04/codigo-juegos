@@ -32,7 +32,7 @@
 
 ## Resumen y decisiones
 
-Plato Offline es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 26 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
+Plato Offline es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 27 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
 
 | Decisión | Elección | Motivo |
 | --- | --- | --- |
@@ -384,36 +384,37 @@ Lo que bloquea son los tiros completos, que se calculan de golpe. Reglas:
 
 ## Catálogo de juegos
 
-Son 26 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos de Roblox y se detallan más abajo. La viabilidad es mi estimación de qué tan probable es que el juego quede pulido y divertido, no solo que funcione.
+Son 27 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos de Roblox y se detallan más abajo. La viabilidad es mi estimación de qué tan probable es que el juego quede pulido y divertido, no solo que funcione.
 
 | # | Juego | Familia | Jugadores | Duración | Modos | Reglas (1 a 3) | Viabilidad | Fase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Impostor | Fiesta | 3 a 12 | 5 a 8 min | Ambos | 1 | 9/10 | 1 |
-| 2 | Basta | Fiesta | 2 a 10 | 5 a 10 min | Ambos | 1 | 9/10 | 1 |
-| 3 | Trivia | Fiesta | 2 a 20 | 10 min | Ambos, mejor Pantalla principal | 1 | 9/10 | 1 |
-| 4 | Cuatro en línea | Mesa | 2 | 5 min | Ambos | 1 | 10/10 | 1 |
-| 5 | Teléfono dibujado | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 2 |
-| 6 | Golpe | Deducción | 2 a 6 | 10 a 15 min | Ambos | 2 | 9/10 | 2 |
-| 7 | Ocho locos | Cartas | 2 a 8 | 10 min | Ambos | 1 | 9/10 | 2 |
-| 8 | Batalla naval | Mesa | 2 | 10 min | Ambos | 1 | 9/10 | 2 |
-| 9 | Ludo | Mesa | 2 a 4 | 20 a 30 min | Ambos | 2 | 8/10 | 2 |
-| 10 | Bolos | Deporte 3D | 2 a 6 | 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
-| 11 | Minigolf | Deporte 3D | 2 a 6 | 10 a 15 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
-| 12 | Billar | Deporte 3D | 2 o 4 | 10 a 15 min | Ambos, mejor Pantalla principal | 2 | 6/10 | 3 |
-| 13 | Arena | Acción | 2 a 15 | rondas de 3 min | Ambos | 1 | 8/10 | 4 |
-| 14 | Bombas | Acción | 2 a 6 | rondas de 3 min | Mejor Pantalla principal | 1 | 7/10 | 4 |
-| 15 | Sumo | Acción | 2 a 8 | rondas de 1 min | Ambos | 1 | 7/10 | 4 |
-| 16 | Polizón | Deducción | 5 a 10 | 10 a 15 min | Solo celulares | 3 | 6/10 | 4 |
-| 17 | Asesino | Deducción | 4 a 12 | rondas de 3 min | Solo celulares | 1 | 8/10 | 4 |
-| 18 | Palabras clave | Fiesta | 4 a 10 | 15 min | Ambos, mejor Pantalla principal | 2 | 8/10 | 5 |
-| 19 | Onda | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 5 |
-| 20 | Damas | Mesa | 2 | 10 a 20 min | Ambos | 2 | 9/10 | 5 |
-| 21 | Póker Texas | Cartas | 2 a 8 | 20 min o más | Ambos | 3 | 6/10 | 5 |
-| 22 | Pasarela | Fiesta | 3 a 12 | 8 a 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 5 |
-| 23 | Fuga | Acción | 3 a 6 | 8 a 10 min | Solo celulares | 2 | 6/10 | 5 |
-| 24 | Fiesta de tablero | Combinado | 2 a 8 | 20 a 40 min | Mejor Pantalla principal | 2 | 6/10 | 6 |
-| 25 | Torre | Plataformas 3D | 2 a 12 | 6 a 8 min | Ambos | 1 | 5/10 | 6 |
-| 26 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Pantalla principal | 2 | 4/10 | 6 |
+| 2 | Polizón por cuartos | Deducción | 5 a 10 | 10 a 15 min | Solo celulares | 2 | 8/10 | 1 |
+| 3 | Basta | Fiesta | 2 a 10 | 5 a 10 min | Ambos | 1 | 9/10 | 1 |
+| 4 | Trivia | Fiesta | 2 a 20 | 10 min | Ambos, mejor Pantalla principal | 1 | 9/10 | 1 |
+| 5 | Cuatro en línea | Mesa | 2 | 5 min | Ambos | 1 | 10/10 | 1 |
+| 6 | Teléfono dibujado | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 2 |
+| 7 | Golpe | Deducción | 2 a 6 | 10 a 15 min | Ambos | 2 | 9/10 | 2 |
+| 8 | Ocho locos | Cartas | 2 a 8 | 10 min | Ambos | 1 | 9/10 | 2 |
+| 9 | Batalla naval | Mesa | 2 | 10 min | Ambos | 1 | 9/10 | 2 |
+| 10 | Ludo | Mesa | 2 a 4 | 20 a 30 min | Ambos | 2 | 8/10 | 2 |
+| 11 | Bolos | Deporte 3D | 2 a 6 | 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
+| 12 | Minigolf | Deporte 3D | 2 a 6 | 10 a 15 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
+| 13 | Billar | Deporte 3D | 2 o 4 | 10 a 15 min | Ambos, mejor Pantalla principal | 2 | 6/10 | 3 |
+| 14 | Arena | Acción | 2 a 15 | rondas de 3 min | Ambos | 1 | 8/10 | 4 |
+| 15 | Bombas | Acción | 2 a 6 | rondas de 3 min | Mejor Pantalla principal | 1 | 7/10 | 4 |
+| 16 | Sumo | Acción | 2 a 8 | rondas de 1 min | Ambos | 1 | 7/10 | 4 |
+| 17 | Polizón | Deducción | 5 a 10 | 10 a 15 min | Solo celulares | 3 | 6/10 | 4 (versión completa) |
+| 18 | Asesino | Deducción | 4 a 12 | rondas de 3 min | Solo celulares | 1 | 8/10 | 4 |
+| 19 | Palabras clave | Fiesta | 4 a 10 | 15 min | Ambos, mejor Pantalla principal | 2 | 8/10 | 5 |
+| 20 | Onda | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 5 |
+| 21 | Damas | Mesa | 2 | 10 a 20 min | Ambos | 2 | 9/10 | 5 |
+| 22 | Póker Texas | Cartas | 2 a 8 | 20 min o más | Ambos | 3 | 6/10 | 5 |
+| 23 | Pasarela | Fiesta | 3 a 12 | 8 a 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 5 |
+| 24 | Fuga | Acción | 3 a 6 | 8 a 10 min | Solo celulares | 2 | 6/10 | 5 |
+| 25 | Fiesta de tablero | Combinado | 2 a 8 | 20 a 40 min | Mejor Pantalla principal | 2 | 6/10 | 6 |
+| 26 | Torre | Plataformas 3D | 2 a 12 | 6 a 8 min | Ambos | 1 | 5/10 | 6 |
+| 27 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Pantalla principal | 2 | 4/10 | 6 |
 
 Los nombres evitan marcas registradas: Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. Se copia la mecánica, que no tiene dueño; nombres, arte y textos son propios. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
 
@@ -495,7 +496,7 @@ Seis juegos cortos que funcionan con la plática en persona; la app reparte secr
 
 ## Deducción social
 
-Dos juegos de mentir y descubrir. Polizón es el más grande del catálogo: equivale a cuatro juegos chicos, aunque su motor de mapas se reutiliza en Asesino y Fuga.
+Tres juegos de mentir y descubrir. Polizón es el más grande del catálogo: equivale a cuatro juegos chicos, aunque su motor de mapas se reutiliza en Asesino y Fuga. Antes llega **Polizón por cuartos**, su versión por turnos, en la Fase 1.
 
 ### Polizón
 
@@ -517,6 +518,20 @@ Dos juegos de mentir y descubrir. Polizón es el más grande del catálogo: equi
 - **Desconexión.** El personaje queda quieto. Si un polizón falta más de 30 s, sale de la partida y se revisa la condición de victoria.
 - **Variante en persona.** Las tareas son códigos QR impresos y pegados por el salón; para completarlas hay que caminar hasta ellos y escanearlos. La idea viene de AmongUsIRL ([repo](https://github.com/DroopCat/AmongUsIRL)).
 - **Referencia de estructura.** Un clon web con Phaser 3, React y Socket.io que todavía no tiene sistema de tareas ([repo](https://archive.hackclub.com/archive/K0MO4/mhtml/html)); sirve para ver la organización, no para copiar.
+
+### Polizón por cuartos
+
+**Ficha:** en una escuela de noche, la tripulación hace tareas cuarto por cuarto; uno o dos polizones eliminan y sabotean sin que los descubran.
+
+Agregado el 10 de octubre. Diseño completo en [`docs/juegos/polizon-cuartos.md`](juegos/polizon-cuartos.md).
+
+- **Jugadores.** De 5 a 10: un polizón con 5 a 7 y dos con 8 a 10. Solo en celulares; la pantalla principal muestra reuniones, votaciones, la barra de tareas y el resultado, nunca dónde está cada quien.
+- **Mapa.** Una escuela de noche con 11 cuartos conectados. Te mueves tocando un cuarto vecino y el trayecto tarda 3 s. Solo ves a quien está en tu cuarto y los cuerpos que hay ahí.
+- **Tareas.** Cinco por tripulante, en cuartos fijos; cada una es un reto de 10 a 20 s en el celular y salir del cuarto la cancela. Barra de progreso común.
+- **Polizón.** Finge tareas, usa ductos entre pares de cuartos y elimina solo a solas, con 25 s de espera. Sabotajes de uno en uno, con 30 s de espera: luces, alarma y puertas.
+- **Reuniones.** Al reportar un cuerpo o con el botón de emergencia de la cafetería (una vez por jugador): de 60 a 90 s de discusión en persona y 30 s para votar, con opción de saltar. Reutiliza los componentes de votación de Impostor.
+- **Victoria.** La tripulación, al completar las tareas o expulsar a los polizones; los polizones, al igualar en número a la tripulación viva o si vence la alarma.
+- **Relación con Polizón.** El Polizón de tiempo real de la Fase 4 se queda como versión completa y reutiliza estas reglas.
 
 ### Golpe
 
@@ -967,12 +982,12 @@ Monorepo, servidor, QR, identidad, aprobación, sala, modos de pantalla vacíos,
 - [ ] Reiniciar el servidor no borra la sala.
 - [ ] Cambiar de modo de pantalla se refleja en todos en menos de 1 s.
 
-### Fase 1 · Primeros juegos (2 a 3 semanas)
+### Fase 1 · Primeros juegos (3 a 4 semanas)
 
-Cuatro en línea, Impostor, Basta y Trivia, con los bancos de Impostor, la validación básica de Basta y 300 preguntas.
+Cuatro en línea, Impostor, Polizón por cuartos, Basta y Trivia, en ese orden, con los bancos de Impostor, la validación básica de Basta y 300 preguntas. Polizón por cuartos se agregó el 10 de octubre, entre Impostor y Basta.
 
 - [ ] Sesión real de 30 minutos sin reiniciar nada.
-- [ ] La prueba de secretos pasa en los cuatro juegos.
+- [ ] La prueba de secretos pasa en los cinco juegos (en Polizón por cuartos, también su prueba propia de posición).
 
 ### Fase 2 · Dibujo y cartas (3 a 4 semanas)
 
@@ -992,7 +1007,7 @@ Fondo con ShaderGradient, vidrio, bolos, minigolf y billar.
 
 ### Fase 4 · Tiempo real (5 a 6 semanas)
 
-Arena, Bombas, Sumo, Polizón y Asesino. Polizón estrena el motor de mapas 2D que después reutilizan Asesino y Fuga.
+Arena, Bombas, Sumo, Polizón y Asesino. Polizón es la versión completa en tiempo real: reutiliza las reglas de Polizón por cuartos (tareas, reuniones, votación, sabotajes y victoria) y estrena el motor de mapas 2D que después reutilizan Asesino y Fuga.
 
 - [ ] Partida de Arena con 12 jugadores sin tirones visibles, incluso mientras otra sala calcula tiros de billar.
 - [ ] Polizón completo con 7 jugadores reales y Asesino con 8.
@@ -1029,7 +1044,7 @@ Después de cada sesión real, un formulario de un minuto en la app (pulgar arri
 
 ## Riesgos
 
-El riesgo más grande es el alcance: 26 juegos son muchos para una persona, aun con Claude Code. La defensa es terminar cada juego antes de empezar otro.
+El riesgo más grande es el alcance: 27 juegos son muchos para una persona, aun con Claude Code. La defensa es terminar cada juego antes de empezar otro.
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 | --- | --- | --- | --- |

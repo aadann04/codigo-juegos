@@ -31,7 +31,7 @@
 
 ## Qué es
 
-Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 26 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
+Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 27 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
 
 ## Cómo funciona
 
@@ -70,6 +70,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | --- | --- | --- | --- |
 | 🧪 Cuatro en línea | 2 (o 1 contra el bot) | 5 min | Suelta fichas en un tablero vertical y alinea cuatro |
 | 🚧 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
+| 🚧 Polizón por cuartos | 5 a 10 | 10 a 15 min | En una escuela de noche, haz tareas cuarto por cuarto y descubre al polizón |
 | 🗓️ Basta | 2 a 10 | 5 a 10 min | Sale una letra, llenas las categorías y el primero grita ¡Basta! |
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
@@ -83,7 +84,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Arena | 2 a 15 | rondas de 3 min | Crece comiendo puntos y jugadores más chicos |
 | 🗓️ Bombas | 2 a 6 | rondas de 3 min | Pon bombas, rompe bloques y sé el último en pie |
 | 🗓️ Sumo | 2 a 8 | rondas de 1 min | Empuja a los demás fuera de una plataforma que se encoge |
-| 🗓️ Polizón | 5 a 10 | 10 a 15 min | La tripulación hace tareas; los polizones sabotean sin que los descubran |
+| 🗓️ Polizón | 5 a 10 | 10 a 15 min | La versión completa en tiempo real, con mapa y linterna |
 | 🗓️ Asesino | 4 a 12 | rondas de 3 min | Hay un asesino y un sheriff; los demás sobreviven y juntan monedas |
 | 🗓️ Palabras clave | 4 a 10 | 15 min | Dos equipos; un jefe da pistas de una palabra para encontrar las suyas |
 | 🗓️ Onda | 4 a 12 | 10 a 15 min | Una pista para atinarle a un punto escondido entre dos extremos |
@@ -118,6 +119,19 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - **Votación:** al acabarse el reloj, o antes si más de la mitad lo pide. Es secreta, y el más votado sale. Si hay empate, se vota otra vez entre los empatados.
 - **Adivinanza:** el impostor puede detener el reloj y adivinar el secreto. Si lo atrapan, todavía puede adivinar para robarse la victoria.
 - **Puntos:** si atrapan al impostor, 1 para cada inocente y 2 para quien lo acusó primero. Si el impostor sobrevive, gana 2, y si adivina, 4.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Polizón por cuartos</strong></summary>
+
+- Solo en celulares. Uno o dos polizones, según cuántos jueguen; los demás son tripulantes.
+- **Moverse:** toca un cuarto vecino; llegas en 3 s. Solo ves a quien está en tu cuarto.
+- **Tripulantes:** completen sus 5 tareas, que son retos cortos en el celular. La barra de avance es de todos.
+- **Polizón:** finge tareas, usa ductos y elimina a quien esté a solas con él. Puede apagar las luces, activar la alarma o cerrar puertas.
+- **Reunión:** al reportar un cuerpo o con el botón de la cafetería. Se discute en persona y se vota en el celular; se puede saltar el voto.
+- **Gana la tripulación** si termina las tareas o expulsa a los polizones. **Ganan los polizones** si igualan en número a la tripulación o si vence la alarma.
+- Los eliminados son fantasmas: siguen con sus tareas y no hablan.
 
 </details>
 

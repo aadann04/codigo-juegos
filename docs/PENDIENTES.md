@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil, README y cambio de nombre a Plato Offline).
+Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil, README, cambio de nombre a Plato Offline y diseño y reglas de Polizón por cuartos).
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
 **Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
@@ -8,8 +8,9 @@ Se lee al iniciar cada sesión y se actualiza al cerrarla.
 ## Reglas de trabajo hasta el martes
 
 - **Sin pruebas manuales.** Todas las pruebas con la Mac y con celulares reales son el martes 13 de octubre; antes no se te piden.
-- **La revisión de secuencia (`error.vistaVieja`) espera a después de la Fase 1.** Si en algún juego rechaza acciones válidas, me detengo y te aviso antes de rodearla. En Cuatro en línea no rechazó ninguna (0 en el simulador).
+- **La revisión de secuencia (`error.vistaVieja`) se resuelve después de las pruebas del martes y antes de la interfaz de Impostor** (decisión del 10 de octubre; antes esperaba a después de la Fase 1). La votación de Impostor es simultánea y en Polizón por cuartos todos se mueven a la vez. Hasta entonces, si rechaza acciones válidas en algún juego, me detengo y te aviso antes de rodearla. En Cuatro en línea no rechazó ninguna (0 en el simulador).
 - **De Impostor, solo `rules.ts` con sus pruebas** (ya está). Sus vistas, bots, interfaz y E2E esperan a la prueba del martes.
+- **De Polizón por cuartos, solo el diseño y `rules.ts` con sus pruebas** (ya están), igual que Impostor.
 
 ## Para el martes 13 de octubre
 
@@ -146,12 +147,13 @@ El código está terminado y probado en casa con pruebas automáticas. **La fase
 
 Empezó el 10 de octubre con autorización, mientras la Fase 0 espera sus pruebas reales.
 
-Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la prueba de secretos pasa en los cuatro juegos.
+Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la prueba de secretos pasa en los cinco juegos (en Polizón por cuartos, también su prueba propia de posición). Polizón por cuartos se agregó el 10 de octubre, entre Impostor y Basta.
 
 | Juego | Reglas y pruebas | Vistas | Interfaz | E2E | Registrado | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
 | Impostor | Sí: `rules.ts` (27 pruebas, tres variantes) | No | No (espera al martes) | No | No (no aparece en el catálogo) | **Solo reglas** |
+| Polizón por cuartos | Sí: `rules.ts` (30 pruebas, con la prueba propia de posición); diseño en `docs/juegos/polizon-cuartos.md` | No | No (espera al martes y a los requisitos de abajo) | No | No | **Diseño y reglas** |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
@@ -164,8 +166,8 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **153 de 153** (14 archivos), el 10 de octubre al cerrar la tercera sesión |
-| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), después del cambio de nombre |
+| `pnpm test` | **183 de 183** (15 archivos), el 10 de octubre al cerrar la tercera sesión, con Polizón por cuartos |
+| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), después del cambio de nombre; Polizón por cuartos no tocó la interfaz |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.5 ms; retraso del ciclo de eventos p99 1.3 ms |
 | `pnpm sim --game cuatro --players 2 --chaos` | Sin problemas |
 | `pnpm build` | Pasa (tercera sesión); carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
@@ -237,9 +239,27 @@ Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambia
 7. **Con dos impostores:** atrapar a uno cierra la ronda; los inocentes puntúan, el atrapado tiene su adivinanza y el otro gana 2 por sobrevivir. Si uno detiene el reloj y acierta: 4 para él y 2 para el otro; si falla, 0 para los dos.
 8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda). Antes, el plan decía que en Palabra cada quien daba una pista en orden; ahora las tres variantes funcionan igual. **Pregunta abierta:** si en Palabra prefieres pistas en orden, dímelo antes de la interfaz.
 
+### Ajustes de Polizón por cuartos que tomé yo (falta que los confirmes)
+
+Están en `docs/juegos/polizon-cuartos.md` («Ajustes a la base») y en `packages/games/polizon-cuartos/rules.ts`. Se pueden cambiar antes de la interfaz.
+
+1. **Los fantasmas solo ven su cuarto** (el Polizón del plan les deja ver todo el mapa). Así tienen menos que delatar con gestos y la posición se puede probar como secreto.
+2. **Esperas al empezar y después de cada reunión:** 25 s para eliminar, 30 s para sabotear y 15 s para el botón de emergencia.
+3. **El botón de emergencia no sirve durante un sabotaje.** Reportar un cuerpo sí, y la reunión termina el sabotaje.
+4. **La alarma se apaga con solo estar ahí:** una persona viva en la cabina de radio y otra en el laboratorio, sea polizón o no.
+5. **El expulsado no deja cuerpo** y su rol se revela por defecto (configurable).
+6. **Desconexión:** el polizón sale y se revisa la victoria; el tripulante se queda quieto y sus tareas pendientes dejan de contar.
+7. **Reglas de honor en pantalla:** silencio fuera de las reuniones, los fantasmas no hablan y cada quien ve su celular. El eliminado sabe quién lo eliminó (fue a solas), y la app no puede impedir que lo diga.
+
+### Requisitos antes de la interfaz de Polizón por cuartos
+
+1. **La revisión de secuencia**, porque todos se mueven a la vez. Se resuelve después del martes y antes de la interfaz de Impostor.
+2. **El reloj del contrato:** temporizadores que llamen a `onDeadline` y `onSeatLost`.
+3. **La hora en `validate`:** las esperas (eliminar, sabotear, emergencia) y la duración mínima de las tareas dependen de la hora, así que `validate` de Polizón recibe `now`. El contrato todavía llama `validate(s, a, seat)`. Que el runner le pase `ctx.now` es un cambio pequeño al contrato: **lo consulto contigo junto con el reloj.**
+
 ### Avisos técnicos
 
-- **Reloj de los juegos:** las reglas de Impostor exponen `deadline(s)` y `onDeadline(s, ctx)`, pero el servidor todavía no llama temporizadores ni `onSeatLost`. Para la interfaz de Impostor hará falta agregar al contrato un reloj opcional; **lo consulto contigo antes de hacerlo**.
+- **Reloj de los juegos:** las reglas de Impostor y de Polizón por cuartos exponen `deadline(s)` y `onDeadline(s, ctx)`, pero el servidor todavía no llama temporizadores ni `onSeatLost`. Para la interfaz de Impostor hará falta agregar al contrato un reloj opcional; **lo consulto contigo antes de hacerlo**.
 - **El bot de Cuatro en línea corre en el hilo principal:** mediana de 6 ms y máximo de 17 ms por jugada; no mueve el p99 del ciclo de eventos. Si un bot futuro pesa más, va a un `worker_thread`.
 - **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 133 KB).
 
@@ -282,9 +302,11 @@ Anota:
 
 1. Revisar contigo los resultados del martes y corregir lo que haya fallado.
 2. Si las pruebas 1 a 4 pasan, cerrar la Fase 0 en `CLAUDE.md`.
-3. Consultar contigo el reloj opcional en el contrato y conectarlo en el servidor (temporizadores y `onSeatLost`).
-4. Impostor: `views.ts` con la prueba genérica de secretos, `bots.ts`, registro, interfaz y E2E.
-5. Banco de Impostor: 150 lugares con roles, 1,200 palabras en 60 categorías y 400 pares cercanos (`packages/content`).
-6. Basta, con su validación básica.
-7. Trivia, con 300 preguntas.
-8. Sesión real de 30 minutos sin reiniciar nada para cerrar la Fase 1.
+3. Resolver la revisión de secuencia (`error.vistaVieja`): la votación de Impostor es simultánea y en Polizón por cuartos todos se mueven a la vez.
+4. Consultar contigo el reloj opcional en el contrato y la hora en `validate`, y conectarlos en el servidor (temporizadores, `onDeadline` y `onSeatLost`).
+5. Impostor: `views.ts` con la prueba genérica de secretos, `bots.ts`, registro, interfaz y E2E.
+6. Banco de Impostor: 150 lugares con roles, 1,200 palabras en 60 categorías y 400 pares cercanos (`packages/content`).
+7. Polizón por cuartos: `views.ts` armado con `sight` (más la perturbación de rol y tareas), `bots.ts`, registro, interfaz (con la votación de Impostor) y E2E.
+8. Basta, con su validación básica.
+9. Trivia, con 300 preguntas.
+10. Sesión real de 30 minutos sin reiniciar nada para cerrar la Fase 1.
