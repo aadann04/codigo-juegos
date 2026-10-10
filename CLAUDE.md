@@ -1,0 +1,32 @@
+# Recreo
+
+## Contexto
+- El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
+- Fase actual: 0 (Cimientos). No pases a la siguiente fase hasta cumplir su lista de cierre en el plan. Al cerrar una fase, actualiza esta línea.
+- Se desarrolla en Linux y el servidor final corre en una Mac. Nada puede depender solo de Linux.
+- Node 24 LTS con nvm, y pnpm como gestor de paquetes.
+
+## Cómo trabajar
+- Explica cada comando en lenguaje sencillo antes de ejecutarlo y di qué cambia en el sistema.
+- Un juego a la vez. No empieces otro hasta que el actual pase sus pruebas y una sesión real.
+- Orden por juego: rules.ts con pruebas, views.ts, interfaz, pruebas e2e.
+- Responde en español de México.
+
+## Reglas del motor
+- Las reglas son funciones puras. Prohibido Math.random y Date.now en reglas: usa ctx.rng y ctx.now.
+- privateView nunca incluye secretos de otro asiento. La prueba genérica debe pasar.
+- Todo mensaje entrante se valida con Zod.
+- Sin dependencias nativas. Si una librería necesita compilar, busca alternativa y pregunta.
+- Se permiten binarios precompilados por plataforma (esbuild, rolldown, TypeScript 7), porque no se compilan. Por eso node_modules nunca se copia entre máquinas: la Mac siempre corre su propio `pnpm install`.
+- El permiso de anfitrión nunca depende de cabeceras como X-Forwarded-For. Vite corre como middleware dentro de Fastify, en el puerto 8080 y sin proxy.
+- En scripts de shell, entrecomilla siempre las rutas: la carpeta en Linux se llama «Proyecto Recreo», con espacio.
+- Los tiros completos (billar, bolos, minigolf) y las salas de Torre y Ciudad corren en worker_threads.
+- En celulares, tope de 120 fps y frameloop="demand" fuera de los juegos de acción y 3D.
+
+## Texto
+- Toda la interfaz en español de México, desde packages/ui/i18n/es-MX.ts.
+- Nombres, arte y textos propios. Nada de marcas ni personajes de terceros.
+
+## Comandos (se crean en la Fase 0)
+- pnpm dev · pnpm test · pnpm e2e · pnpm sim --game <id> --players <n> · pnpm build
+- El juego «eco» es interno, oculto del catálogo y solo para pruebas: `pnpm sim --game eco --players 8`.

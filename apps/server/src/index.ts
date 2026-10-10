@@ -1,0 +1,27 @@
+// Arranque del servidor de Recreo.
+//   pnpm dev    → con Vite en modo desarrollo y recarga en caliente
+//   pnpm start  → sirve la interfaz compilada (apps/web/dist)
+import { join } from 'node:path'
+import { buildApp } from './app.ts'
+
+const dev = process.argv.includes('--dev')
+const port = Number(process.env.PORT ?? 8080)
+const dbPath = process.env.RECREO_DB ?? join(import.meta.dirname, '../../../data/recreo.db')
+
+const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1' })
+const actualPort = await server.listen()
+
+console.log(`Recreo escuchando en el puerto ${actualPort}${dev ? ' (desarrollo)' : ''}`)
+console.log(`  Anfitrión, en esta máquina: http://localhost:${actualPort}/host`)
+console.log(`  Celulares:                  ${server.url}`)
+console.log(`  Sala: ${server.service.room.code}`)
+
+let closing = false
+const shutdown = async () => {
+  if (closing) return
+  closing = true
+  await server.close()
+  process.exit(0)
+}
+process.on('SIGINT', shutdown)
+process.on('SIGTERM', shutdown)

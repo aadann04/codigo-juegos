@@ -1,0 +1,31 @@
+{
+  "name": "recreo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.10.1",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "node --watch apps/server/src/index.ts --dev",
+    "start": "node apps/server/src/index.ts",
+    "build": "pnpm typecheck && vite build --config apps/web/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "vite build --config apps/web/vite.config.ts && playwright test",
+    "sim": "node tools/sim/index.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "@types/node": "^24",
+    "@vitejs/plugin-react": "6.1.2",
+    "fast-check": "4.10.2",
+    "socket.io-client": "4.8.4",
+    "socket.io-msgpack-parser": "3.0.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.3",
+    "@recreo/engine": "workspace:*",
+    "@recreo/games": "workspace:*"
+  }
+}

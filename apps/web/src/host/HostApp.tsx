@@ -1,0 +1,85 @@
+// /host: la Mac. En la propia Mac no pide nada; desde otro dispositivo pide la clave de anfitrión.
+import { t } from '@recreo/ui'
+import { useEffect, useState } from 'react'
+import { ConnectionBar } from '../components/ConnectionBar.tsx'
+import { getGameUi } from '../games.tsx'
+import { useRoom } from '../net/room.ts'
+import { HOST_KEY, load, save } from '../net/storage.ts'
+import { Consola } from './Consola.tsx'
+import { Inicio } from './Inicio.tsx'
+import { Solicitudes } from './Solicitudes.tsx'
+
+export function HostApp() {
+  const connect = useRoom((s) => s.connect)
+  const disconnect = useRoom((s) => s.disconnect)
+  const emit = useRoom((s) => s.emit)
+  const view = useRoom((s) => s.view)
+  const connectError = useRoom((s) => s.connectError)
+  const [consoleOpen, setConsoleOpen] = useState(true)
+  const [keyInput, setKeyInput] = useState('')
+
+  useEffect(() => {
+    connect('host', load(HOST_KEY, true) ?? undefined)
+    return () => disconnect()
+  }, [])
+
+  // Atajos: M cambia de modo, Esc abre o cierra la consola.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement) return
+      const v = useRoom.getState().view
+      if (!v) return
+      if (e.key === 'm' || e.key === 'M') void emit('host:mode', { mode: v.room.mode === 'mac' ? 'phones' : 'mac' })
+      if (e.key === 'Escape') setConsoleOpen((o) => !o)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [emit])
+
+  const needsKey = !view && (connectError === 'error.claveAnfitrion' || connectError === 'error.demasiadosIntentos')
+  if (needsKey) {
+    return (
+      <form
+        className="screen center"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(HOST_KEY, keyInput, true)
+          connect('host', keyInput)
+        }}
+      >
+        <h1>{t('host.claveTitulo')}</h1>
+        <p>{t('host.claveTexto')}</p>
+        <input className="key-input" value={keyInput} onChange={(e) => setKeyInput(e.target.value.toUpperCase())} autoCapitalize="characters" autoComplete="off" />
+        {connectError && <p className="error">{t(connectError)}</p>}
+        <button className="btn primary" type="submit" disabled={keyInput.length < 8}>
+          {t('host.claveEntrar')}
+        </button>
+      </form>
+    )
+  }
+
+  if (!view?.host) {
+    return (
+      <>
+        <ConnectionBar />
+        <div className="screen center muted">…</div>
+      </>
+    )
+  }
+
+  const Ui = view.match ? getGameUi(view.match.gameId) : undefined
+  // Modo Pantalla Mac: la partida ocupa la pantalla. Modo Cada celular: consola y vista de espectador.
+  const main = Ui && view.match ? <Ui.Publica view={view} /> : <Inicio view={view} />
+
+  return (
+    <div className={`host-layout mode-${view.room.mode}${consoleOpen ? ' with-console' : ''}`}>
+      <ConnectionBar />
+      <main key={view.room.mode} className="host-main mode-fade">
+        {view.room.mode === 'phones' && view.match && <p className="muted">{t('host.publica')}</p>}
+        {main}
+      </main>
+      {consoleOpen && <Consola view={view} />}
+      <Solicitudes pending={view.host.pending} />
+    </div>
+  )
+}

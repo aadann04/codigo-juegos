@@ -1,0 +1,16 @@
+{
+  "name": "@recreo/games",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./eco/ui": "./eco/ui/index.ts"
+  },
+  "dependencies": {
+    "@recreo/engine": "workspace:*",
+    "@recreo/ui": "workspace:*",
+    "zod": "4.6.5"
+  },
+  "peerDependencies": { "react": "19.3.0" },
+  "devDependencies": { "@types/react": "19.3.0", "react": "19.3.0" }
+}

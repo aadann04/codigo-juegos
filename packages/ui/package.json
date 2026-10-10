@@ -1,0 +1,6 @@
+{
+  "name": "@recreo/ui",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.ts", "./i18n": "./i18n/es-MX.ts" }
+}

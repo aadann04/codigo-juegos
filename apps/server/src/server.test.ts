@@ -1,0 +1,420 @@
+// Pruebas de integración: servidor real en un puerto libre, base temporal y clientes Socket.IO.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { Ack, ClientView } from '@recreo/engine'
+import { io as connect, type Socket } from 'socket.io-client'
+import msgpackParser from 'socket.io-msgpack-parser'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { buildApp } from './app.ts'
+import { localIpv4 } from './net/localIp.ts'
+import { SESSION_IDLE_MS } from './room/service.ts'
+
+type App = Awaited<ReturnType<typeof buildApp>>
+
+let dir: string
+let dbPath: string
+let clock: number
+let server: App
+let port: number
+const sockets: Socket[] = []
+
+async function start(): Promise<void> {
+  server = await buildApp({ dbPath, port: 0, web: false, now: () => clock })
+  port = await server.listen()
+}
+
+async function stop(): Promise<void> {
+  for (const s of sockets.splice(0)) s.disconnect()
+  await server.close()
+}
+
+beforeEach(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'recreo-prueba-'))
+  dbPath = join(dir, 'recreo.db')
+  clock = 1_700_000_000_000
+  await start()
+})
+
+afterEach(async () => {
+  await stop()
+  rmSync(dir, { recursive: true, force: true })
+})
+
+const base = (host = '127.0.0.1') => `http://${host}:${port}`
+
+async function enter(name: string, extra: Record<string, unknown> = {}) {
+  const res = await fetch(`${base()}/api/join`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name, avatar: 'zorro', color: 'azul', ...extra }),
+  })
+  const body = (await res.json()) as Record<string, string>
+  const cookie = res.headers.get('set-cookie')?.split(';')[0] ?? ''
+  return { status: res.status, body, cookie }
+}
+
+interface Client {
+  socket: Socket
+  last: () => ClientView
+  waitFor: (pred: (v: ClientView) => boolean, ms?: number) => Promise<ClientView>
+  emit: (event: string, payload?: unknown) => Promise<Ack>
+}
+
+function client(opts: { cookie?: string; host?: boolean; hostKey?: string; address?: string; headers?: Record<string, string> } = {}): Client {
+  const socket = connect(base(opts.address), {
+    transports: ['websocket'],
+    parser: msgpackParser,
+    forceNew: true,
+    reconnection: false,
+    extraHeaders: { ...(opts.cookie ? { cookie: opts.cookie } : {}), ...opts.headers },
+    auth: opts.host ? { role: 'host', ...(opts.hostKey ? { hostKey: opts.hostKey } : {}) } : { role: 'player' },
+  })
+  sockets.push(socket)
+  let last: ClientView | null = null
+  const waiters: { pred: (v: ClientView) => boolean; resolve: (v: ClientView) => void }[] = []
+  socket.on('view', (v: ClientView) => {
+    last = v
+    for (const w of waiters.slice()) {
+      if (w.pred(v)) {
+        waiters.splice(waiters.indexOf(w), 1)
+        w.resolve(v)
+      }
+    }
+  })
+  return {
+    socket,
+    last: () => {
+      if (!last) throw new Error('sin vista todavía')
+      return last
+    },
+    waitFor(pred, ms = 3000) {
+      if (last && pred(last)) return Promise.resolve(last)
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('la vista esperada no llegó')), ms)
+        waiters.push({ pred, resolve: (v) => (clearTimeout(timer), resolve(v)) })
+      })
+    },
+    emit: (event, payload = {}) => socket.timeout(3000).emitWithAck(event, payload) as Promise<Ack>,
+  }
+}
+
+function connectError(c: Client): Promise<string> {
+  return new Promise((resolve, reject) => {
+    c.socket.on('connect_error', (err) => resolve(err.message))
+    c.socket.on('connect', () => reject(new Error('se conectó y no debía')))
+  })
+}
+
+/** Entra, el anfitrión acepta y el jugador queda sentado. */
+async function seated(host: Client, name: string, decision: 'accept' | 'acceptAlways' = 'accept') {
+  const j = await enter(name)
+  await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === j.body.deviceId))
+  expect((await host.emit('host:decide', { deviceId: j.body.deviceId, decision })).ok).toBe(true)
+  const player = client({ cookie: j.cookie })
+  await player.waitFor((v) => v.me?.seated === true)
+  return { ...j, player, deviceId: j.body.deviceId as string }
+}
+
+describe('entrada y aprobación', () => {
+  it('un celular nuevo espera, el anfitrión lo acepta y queda en la sala', async () => {
+    const host = client({ host: true })
+    const j = await enter('Ana')
+    expect(j.status).toBe(200)
+    expect(j.cookie).toMatch(/^recreo_token=/)
+    const player = client({ cookie: j.cookie })
+    const pending = await player.waitFor((v) => v.me?.status === 'pending')
+    expect(pending.room.players).toEqual([]) // quien espera no ve a los demás
+    const card = await host.waitFor((v) => v.host!.pending.length === 1)
+    expect(card.host!.pending[0]).toMatchObject({ name: 'Ana', uaLabel: expect.any(String), ip: '127.0.0.1' })
+    await host.emit('host:decide', { deviceId: j.body.deviceId, decision: 'accept' })
+    const v = await player.waitFor((x) => x.me?.seated === true)
+    expect(v.room.players.map((p) => p.name)).toEqual(['Ana'])
+  })
+
+  it('el token solo viaja en la cookie HttpOnly; la respuesta no lo incluye', async () => {
+    const res = await fetch(`${base()}/api/join`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Beto', avatar: 'rana', color: 'verde' }),
+    })
+    const cookie = res.headers.get('set-cookie') ?? ''
+    expect(cookie).toContain('HttpOnly')
+    const token = cookie.split(';')[0]!.split('=')[1]!
+    expect(JSON.stringify(await res.json())).not.toContain(token)
+  })
+
+  it('un nombre repetido recibe sugerencia «Ana 2»', async () => {
+    await enter('Ana')
+    const again = await enter('ána')
+    expect(again.status).toBe(409)
+    expect(again.body).toMatchObject({ error: 'error.nombreOcupado', suggestion: 'ána 2' })
+  })
+
+  it('rechaza nombres fuera de 2 a 16 caracteres y avatares que no existen', async () => {
+    expect((await enter('A')).status).toBe(400)
+    expect((await enter('Nombre demasiado largo')).status).toBe(400)
+    expect((await enter('Caro', { avatar: 'dragon' })).status).toBe(400)
+  })
+
+  it('rechazar y volver a pedir tras 30 s', async () => {
+    const host = client({ host: true })
+    const j = await enter('Dani')
+    const player = client({ cookie: j.cookie })
+    await host.waitFor((v) => v.host!.pending.length === 1)
+    await host.emit('host:decide', { deviceId: j.body.deviceId, decision: 'reject' })
+    await player.waitFor((v) => v.me?.status === 'rejected')
+    expect((await player.emit('retry')).reason).toBe('error.espera')
+    clock += 31_000
+    expect((await player.emit('retry')).ok).toBe(true)
+    await player.waitFor((v) => v.me?.status === 'pending')
+  })
+
+  it('«Aceptar a cualquiera» deja entrar sin aprobación', async () => {
+    const host = client({ host: true })
+    await host.waitFor(() => true)
+    await host.emit('host:settings', { acceptAnyone: true })
+    const j = await enter('Eli')
+    expect(j.body.status).toBe('accepted')
+  })
+
+  it('expulsar regresa a la espera y bloquear impide volver', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Fer')
+    await host.emit('host:kick', { deviceId: a.deviceId, block: false })
+    await a.player.waitFor((v) => v.me?.status === 'pending' && !v.me.seated)
+    await host.emit('host:kick', { deviceId: a.deviceId, block: true })
+    await a.player.waitFor((v) => v.me?.status === 'blocked')
+    expect((await a.player.emit('ready', { ready: true })).ok).toBe(false)
+  })
+})
+
+describe('caducidad de «Aceptar»', () => {
+  it('«Aceptar» sobrevive a un reinicio y caduca tras 12 h sin actividad', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Gabi', 'accept')
+    await stop()
+    clock += 60_000
+    await start()
+    const back = client({ cookie: a.cookie })
+    await back.waitFor((v) => v.me?.seated === true)
+    back.socket.disconnect()
+    clock += SESSION_IDLE_MS + 1
+    const late = client({ cookie: a.cookie })
+    const v = await late.waitFor((x) => x.me !== null)
+    expect(v.me).toMatchObject({ status: 'pending', seated: false })
+  })
+
+  it('«Aceptar siempre» no caduca', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Hugo', 'acceptAlways')
+    a.player.socket.disconnect()
+    clock += 30 * SESSION_IDLE_MS
+    const back = client({ cookie: a.cookie })
+    await back.waitFor((v) => v.me?.seated === true)
+  })
+})
+
+describe('«¿Es el mismo celular?»', () => {
+  it('sí: el celular sin cookie se liga al mismo dispositivo con token nuevo y el viejo deja de servir', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Iris')
+    const publicId = a.player.last().me!.publicId
+    const res = await fetch(`${base()}/api/relink`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ publicId }),
+    })
+    expect(res.status).toBe(200)
+    const newCookie = res.headers.get('set-cookie')!.split(';')[0]!
+    const fresh = client({ cookie: newCookie })
+    const card = await host.waitFor((v) => v.host!.pending.some((p) => p.claimsName === 'Iris'))
+    const tempId = card.host!.pending.find((p) => p.claimsName === 'Iris')!.deviceId
+    await host.emit('host:link', { deviceId: tempId, same: true })
+    const v = await fresh.waitFor((x) => x.me?.deviceId === a.deviceId && x.me.seated)
+    expect(v.room.players).toHaveLength(1)
+    const me = await fetch(`${base()}/api/me`, { headers: { cookie: newCookie } })
+    expect(((await me.json()) as { deviceId: string }).deviceId).toBe(a.deviceId)
+    const old = await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })
+    expect(old.status).toBe(401)
+  })
+
+  it('no: la solicitud se descarta y ese celular tiene que registrarse', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Juan')
+    const res = await fetch(`${base()}/api/relink`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ publicId: a.player.last().me!.publicId }),
+    })
+    const newCookie = res.headers.get('set-cookie')!.split(';')[0]!
+    const fresh = client({ cookie: newCookie })
+    const card = await host.waitFor((v) => v.host!.pending.length === 1)
+    await host.emit('host:link', { deviceId: card.host!.pending[0]!.deviceId, same: false })
+    await fresh.waitFor((v) => v.me === null)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: newCookie } })).status).toBe(401)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(200)
+  })
+
+  it('la pista pública sola no sirve como credencial', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Karla')
+    const res = await fetch(`${base()}/api/relink`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ publicId: a.player.last().me!.publicId }),
+    })
+    const body = (await res.json()) as { status: string; deviceId: string }
+    expect(body.status).toBe('pending')
+    expect(body.deviceId).not.toBe(a.deviceId)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: res.headers.get('set-cookie')!.split(';')[0]! } })).status).toBe(200)
+    expect(a.player.last().me?.seated).toBe(true)
+  })
+})
+
+describe('sala, modos y reconexión', () => {
+  it('cambiar de modo llega a todos en menos de 1 s', async () => {
+    const host = client({ host: true })
+    const players = await Promise.all(['Luis', 'Mar', 'Nico'].map((n) => seated(host, n)))
+    const before = host.last().room.modeVersion
+    const t0 = performance.now()
+    await host.emit('host:mode', { mode: 'phones' })
+    await Promise.all(players.map((p) => p.player.waitFor((v) => v.room.mode === 'phones' && v.room.modeVersion === before + 1, 1000)))
+    expect(performance.now() - t0).toBeLessThan(1000)
+  })
+
+  it('un celular que se desconecta vuelve a su asiento con su secreto', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Olga')
+    const b = await seated(host, 'Pepe')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const v = await b.player.waitFor((x) => x.match !== null)
+    const seat = v.match!.seat
+    const secret = v.match!.private
+    expect(seat).not.toBeNull()
+    b.player.socket.disconnect()
+    await host.waitFor((x) => x.room.players.find((p) => p.name === 'Pepe')?.online === false)
+    // Mientras tanto la partida sigue.
+    const av = a.player.last().match!
+    expect((await a.player.emit('action', { matchId: av.matchId, seq: av.seq, action: { type: 'up' } })).ok).toBe(true)
+    clock += 5 * 60_000
+    const back = client({ cookie: b.cookie })
+    const again = await back.waitFor((x) => x.match !== null && x.match.seq === 1)
+    expect(again.match!.seat).toBe(seat)
+    expect(again.match!.private).toEqual(secret)
+    expect(again.room.players.find((p) => p.name === 'Pepe')?.online).toBe(true)
+  })
+
+  it('reiniciar el servidor no borra la sala ni la partida', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Quique')
+    const b = await seated(host, 'Rosa')
+    await host.emit('host:mode', { mode: 'phones' })
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    let v = await a.player.waitFor((x) => x.match !== null)
+    // 25 acciones: cruza una instantánea (cada 20) y deja 5 en la bitácora.
+    for (let i = 0; i < 25; i++) {
+      const type = (v.match!.private as { canUp: boolean }).canUp ? 'up' : 'down'
+      expect((await a.player.emit('action', { matchId: v.match!.matchId, seq: v.match!.seq, action: { type } })).ok).toBe(true)
+      v = await a.player.waitFor((x) => x.match!.seq === i + 1)
+    }
+    const code = host.last().room.code
+    const privA = v.match!.private
+    const privB = (await b.player.waitFor((x) => x.match?.seq === 25)).match!.private
+    await stop()
+    await start()
+    const host2 = client({ host: true })
+    const hv = await host2.waitFor(() => true)
+    expect(hv.room.code).toBe(code)
+    expect(hv.room.mode).toBe('phones')
+    expect(hv.room.players.map((p) => p.name)).toEqual(['Quique', 'Rosa'])
+    expect(hv.match).toMatchObject({ gameId: 'eco', seq: 25 })
+    const a2 = client({ cookie: a.cookie })
+    const b2 = client({ cookie: b.cookie })
+    expect((await a2.waitFor((x) => x.match !== null)).match!.private).toEqual(privA)
+    expect((await b2.waitFor((x) => x.match !== null)).match!.private).toEqual(privB)
+  })
+
+  it('la vista privada de cada quien no trae el secreto de otro', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Sara')
+    const b = await seated(host, 'Toño')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const va = await a.player.waitFor((x) => x.match !== null)
+    const vb = await b.player.waitFor((x) => x.match !== null)
+    expect(va.match!.private).not.toHaveProperty('values')
+    expect(JSON.stringify(va.match!.public)).not.toContain('values')
+    expect(vb.match!.seat).not.toBe(va.match!.seat)
+    const hv = await host.waitFor((x) => x.match !== null)
+    expect(hv.match!.private).toBeNull()
+  })
+
+  it('una acción con la vista atrasada o mal formada se rechaza', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Uri')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const v = await a.player.waitFor((x) => x.match !== null)
+    expect((await a.player.emit('action', { matchId: v.match!.matchId, seq: 99, action: { type: 'up' } })).reason).toBe('error.vistaVieja')
+    expect((await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: 'volar' } })).reason).toBe('error.accionInvalida')
+    expect((await a.player.emit('action', { nada: true })).reason).toBe('error.mensajeInvalido')
+  })
+})
+
+describe('permisos de anfitrión', () => {
+  const lan = localIpv4()
+
+  it('un jugador no puede mandar órdenes de anfitrión', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Vale')
+    const before = host.last().room.modeVersion
+    await expect(a.player.emit('host:mode', { mode: 'phones' })).rejects.toThrow()
+    expect(host.last().room.modeVersion).toBe(before)
+  })
+
+  it.skipIf(!lan)('desde la red local, sin clave, no se es anfitrión aunque se finja X-Forwarded-For', async () => {
+    const c = client({ host: true, address: lan!, headers: { 'x-forwarded-for': '127.0.0.1', 'x-real-ip': '127.0.0.1' } })
+    expect(await connectError(c)).toBe('error.claveAnfitrion')
+  })
+
+  it.skipIf(!lan)('desde la red local, con la clave correcta, sí', async () => {
+    const host = client({ host: true })
+    await host.waitFor(() => true)
+    const key = ((await host.emit('host:newKey')).data as { key: string }).key
+    expect(key).toMatch(/^[A-Z2-9]{8}$/)
+    const wrong = client({ host: true, address: lan!, hostKey: 'AAAAAAAA' })
+    expect(await connectError(wrong)).toBe('error.claveAnfitrion')
+    const right = client({ host: true, address: lan!, hostKey: key.toLowerCase() })
+    const v = await right.waitFor(() => true)
+    expect(v.role).toBe('host')
+  })
+
+  it.skipIf(!lan)('cinco claves equivocadas bloquean esa IP un minuto', async () => {
+    const host = client({ host: true })
+    await host.waitFor(() => true)
+    await host.emit('host:newKey')
+    for (let i = 0; i < 5; i++) await connectError(client({ host: true, address: lan!, hostKey: 'MALA' }))
+    expect(await connectError(client({ host: true, address: lan!, hostKey: 'MALA' }))).toBe('error.demasiadosIntentos')
+  })
+})
+
+describe('límite de entradas por IP', () => {
+  const lan = localIpv4()
+
+  it.skipIf(!lan)('desde la red local, la entrada 11 en un minuto se rechaza', async () => {
+    const statuses: number[] = []
+    for (let i = 0; i < 11; i++) {
+      const res = await fetch(`http://${lan}:${port}/api/join`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': `10.0.0.${i}` },
+        body: JSON.stringify({ name: `Red ${i}`, avatar: 'zorro', color: 'azul' }),
+      })
+      statuses.push(res.status)
+    }
+    expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true)
+    expect(statuses[10]).toBe(429)
+  })
+
+  it('la propia Mac no tiene límite', async () => {
+    for (let i = 0; i < 12; i++) expect((await enter(`Mac ${i}`)).status).toBe(200)
+  })
+})

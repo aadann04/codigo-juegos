@@ -1,0 +1,427 @@
+// Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
+// No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
+import type { ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, ScreenMode } from '@recreo/engine'
+import { getGame } from '@recreo/games'
+import type { Device, Room, Store } from '../db/store.ts'
+import { hashSecret, newHostKey, newToken, normalizeHostKey, sameHash } from '../identity/tokens.ts'
+import { ActiveMatch } from './match.ts'
+
+export const SESSION_IDLE_MS = 12 * 60 * 60 * 1000
+const RETRY_WAIT_MS = 30 * 1000
+
+export interface Viewer {
+  role: 'player' | 'host'
+  deviceId: string | null
+}
+
+export type Outcome<T = undefined> = { ok: true; data: T } | { ok: false; reason: string; data?: unknown }
+
+const ok = <T>(data: T): Outcome<T> => ({ ok: true, data })
+const fail = (reason: string, data?: unknown): Outcome<never> => ({ ok: false, reason, data })
+
+export interface ServiceOptions {
+  now?: () => number
+  url: string
+  qrSvg: string
+}
+
+export class RoomService {
+  readonly store: Store
+  room: Room
+  match: ActiveMatch | null = null
+  eventLoopDelayMs = 0
+  private readonly now: () => number
+  private readonly url: string
+  private readonly qrSvg: string
+  private readonly online = new Map<string, number>()
+  private readonly latency = new Map<string, number>()
+  private readonly listeners = new Set<() => void>()
+
+  constructor(store: Store, opts: ServiceOptions) {
+    this.store = store
+    this.now = opts.now ?? Date.now
+    this.url = opts.url
+    this.qrSvg = opts.qrSvg
+    this.room = store.latestRoom() ?? store.createRoom(this.now())
+    const active = store.activeMatch(this.room.id)
+    if (active) {
+      const mod = getGame(active.gameId)
+      if (mod) this.match = ActiveMatch.restore(store, mod, active)
+      else store.endMatch(active.id, this.now())
+    }
+  }
+
+  onChange(fn: () => void): () => void {
+    this.listeners.add(fn)
+    return () => this.listeners.delete(fn)
+  }
+
+  private changed(): void {
+    this.cache = null
+    for (const fn of this.listeners) fn()
+  }
+
+  /** Sube el número de revisión de la sala. Se llama una vez por difusión. */
+  nextRev(): number {
+    this.room.rev = this.store.bumpRev(this.room.id)
+    return this.room.rev
+  }
+
+  // ---------- Identidad ----------
+
+  /** Reconoce un dispositivo por su token. Aplica la caducidad de «Aceptar» y le da asiento si ya está aceptado. */
+  authenticate(token: string | undefined, ip: string | null): Device | null {
+    if (!token) return null
+    const device = this.store.deviceByTokenHash(hashSecret(token))
+    if (!device) return null
+    const now = this.now()
+    if (device.status === 'accepted' && device.access === 'session' && now - device.lastSeen > SESSION_IDLE_MS) {
+      this.store.setStatus(device.id, 'pending', null, now)
+      this.store.removeSeat(this.room.id, device.id)
+    }
+    this.store.touchDevice(device.id, ip, now)
+    const fresh = this.store.deviceById(device.id) as Device
+    if (fresh.status === 'accepted') this.store.addSeat(this.room.id, fresh.id, now)
+    return fresh
+  }
+
+  join(body: JoinBody, ip: string, uaLabel: string): Outcome<{ device: Device; token: string }> {
+    if (this.store.nameTaken(body.name)) {
+      return fail('error.nombreOcupado', { suggestion: this.store.suggestName(body.name) })
+    }
+    const token = newToken()
+    const now = this.now()
+    const auto = this.room.acceptAnyone
+    const device = this.store.createDevice({
+      name: body.name,
+      avatar: body.avatar,
+      color: body.color,
+      tokenHash: hashSecret(token),
+      uaLabel,
+      ip,
+      now,
+      status: auto ? 'accepted' : 'pending',
+      access: auto ? 'session' : null,
+    })
+    if (auto) this.store.addSeat(this.room.id, device.id, now)
+    this.changed()
+    return ok({ device, token })
+  }
+
+  /** Celular sin cookie pero con la pista pública de un dispositivo conocido. */
+  requestRelink(publicId: string, ip: string, uaLabel: string): Outcome<{ device: Device; token: string; targetName: string }> {
+    const target = this.store.deviceByPublicId(publicId)
+    if (!target || target.status === 'blocked' || target.claimsDeviceId) return fail('error.noEncontrado')
+    for (const old of this.store.devicesByStatus('pending')) {
+      if (old.claimsDeviceId === target.id) this.store.deleteDevice(old.id)
+    }
+    const token = newToken()
+    const device = this.store.createDevice({
+      name: target.name,
+      avatar: target.avatar,
+      color: target.color,
+      tokenHash: hashSecret(token),
+      uaLabel,
+      ip,
+      now: this.now(),
+      status: 'pending',
+      access: null,
+      claimsDeviceId: target.id,
+      profileId: target.profileId,
+    })
+    this.changed()
+    return ok({ device, token, targetName: target.name })
+  }
+
+  retry(deviceId: string): Outcome {
+    const d = this.store.deviceById(deviceId)
+    if (!d || d.status !== 'rejected') return fail('error.desconocido')
+    if (this.now() - d.statusAt < RETRY_WAIT_MS) return fail('error.espera')
+    this.store.setStatus(d.id, 'pending', null, this.now())
+    this.changed()
+    return ok(undefined)
+  }
+
+  // ---------- Anfitrión ----------
+
+  decide(deviceId: string, decision: 'accept' | 'acceptAlways' | 'reject'): Outcome {
+    const d = this.store.deviceById(deviceId)
+    if (!d || d.claimsDeviceId) return fail('error.noEncontrado')
+    const now = this.now()
+    if (decision === 'reject') {
+      this.store.setStatus(d.id, 'rejected', null, now)
+      this.store.removeSeat(this.room.id, d.id)
+    } else {
+      this.store.setStatus(d.id, 'accepted', decision === 'acceptAlways' ? 'always' : 'session', now)
+      this.store.addSeat(this.room.id, d.id, now)
+    }
+    this.changed()
+    return ok(undefined)
+  }
+
+  /** Responde «¿Es el mismo celular?». Devuelve el dispositivo final, o null si la solicitud se descartó. */
+  link(tempId: string, same: boolean): Outcome<{ device: Device | null; tempId: string }> {
+    const temp = this.store.deviceById(tempId)
+    if (!temp || !temp.claimsDeviceId) return fail('error.noEncontrado')
+    let device: Device | null = null
+    if (same) {
+      device = this.store.relink(tempId, temp.claimsDeviceId, this.now())
+      if (device?.status === 'accepted') this.store.addSeat(this.room.id, device.id, this.now())
+    } else {
+      this.store.deleteDevice(tempId)
+    }
+    this.changed()
+    return ok({ device, tempId })
+  }
+
+  /** Expulsar: pierde el asiento y vuelve a pedir permiso. Bloquear: ya no puede entrar. */
+  kick(deviceId: string, block: boolean): Outcome {
+    const d = this.store.deviceById(deviceId)
+    if (!d) return fail('error.noEncontrado')
+    this.store.setStatus(d.id, block ? 'blocked' : 'pending', null, this.now())
+    this.store.removeSeat(this.room.id, d.id)
+    this.changed()
+    return ok(undefined)
+  }
+
+  setMode(mode: ScreenMode): Outcome {
+    if (mode !== this.room.mode) {
+      this.room = this.store.setMode(this.room.id, mode, this.now())
+      this.changed()
+    }
+    return ok(undefined)
+  }
+
+  setSettings(s: { acceptAnyone?: boolean; tunnel?: boolean }): Outcome {
+    this.store.setRoomSettings(this.room.id, s, this.now())
+    this.room = this.store.roomById(this.room.id) as Room
+    this.changed()
+    return ok(undefined)
+  }
+
+  /** Genera una clave de anfitrión nueva. Solo se guarda su hash; la clave se muestra una vez. */
+  newHostKey(): Outcome<{ key: string }> {
+    const key = newHostKey()
+    this.store.setHostKeyHash(this.room.id, hashSecret(key), this.now())
+    this.room = this.store.roomById(this.room.id) as Room
+    return ok({ key })
+  }
+
+  verifyHostKey(key: string): boolean {
+    const hash = this.room.hostKeyHash
+    if (!hash || !key) return false
+    return sameHash(hashSecret(normalizeHostKey(key)), hash)
+  }
+
+  get tunnel(): boolean {
+    return this.room.tunnel
+  }
+
+  // ---------- Sala y partida ----------
+
+  setReady(deviceId: string, ready: boolean): Outcome {
+    if (!this.isSeated(deviceId)) return fail('error.noAceptado')
+    this.store.setReady(this.room.id, deviceId, ready)
+    this.changed()
+    return ok(undefined)
+  }
+
+  startMatch(gameId: string, config: unknown): Outcome {
+    const mod = getGame(gameId)
+    if (!mod) return fail('error.juegoDesconocido')
+    const seats = this.store.seats(this.room.id).map((s) => s.deviceId)
+    if (seats.length < mod.meta.minPlayers || seats.length > mod.meta.maxPlayers) {
+      return fail('error.jugadores', { min: mod.meta.minPlayers, max: mod.meta.maxPlayers })
+    }
+    const now = this.now()
+    this.match?.end(now)
+    try {
+      this.match = ActiveMatch.start(this.store, mod, this.room.id, seats, config, now)
+    } catch {
+      this.match = null
+      return fail('error.accionInvalida')
+    }
+    this.changed()
+    return ok(undefined)
+  }
+
+  endMatch(): Outcome {
+    if (!this.match) return fail('error.sinPartida')
+    this.match.end(this.now())
+    this.match = null
+    for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
+    this.changed()
+    return ok(undefined)
+  }
+
+  action(deviceId: string, matchId: string, seq: number, action: unknown): Outcome {
+    if (!this.isSeated(deviceId)) return fail('error.noAceptado')
+    if (!this.match || this.match.info.id !== matchId) return fail('error.sinPartida')
+    const now = this.now()
+    const r = this.match.act(deviceId, seq, action, now)
+    if (!r.ok) return fail(r.reason)
+    this.store.touchDevice(deviceId, null, now)
+    this.changed()
+    return ok(undefined)
+  }
+
+  // ---------- Presencia ----------
+
+  connected(deviceId: string): void {
+    this.online.set(deviceId, (this.online.get(deviceId) ?? 0) + 1)
+    this.changed()
+  }
+
+  disconnected(deviceId: string): void {
+    const n = (this.online.get(deviceId) ?? 1) - 1
+    if (n <= 0) {
+      this.online.delete(deviceId)
+      this.latency.delete(deviceId)
+    } else this.online.set(deviceId, n)
+    this.changed()
+  }
+
+  setLatency(deviceId: string, ms: number): void {
+    this.latency.set(deviceId, Math.round(ms))
+  }
+
+  /** Cada minuto: los conectados cuentan como activos y caducan los «Aceptar» viejos. */
+  sweep(): void {
+    const now = this.now()
+    for (const id of this.online.keys()) this.store.touchDevice(id, null, now)
+    if (this.store.expireSessions(now, SESSION_IDLE_MS).length > 0) this.changed()
+  }
+
+  isSeated(deviceId: string): boolean {
+    const d = this.store.deviceById(deviceId)
+    return d?.status === 'accepted' && this.store.seats(this.room.id).some((s) => s.deviceId === deviceId)
+  }
+
+  // ---------- Vistas ----------
+
+  /**
+   * Lo que comparten todas las pantallas se calcula una vez por cambio, no una vez por socket.
+   * Cualquier cambio de estado pasa por changed(), que borra este caché.
+   */
+  private cache: SharedView | null = null
+
+  invalidate(): void {
+    this.cache = null
+  }
+
+  private shared(): SharedView {
+    if (this.cache) return this.cache
+    const seats = this.store.seats(this.room.id)
+    const devices = new Map<string, Device>()
+    for (const s of seats) {
+      const d = this.store.deviceById(s.deviceId)
+      if (d) devices.set(d.id, d)
+    }
+    const players: PlayerPublic[] = seats.flatMap((s) => {
+      const d = devices.get(s.deviceId)
+      if (!d) return []
+      return [{ deviceId: d.id, name: d.name, avatar: d.avatar, color: d.color, order: s.order, ready: s.ready, online: this.online.has(d.id) }]
+    })
+    const seated = new Set(players.filter((p) => devices.get(p.deviceId)?.status === 'accepted').map((p) => p.deviceId))
+    const m = this.match
+    this.cache = {
+      players,
+      seated,
+      matchPublic: m ? { public: m.publicView(), result: m.result() } : null,
+      hostPanel: null,
+    }
+    return this.cache
+  }
+
+  viewFor(viewer: Viewer, rev: number): ClientView {
+    const shared = this.shared()
+    const me = viewer.deviceId ? this.meView(viewer.deviceId, shared) : null
+    const seated = viewer.role === 'host' || me?.seated === true
+    return {
+      rev,
+      role: viewer.role,
+      room: {
+        roomId: this.room.id,
+        code: this.room.code,
+        mode: this.room.mode,
+        modeVersion: this.room.modeVersion,
+        url: this.url,
+        players: seated ? shared.players : [],
+      },
+      me,
+      match: seated ? this.matchView(viewer, shared) : null,
+      host: viewer.role === 'host' ? (shared.hostPanel ??= this.hostPanel()) : null,
+    }
+  }
+
+  private meView(deviceId: string, shared: SharedView): MeView | null {
+    const d = this.store.deviceById(deviceId)
+    if (!d) return null
+    return {
+      deviceId: d.id,
+      publicId: d.publicId,
+      name: d.name,
+      avatar: d.avatar,
+      color: d.color,
+      status: d.status,
+      seated: d.status === 'accepted' && shared.seated.has(d.id),
+    }
+  }
+
+  private matchView(viewer: Viewer, shared: SharedView): MatchView | null {
+    const m = this.match
+    if (!m || !shared.matchPublic) return null
+    const seat = viewer.role === 'player' && viewer.deviceId ? m.seatOf(viewer.deviceId) : null
+    return {
+      matchId: m.info.id,
+      gameId: m.info.gameId,
+      seq: m.seq,
+      seat,
+      seats: m.info.seats,
+      public: shared.matchPublic.public,
+      private: seat === null ? null : m.privateView(seat),
+      result: shared.matchPublic.result,
+    }
+  }
+
+  private hostPanel(): HostPanel {
+    const pending: PendingCard[] = this.store.devicesByStatus('pending').map((d) => {
+      const claim = d.claimsDeviceId ? this.store.deviceById(d.claimsDeviceId) : null
+      return {
+        deviceId: d.id,
+        name: d.name,
+        avatar: d.avatar,
+        color: d.color,
+        uaLabel: d.uaLabel,
+        ip: d.lastIp,
+        ...(claim ? { claimsName: claim.name } : {}),
+      }
+    })
+    const devices: DeviceRow[] = this.store.devicesByStatus('accepted').map((d) => ({
+      deviceId: d.id,
+      name: d.name,
+      avatar: d.avatar,
+      color: d.color,
+      uaLabel: d.uaLabel,
+      ip: d.lastIp,
+      access: d.access,
+      online: this.online.has(d.id),
+      latencyMs: this.latency.get(d.id) ?? null,
+    }))
+    return {
+      qrSvg: this.qrSvg,
+      pending,
+      devices,
+      acceptAnyone: this.room.acceptAnyone,
+      tunnel: this.room.tunnel,
+      eventLoopDelayMs: this.eventLoopDelayMs,
+    }
+  }
+}
+
+interface SharedView {
+  players: PlayerPublic[]
+  seated: Set<string>
+  matchPublic: { public: unknown; result: unknown } | null
+  hostPanel: HostPanel | null
+}
