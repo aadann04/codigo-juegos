@@ -70,7 +70,9 @@ describe('impostor: reparto', () => {
     expect(s.options).toHaveLength(GUESS_OPTIONS)
     expect(s.options).toContain(s.secret.answer)
     expect(new Set(s.options).size).toBe(GUESS_OPTIONS)
-    expect([...s.order].sort()).toEqual([0, 1, 2, 3, 4])
+    expect(s.speaker).toBeGreaterThanOrEqual(0)
+    expect(s.speaker).toBeLessThan(5)
+    expect(s.askedBy).toBeNull()
     expect(s.deadline).toBe(T0 + 6 * 60_000)
     expect(s.scores).toEqual([0, 0, 0, 0, 0])
   })
@@ -116,14 +118,39 @@ describe('impostor: reparto', () => {
 })
 
 describe('impostor: ronda de preguntas', () => {
-  it('solo quien tiene la palabra la pasa, y el turno da la vuelta', () => {
+  it('quien tiene el turno elige a quién preguntarle, y esa persona pregunta después', () => {
+    let s = start(5)
+    const first = s.speaker
+    const other = (first + 1) % 5
+    const third = (first + 2) % 5
+    expect(validate(s, { type: 'ask', target: third }, other)).toBe('error.noEsTuTurno')
+    expect(validate(s, { type: 'ask', target: first }, first)).toBe('impostor.error.preguntaInvalida')
+    expect(validate(s, { type: 'ask', target: 9 }, first)).toBe('impostor.error.preguntaInvalida')
+    s = act(s, first, { type: 'ask', target: other })
+    expect(s).toMatchObject({ speaker: other, askedBy: first })
+    expect(validate(s, { type: 'ask', target: third }, first)).toBe('error.noEsTuTurno')
+  })
+
+  it('no se puede regresar la pregunta a quien la acaba de hacer, pero después sí', () => {
     let s = start(3)
-    const [first, second, third] = s.order as [Seat, Seat, Seat]
-    expect(validate(s, { type: 'pass' }, second)).toBe('error.noEsTuTurno')
-    s = act(s, first, { type: 'pass' })
-    s = act(s, second, { type: 'pass' })
-    s = act(s, third, { type: 'pass' })
-    expect(s.order[s.speaker]).toBe(first)
+    const [a, b, c] = [s.speaker, (s.speaker + 1) % 3, (s.speaker + 2) % 3]
+    s = act(s, a, { type: 'ask', target: b })
+    expect(validate(s, { type: 'ask', target: a }, b)).toBe('impostor.error.preguntaInvalida')
+    s = act(s, b, { type: 'ask', target: c })
+    // c no puede regresársela a b, pero sí preguntarle a a.
+    expect(validate(s, { type: 'ask', target: b }, c)).toBe('impostor.error.preguntaInvalida')
+    s = act(s, c, { type: 'ask', target: a })
+    s = act(s, a, { type: 'ask', target: b })
+    expect(s).toMatchObject({ speaker: b, askedBy: a })
+  })
+
+  it('al empezar otra ronda, el turno se reparte de nuevo y nadie está bloqueado', () => {
+    let s = start(4, { rounds: 2 })
+    s = act(s, s.speaker, { type: 'ask', target: (s.speaker + 1) % 4 })
+    s = everyoneVotes(toVoting(s), innocents(s)[0]!)
+    s = act(s, 0, { type: 'nextRound' })
+    expect(s.askedBy).toBeNull()
+    expect(validate(s, { type: 'ask', target: 0 }, 0)).toBe(s.speaker === 0 ? 'impostor.error.preguntaInvalida' : 'error.noEsTuTurno')
   })
 
   it('«Votar ya» empieza la votación cuando lo pide más de la mitad', () => {
@@ -318,6 +345,8 @@ describe('impostor: rondas, desconexión y resultado', () => {
   it('Zod rechaza acciones mal formadas', () => {
     expect(impostorAction.safeParse({ type: 'vote', target: -1 }).success).toBe(false)
     expect(impostorAction.safeParse({ type: 'vote' }).success).toBe(false)
+    expect(impostorAction.safeParse({ type: 'ask', target: 1.5 }).success).toBe(false)
+    expect(impostorAction.safeParse({ type: 'pass' }).success).toBe(false)
     expect(impostorAction.safeParse({ type: 'guess', choice: '' }).success).toBe(false)
     expect(impostorAction.safeParse({ type: 'robar' }).success).toBe(false)
   })
@@ -325,7 +354,7 @@ describe('impostor: rondas, desconexión y resultado', () => {
 
 describe('impostor: propiedades con jugadas al azar', () => {
   const anyAction = fc.oneof(
-    fc.constant({ type: 'pass' as const }),
+    fc.nat(11).map((target) => ({ type: 'ask' as const, target })),
     fc.constant({ type: 'callVote' as const }),
     fc.nat(11).map((target) => ({ type: 'vote' as const, target })),
     fc.constant({ type: 'stopToGuess' as const }),
@@ -359,6 +388,8 @@ describe('impostor: propiedades con jugadas al azar', () => {
               s.scores.forEach((v, k) => expect(v).toBeGreaterThanOrEqual(before.scores[k]!))
               if (s.round === before.round) expect(s.impostors).toEqual(before.impostors)
               expect(s.impostors).toHaveLength(seats >= 7 ? 2 : 1)
+              expect(s.speaker).toBeLessThan(seats)
+              expect(s.askedBy).not.toBe(s.speaker)
               expect(['discussion', 'voting', 'runoff', 'guess', 'roundOver', 'matchOver']).toContain(s.phase)
             })
             return s

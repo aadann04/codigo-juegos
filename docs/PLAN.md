@@ -427,7 +427,7 @@ Seis juegos cortos que funcionan con la plática en persona; la app reparte secr
 
 - **Variantes.** Lugar: cada inocente recibe lugar y rol, al estilo Spyfall. Palabra: los inocentes reciben una palabra y el impostor solo la categoría. Encubierto: el impostor recibe una palabra cercana («playa» contra «alberca») y no sabe que es impostor.
 - **Reparto.** La tarjeta aparece con «mantén presionado para ver» para que el vecino no la lea.
-- **Ronda.** Temporizador de 5 a 8 minutos. La app dice a quién le toca preguntar, en orden aleatorio; en la variante Palabra, cada quien dice una pista en orden.
+- **Ronda.** Temporizador de 5 a 8 minutos. La app elige al azar quién pregunta primero. Quien tiene el turno elige a quién preguntarle tocando su nombre; la persona preguntada pregunta después y no puede regresarle la pregunta a quien se la acaba de hacer. Vale igual en las tres variantes (cambio del 10 de octubre; antes era un orden aleatorio fijo).
 - **Votación.** Secreta, en el celular. Gana la mayoría simple; si hay empate, segunda vuelta entre empatados; si sigue sin mayoría, la ronda la gana el impostor.
 - **Adivinanza.** El impostor puede detener el reloj en cualquier momento y elegir el lugar entre 20 opciones. Si lo atrapan, todavía puede adivinar para robar la victoria.
 - **Puntos.** Impostor atrapado sin adivinar: 1 punto a cada inocente y 2 a quien lo acusó primero. Impostor que sobrevive: 2. Impostor que adivina: 4.

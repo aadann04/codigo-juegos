@@ -45,8 +45,8 @@ export const impostorConfig = z
 export type ImpostorConfig = z.infer<typeof impostorConfig>
 
 export const impostorAction = z.discriminatedUnion('type', [
-  /** Quien tiene la palabra pasa el turno de preguntar al siguiente. */
-  z.object({ type: z.literal('pass') }),
+  /** Quien tiene el turno elige a quién preguntarle; esa persona pregunta después. */
+  z.object({ type: z.literal('ask'), target: z.number().int().min(0) }),
   /** «Votar ya»: si más de la mitad lo pide, la votación empieza antes de que acabe el reloj. */
   z.object({ type: z.literal('callVote') }),
   z.object({ type: z.literal('vote'), target: z.number().int().min(0) }),
@@ -94,9 +94,9 @@ export interface ImpostorState {
   roles: (string | null)[]
   /** Opciones para adivinar (públicas, como la lista de lugares de Spyfall). */
   options: string[]
-  /** Orden en que se pregunta y a quién le toca. */
-  order: Seat[]
-  speaker: number
+  /** A quién le toca preguntar, y quién le acaba de preguntar (no puede regresarle la pregunta). */
+  speaker: Seat
+  askedBy: Seat | null
   deadline: number | null
   voteCalls: boolean[]
   /** Secretos hasta el resultado: el voto de cada asiento. */
@@ -150,7 +150,7 @@ function deal(variant: ImpostorState['variant'], content: ImpostorState['content
   return { secret: { answer: p.word, category: p.category, near: p.near }, roles, options: [] }
 }
 
-function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'options' | 'order'>, round: number, ctx: Ctx): ImpostorState {
+function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'options'>, round: number, ctx: Ctx): ImpostorState {
   const impostors = ctx.rng
     .shuffle(Array.from({ length: s.seats }, (_, i) => i))
     .slice(0, s.impostorCount)
@@ -164,8 +164,8 @@ function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'o
     secret: d.secret,
     roles: d.roles,
     options: d.options,
-    order: ctx.rng.shuffle(Array.from({ length: s.seats }, (_, i) => i)),
-    speaker: 0,
+    speaker: ctx.rng.int(0, s.seats - 1),
+    askedBy: null,
     deadline: ctx.now + s.roundMs,
     voteCalls: Array.from({ length: s.seats }, () => false),
     votes: Array.from({ length: s.seats }, () => null),
@@ -192,6 +192,7 @@ export function setup(ctx: SetupCtx<ImpostorConfig>): ImpostorState {
       round: 0,
       phase: 'discussion',
       speaker: 0,
+      askedBy: null,
       deadline: null,
       voteCalls: [],
       votes: [],
@@ -219,9 +220,10 @@ const canGuessAtAll = (s: ImpostorState) => s.variant !== 'encubierto'
 export function validate(s: ImpostorState, a: ImpostorAction, seat: Seat): string | null {
   if (!inRange(s, seat)) return 'error.asientoInvalido'
   switch (a.type) {
-    case 'pass':
+    case 'ask':
       if (s.phase !== 'discussion') return 'impostor.error.fase'
-      if (s.order[s.speaker] !== seat) return 'error.noEsTuTurno'
+      if (s.speaker !== seat) return 'error.noEsTuTurno'
+      if (!inRange(s, a.target) || a.target === seat || a.target === s.askedBy) return 'impostor.error.preguntaInvalida'
       return null
     case 'callVote':
       if (s.phase !== 'discussion') return 'impostor.error.fase'
@@ -324,8 +326,8 @@ function resolveGuess(s: ImpostorState, choice: string | null): ImpostorState {
 
 export function apply(s: ImpostorState, a: ImpostorAction, seat: Seat, ctx: Ctx): ImpostorState {
   switch (a.type) {
-    case 'pass':
-      return { ...s, speaker: (s.speaker + 1) % s.order.length }
+    case 'ask':
+      return { ...s, speaker: a.target, askedBy: seat }
     case 'callVote': {
       const voteCalls = s.voteCalls.map((v, i) => v || i === seat)
       const next = { ...s, voteCalls }
@@ -340,7 +342,7 @@ export function apply(s: ImpostorState, a: ImpostorAction, seat: Seat, ctx: Ctx)
     case 'guess':
       return resolveGuess(s, a.choice)
     case 'nextRound': {
-      const { impostors: _i, secret: _s, roles: _r, options: _o, order: _d, ...rest } = s
+      const { impostors: _i, secret: _s, roles: _r, options: _o, ...rest } = s
       return startRound({ ...rest, last: s.last }, s.round + 1, ctx)
     }
   }
@@ -374,7 +376,7 @@ export function onDeadline(s: ImpostorState, ctx: Ctx): ImpostorState {
 /** Si se cae un impostor (el servidor llama tras 60 s), la ronda se anula y se reparte de nuevo. */
 export function onSeatLost(s: ImpostorState, seat: Seat, ctx: Ctx): ImpostorState {
   if (!s.impostors.includes(seat) || s.phase === 'roundOver' || s.phase === 'matchOver') return s
-  const { impostors: _i, secret: _s, roles: _r, options: _o, order: _d, ...rest } = s
+  const { impostors: _i, secret: _s, roles: _r, options: _o, ...rest } = s
   return startRound(rest, s.round, ctx)
 }
 

@@ -150,7 +150,7 @@ Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la pr
 | Juego | Reglas y pruebas | Vistas | Interfaz | E2E | Registrado | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
-| Impostor | Sí: `rules.ts` (25 pruebas, tres variantes) | No | No (espera al martes) | No | No (no aparece en el catálogo) | **Solo reglas** |
+| Impostor | Sí: `rules.ts` (27 pruebas, tres variantes) | No | No (espera al martes) | No | No (no aparece en el catálogo) | **Solo reglas** |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
@@ -213,9 +213,9 @@ Cuatro en línea trae también, para todos los juegos:
 
 Pruebas: `apps/server/src/db/store.test.ts` (lo borrado no queda ni en la base ni en el `-wal`, con una prueba de control que muestra que sin el checkpoint sí quedaría), `apps/server/src/server.test.ts` (describe «pasar asiento» y «borrar datos») y `e2e/identidad.spec.ts`.
 
-### Decisiones de Impostor que tomé yo (falta que las confirmes)
+### Decisiones de Impostor (confirmadas el 10 de octubre)
 
-El plan no fija estos puntos. Están en `packages/games/impostor/rules.ts` y se pueden cambiar antes de hacer la interfaz.
+Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambiaste la 8. Están en `packages/games/impostor/rules.ts`, con 27 pruebas en `rules.test.ts`.
 
 1. **Contenido en la configuración:** la partida recibe en su configuración los lugares, categorías o pares de esa partida, para que la bitácora se repita igual aunque el banco cambie.
 2. **Una ronda por partida por defecto** (el catálogo dice «5 a 8 min»), configurable hasta 10 con puntos acumulados.
@@ -224,7 +224,7 @@ El plan no fija estos puntos. Están en `packages/games/impostor/rules.ts` y se 
 5. **«Quien lo acusó primero»** es el primero, en orden de llegada, que votó por el impostor expulsado en la votación que decidió.
 6. **Adivinanza:** 30 s. Si se acaba el tiempo, cuenta como fallo. En «encubierto» no hay adivinanza, porque el impostor no sabe que lo es.
 7. **Con dos impostores:** atrapar a uno cierra la ronda; los inocentes puntúan, el atrapado tiene su adivinanza y el otro gana 2 por sobrevivir. Si uno detiene el reloj y acierta: 4 para él y 2 para el otro; si falla, 0 para los dos.
-8. **Turno de preguntas:** la app indica a quién le toca; esa persona toca «Ya pregunté» y pasa al siguiente.
+8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda).
 
 ### Avisos técnicos
 
@@ -240,10 +240,9 @@ Solo las pruebas del martes 13 de octubre, en el orden de la sección «Para el 
 
 1. Revisar contigo los resultados del martes y corregir lo que haya fallado.
 2. Si las pruebas 1 a 4 pasan, cerrar la Fase 0 en `CLAUDE.md`.
-3. Confirmar las ocho decisiones de Impostor.
-4. Consultar contigo el reloj opcional en el contrato y conectarlo en el servidor (temporizadores y `onSeatLost`).
-5. Impostor: `views.ts` con la prueba genérica de secretos, `bots.ts`, registro, interfaz y E2E.
-6. Banco de Impostor: 150 lugares con roles, 1,200 palabras en 60 categorías y 400 pares cercanos (`packages/content`).
-7. Basta, con su validación básica.
-8. Trivia, con 300 preguntas.
-9. Sesión real de 30 minutos sin reiniciar nada para cerrar la Fase 1.
+3. Consultar contigo el reloj opcional en el contrato y conectarlo en el servidor (temporizadores y `onSeatLost`).
+4. Impostor: `views.ts` con la prueba genérica de secretos, `bots.ts`, registro, interfaz y E2E.
+5. Banco de Impostor: 150 lugares con roles, 1,200 palabras en 60 categorías y 400 pares cercanos (`packages/content`).
+6. Basta, con su validación básica.
+7. Trivia, con 300 preguntas.
+8. Sesión real de 30 minutos sin reiniciar nada para cerrar la Fase 1.
