@@ -2,7 +2,8 @@
 
 ## Contexto
 - El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
-- Fase actual: 0 (Cimientos). No pases a la siguiente fase hasta cumplir su lista de cierre en el plan. Al cerrar una fase, actualiza esta línea.
+- Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada y actualízalo al cerrar.
+- Fase actual: 0 (Cimientos), en curso. El código está hecho y probado en casa; falta completar la identidad (Pasar asiento, Perfil, borrar datos) y el cierre con la Mac y celulares reales. No pases a la siguiente fase hasta cumplir su lista de cierre en el plan. Al cerrar una fase, actualiza esta línea.
 - Se desarrolla en Linux y el servidor final corre en una Mac. Nada puede depender solo de Linux.
 - Node 24 LTS con nvm, y pnpm como gestor de paquetes.
 
