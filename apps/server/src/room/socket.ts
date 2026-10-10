@@ -114,6 +114,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('ready', playerEvents.ready, needDevice((id, p) => service.setReady(id, p.ready)))
       handle('retry', playerEvents.retry, needDevice((id) => service.retry(id)))
       handle('action', playerEvents.action, needDevice((id, p) => service.action(id, p.matchId, p.seq, p.action)))
+      handle('profile:update', playerEvents['profile:update'], needDevice((id, p) => service.updateProfile(id, p.name, p.avatar)))
     } else {
       handle('host:decide', hostEvents['host:decide'], (p) => service.decide(p.deviceId, p.decision))
       handle('host:link', hostEvents['host:link'], (p) => {
@@ -127,6 +128,12 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:newKey', hostEvents['host:newKey'], () => service.newHostKey())
       handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config))
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
+      handle('host:transferSeat', hostEvents['host:transferSeat'], (p) => {
+        const r = service.transferSeat(p.fromDeviceId, p.toDeviceId)
+        if (r.ok) rebindAfterLink(io, r.data.tempId, r.data.device.id, r.data.device.tokenHash, service)
+        return r
+      })
+      handle('host:wipe', hostEvents['host:wipe'], () => service.wipe())
     }
 
     socket.on('disconnect', () => {

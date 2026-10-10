@@ -220,6 +220,26 @@ export class Store {
     })
   }
 
+  updateProfile(profileId: string, name: string, avatar: string): void {
+    this.db.prepare('UPDATE profiles SET name = ?, avatar = ? WHERE id = ?').run(name, avatar, profileId)
+  }
+
+  /** Borra todos los datos de jugadores y partidas. La sala se queda, sin clave de anfitrión. */
+  wipeAll(roomId: string, now: number): void {
+    transaction(this.db, () => {
+      for (const table of ['match_snapshots', 'match_events', 'matches', 'room_seats', 'devices', 'profiles']) {
+        this.db.exec(`DELETE FROM ${table}`)
+      }
+      this.db.prepare('UPDATE rooms SET host_key_hash = NULL, updated_at = ? WHERE id = ?').run(now, roomId)
+    })
+    this.flush()
+  }
+
+  /** Pasa el WAL al archivo principal y lo vacía, para que lo borrado no quede en el WAL. */
+  flush(): void {
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+  }
+
   /** «Aceptar» caduca tras maxIdleMs sin actividad: el dispositivo vuelve a pedir permiso. */
   expireSessions(now: number, maxIdleMs: number): string[] {
     return transaction(this.db, () => {

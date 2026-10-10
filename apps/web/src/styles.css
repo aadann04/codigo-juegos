@@ -567,3 +567,34 @@ legend {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Perfil, pasar asiento y zona de borrado ---------- */
+
+.perfil fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.danger-zone {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.transfer {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+select {
+  min-height: var(--touch);
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+}

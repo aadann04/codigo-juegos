@@ -418,3 +418,140 @@ describe('límite de entradas por IP', () => {
     for (let i = 0; i < 12; i++) expect((await enter(`Mac ${i}`)).status).toBe(200)
   })
 })
+
+describe('pasar asiento', () => {
+  it('el celular nuevo se queda con el jugador, su asiento y su secreto; el viejo deja de servir', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const before = await a.player.waitFor((v) => v.match !== null)
+    a.player.socket.disconnect() // se quedó sin batería
+
+    const nuevo = await enter('Cel nuevo')
+    const nuevoSocket = client({ cookie: nuevo.cookie })
+    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId))
+    const r = await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: nuevo.body.deviceId })
+    expect(r.ok).toBe(true)
+
+    const v = await nuevoSocket.waitFor((x) => x.me?.deviceId === a.deviceId && x.match !== null)
+    expect(v.me).toMatchObject({ name: 'Ana', seated: true })
+    expect(v.match!.seat).toBe(before.match!.seat)
+    expect(v.match!.private).toEqual(before.match!.private)
+    const hv = await host.waitFor((x) => x.host!.pending.length === 0)
+    expect(hv.host!.devices.map((d) => d.name).sort()).toEqual(['Ana', 'Beto'])
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: nuevo.cookie } })).status).toBe(200)
+    // Beto no se enteró de nada raro.
+    expect((await b.player.waitFor((x) => x.room.players.length === 2)).room.players.map((p) => p.name)).toEqual(['Ana', 'Beto'])
+  })
+
+  it('no se puede pasar a un celular que ya juega la partida, ni a sí mismo', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Caro')
+    const b = await seated(host, 'Dani')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    await a.player.waitFor((v) => v.match !== null)
+    expect((await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: b.deviceId })).reason).toBe('error.destinoEnPartida')
+    expect((await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: a.deviceId })).reason).toBe('error.mismoDispositivo')
+  })
+
+  it('un jugador no puede pasar asientos', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Eli')
+    await expect(a.player.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: a.deviceId })).rejects.toThrow()
+  })
+})
+
+describe('perfil', () => {
+  it('cambia nombre y avatar fuera de partida, y todos lo ven', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Fer')
+    const b = await seated(host, 'Gabi')
+    expect((await a.player.emit('profile:update', { name: 'Fernanda', avatar: 'ajolote' })).ok).toBe(true)
+    const v = await b.player.waitFor((x) => x.room.players.some((p) => p.name === 'Fernanda'))
+    expect(v.room.players.find((p) => p.name === 'Fernanda')).toMatchObject({ avatar: 'ajolote' })
+    expect((await a.player.waitFor((x) => x.me?.name === 'Fernanda')).me!.avatar).toBe('ajolote')
+  })
+
+  it('un nombre ocupado recibe sugerencia; el propio nombre sí se puede conservar', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Hugo')
+    await seated(host, 'Iris')
+    const r = await a.player.emit('profile:update', { name: 'iris', avatar: 'zorro' })
+    expect(r).toMatchObject({ ok: false, reason: 'error.nombreOcupado', data: { suggestion: 'iris 2' } })
+    expect((await a.player.emit('profile:update', { name: 'Hugo', avatar: 'leon' })).ok).toBe(true)
+  })
+
+  it('no se puede a media partida y rechaza datos inválidos', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Juan')
+    expect((await a.player.emit('profile:update', { name: 'J', avatar: 'zorro' })).reason).toBe('error.mensajeInvalido')
+    expect((await a.player.emit('profile:update', { name: 'Juanito', avatar: 'dragon' })).reason).toBe('error.mensajeInvalido')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    await a.player.waitFor((v) => v.match !== null)
+    expect((await a.player.emit('profile:update', { name: 'Juanito', avatar: 'zorro' })).reason).toBe('error.enPartida')
+    await host.emit('host:endMatch')
+    await a.player.waitFor((v) => v.match === null)
+    expect((await a.player.emit('profile:update', { name: 'Juanito', avatar: 'zorro' })).ok).toBe(true)
+  })
+})
+
+describe('borrar datos', () => {
+  const count = (table: string) => (server.service.store.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
+
+  it('el jugador borra sus datos: se apaga la cookie y no queda rastro', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Karla')
+    await seated(host, 'Luis')
+    const res = await fetch(`${base()}/api/forget`, { method: 'POST', headers: { cookie: a.cookie } })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('set-cookie')).toMatch(/recreo_token=;.*Max-Age=0/)
+    await a.player.waitFor((v) => v.me === null)
+    const hv = await host.waitFor((v) => v.room.players.length === 1)
+    expect(hv.room.players[0]!.name).toBe('Luis')
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
+    const rows = server.service.store.db.prepare("SELECT COUNT(*) AS n FROM profiles WHERE name = 'Karla'").get() as { n: number }
+    expect(rows.n).toBe(0)
+  })
+
+  it('no se puede a media partida, ni sin cookie', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Mar')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    await a.player.waitFor((v) => v.match !== null)
+    const res = await fetch(`${base()}/api/forget`, { method: 'POST', headers: { cookie: a.cookie } })
+    expect(res.status).toBe(409)
+    expect((await fetch(`${base()}/api/forget`, { method: 'POST' })).status).toBe(401)
+  })
+
+  it('el anfitrión borra todo: jugadores, perfiles y partidas; la sala sigue', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Nico')
+    await seated(host, 'Olga')
+    await host.emit('host:newKey')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const v = await a.player.waitFor((x) => x.match !== null)
+    await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: (v.match!.private as { canUp: boolean }).canUp ? 'up' : 'down' } })
+    const code = host.last().room.code
+
+    expect((await host.emit('host:wipe', { confirm: 'otra cosa' })).reason).toBe('error.mensajeInvalido')
+    expect((await host.emit('host:wipe', { confirm: 'BORRAR' })).ok).toBe(true)
+
+    await a.player.waitFor((x) => x.me === null)
+    const hv = await host.waitFor((x) => x.room.players.length === 0)
+    expect(hv.room.code).toBe(code)
+    expect(hv.match).toBeNull()
+    for (const table of ['devices', 'profiles', 'room_seats', 'matches', 'match_events', 'match_snapshots']) expect(count(table)).toBe(0)
+    expect(server.service.room.hostKeyHash).toBeNull()
+    // Se puede volver a empezar.
+    expect((await enter('Nico')).status).toBe(200)
+  })
+
+  it('un jugador no puede borrar todo', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Pepe')
+    await expect(a.player.emit('host:wipe', { confirm: 'BORRAR' })).rejects.toThrow()
+    expect(count('devices')).toBe(1)
+  })
+})

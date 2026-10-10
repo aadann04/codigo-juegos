@@ -14,6 +14,10 @@ function setTokenCookie(reply: FastifyReply, token: string): void {
   reply.header('set-cookie', `${TOKEN_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${COOKIE_MAX_AGE}`)
 }
 
+function clearTokenCookie(reply: FastifyReply): void {
+  reply.header('set-cookie', `${TOKEN_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`)
+}
+
 function clientIp(req: FastifyRequest): string {
   return normalizeIp(req.socket.remoteAddress)
 }
@@ -63,5 +67,15 @@ export async function registerIdentityRoutes(app: FastifyInstance, service: Room
     if (!r.ok) return reply.code(404).send({ error: r.reason })
     setTokenCookie(reply, r.data.token)
     return { ...meBody(r.data.device), claimsName: r.data.targetName }
+  })
+
+  // Borrar mis datos: necesita HTTP para poder apagar la cookie HttpOnly.
+  app.post('/api/forget', async (req, reply) => {
+    const device = service.authenticate(tokenOf(req), clientIp(req))
+    if (!device) return reply.code(401).send({ error: 'error.noEncontrado' })
+    const r = service.forget(device.id)
+    if (!r.ok) return reply.code(409).send({ error: r.reason })
+    clearTokenCookie(reply)
+    return { ok: true }
   })
 }

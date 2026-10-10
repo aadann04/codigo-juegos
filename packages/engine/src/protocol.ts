@@ -32,6 +32,8 @@ export const playerEvents = {
   /** Tras un rechazo, volver a pedir permiso. */
   retry: z.object({}),
   action: z.object({ matchId: z.string().max(64), seq: z.number().int().min(0), action: z.unknown() }),
+  /** Cambiar nombre y avatar desde el Perfil; no se permite a media partida. */
+  'profile:update': z.object({ name: nameSchema, avatar: z.enum(AVATARS) }),
 } as const
 
 // Eventos que manda el anfitrión.
@@ -44,6 +46,10 @@ export const hostEvents = {
   'host:newKey': z.object({}),
   'host:startMatch': z.object({ gameId: z.string().max(32), config: z.unknown().optional() }),
   'host:endMatch': z.object({}),
+  /** «Pasar asiento»: el jugador de `fromDeviceId` sigue en el dispositivo `toDeviceId`. */
+  'host:transferSeat': z.object({ fromDeviceId: z.string().max(64), toDeviceId: z.string().max(64) }),
+  /** Borrar todos los datos de jugadores. La palabra obliga a confirmar a propósito. */
+  'host:wipe': z.object({ confirm: z.literal('BORRAR') }),
 } as const
 
 export type PlayerEvent = keyof typeof playerEvents

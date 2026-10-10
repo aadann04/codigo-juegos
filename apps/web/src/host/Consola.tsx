@@ -8,8 +8,17 @@ import { useRoom } from '../net/room.ts'
 export function Consola({ view }: { view: ClientView }) {
   const emit = useRoom((s) => s.emit)
   const [key, setKey] = useState<string | null>(null)
+  const [transferFrom, setTransferFrom] = useState<string | null>(null)
+  const [transferTo, setTransferTo] = useState<string>('')
+  const [confirmWipe, setConfirmWipe] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const host = view.host!
+  const inMatch = new Set(view.match?.seats ?? [])
+  // Destinos para «Pasar asiento»: celulares que piden entrar o aceptados que no juegan la partida.
+  const targets = (from: string) => [
+    ...host.pending.filter((p) => !p.claimsName).map((p) => ({ id: p.deviceId, label: t('host.pasarNuevo', { nombre: p.name }) })),
+    ...host.devices.filter((d) => d.deviceId !== from && !inMatch.has(d.deviceId)).map((d) => ({ id: d.deviceId, label: d.name })),
+  ]
 
   const run = async (event: string, payload?: unknown) => {
     const r = await emit(event, payload)
@@ -49,7 +58,52 @@ export function Consola({ view }: { view: ClientView }) {
                 <button className="btn danger" onClick={() => void run('host:kick', { deviceId: d.deviceId, block: true })}>
                   {t('host.bloquear')}
                 </button>
+                <button
+                  className="btn secondary"
+                  onClick={() => {
+                    setTransferFrom(transferFrom === d.deviceId ? null : d.deviceId)
+                    setTransferTo('')
+                  }}
+                >
+                  {t('host.pasarAsiento')}
+                </button>
               </div>
+              {transferFrom === d.deviceId && (
+                <div className="transfer">
+                  {targets(d.deviceId).length === 0 ? (
+                    <p className="muted small">{t('host.pasarSinDestino')}</p>
+                  ) : (
+                    <>
+                      <label className="field">
+                        <span>{t('host.pasarA', { nombre: d.name })}</span>
+                        <select value={transferTo} onChange={(e) => setTransferTo(e.target.value)}>
+                          <option value="" />
+                          {targets(d.deviceId).map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <div className="actions small">
+                        <button
+                          className="btn primary"
+                          disabled={!transferTo}
+                          onClick={async () => {
+                            const r = await run('host:transferSeat', { fromDeviceId: d.deviceId, toDeviceId: transferTo })
+                            if (r.ok) setTransferFrom(null)
+                          }}
+                        >
+                          {t('host.pasarConfirmar')}
+                        </button>
+                        <button className="btn secondary" onClick={() => setTransferFrom(null)}>
+                          {t('host.cancelar')}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -91,6 +145,36 @@ export function Consola({ view }: { view: ClientView }) {
             </button>
           )}
         </div>
+      </section>
+
+      <section className="danger-zone">
+        <h3>{t('host.datos')}</h3>
+        {confirmWipe ? (
+          <>
+            <p className="small">{t('host.borrarTodoAviso')}</p>
+            <div className="actions small">
+              <button
+                className="btn danger"
+                onClick={async () => {
+                  const r = await run('host:wipe', { confirm: 'BORRAR' })
+                  if (r.ok) {
+                    setConfirmWipe(false)
+                    setKey(null)
+                  }
+                }}
+              >
+                {t('host.borrarTodoConfirmar')}
+              </button>
+              <button className="btn secondary" onClick={() => setConfirmWipe(false)}>
+                {t('host.cancelar')}
+              </button>
+            </div>
+          </>
+        ) : (
+          <button className="btn danger" onClick={() => setConfirmWipe(true)}>
+            {t('host.borrarTodo')}
+          </button>
+        )}
       </section>
 
       {error && <p className="error">{error}</p>}

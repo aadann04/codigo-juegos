@@ -1,6 +1,7 @@
 import { AVATARS, COLORS, NAME_MAX, NAME_MIN } from '@recreo/engine'
-import { avatarEmoji, playerColors, t } from '@recreo/ui'
+import { playerColors, t } from '@recreo/ui'
 import { useState } from 'react'
+import { AvatarPicker } from '../components/AvatarPicker.tsx'
 
 interface Props {
   onJoined: (publicId: string) => void
@@ -60,16 +61,7 @@ export function Entrada({ onJoined }: Props) {
         <small id="nombre-ayuda">{t('entrada.nombreAyuda')}</small>
       </label>
 
-      <fieldset>
-        <legend>{t('entrada.avatar')}</legend>
-        <div className="picker">
-          {AVATARS.map((a) => (
-            <button type="button" key={a} className={`pick${a === avatar ? ' picked' : ''}`} aria-pressed={a === avatar} aria-label={a} onClick={() => setAvatar(a)}>
-              {avatarEmoji[a]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <AvatarPicker value={avatar} onChange={setAvatar} />
 
       <fieldset>
         <legend>{t('entrada.color')}</legend>

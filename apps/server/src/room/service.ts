@@ -217,6 +217,63 @@ export class RoomService {
     return this.room.tunnel
   }
 
+  /**
+   * «Pasar asiento»: el dispositivo `toId` se queda con el jugador de `fromId` (perfil, asiento de sala,
+   * asiento de partida). El token de `fromId` deja de servir. `toId` no puede estar jugando la partida.
+   */
+  transferSeat(fromId: string, toId: string): Outcome<{ device: Device; tempId: string }> {
+    if (fromId === toId) return fail('error.mismoDispositivo')
+    const from = this.store.deviceById(fromId)
+    const to = this.store.deviceById(toId)
+    if (!from || from.status !== 'accepted' || !to || to.status === 'blocked' || to.claimsDeviceId) return fail('error.noEncontrado')
+    if (this.inMatch(toId)) return fail('error.destinoEnPartida')
+    const device = this.store.relink(toId, fromId, this.now())
+    if (!device) return fail('error.noEncontrado')
+    this.store.addSeat(this.room.id, device.id, this.now())
+    this.online.delete(toId)
+    this.changed()
+    return ok({ device, tempId: toId })
+  }
+
+  /** Borrar todo: jugadores, perfiles y partidas. La sala y su código se quedan. */
+  wipe(): Outcome {
+    this.match = null
+    this.store.wipeAll(this.room.id, this.now())
+    this.room = this.store.roomById(this.room.id) as Room
+    this.online.clear()
+    this.latency.clear()
+    this.changed()
+    return ok(undefined)
+  }
+
+  // ---------- Perfil ----------
+
+  updateProfile(deviceId: string, name: string, avatar: string): Outcome {
+    const d = this.store.deviceById(deviceId)
+    if (!d || d.status === 'blocked') return fail('error.noEncontrado')
+    if (this.inMatch(deviceId)) return fail('error.enPartida')
+    if (this.store.nameTaken(name, deviceId)) return fail('error.nombreOcupado', { suggestion: this.store.suggestName(name) })
+    this.store.updateProfile(d.profileId, name, avatar)
+    this.changed()
+    return ok(undefined)
+  }
+
+  /** El jugador borra sus datos. No se permite a media partida porque rompería los asientos. */
+  forget(deviceId: string): Outcome {
+    if (!this.store.deviceById(deviceId)) return fail('error.noEncontrado')
+    if (this.inMatch(deviceId)) return fail('error.enPartida')
+    this.store.deleteDevice(deviceId)
+    this.store.flush()
+    this.online.delete(deviceId)
+    this.latency.delete(deviceId)
+    this.changed()
+    return ok(undefined)
+  }
+
+  inMatch(deviceId: string): boolean {
+    return this.match !== null && this.match.seatOf(deviceId) !== null
+  }
+
   // ---------- Sala y partida ----------
 
   setReady(deviceId: string, ready: boolean): Outcome {
