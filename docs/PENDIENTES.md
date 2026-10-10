@@ -1,9 +1,15 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, al cerrar la segunda sesión.
+Última actualización: 10 de octubre de 2026, al cerrar la segunda sesión (después de las condiciones de identidad).
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
 **Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
+
+## Reglas de trabajo hasta el martes
+
+- **Sin pruebas manuales.** Todas las pruebas con la Mac y con celulares reales son el martes 13 de octubre; antes no se te piden.
+- **La revisión de secuencia (`error.vistaVieja`) espera a después de la Fase 1.** Si en algún juego rechaza acciones válidas, me detengo y te aviso antes de rodearla. En Cuatro en línea no rechazó ninguna (0 en el simulador).
+- **De Impostor, solo `rules.ts` con sus pruebas** (ya está). Sus vistas, bots, interfaz y E2E esperan a la prueba del martes.
 
 ## Para el martes 13 de octubre
 
@@ -143,8 +149,8 @@ Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la pr
 
 | Juego | Reglas y pruebas | Vistas | Interfaz | E2E | Registrado | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| Cuatro en línea | Sí (17 pruebas, bot minimax a 6 jugadas) | Sí | Sí | Sí (Android e iPhone) | Sí | **Listo para la prueba 5 del martes** |
-| Impostor | Sí (25 pruebas, tres variantes) | No | No (espera al martes) | No | No | **Solo reglas** |
+| Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
+| Impostor | Sí: `rules.ts` (25 pruebas, tres variantes) | No | No (espera al martes) | No | No (no aparece en el catálogo) | **Solo reglas** |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
@@ -170,7 +176,7 @@ Cuatro en línea trae también, para todos los juegos:
 | Decisión | Dónde quedó |
 | --- | --- |
 | **a.** Vite como middleware dentro de Fastify, puerto 8080, sin proxy. El permiso de anfitrión nunca depende de cabeceras como `X-Forwarded-For` | `apps/server/src/web.ts`, `apps/server/src/room/socket.ts`, `apps/server/src/app.ts` (`trustProxy: false`); `CLAUDE.md`; `docs/PLAN.md` (Límites de acceso) |
-| **b.** Token solo en cookie HttpOnly; en `localStorage` solo el identificador público; «¿Es el mismo celular de <nombre>?» | `apps/server/src/identity/http.ts`, `apps/server/src/room/service.ts` (`requestRelink`, `link`), `apps/server/src/db/store.ts` (`relink`), `apps/web/src/play/PlayApp.tsx`; `docs/PLAN.md` (Flujo de entrada) |
+| **b.** Token solo en cookie HttpOnly; en `localStorage` solo el identificador público; un celular sin cookie pide volver a su perfil (cambió el 10 de octubre: ver «Condiciones de identidad») | `apps/server/src/identity/http.ts`, `apps/server/src/room/service.ts` (`requestRelink`, `link`, `decideClaim`), `apps/server/src/db/store.ts` (`relink`), `apps/web/src/play/PlayApp.tsx`; `docs/PLAN.md` (Flujo de entrada) |
 | **c.** Tablas `rooms` y `room_seats` | `apps/server/src/db/sqlite.ts`; `docs/PLAN.md` (Qué se guarda) |
 | **d.** Una sala visible y `roomId` en todo el modelo | `apps/server/src/db/sqlite.ts`, `apps/server/src/room/service.ts`; `docs/PLAN.md` (Fase 0) |
 | **e.** Se permiten binarios precompilados; `node_modules` nunca se copia entre máquinas | `CLAUDE.md`; `docs/INSTALAR-MAC.md` |
@@ -195,16 +201,15 @@ Cuatro en línea trae también, para todos los juegos:
 
 ### Cambios de plan del 10 de octubre
 
-- Todas las pruebas con dispositivos reales son el **martes 13 de octubre**. Hasta entonces no hay pruebas manuales.
-- La Fase 0 queda con su cierre pendiente de esas pruebas; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice).
-- **La revisión de secuencia (`error.vistaVieja`) se revisa después de la Fase 1.** Si en algún juego rechaza acciones válidas, se detiene el trabajo y se avisa antes de rodearla. En Cuatro en línea no rechazó ninguna: 0 en el simulador.
+- La Fase 0 queda con su cierre pendiente de las pruebas del martes; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice). Las reglas de trabajo hasta el martes están arriba, en su propia sección.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
 
 ### Condiciones de identidad del 10 de octubre (aplicadas)
 
-1. **Pasar asiento:** el celular nuevo solo puede pedirlo (`/api/claim` con el nombre del jugador). Lo autoriza el celular original (`claim:decide`) o, si ese no está conectado, la Mac (`host:link`; con el original conectado responde `error.originalConectado`). Ni con «Aceptar a cualquiera» se transfiere solo. Se quitó `host:transferSeat`: la Mac ya no puede iniciar una transferencia. El mismo flujo cubre al celular que perdió su cookie (antes «¿Es el mismo celular?», que solo decidía la Mac).
+1. **Pasar asiento:** el celular nuevo solo puede pedirlo (`/api/claim` con el nombre del jugador). Lo autoriza el celular original (`claim:decide`) o, si ese no está conectado, la Mac (`host:link`; con el original conectado responde `error.originalConectado`). Ni con «Aceptar a cualquiera» se transfiere solo. Se quitó `host:transferSeat`: la Mac ya no puede iniciar una transferencia. El mismo flujo cubre al celular que perdió su cookie: ver la decisión 4.
 2. **Borrar mis datos:** sus acciones se quedan en las bitácoras; en `matches.seats` su asiento pasa a `borrado:<n>` y se muestra como «Jugador borrado». Se borran perfil, estadísticas, dispositivos e IP. «Borrar todo» sí borra las partidas.
 3. **WAL:** después de cada borrado se corre `PRAGMA wal_checkpoint(TRUNCATE)`; si la base estuviera ocupada, avisa en la terminal.
+4. **Decisión aceptada (la propuse yo y la aprobaste el 10 de octubre):** un celular sin cookie que pide volver a su perfil (con la pista pública de `localStorage`, antes «¿Es el mismo celular?») también necesita la autorización del celular original si está conectado. Si no está conectado, lo autoriza la Mac, como antes.
 
 Pruebas: `apps/server/src/db/store.test.ts` (lo borrado no queda ni en la base ni en el `-wal`, con una prueba de control que muestra que sin el checkpoint sí quedaría), `apps/server/src/server.test.ts` (describe «pasar asiento» y «borrar datos») y `e2e/identidad.spec.ts`.
 
