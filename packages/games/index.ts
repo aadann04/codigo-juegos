@@ -1,11 +1,12 @@
 // Registro de juegos. Solo reglas y vistas: nada de React aquí, porque el servidor lo importa.
 import type { AnyGameModule } from '@recreo/engine'
+import { cuatro } from './cuatro/index.ts'
 import { eco } from './eco/index.ts'
 
-export const games: readonly AnyGameModule[] = [eco]
+export const games: readonly AnyGameModule[] = [eco, cuatro]
 
 export function getGame(id: string): AnyGameModule | undefined {
   return games.find((g) => g.id === id)
 }
 
-export { eco }
+export { cuatro, eco }
