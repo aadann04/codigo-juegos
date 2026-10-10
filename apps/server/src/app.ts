@@ -20,6 +20,7 @@ export interface AppOptions {
   web?: boolean
   now?: () => number
   logger?: boolean
+  botDelayMs?: number
 }
 
 export async function buildApp(opts: AppOptions) {
@@ -28,7 +29,12 @@ export async function buildApp(opts: AppOptions) {
   const lanIp = process.env.RECREO_HOST_IP || localIpv4() || 'localhost'
   const url = `http://${lanIp}:${opts.port}/play`
   const qrSvg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
-  const service = new RoomService(store, { url, qrSvg, ...(opts.now ? { now: opts.now } : {}) })
+  const service = new RoomService(store, {
+    url,
+    qrSvg,
+    ...(opts.now ? { now: opts.now } : {}),
+    ...(opts.botDelayMs !== undefined ? { botDelayMs: opts.botDelayMs } : {}),
+  })
 
   // trustProxy apagado: request.ip es siempre la dirección real del socket.
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: false })
@@ -65,6 +71,7 @@ export async function buildApp(opts: AppOptions) {
     },
     async close() {
       sockets.stop()
+      service.stop()
       io.close()
       await closeWeb()
       await app.close()

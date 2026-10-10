@@ -34,6 +34,8 @@ export const playerEvents = {
   action: z.object({ matchId: z.string().max(64), seq: z.number().int().min(0), action: z.unknown() }),
   /** Cambiar nombre y avatar desde el Perfil; no se permite a media partida. */
   'profile:update': z.object({ name: nameSchema, avatar: z.enum(AVATARS) }),
+  /** Pedir revancha al terminar; empieza cuando todos los humanos de la partida la piden. */
+  rematch: z.object({}),
 } as const
 
 // Eventos que manda el anfitrión.
@@ -44,7 +46,8 @@ export const hostEvents = {
   'host:mode': z.object({ mode: screenMode }),
   'host:settings': z.object({ acceptAnyone: z.boolean().optional(), tunnel: z.boolean().optional() }),
   'host:newKey': z.object({}),
-  'host:startMatch': z.object({ gameId: z.string().max(32), config: z.unknown().optional() }),
+  'host:startMatch': z.object({ gameId: z.string().max(32), config: z.unknown().optional(), fillWithBots: z.boolean().optional() }),
+  'host:rematch': z.object({}),
   'host:endMatch': z.object({}),
   /** «Pasar asiento»: el jugador de `fromDeviceId` sigue en el dispositivo `toDeviceId`. */
   'host:transferSeat': z.object({ fromDeviceId: z.string().max(64), toDeviceId: z.string().max(64) }),
@@ -104,7 +107,12 @@ export interface MatchView {
   public: unknown
   private: unknown
   result: unknown
+  /** Dispositivos que ya pidieron revancha. */
+  rematch: string[]
 }
+
+/** Los asientos de bot se identifican así en `MatchView.seats`. */
+export const isBotSeat = (id: string): boolean => id.startsWith('bot:')
 
 export interface PendingCard {
   deviceId: string

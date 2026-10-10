@@ -1,5 +1,6 @@
 // Consola del anfitrión: dispositivos, modo de pantalla, ajustes, clave y pruebas.
 import type { ClientView } from '@recreo/engine'
+import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
@@ -11,6 +12,7 @@ export function Consola({ view }: { view: ClientView }) {
   const [transferFrom, setTransferFrom] = useState<string | null>(null)
   const [transferTo, setTransferTo] = useState<string>('')
   const [confirmWipe, setConfirmWipe] = useState(false)
+  const [fillWithBots, setFillWithBots] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const host = view.host!
   const inMatch = new Set(view.match?.seats ?? [])
@@ -130,6 +132,37 @@ export function Consola({ view }: { view: ClientView }) {
           >
             {t('host.claveNueva')}
           </button>
+        )}
+      </section>
+
+      <section>
+        <h3>{t('host.juegos')}</h3>
+        <p className="muted small">{t('host.quienJuega')}</p>
+        <ul className="game-list">
+          {games
+            .filter((g) => !g.meta.hidden)
+            .map((g) => (
+              <li key={g.id}>
+                <span>{t(g.meta.nameKey)}</span>
+                <button className="btn primary" onClick={() => void run('host:startMatch', { gameId: g.id, fillWithBots })} aria-label={`${t('host.iniciar')} ${t(g.meta.nameKey)}`}>
+                  {t('host.iniciar')}
+                </button>
+              </li>
+            ))}
+        </ul>
+        <label className="toggle">
+          <input type="checkbox" checked={fillWithBots} onChange={(e) => setFillWithBots(e.target.checked)} />
+          <span>{t('host.completarBots')}</span>
+        </label>
+        {view.match?.result != null && (
+          <div className="actions">
+            <button className="btn primary" onClick={() => void run('host:rematch')}>
+              {t('partida.revancha')}
+            </button>
+            <button className="btn secondary" onClick={() => void run('host:endMatch')}>
+              {t('partida.volverSala')}
+            </button>
+          </div>
         )}
       </section>
 

@@ -18,4 +18,13 @@ export const simGames: Record<string, SimGame> = {
     },
     privateStableWhileAway: true,
   },
+  cuatro: {
+    pick(view, rng) {
+      const priv = view.match?.private as { playable: number[] } | null
+      if (!priv || priv.playable.length === 0) return null
+      return { type: 'drop', col: rng.pick(priv.playable) }
+    },
+    // El tablero cambia con las jugadas del rival.
+    privateStableWhileAway: false,
+  },
 }

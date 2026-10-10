@@ -17,10 +17,11 @@ let dbPath: string
 let clock: number
 let server: App
 let port: number
+let botDelayMs = 5
 const sockets: Socket[] = []
 
 async function start(): Promise<void> {
-  server = await buildApp({ dbPath, port: 0, web: false, now: () => clock })
+  server = await buildApp({ dbPath, port: 0, web: false, now: () => clock, botDelayMs })
   port = await server.listen()
 }
 
@@ -33,6 +34,7 @@ beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'recreo-prueba-'))
   dbPath = join(dir, 'recreo.db')
   clock = 1_700_000_000_000
+  botDelayMs = 5
   await start()
 })
 
@@ -553,5 +555,103 @@ describe('borrar datos', () => {
     const a = await seated(host, 'Pepe')
     await expect(a.player.emit('host:wipe', { confirm: 'BORRAR' })).rejects.toThrow()
     expect(count('devices')).toBe(1)
+  })
+})
+
+describe('cuatro en línea en la sala', () => {
+  type Pub = { columns: number[][]; turn: number; winner: number | null }
+  type Priv = { seat: number; myTurn: boolean; playable: number[] }
+  const drop = (c: Client, col: number) => {
+    const m = c.last().match!
+    return c.emit('action', { matchId: m.matchId, seq: m.seq, action: { type: 'drop', col } })
+  }
+
+  it('juegan solo los que marcaron «Listo»; con tres sentados y nadie listo no arranca', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    await seated(host, 'Caro')
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).reason).toBe('error.jugadores')
+    await a.player.emit('ready', { ready: true })
+    await b.player.emit('ready', { ready: true })
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).ok).toBe(true)
+    const v = await host.waitFor((x) => x.match !== null)
+    expect(v.match!.seats).toEqual([a.deviceId, b.deviceId])
+    expect(v.room.players.every((p) => !p.ready)).toBe(true) // los «Listo» se consumen al empezar
+  })
+
+  it('partida completa, fuera de turno se rechaza, y revancha cuando ambos la piden', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Dani')
+    const b = await seated(host, 'Eli')
+    await host.emit('host:startMatch', { gameId: 'cuatro' })
+    await a.player.waitFor((x) => x.match !== null)
+    await b.player.waitFor((x) => x.match !== null)
+    expect((a.player.last().match!.private as Priv).myTurn).toBe(true)
+    expect((await drop(b.player, 0)).reason).toBe('error.noEsTuTurno')
+
+    // Ana gana en vertical por la columna 0.
+    for (let i = 0; i < 4; i++) {
+      expect((await drop(a.player, 0)).ok).toBe(true)
+      await b.player.waitFor((x) => x.match!.seq === i * 2 + 1)
+      if (i < 3) {
+        expect((await drop(b.player, 1)).ok).toBe(true)
+        await a.player.waitFor((x) => x.match!.seq === i * 2 + 2)
+      }
+    }
+    const end = await host.waitFor((x) => (x.match?.result as { winners: number[] } | null)?.winners[0] === 0)
+    expect((end.match!.public as Pub).winner).toBe(0)
+    expect((await drop(b.player, 2)).ok).toBe(false)
+
+    expect((await a.player.emit('rematch')).ok).toBe(true)
+    await host.waitFor((x) => x.match!.rematch.includes(a.deviceId))
+    expect((await b.player.emit('rematch')).ok).toBe(true)
+    const again = await host.waitFor((x) => x.match !== null && x.match.seq === 0 && x.match.result === null)
+    expect(again.match!.seats).toEqual([b.deviceId, a.deviceId]) // ahora empieza Eli
+    expect((await b.player.waitFor((x) => x.match?.seq === 0 && x.match.result === null)).match!.private).toMatchObject({ seat: 0, myTurn: true })
+  })
+
+  it('contra el bot: el servidor juega por el asiento vacío', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Fer')
+    await a.player.emit('ready', { ready: true })
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro', fillWithBots: true })).ok).toBe(true)
+    const v = await a.player.waitFor((x) => x.match !== null)
+    expect(v.match!.seats).toEqual([a.deviceId, 'bot:1'])
+    expect((await drop(a.player, 3)).ok).toBe(true)
+    const after = await a.player.waitFor((x) => x.match!.seq === 2)
+    expect((after.match!.public as Pub).columns.flat()).toHaveLength(2)
+    expect((after.match!.private as Priv).myTurn).toBe(true)
+  })
+
+  it('si el servidor se reinicia en el turno del bot, el bot sigue', async () => {
+    // El bot tarda 10 s en la primera parte: así el servidor se apaga seguro en su turno.
+    await stop()
+    botDelayMs = 10_000
+    await start()
+    const host = client({ host: true })
+    const a = await seated(host, 'Gabi')
+    await a.player.emit('ready', { ready: true })
+    await host.emit('host:startMatch', { gameId: 'cuatro', fillWithBots: true })
+    await a.player.waitFor((x) => x.match !== null)
+    // Le toca al bot justo cuando se cae el servidor: se escribe la jugada y se apaga antes de que el bot piense.
+    const m = a.player.last().match!
+    a.player.socket.emit('action', { matchId: m.matchId, seq: 0, action: { type: 'drop', col: 0 } })
+    await host.waitFor((x) => x.match!.seq === 1)
+    await stop()
+    botDelayMs = 5
+    await start()
+    const a2 = client({ cookie: a.cookie })
+    const v = await a2.waitFor((x) => x.match !== null && x.match.seq === 2)
+    expect((v.match!.private as Priv).myTurn).toBe(true)
+  })
+
+  it('el anfitrión solo puede ordenar revancha cuando la partida terminó', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Hugo')
+    await a.player.emit('ready', { ready: true })
+    await host.emit('host:startMatch', { gameId: 'cuatro', fillWithBots: true })
+    await host.waitFor((x) => x.match !== null)
+    expect((await host.emit('host:rematch')).reason).toBe('error.sinPartida')
   })
 })

@@ -130,8 +130,9 @@ export function scoreMoves(s: CuatroState, seat: Seat, depth = BOT_DEPTH): Map<n
 }
 
 export function bot(s: CuatroState, seat: Seat, ctx: Ctx): CuatroAction {
+  // Fuera de turno o con la partida terminada no hay nada que pensar: la acción se rechaza.
+  if (s.turn !== seat || s.winner !== null || s.draw) return { type: 'drop', col: 0 }
   const scores = scoreMoves(s, seat)
-  if (scores.size === 0) return { type: 'drop', col: 0 } // partida terminada: cualquier acción se rechaza
   const best = Math.max(...scores.values())
   const options = [...scores].filter(([, v]) => v === best).map(([c]) => c)
   return { type: 'drop', col: ctx.rng.pick(options) }

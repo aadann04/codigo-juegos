@@ -102,6 +102,32 @@ export const esMX = {
   'eco.error.tope': 'Ya llegaste al tope',
   'eco.error.piso': 'Ya llegaste al piso',
 
+  'cuatro.nombre': 'Cuatro en línea',
+  'cuatro.descripcion': 'Suelta fichas en un tablero vertical y alinea cuatro.',
+  'cuatro.teToca': '¡Te toca!',
+  'cuatro.turnoDe': 'Turno de {nombre}',
+  'cuatro.esperaTurno': 'Espera tu turno',
+  'cuatro.ganaste': '¡Ganaste!',
+  'cuatro.gana': 'Ganó {nombre}',
+  'cuatro.empate': 'Empate: el tablero se llenó',
+  'cuatro.columna': 'Columna {n}',
+  'cuatro.tusFichas': 'Tus fichas',
+  'cuatro.error.columnaLlena': 'Esa columna ya está llena',
+  'cuatro.error.terminada': 'La partida ya terminó',
+
+  'partida.revancha': 'Revancha',
+  'partida.revanchaPedida': 'Pediste revancha; esperando a los demás',
+  'partida.revanchaVotos': '{n} de {total} quieren revancha',
+  'partida.volverSala': 'Volver a la sala',
+
+  'bot.nombre': 'Bot',
+
+  'host.juegos': 'Juegos',
+  'host.iniciar': 'Iniciar',
+  'host.completarBots': 'Completar con bots',
+  'host.quienJuega': 'Juegan los que marcaron «Listo»; si nadie lo marcó, todos los de la sala.',
+
+  'error.noEsTuTurno': 'Espera tu turno',
   'error.accionInvalida': 'Esa acción no es válida',
   'error.asientoInvalido': 'No tienes asiento en esta partida',
   'error.mensajeInvalido': 'Mensaje no válido',

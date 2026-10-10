@@ -114,6 +114,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('ready', playerEvents.ready, needDevice((id, p) => service.setReady(id, p.ready)))
       handle('retry', playerEvents.retry, needDevice((id) => service.retry(id)))
       handle('action', playerEvents.action, needDevice((id, p) => service.action(id, p.matchId, p.seq, p.action)))
+      handle('rematch', playerEvents.rematch, needDevice((id) => service.requestRematch(id)))
       handle('profile:update', playerEvents['profile:update'], needDevice((id, p) => service.updateProfile(id, p.name, p.avatar)))
     } else {
       handle('host:decide', hostEvents['host:decide'], (p) => service.decide(p.deviceId, p.decision))
@@ -126,7 +127,8 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:mode', hostEvents['host:mode'], (p) => service.setMode(p.mode))
       handle('host:settings', hostEvents['host:settings'], (p) => service.setSettings(p))
       handle('host:newKey', hostEvents['host:newKey'], () => service.newHostKey())
-      handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config))
+      handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config, { fillWithBots: p.fillWithBots ?? false }))
+      handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
       handle('host:transferSeat', hostEvents['host:transferSeat'], (p) => {
         const r = service.transferSeat(p.fromDeviceId, p.toDeviceId)

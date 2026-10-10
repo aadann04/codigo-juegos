@@ -1,6 +1,7 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
 import type { ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, ScreenMode } from '@recreo/engine'
+import { ctxFor, isBotSeat } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import type { Device, Room, Store } from '../db/store.ts'
 import { hashSecret, newHostKey, newToken, normalizeHostKey, sameHash } from '../identity/tokens.ts'
@@ -23,6 +24,8 @@ export interface ServiceOptions {
   now?: () => number
   url: string
   qrSvg: string
+  /** Pausa antes de cada jugada de un bot, para que se note en pantalla. */
+  botDelayMs?: number
 }
 
 export class RoomService {
@@ -36,12 +39,16 @@ export class RoomService {
   private readonly online = new Map<string, number>()
   private readonly latency = new Map<string, number>()
   private readonly listeners = new Set<() => void>()
+  private readonly botDelayMs: number
+  private botTimer: ReturnType<typeof setTimeout> | null = null
+  private rematchVotes = new Set<string>()
 
   constructor(store: Store, opts: ServiceOptions) {
     this.store = store
     this.now = opts.now ?? Date.now
     this.url = opts.url
     this.qrSvg = opts.qrSvg
+    this.botDelayMs = opts.botDelayMs ?? 700
     this.room = store.latestRoom() ?? store.createRoom(this.now())
     const active = store.activeMatch(this.room.id)
     if (active) {
@@ -49,6 +56,12 @@ export class RoomService {
       if (mod) this.match = ActiveMatch.restore(store, mod, active)
       else store.endMatch(active.id, this.now())
     }
+    this.scheduleBots()
+  }
+
+  stop(): void {
+    if (this.botTimer) clearTimeout(this.botTimer)
+    this.botTimer = null
   }
 
   onChange(fn: () => void): () => void {
@@ -238,6 +251,7 @@ export class RoomService {
   /** Borrar todo: jugadores, perfiles y partidas. La sala y su código se quedan. */
   wipe(): Outcome {
     this.match = null
+    this.rematchVotes = new Set()
     this.store.wipeAll(this.room.id, this.now())
     this.room = this.store.roomById(this.room.id) as Room
     this.online.clear()
@@ -283,10 +297,23 @@ export class RoomService {
     return ok(undefined)
   }
 
-  startMatch(gameId: string, config: unknown): Outcome {
+  /**
+   * Si alguien marcó «Listo», juegan solo los listos; si no, todos los sentados.
+   * Con `fillWithBots`, los asientos que falten para el mínimo los ocupan bots.
+   */
+  startMatch(gameId: string, config: unknown, opts: { fillWithBots?: boolean } = {}): Outcome {
     const mod = getGame(gameId)
     if (!mod) return fail('error.juegoDesconocido')
-    const seats = this.store.seats(this.room.id).map((s) => s.deviceId)
+    const roomSeats = this.store.seats(this.room.id)
+    const ready = roomSeats.filter((s) => s.ready)
+    const seats = (ready.length > 0 ? ready : roomSeats).map((s) => s.deviceId)
+    if (opts.fillWithBots) while (seats.length < mod.meta.minPlayers) seats.push(`bot:${seats.length}`)
+    return this.begin(mod.id, seats, config)
+  }
+
+  private begin(gameId: string, seats: string[], config: unknown): Outcome {
+    const mod = getGame(gameId)
+    if (!mod) return fail('error.juegoDesconocido')
     if (seats.length < mod.meta.minPlayers || seats.length > mod.meta.maxPlayers) {
       return fail('error.jugadores', { min: mod.meta.minPlayers, max: mod.meta.maxPlayers })
     }
@@ -298,14 +325,66 @@ export class RoomService {
       this.match = null
       return fail('error.accionInvalida')
     }
+    for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
+    this.rematchVotes = new Set()
+    this.changed()
+    this.scheduleBots()
+    return ok(undefined)
+  }
+
+  /** Revancha: mismos jugadores, rotados un asiento (en juegos de dos, empieza el otro). */
+  private startRematch(): Outcome {
+    const m = this.match
+    if (!m || m.result() === null) return fail('error.sinPartida')
+    const [first, ...rest] = m.info.seats
+    return this.begin(m.info.gameId, [...rest, first as string], m.info.config)
+  }
+
+  requestRematch(deviceId: string): Outcome {
+    const m = this.match
+    if (!m || m.result() === null || m.seatOf(deviceId) === null) return fail('error.sinPartida')
+    this.rematchVotes.add(deviceId)
+    const humans = m.info.seats.filter((id) => !isBotSeat(id))
+    if (humans.every((id) => this.rematchVotes.has(id))) return this.startRematch()
     this.changed()
     return ok(undefined)
+  }
+
+  hostRematch(): Outcome {
+    return this.startRematch()
+  }
+
+  /** Programa la siguiente jugada de bot, si hay bots en la partida y no ha terminado. */
+  private scheduleBots(): void {
+    const m = this.match
+    if (this.botTimer || !m || m.result() !== null || !m.info.seats.some(isBotSeat)) return
+    this.botTimer = setTimeout(() => {
+      this.botTimer = null
+      this.runBots()
+    }, this.botDelayMs)
+  }
+
+  private runBots(): void {
+    const m = this.match
+    if (!m || m.result() !== null) return
+    const now = this.now()
+    let acted = false
+    m.info.seats.forEach((id, seat) => {
+      if (acted || !isBotSeat(id)) return
+      const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot`, m.seq + 1, now))
+      acted = m.act(id, m.seq, action, now).ok
+    })
+    if (acted) {
+      this.changed()
+      this.scheduleBots()
+    }
   }
 
   endMatch(): Outcome {
     if (!this.match) return fail('error.sinPartida')
     this.match.end(this.now())
     this.match = null
+    this.rematchVotes = new Set()
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.changed()
     return ok(undefined)
@@ -319,6 +398,7 @@ export class RoomService {
     if (!r.ok) return fail(r.reason)
     this.store.touchDevice(deviceId, null, now)
     this.changed()
+    this.scheduleBots()
     return ok(undefined)
   }
 
@@ -438,6 +518,7 @@ export class RoomService {
       public: shared.matchPublic.public,
       private: seat === null ? null : m.privateView(seat),
       result: shared.matchPublic.result,
+      rematch: [...this.rematchVotes],
     }
   }
 
