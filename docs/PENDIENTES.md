@@ -57,14 +57,16 @@ Con 8 personas y sus celulares, mezclando iPhone y Android si se puede:
 3. Inicia «eco»; que todos suban y bajen su número un rato.
 4. Una persona bloquea su celular **5 minutos** y vuelve.
 5. **Reinicia el servidor**: en la Terminal de la Mac, Control + C, y vuelve a correr `mac-start.sh`. Todos deben regresar a su asiento con su número.
-6. Prueba «Pasar asiento»: alguien abre la dirección en otro celular, escribe cualquier nombre, y desde la consola pasas el asiento de esa persona al celular nuevo.
+6. Prueba «Pasar asiento» dos veces:
+   - **Con el celular original encendido:** en otro celular abre la dirección, toca «Ya estaba jugando en otro celular» y escribe el nombre de esa persona. Su celular debe mostrar «Otro celular quiere seguir como tú»; que toque «Pasarle mi asiento». La Mac no debe poder autorizarlo mientras ese celular está conectado.
+   - **Con el celular original apagado:** lo mismo, pero lo autorizas tú desde la tarjeta de la Mac.
 
 Anota:
 - Cuántos entraron y cuánto tardó en entrar el grupo completo.
 - Si alguien no pudo entrar: su modelo de celular y qué vio.
 - Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron.
 - El valor de «Retraso del servidor» en la consola con los 8 dentro.
-- Si «Pasar asiento» conservó el número de esa persona.
+- Si «Pasar asiento» conservó el número de esa persona en los dos casos, y si el celular viejo regresó a la entrada.
 
 ### 5. Cuatro en línea con dos personas
 
@@ -118,11 +120,11 @@ El código está terminado y probado en casa con pruebas automáticas. **La fase
 | Pieza | Estado |
 | --- | --- |
 | Monorepo, servidor (Fastify + Socket.IO en 8080, Vite como middleware), QR y código de sala | Terminado |
-| Identidad: cookie HttpOnly, pista pública, «¿Es el mismo celular?» | Terminado |
+| Identidad: cookie HttpOnly, pista pública; un celular sin cookie pide seguir como su jugador | Terminado |
 | Aprobación: Aceptar (12 h), Aceptar siempre, Rechazar, Expulsar, Bloquear, «Aceptar a cualquiera» | Terminado |
-| **Pasar asiento** (perfil, asiento de sala, asiento de partida y secretos) | Terminado el 10 de octubre |
+| **Pasar asiento** (perfil, asiento de sala, asiento de partida y secretos). El celular nuevo solo lo pide; lo autoriza el original o, si no está conectado, la Mac | Terminado el 10 de octubre |
 | **Perfil**: cambiar nombre y avatar fuera de partida | Terminado el 10 de octubre |
-| **Borrar datos**: el jugador los suyos (apaga la cookie) y el anfitrión todo (con doble confirmación); SQLite con `secure_delete` | Terminado el 10 de octubre |
+| **Borrar datos**: el jugador los suyos (apaga la cookie; sus partidas quedan como «Jugador borrado») y el anfitrión todo, partidas incluidas (con doble confirmación). `secure_delete` más `wal_checkpoint(TRUNCATE)` después de cada borrado | Terminado el 10 de octubre |
 | Sala con «Listo», modos de pantalla con cambio en caliente y atajo M | Terminado |
 | Clave de anfitrión para delegar en un celular | Terminado |
 | SQLite con bitácora, instantáneas y restauración | Terminado |
@@ -155,10 +157,10 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **141 de 141** (12 archivos) |
-| `pnpm e2e` | **16 de 16** (8 en Android y 8 en iPhone) |
-| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.2 ms; retraso del ciclo de eventos p99 1.2 ms |
-| `pnpm sim --game cuatro --players 2` | Sin problemas |
+| `pnpm test` | **147 de 147** (13 archivos) |
+| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone) |
+| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.5 ms; retraso del ciclo de eventos p99 1.3 ms |
+| `pnpm sim --game cuatro --players 2 --chaos` | Sin problemas |
 | `pnpm build` | Pasa; carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
 
 ## Decisiones
@@ -197,6 +199,14 @@ Cuatro en línea trae también, para todos los juegos:
 - La Fase 0 queda con su cierre pendiente de esas pruebas; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice).
 - **La revisión de secuencia (`error.vistaVieja`) se revisa después de la Fase 1.** Si en algún juego rechaza acciones válidas, se detiene el trabajo y se avisa antes de rodearla. En Cuatro en línea no rechazó ninguna: 0 en el simulador.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
+
+### Condiciones de identidad del 10 de octubre (aplicadas)
+
+1. **Pasar asiento:** el celular nuevo solo puede pedirlo (`/api/claim` con el nombre del jugador). Lo autoriza el celular original (`claim:decide`) o, si ese no está conectado, la Mac (`host:link`; con el original conectado responde `error.originalConectado`). Ni con «Aceptar a cualquiera» se transfiere solo. Se quitó `host:transferSeat`: la Mac ya no puede iniciar una transferencia. El mismo flujo cubre al celular que perdió su cookie (antes «¿Es el mismo celular?», que solo decidía la Mac).
+2. **Borrar mis datos:** sus acciones se quedan en las bitácoras; en `matches.seats` su asiento pasa a `borrado:<n>` y se muestra como «Jugador borrado». Se borran perfil, estadísticas, dispositivos e IP. «Borrar todo» sí borra las partidas.
+3. **WAL:** después de cada borrado se corre `PRAGMA wal_checkpoint(TRUNCATE)`; si la base estuviera ocupada, avisa en la terminal.
+
+Pruebas: `apps/server/src/db/store.test.ts` (lo borrado no queda ni en la base ni en el `-wal`, con una prueba de control que muestra que sin el checkpoint sí quedaría), `apps/server/src/server.test.ts` (describe «pasar asiento» y «borrar datos») y `e2e/identidad.spec.ts`.
 
 ### Decisiones de Impostor que tomé yo (falta que las confirmes)
 

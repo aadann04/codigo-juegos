@@ -40,31 +40,55 @@ test('perfil: cambiar nombre y avatar, y borrar mis datos', async ({ browser }, 
   await expect(deviceRow(host, `Hugolino ${tag}`)).toHaveCount(0)
 })
 
-test('pasar asiento: un celular sin batería sigue en otro con su número', async ({ browser }, info) => {
+async function claimSeat(browser: Browser, opts: object, name: string) {
+  const ctx = await browser.newContext(opts)
+  const page = await ctx.newPage()
+  await page.goto('/play')
+  await page.getByRole('button', { name: 'Ya estaba jugando en otro celular' }).click()
+  await page.getByLabel('Tu nombre').fill(name)
+  await page.getByRole('button', { name: 'Pedir mi asiento' }).click()
+  await expect(page.getByText(`Le pedimos al celular de ${name} que lo autorice.`)).toBeVisible()
+  return { ctx, page }
+}
+
+test('pasar asiento: el celular original lo autoriza y el nuevo sigue con su número', async ({ browser }, info) => {
   const tag = info.project.name.slice(0, 3)
-  const [ana, nuevo] = [`Iris ${tag}`, `Otro ${tag}`]
+  const ana = `Iris ${tag}`
+  const host = await openHost(browser)
+  const a = await joinAccepted(browser, host, info.project.use, ana)
+  await host.getByRole('button', { name: 'Iniciar «eco»' }).click()
+  const number = await a.page.getByTestId('eco-numero').textContent()
+
+  const n = await claimSeat(browser, info.project.use, ana)
+  // La Mac no puede autorizarlo mientras el celular de Iris está conectado.
+  const hostCard = host.locator('.request', { hasText: `Otro celular pide seguir como ${ana}` })
+  await expect(hostCard).toContainText(`Lo decide el celular de ${ana}`)
+  await expect(hostCard.getByRole('button', { name: 'Sí, pasarle el asiento' })).toHaveCount(0)
+
+  const pedido = a.page.getByRole('alertdialog', { name: 'Otro celular quiere seguir como tú' })
+  await pedido.getByRole('button', { name: 'Pasarle mi asiento' }).click()
+
+  await expect(n.page.getByTestId('eco-numero')).toHaveText(number!)
+  await expect(a.page.getByText('Este celular ya no tiene lugar en la sala.')).toBeVisible()
+  await expect(hostCard).toHaveCount(0)
+  await host.getByRole('button', { name: 'Terminar partida' }).click()
+  await expect(n.page.locator('.player-list')).toContainText(ana)
+})
+
+test('pasar asiento: si el original se quedó sin batería, lo autoriza la Mac', async ({ browser }, info) => {
+  const tag = info.project.name.slice(0, 3)
+  const ana = `Lalo ${tag}`
   const host = await openHost(browser)
   const a = await joinAccepted(browser, host, info.project.use, ana)
   await host.getByRole('button', { name: 'Iniciar «eco»' }).click()
   const number = await a.page.getByTestId('eco-numero').textContent()
   await a.ctx.close() // se quedó sin batería
 
-  const n = await browser.newContext(info.project.use)
-  const np = await n.newPage()
-  await np.goto('/play')
-  await np.getByLabel('Tu nombre').fill(nuevo)
-  await np.getByRole('button', { name: 'Entrar' }).click()
-  await expect(np.getByText('Esperando al anfitrión')).toBeVisible()
-
-  const row = deviceRow(host, ana)
-  await row.getByRole('button', { name: 'Pasar asiento' }).click()
-  await row.getByRole('combobox').selectOption({ label: `${nuevo} (nuevo)` })
-  await row.getByRole('button', { name: 'Pasar', exact: true }).click()
-
-  await expect(np.getByTestId('eco-numero')).toHaveText(number!)
-  await expect(host.locator('.request', { hasText: nuevo })).toHaveCount(0)
+  const n = await claimSeat(browser, info.project.use, ana)
+  await host.locator('.request', { hasText: `Otro celular pide seguir como ${ana}` }).getByRole('button', { name: 'Sí, pasarle el asiento' }).click()
+  await expect(n.page.getByTestId('eco-numero')).toHaveText(number!)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
-  await expect(np.locator('.player-list')).toContainText(ana)
+  await expect(n.page.locator('.player-list')).toContainText(ana)
 })
 
 test('borrar todo desde la Mac regresa a todos a la entrada', async ({ browser }, info) => {

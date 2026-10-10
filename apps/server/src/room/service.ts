@@ -121,13 +121,27 @@ export class RoomService {
     return ok({ device, token })
   }
 
-  /** Celular sin cookie pero con la pista pública de un dispositivo conocido. */
+  /** Celular sin cookie pero con la pista pública de un dispositivo conocido («¿Es el mismo celular?»). */
   requestRelink(publicId: string, ip: string, uaLabel: string): Outcome<{ device: Device; token: string; targetName: string }> {
     const target = this.store.deviceByPublicId(publicId)
     if (!target || target.status === 'blocked' || target.claimsDeviceId) return fail('error.noEncontrado')
-    for (const old of this.store.devicesByStatus('pending')) {
-      if (old.claimsDeviceId === target.id) this.store.deleteDevice(old.id)
-    }
+    return this.requestClaim(target, ip, uaLabel)
+  }
+
+  /** «Pasar asiento»: un celular nuevo pide seguir como el jugador con ese nombre. */
+  requestTransfer(name: string, ip: string, uaLabel: string): Outcome<{ device: Device; token: string; targetName: string }> {
+    const target = this.store.acceptedDeviceByName(name)
+    if (!target) return fail('error.jugadorNoEncontrado')
+    return this.requestClaim(target, ip, uaLabel)
+  }
+
+  /**
+   * Crea una solicitud que pide seguir como `target`. Nunca transfiere nada por sí sola, ni con
+   * «Aceptar a cualquiera»: la autoriza el celular original o, si no está conectado, la Mac.
+   */
+  private requestClaim(target: Device, ip: string, uaLabel: string): Outcome<{ device: Device; token: string; targetName: string }> {
+    // Una solicitud a la vez por jugador: la nueva reemplaza a la anterior.
+    for (const old of this.store.claimsFor(target.id)) this.store.deleteDevice(old.id)
     const token = newToken()
     const device = this.store.createDevice({
       name: target.name,
@@ -142,6 +156,7 @@ export class RoomService {
       claimsDeviceId: target.id,
       profileId: target.profileId,
     })
+    this.store.flush()
     this.changed()
     return ok({ device, token, targetName: target.name })
   }
@@ -172,19 +187,37 @@ export class RoomService {
     return ok(undefined)
   }
 
-  /** Responde «¿Es el mismo celular?». Devuelve el dispositivo final, o null si la solicitud se descartó. */
+  /** La Mac responde a una solicitud. Solo puede autorizarla si el celular original no está conectado. */
   link(tempId: string, same: boolean): Outcome<{ device: Device | null; tempId: string }> {
     const temp = this.store.deviceById(tempId)
     if (!temp || !temp.claimsDeviceId) return fail('error.noEncontrado')
+    if (same && this.online.has(temp.claimsDeviceId)) return fail('error.originalConectado')
+    return this.resolveClaim(temp, same)
+  }
+
+  /** El celular original responde a una solicitud que pide seguir como él. */
+  decideClaim(byDeviceId: string, tempId: string, allow: boolean): Outcome<{ device: Device | null; tempId: string }> {
+    const temp = this.store.deviceById(tempId)
+    if (!temp || temp.claimsDeviceId !== byDeviceId) return fail('error.noEncontrado')
+    return this.resolveClaim(temp, allow)
+  }
+
+  /**
+   * Sí: el dispositivo conocido se queda con el token de la solicitud (perfil, asiento de sala y de partida
+   * no cambian porque el dispositivo es el mismo) y el token viejo deja de servir. No: la solicitud se borra.
+   */
+  private resolveClaim(temp: Device, allow: boolean): Outcome<{ device: Device | null; tempId: string }> {
+    const targetId = temp.claimsDeviceId as string
     let device: Device | null = null
-    if (same) {
-      device = this.store.relink(tempId, temp.claimsDeviceId, this.now())
+    if (allow) {
+      device = this.store.relink(temp.id, targetId, this.now())
       if (device?.status === 'accepted') this.store.addSeat(this.room.id, device.id, this.now())
     } else {
-      this.store.deleteDevice(tempId)
+      this.store.deleteDevice(temp.id)
     }
+    this.store.flush()
     this.changed()
-    return ok({ device, tempId })
+    return ok({ device, tempId: temp.id })
   }
 
   /** Expulsar: pierde el asiento y vuelve a pedir permiso. Bloquear: ya no puede entrar. */
@@ -230,24 +263,6 @@ export class RoomService {
     return this.room.tunnel
   }
 
-  /**
-   * «Pasar asiento»: el dispositivo `toId` se queda con el jugador de `fromId` (perfil, asiento de sala,
-   * asiento de partida). El token de `fromId` deja de servir. `toId` no puede estar jugando la partida.
-   */
-  transferSeat(fromId: string, toId: string): Outcome<{ device: Device; tempId: string }> {
-    if (fromId === toId) return fail('error.mismoDispositivo')
-    const from = this.store.deviceById(fromId)
-    const to = this.store.deviceById(toId)
-    if (!from || from.status !== 'accepted' || !to || to.status === 'blocked' || to.claimsDeviceId) return fail('error.noEncontrado')
-    if (this.inMatch(toId)) return fail('error.destinoEnPartida')
-    const device = this.store.relink(toId, fromId, this.now())
-    if (!device) return fail('error.noEncontrado')
-    this.store.addSeat(this.room.id, device.id, this.now())
-    this.online.delete(toId)
-    this.changed()
-    return ok({ device, tempId: toId })
-  }
-
   /** Borrar todo: jugadores, perfiles y partidas. La sala y su código se quedan. */
   wipe(): Outcome {
     this.match = null
@@ -272,12 +287,15 @@ export class RoomService {
     return ok(undefined)
   }
 
-  /** El jugador borra sus datos. No se permite a media partida porque rompería los asientos. */
+  /**
+   * El jugador borra sus datos: perfil, estadísticas y dispositivos. Sus partidas guardadas se conservan
+   * con su asiento como «Jugador borrado». No se permite a media partida porque rompería los asientos.
+   */
   forget(deviceId: string): Outcome {
     if (!this.store.deviceById(deviceId)) return fail('error.noEncontrado')
     if (this.inMatch(deviceId)) return fail('error.enPartida')
-    this.store.deleteDevice(deviceId)
-    this.store.flush()
+    for (const claim of this.store.claimsFor(deviceId)) this.store.deleteDevice(claim.id)
+    this.store.forgetDevice(deviceId)
     this.online.delete(deviceId)
     this.latency.delete(deviceId)
     this.changed()
@@ -502,6 +520,7 @@ export class RoomService {
       color: d.color,
       status: d.status,
       seated: d.status === 'accepted' && shared.seated.has(d.id),
+      claims: d.status === 'accepted' ? this.store.claimsFor(d.id).map((c) => ({ deviceId: c.id, uaLabel: c.uaLabel })) : [],
     }
   }
 
@@ -532,7 +551,7 @@ export class RoomService {
         color: d.color,
         uaLabel: d.uaLabel,
         ip: d.lastIp,
-        ...(claim ? { claimsName: claim.name } : {}),
+        ...(claim ? { claimsName: claim.name, claimOnline: this.online.has(claim.id) } : {}),
       }
     })
     const devices: DeviceRow[] = this.store.devicesByStatus('accepted').map((d) => ({

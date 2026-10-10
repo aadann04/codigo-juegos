@@ -6,7 +6,7 @@ import { ConnectionBar } from '../components/ConnectionBar.tsx'
 import { useRoom } from '../net/room.ts'
 import { load, PUBLIC_ID_KEY, save } from '../net/storage.ts'
 import { Entrada } from './Entrada.tsx'
-import { Bloqueo, Espera, Rechazo } from './Estados.tsx'
+import { Bloqueo, Espera, PedidoAsiento, Rechazo } from './Estados.tsx'
 import { Sala } from './Sala.tsx'
 
 type Phase = 'checking' | 'entrada' | 'connected'
@@ -14,6 +14,7 @@ type Phase = 'checking' | 'entrada' | 'connected'
 export function PlayApp() {
   const [phase, setPhase] = useState<Phase>('checking')
   const [claimsName, setClaimsName] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const connect = useRoom((s) => s.connect)
   const disconnect = useRoom((s) => s.disconnect)
   const view = useRoom((s) => s.view)
@@ -64,8 +65,10 @@ export function PlayApp() {
       save(PUBLIC_ID_KEY, view.me.publicId)
       if (view.me.status === 'accepted') setClaimsName(null)
     } else if (status === 'online') {
+      // Borró sus datos, le pasó su asiento a otro celular o le rechazaron la solicitud.
       save(PUBLIC_ID_KEY, null)
       setClaimsName(null)
+      setNotice('entrada.fuera')
       disconnect()
       useRoom.setState({ view: null })
       setPhase('entrada')
@@ -73,7 +76,19 @@ export function PlayApp() {
   }, [view, phase, status])
 
   if (phase === 'checking') return <div className="screen center muted">…</div>
-  if (phase === 'entrada') return <Entrada onJoined={(publicId) => (save(PUBLIC_ID_KEY, publicId), start())} />
+  if (phase === 'entrada') {
+    return (
+      <Entrada
+        notice={notice}
+        onJoined={(publicId, claimed) => {
+          save(PUBLIC_ID_KEY, publicId)
+          setClaimsName(claimed ?? null)
+          setNotice(null)
+          start()
+        }}
+      />
+    )
+  }
   if (!view) {
     return (
       <>
@@ -101,6 +116,7 @@ export function PlayApp() {
       <div key={view.room.mode} className={`mode-fade${locked ? ' locked' : ''}`} aria-busy={locked}>
         {body}
       </div>
+      {me?.status === 'accepted' && me.claims[0] && <PedidoAsiento claim={me.claims[0]} />}
     </>
   )
 }

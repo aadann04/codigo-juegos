@@ -81,7 +81,7 @@ test('dos celulares entran, el anfitrión los acepta, cambia el modo y juegan «
   await expect(a.page.getByRole('button', { name: 'Listo' })).toBeVisible()
 })
 
-test('un celular que pierde su cookie se liga a su perfil con «¿Es el mismo celular?»', async ({ browser }, info) => {
+test('un celular que pierde su cookie vuelve a su perfil si la Mac lo autoriza', async ({ browser }, info) => {
   const name = `Caro ${info.project.name.slice(0, 3)}`
   const host = await openHost(browser)
   const c = await openPhone(browser, info.project.use)
@@ -92,8 +92,8 @@ test('un celular que pierde su cookie se liga a su perfil con «¿Es el mismo ce
   // Como la app agregada a inicio en iOS: sin cookie, pero con la pista en localStorage.
   await c.ctx.clearCookies()
   await c.page.reload()
-  await expect(c.page.getByText(`Pedimos a la Mac que te reconozca como ${name}.`)).toBeVisible()
-  await card(host, `¿Es el mismo celular de ${name}?`).getByRole('button', { name: 'Sí, es el mismo' }).click()
+  await expect(c.page.getByText(`Le pedimos al celular de ${name} que lo autorice.`)).toBeVisible()
+  await card(host, `Otro celular pide seguir como ${name}`).getByRole('button', { name: 'Sí, pasarle el asiento' }).click()
   await expect(c.page.locator('.player-list')).toContainText(name)
   await expect(host.locator('.console .device-list li', { hasText: name })).toHaveCount(1)
 })

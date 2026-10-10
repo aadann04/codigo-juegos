@@ -107,7 +107,9 @@ function migrate(db: Db): void {
   }
 }
 
+/** Si ya hay una transacción abierta, la función corre dentro de ella. */
 export function transaction<T>(db: Db, fn: () => T): T {
+  if (db.isTransaction) return fn()
   db.exec('BEGIN IMMEDIATE')
   try {
     const out = fn()

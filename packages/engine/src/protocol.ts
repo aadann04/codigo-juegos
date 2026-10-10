@@ -24,6 +24,9 @@ export type JoinBody = z.infer<typeof joinBody>
 
 export const relinkBody = z.object({ publicId: z.string().min(1).max(64) })
 
+/** «Pasar asiento»: un celular nuevo pide seguir como el jugador con este nombre. Solo lo pide; no transfiere nada. */
+export const claimBody = z.object({ name: nameSchema })
+
 export const screenMode = z.enum(['mac', 'phones'])
 
 // Eventos que manda un jugador.
@@ -36,11 +39,14 @@ export const playerEvents = {
   'profile:update': z.object({ name: nameSchema, avatar: z.enum(AVATARS) }),
   /** Pedir revancha al terminar; empieza cuando todos los humanos de la partida la piden. */
   rematch: z.object({}),
+  /** El celular original autoriza o rechaza que otro celular siga como él. */
+  'claim:decide': z.object({ deviceId: z.string().max(64), allow: z.boolean() }),
 } as const
 
 // Eventos que manda el anfitrión.
 export const hostEvents = {
   'host:decide': z.object({ deviceId: z.string().max(64), decision: z.enum(['accept', 'acceptAlways', 'reject']) }),
+  /** Responde a un celular que pide seguir como otro. Con `same`, solo si el celular original no está conectado. */
   'host:link': z.object({ deviceId: z.string().max(64), same: z.boolean() }),
   'host:kick': z.object({ deviceId: z.string().max(64), block: z.boolean() }),
   'host:mode': z.object({ mode: screenMode }),
@@ -49,8 +55,6 @@ export const hostEvents = {
   'host:startMatch': z.object({ gameId: z.string().max(32), config: z.unknown().optional(), fillWithBots: z.boolean().optional() }),
   'host:rematch': z.object({}),
   'host:endMatch': z.object({}),
-  /** «Pasar asiento»: el jugador de `fromDeviceId` sigue en el dispositivo `toDeviceId`. */
-  'host:transferSeat': z.object({ fromDeviceId: z.string().max(64), toDeviceId: z.string().max(64) }),
   /** Borrar todos los datos de jugadores. La palabra obliga a confirmar a propósito. */
   'host:wipe': z.object({ confirm: z.literal('BORRAR') }),
 } as const
@@ -86,6 +90,13 @@ export interface MeView {
   color: string
   status: DeviceStatus
   seated: boolean
+  /** Celulares que piden seguir como yo; solo yo (o la Mac, si estoy desconectado) puedo autorizarlo. */
+  claims: ClaimRequest[]
+}
+
+export interface ClaimRequest {
+  deviceId: string
+  uaLabel: string
 }
 
 export interface RoomView {
@@ -114,6 +125,10 @@ export interface MatchView {
 /** Los asientos de bot se identifican así en `MatchView.seats`. */
 export const isBotSeat = (id: string): boolean => id.startsWith('bot:')
 
+/** Asiento de un jugador que borró sus datos: la bitácora se conserva, pero ya no apunta a nadie. */
+export const deletedSeat = (seat: number): string => `borrado:${seat}`
+export const isDeletedSeat = (id: string): boolean => id.startsWith('borrado:')
+
 export interface PendingCard {
   deviceId: string
   name: string
@@ -121,8 +136,10 @@ export interface PendingCard {
   color: string
   uaLabel: string
   ip: string
-  /** Si pide ligarse a un dispositivo conocido: nombre de ese dispositivo. */
+  /** Si pide seguir como un jugador conocido: nombre de ese jugador. */
   claimsName?: string
+  /** El celular original está conectado: lo decide él, no la Mac. */
+  claimOnline?: boolean
 }
 
 export interface DeviceRow {

@@ -1,6 +1,6 @@
 // Rutas de entrada: crear dispositivo, pedir que la Mac lo reconozca y consultar quién soy.
 import rateLimit from '@fastify/rate-limit'
-import { joinBody, relinkBody } from '@recreo/engine'
+import { claimBody, joinBody, relinkBody } from '@recreo/engine'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { isLoopback, normalizeIp } from '../net/ip.ts'
 import type { RoomService } from '../room/service.ts'
@@ -64,6 +64,18 @@ export async function registerIdentityRoutes(app: FastifyInstance, service: Room
     const parsed = relinkBody.safeParse(req.body)
     if (!parsed.success) return reply.code(400).send({ error: 'error.mensajeInvalido' })
     const r = service.requestRelink(parsed.data.publicId, clientIp(req), describeUserAgent(req.headers['user-agent']))
+    if (!r.ok) return reply.code(404).send({ error: r.reason })
+    setTokenCookie(reply, r.data.token)
+    return { ...meBody(r.data.device), claimsName: r.data.targetName }
+  })
+
+  // Pasar asiento: este celular pide seguir como otro jugador. Queda pendiente hasta que lo autoricen.
+  app.post('/api/claim', limited, async (req, reply) => {
+    const existing = service.authenticate(tokenOf(req), clientIp(req))
+    if (existing) return reply.code(409).send({ error: 'error.yaRegistrado' })
+    const parsed = claimBody.safeParse(req.body)
+    if (!parsed.success) return reply.code(400).send({ error: 'error.mensajeInvalido' })
+    const r = service.requestTransfer(parsed.data.name, clientIp(req), describeUserAgent(req.headers['user-agent']))
     if (!r.ok) return reply.code(404).send({ error: r.reason })
     setTokenCookie(reply, r.data.token)
     return { ...meBody(r.data.device), claimsName: r.data.targetName }

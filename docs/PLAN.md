@@ -66,7 +66,7 @@ Por qué no basta la IP:
 3. El celular abre la dirección. Si no tiene token, ve la pantalla «¿Cómo te llamas?»: nombre de 2 a 16 caracteres, avatar y color.
 4. El servidor crea el registro del dispositivo y entrega el token solo como cookie HttpOnly. En `localStorage` va únicamente un identificador público del dispositivo, que no sirve como credencial.
 5. El celular espera en «Esperando al anfitrión». En la Mac aparece una tarjeta: «Nuevo: iPhone · Safari · 192.168.1.73 · Ana», con botones Aceptar, Rechazar y Aceptar siempre. «Aceptar» sobrevive a reinicios del servidor y caduca tras 12 horas sin actividad; «Aceptar siempre» es permanente.
-   - Si llega un celular sin cookie pero con el identificador público de un dispositivo conocido (pasa en iOS, donde la app agregada a inicio guarda su almacenamiento aparte de Safari), la Mac pregunta «¿Es el mismo celular de <nombre>?» y con un toque lo liga al mismo perfil con un token nuevo.
+   - Si llega un celular sin cookie pero con el identificador público de un dispositivo conocido (pasa en iOS, donde la app agregada a inicio guarda su almacenamiento aparte de Safari), se crea una solicitud para seguir como ese jugador. La autoriza el celular original si está conectado; si no, la Mac. Al autorizarla, el dispositivo conocido recibe un token nuevo y el viejo deja de servir.
 6. Un dispositivo ya aceptado vuelve directo a la sala, o a su asiento si hay una partida en curso.
 
 El anfitrión puede activar «Aceptar a cualquiera de esta red» para días con prisa; viene apagado.
@@ -89,7 +89,7 @@ No se toma huella del navegador ni se guarda nada fuera de la Mac.
 
 - Un dispositivo equivale a un jugador. Si dos personas usan el mismo nombre, la segunda recibe la sugerencia «Ana 2».
 - El jugador puede cambiar nombre y avatar desde su perfil, salvo a media partida.
-- Si un celular se queda sin batería, el anfitrión usa «Pasar asiento» para mover a ese jugador a otro dispositivo con todo su estado.
+- «Pasar asiento»: si un celular se queda sin batería, el celular nuevo elige «Ya estaba jugando en otro celular» y escribe el nombre del jugador. Solo lo pide: lo autoriza el celular original o, si ese no está conectado, el anfitrión. Nunca se transfiere solo porque alguien lo pida, ni con «Aceptar a cualquiera». El celular nuevo sigue con todo el estado del jugador.
 - El anfitrión puede expulsar o bloquear un dispositivo.
 
 ### Límites de acceso
@@ -104,7 +104,7 @@ El anfitrión es quien corre la Mac. Antes de jugar elige entre **Pantalla Mac**
 
 ### Qué controla el anfitrión
 
-- Aceptar, rechazar, expulsar y pasar asientos entre dispositivos.
+- Aceptar, rechazar, expulsar, y autorizar «Pasar asiento» cuando el celular original no está conectado.
 - Elegir el juego, o abrir una votación para que los jugadores escojan desde su celular.
 - Configurar reglas: rondas, tiempos, variantes y reglas de la casa.
 - Iniciar, pausar, reiniciar ronda, guardar y salir, o terminar.
@@ -159,6 +159,11 @@ Cada acción que el servidor acepta se escribe en SQLite antes de anunciarse a l
 | `content_overrides` | Palabras y preguntas que el anfitrión agregó o bloqueó |
 
 Las reglas son funciones puras y el azar sale de una semilla, así que repetir la bitácora reproduce la partida exacta. Eso permite restaurar, depurar y ver repeticiones.
+
+Borrado:
+- **Un jugador borra sus datos:** se borran su perfil, sus estadísticas y sus dispositivos (con su IP). Sus acciones **no** se borran de las bitácoras, porque se romperían las restauraciones y las repeticiones: su asiento en `matches` pasa a «Jugador borrado», sin avatar, sin dispositivo ni IP.
+- **«Borrar todo» del anfitrión:** elimina todo, partidas incluidas. La sala y su código se quedan.
+- Con `secure_delete` lo borrado se sobrescribe con ceros, y después de cada borrado se corre `PRAGMA wal_checkpoint(TRUNCATE)` para que no queden copias viejas en el archivo `-wal`.
 
 ### Juegos de tiempo real
 

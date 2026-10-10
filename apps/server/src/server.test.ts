@@ -1,13 +1,15 @@
 // Pruebas de integración: servidor real en un puerto libre, base temporal y clientes Socket.IO.
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Ack, ClientView } from '@recreo/engine'
+import { getGame } from '@recreo/games'
 import { io as connect, type Socket } from 'socket.io-client'
 import msgpackParser from 'socket.io-msgpack-parser'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { buildApp } from './app.ts'
 import { localIpv4 } from './net/localIp.ts'
+import { ActiveMatch } from './room/match.ts'
 import { SESSION_IDLE_MS } from './room/service.ts'
 
 type App = Awaited<ReturnType<typeof buildApp>>
@@ -222,6 +224,7 @@ describe('«¿Es el mismo celular?»', () => {
     const host = client({ host: true })
     const a = await seated(host, 'Iris')
     const publicId = a.player.last().me!.publicId
+    a.player.socket.disconnect() // el celular perdió su cookie: su sesión vieja ya no está
     const res = await fetch(`${base()}/api/relink`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -422,46 +425,112 @@ describe('límite de entradas por IP', () => {
 })
 
 describe('pasar asiento', () => {
-  it('el celular nuevo se queda con el jugador, su asiento y su secreto; el viejo deja de servir', async () => {
+  async function claim(name: string) {
+    const res = await fetch(`${base()}/api/claim`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name }),
+    })
+    const body = (await res.json()) as Record<string, string>
+    return { status: res.status, body, cookie: res.headers.get('set-cookie')?.split(';')[0] ?? '' }
+  }
+
+  it('el celular original autoriza: el nuevo se queda con el jugador, su asiento y su secreto; el viejo sale', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Ana')
     const b = await seated(host, 'Beto')
     await host.emit('host:startMatch', { gameId: 'eco' })
     const before = await a.player.waitFor((v) => v.match !== null)
-    a.player.socket.disconnect() // se quedó sin batería
 
-    const nuevo = await enter('Cel nuevo')
+    const nuevo = await claim('ana') // sin importar mayúsculas
+    expect(nuevo.status).toBe(200)
+    expect(nuevo.body).toMatchObject({ status: 'pending', claimsName: 'Ana' })
     const nuevoSocket = client({ cookie: nuevo.cookie })
-    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId))
-    const r = await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: nuevo.body.deviceId })
-    expect(r.ok).toBe(true)
+    await nuevoSocket.waitFor((v) => v.me?.status === 'pending')
+    // Pedirlo no transfiere nada: el nuevo no ve la partida y Ana sigue jugando.
+    expect(nuevoSocket.last().match).toBeNull()
+    const pedido = await a.player.waitFor((v) => v.me!.claims.length === 1)
+    expect(pedido.me!.claims[0]!.deviceId).toBe(nuevo.body.deviceId)
+    // Beto no puede decidir por Ana.
+    expect((await b.player.emit('claim:decide', { deviceId: nuevo.body.deviceId, allow: true })).reason).toBe('error.noEncontrado')
 
+    expect((await a.player.emit('claim:decide', { deviceId: nuevo.body.deviceId, allow: true })).ok).toBe(true)
     const v = await nuevoSocket.waitFor((x) => x.me?.deviceId === a.deviceId && x.match !== null)
     expect(v.me).toMatchObject({ name: 'Ana', seated: true })
     expect(v.match!.seat).toBe(before.match!.seat)
     expect(v.match!.private).toEqual(before.match!.private)
-    const hv = await host.waitFor((x) => x.host!.pending.length === 0)
-    expect(hv.host!.devices.map((d) => d.name).sort()).toEqual(['Ana', 'Beto'])
+    // El celular viejo se queda sin lugar y su token ya no sirve.
+    await a.player.waitFor((x) => x.me === null && x.match === null)
     expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
     expect((await fetch(`${base()}/api/me`, { headers: { cookie: nuevo.cookie } })).status).toBe(200)
-    // Beto no se enteró de nada raro.
+    const hv = await host.waitFor((x) => x.host!.pending.length === 0)
+    expect(hv.host!.devices.map((d) => d.name).sort()).toEqual(['Ana', 'Beto'])
     expect((await b.player.waitFor((x) => x.room.players.length === 2)).room.players.map((p) => p.name)).toEqual(['Ana', 'Beto'])
   })
 
-  it('no se puede pasar a un celular que ya juega la partida, ni a sí mismo', async () => {
+  it('si el original está conectado, la Mac no puede autorizar; si se desconecta, sí', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Caro')
-    const b = await seated(host, 'Dani')
     await host.emit('host:startMatch', { gameId: 'eco' })
-    await a.player.waitFor((v) => v.match !== null)
-    expect((await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: b.deviceId })).reason).toBe('error.destinoEnPartida')
-    expect((await host.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: a.deviceId })).reason).toBe('error.mismoDispositivo')
+    const before = await a.player.waitFor((v) => v.match !== null)
+    const nuevo = await claim('Caro')
+    const nuevoSocket = client({ cookie: nuevo.cookie })
+
+    const card = await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId))
+    expect(card.host!.pending[0]).toMatchObject({ claimsName: 'Caro', claimOnline: true })
+    expect((await host.emit('host:link', { deviceId: nuevo.body.deviceId, same: true })).reason).toBe('error.originalConectado')
+    expect(a.player.last().me?.seated).toBe(true)
+
+    a.player.socket.disconnect() // se quedó sin batería
+    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId && p.claimOnline === false))
+    expect((await host.emit('host:link', { deviceId: nuevo.body.deviceId, same: true })).ok).toBe(true)
+    const v = await nuevoSocket.waitFor((x) => x.me?.deviceId === a.deviceId && x.match !== null)
+    expect(v.match!.private).toEqual(before.match!.private)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
   })
 
-  it('un jugador no puede pasar asientos', async () => {
+  it('el original rechaza: la solicitud se borra y nada cambia', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Dani')
+    const nuevo = await claim('Dani')
+    const nuevoSocket = client({ cookie: nuevo.cookie })
+    await a.player.waitFor((v) => v.me!.claims.length === 1)
+    expect((await a.player.emit('claim:decide', { deviceId: nuevo.body.deviceId, allow: false })).ok).toBe(true)
+    await nuevoSocket.waitFor((v) => v.me === null)
+    await a.player.waitFor((v) => v.me!.claims.length === 0)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: nuevo.cookie } })).status).toBe(401)
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(200)
+  })
+
+  it('ni con «Aceptar a cualquiera» se transfiere solo porque alguien lo pida', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Eli')
-    await expect(a.player.emit('host:transferSeat', { fromDeviceId: a.deviceId, toDeviceId: a.deviceId })).rejects.toThrow()
+    await host.emit('host:settings', { acceptAnyone: true })
+    const nuevo = await claim('Eli')
+    expect(nuevo.body.status).toBe('pending')
+    const relink = await fetch(`${base()}/api/relink`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ publicId: a.player.last().me!.publicId }),
+    })
+    expect(((await relink.json()) as { status: string }).status).toBe('pending')
+    await new Promise((r) => setTimeout(r, 100))
+    expect(a.player.last().me).toMatchObject({ deviceId: a.deviceId, seated: true })
+    expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(200)
+  })
+
+  it('nombre desconocido, celular ya registrado y jugadores que intentan autorizar como anfitrión', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Fer')
+    expect((await claim('Nadie')).body.error).toBe('error.jugadorNoEncontrado')
+    const res = await fetch(`${base()}/api/claim`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: a.cookie },
+      body: JSON.stringify({ name: 'Fer' }),
+    })
+    expect(res.status).toBe(409)
+    const nuevo = await claim('Fer')
+    await expect(a.player.emit('host:link', { deviceId: nuevo.body.deviceId, same: true })).rejects.toThrow()
   })
 })
 
@@ -515,6 +584,45 @@ describe('borrar datos', () => {
     expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
     const rows = server.service.store.db.prepare("SELECT COUNT(*) AS n FROM profiles WHERE name = 'Karla'").get() as { n: number }
     expect(rows.n).toBe(0)
+    // Ni en el archivo de la base ni en el -wal (secure_delete más el checkpoint).
+    const wal = `${dbPath}-wal`
+    const disk = Buffer.concat([readFileSync(dbPath), existsSync(wal) ? readFileSync(wal) : Buffer.alloc(0)])
+    expect(disk.includes('Karla')).toBe(false)
+  })
+
+  it('las partidas guardadas se conservan: su asiento queda como «Jugador borrado» y se pueden restaurar', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Quique')
+    await seated(host, 'Rosa')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const v = await a.player.waitFor((x) => x.match !== null)
+    await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: (v.match!.private as { canUp: boolean }).canUp ? 'up' : 'down' } })
+    await a.player.waitFor((x) => x.match!.seq === 1)
+    const stateBefore = structuredClone(server.service.match!.state)
+    await host.emit('host:endMatch')
+    await a.player.waitFor((x) => x.match === null)
+    const store = server.service.store
+    const id = v.match!.matchId
+    const seatsBefore = store.matchById(id)!.seats
+    const mine = seatsBefore.indexOf(a.deviceId)
+
+    expect((await fetch(`${base()}/api/forget`, { method: 'POST', headers: { cookie: a.cookie } })).status).toBe(200)
+
+    const after = store.matchById(id)!
+    expect(after.seats).toHaveLength(seatsBefore.length)
+    expect(after.seats).not.toContain(a.deviceId)
+    expect(after.seats[mine]).toBe(`borrado:${mine}`)
+    expect(count('match_events')).toBe(1)
+    // La bitácora sigue sirviendo para restaurar (y repetir) la partida.
+    const restored = ActiveMatch.restore(store, getGame('eco')!, after)
+    expect(restored.seq).toBe(1)
+    expect(restored.state).toEqual(stateBefore)
+    // No queda nada que lo identifique.
+    for (const table of ['profiles', 'devices']) {
+      const rows = JSON.stringify(store.db.prepare(`SELECT * FROM ${table}`).all())
+      expect(rows).not.toContain('Quique')
+      expect(rows).not.toContain(a.deviceId)
+    }
   })
 
   it('no se puede a media partida, ni sin cookie', async () => {

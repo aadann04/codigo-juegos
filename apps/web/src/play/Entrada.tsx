@@ -4,10 +4,13 @@ import { useState } from 'react'
 import { AvatarPicker } from '../components/AvatarPicker.tsx'
 
 interface Props {
-  onJoined: (publicId: string) => void
+  /** `claimsName`: este celular pidió seguir como ese jugador y espera que lo autoricen. */
+  onJoined: (publicId: string, claimsName?: string) => void
+  notice?: string | null
 }
 
-export function Entrada({ onJoined }: Props) {
+export function Entrada({ onJoined, notice }: Props) {
+  const [claiming, setClaiming] = useState(false)
   const [name, setName] = useState('')
   const [avatar, setAvatar] = useState<string>(AVATARS[0])
   const [color, setColor] = useState<string>(COLORS[0])
@@ -22,13 +25,13 @@ export function Entrada({ onJoined }: Props) {
     setError(null)
     setSuggestion(null)
     try {
-      const res = await fetch('/api/join', {
+      const res = await fetch(claiming ? '/api/claim' : '/api/join', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: chosen, avatar, color }),
+        body: JSON.stringify(claiming ? { name: chosen } : { name: chosen, avatar, color }),
       })
-      const body = (await res.json()) as { publicId?: string; error?: string; suggestion?: string }
-      if (res.ok && body.publicId) return onJoined(body.publicId)
+      const body = (await res.json()) as { publicId?: string; claimsName?: string; error?: string; suggestion?: string }
+      if (res.ok && body.publicId) return onJoined(body.publicId, body.claimsName)
       setError(body.error ?? 'error.desconocido')
       if (body.suggestion) setSuggestion(body.suggestion)
     } catch {
@@ -46,7 +49,8 @@ export function Entrada({ onJoined }: Props) {
         if (valid && !busy) void submit()
       }}
     >
-      <h1>{t('entrada.titulo')}</h1>
+      {notice && <p className="muted">{t(notice)}</p>}
+      <h1>{t(claiming ? 'entrada.pedirTitulo' : 'entrada.titulo')}</h1>
       <label className="field">
         <span>{t('entrada.nombre')}</span>
         <input
@@ -58,37 +62,50 @@ export function Entrada({ onJoined }: Props) {
           enterKeyHint="go"
           aria-describedby="nombre-ayuda"
         />
-        <small id="nombre-ayuda">{t('entrada.nombreAyuda')}</small>
+        <small id="nombre-ayuda">{t(claiming ? 'entrada.pedirAyuda' : 'entrada.nombreAyuda')}</small>
       </label>
 
-      <AvatarPicker value={avatar} onChange={setAvatar} />
+      {!claiming && <AvatarPicker value={avatar} onChange={setAvatar} />}
 
-      <fieldset>
-        <legend>{t('entrada.color')}</legend>
-        <div className="picker">
-          {COLORS.map((c) => (
-            <button
-              type="button"
-              key={c}
-              className={`pick swatch${c === color ? ' picked' : ''}`}
-              aria-pressed={c === color}
-              aria-label={c}
-              style={{ background: playerColors[c] }}
-              onClick={() => setColor(c)}
-            />
-          ))}
-        </div>
-      </fieldset>
+      {!claiming && (
+        <fieldset>
+          <legend>{t('entrada.color')}</legend>
+          <div className="picker">
+            {COLORS.map((c) => (
+              <button
+                type="button"
+                key={c}
+                className={`pick swatch${c === color ? ' picked' : ''}`}
+                aria-pressed={c === color}
+                aria-label={c}
+                style={{ background: playerColors[c] }}
+                onClick={() => setColor(c)}
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {error && <p className="error">{t(error)}</p>}
-      {suggestion && (
+      {suggestion && !claiming && (
         <button type="button" className="btn secondary" onClick={() => (setName(suggestion), void submit(suggestion))}>
           {t('entrada.sugerencia', { nombre: suggestion })}
         </button>
       )}
-      <div className="bottom-bar">
+      <div className="bottom-bar two">
         <button className="btn primary" type="submit" disabled={!valid || busy}>
-          {t('entrada.entrar')}
+          {t(claiming ? 'entrada.pedir' : 'entrada.entrar')}
+        </button>
+        <button
+          type="button"
+          className="btn secondary"
+          onClick={() => {
+            setClaiming(!claiming)
+            setError(null)
+            setSuggestion(null)
+          }}
+        >
+          {t(claiming ? 'entrada.soyNuevo' : 'entrada.yaJugaba')}
         </button>
       </div>
     </form>

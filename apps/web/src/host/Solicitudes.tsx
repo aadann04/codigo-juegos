@@ -1,4 +1,5 @@
-// Tarjetas de aprobación: «Nuevo: iPhone · Safari · 192.168.1.73 · Ana» o «¿Es el mismo celular de Ana?».
+// Tarjetas de aprobación: «Nuevo: iPhone · Safari · 192.168.1.73 · Ana» u «Otro celular pide seguir como Ana».
+// Esta última solo la puede autorizar la Mac si el celular de Ana no está conectado.
 import type { PendingCard } from '@recreo/engine'
 import { avatarEmoji, playerColors, t } from '@recreo/ui'
 import { useRoom } from '../net/room.ts'
@@ -21,10 +22,13 @@ export function Solicitudes({ pending }: { pending: PendingCard[] }) {
               <p className="muted">
                 {p.uaLabel} · {p.ip}
               </p>
+              {p.claimOnline && <p className="muted">{t('host.decideOriginal', { nombre: p.claimsName })}</p>}
               <div className="actions">
-                <button className="btn primary" onClick={() => void emit('host:link', { deviceId: p.deviceId, same: true })}>
-                  {t('host.siMismo')}
-                </button>
+                {!p.claimOnline && (
+                  <button className="btn primary" onClick={() => void emit('host:link', { deviceId: p.deviceId, same: true })}>
+                    {t('host.siMismo')}
+                  </button>
+                )}
                 <button className="btn secondary" onClick={() => void emit('host:link', { deviceId: p.deviceId, same: false })}>
                   {t('host.noMismo')}
                 </button>

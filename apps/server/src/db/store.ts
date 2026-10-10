@@ -1,6 +1,6 @@
 // Acceso a datos. Todo SQL del servidor vive aquí.
 import { gunzipSync, gzipSync } from 'node:zlib'
-import type { Access, DeviceStatus, ScreenMode } from '@recreo/engine'
+import { deletedSeat, type Access, type DeviceStatus, type ScreenMode } from '@recreo/engine'
 import { newId, newRoomCode } from '../identity/tokens.ts'
 import { transaction, type Db } from './sqlite.ts'
 
@@ -154,6 +154,19 @@ export class Store {
     return r ? toDevice(r) : null
   }
 
+  /** Jugador aceptado con ese nombre (sin distinguir acentos ni mayúsculas). */
+  acceptedDeviceByName(name: string): Device | null {
+    const key = nameKey(name)
+    const rows = this.db.prepare(`${DEVICE_SELECT} WHERE d.status = 'accepted' AND d.claims_device_id IS NULL`).all() as Row[]
+    const r = rows.find((x) => nameKey(x.name as string) === key)
+    return r ? toDevice(r) : null
+  }
+
+  /** Solicitudes de otros celulares que piden seguir como este dispositivo. */
+  claimsFor(deviceId: string): Device[] {
+    return (this.db.prepare(`${DEVICE_SELECT} WHERE d.claims_device_id = ? ORDER BY d.status_at`).all(deviceId) as Row[]).map(toDevice)
+  }
+
   devicesByStatus(status: DeviceStatus): Device[] {
     return (this.db.prepare(`${DEVICE_SELECT} WHERE d.status = ? ORDER BY d.status_at`).all(status) as Row[]).map(toDevice)
   }
@@ -220,6 +233,28 @@ export class Store {
     })
   }
 
+  /**
+   * Un jugador borró sus datos: sus partidas guardadas ya no apuntan a su dispositivo.
+   * Las acciones se quedan (sin ellas no se pueden restaurar ni repetir las partidas);
+   * su asiento pasa a «Jugador borrado».
+   */
+  anonymizeMatches(deviceId: string): void {
+    const rows = this.db.prepare('SELECT id, seats FROM matches WHERE seats LIKE ?').all(`%"${deviceId}"%`) as Row[]
+    for (const r of rows) {
+      const seats = (JSON.parse(r.seats as string) as string[]).map((id, i) => (id === deviceId ? deletedSeat(i) : id))
+      this.db.prepare('UPDATE matches SET seats = ? WHERE id = ?').run(JSON.stringify(seats), r.id as string)
+    }
+  }
+
+  /** Borrar mis datos: perfil (con sus estadísticas) y dispositivo. Las partidas quedan anónimas. */
+  forgetDevice(id: string): void {
+    transaction(this.db, () => {
+      this.anonymizeMatches(id)
+      this.deleteDevice(id)
+    })
+    this.flush()
+  }
+
   updateProfile(profileId: string, name: string, avatar: string): void {
     this.db.prepare('UPDATE profiles SET name = ?, avatar = ? WHERE id = ?').run(name, avatar, profileId)
   }
@@ -235,9 +270,14 @@ export class Store {
     this.flush()
   }
 
-  /** Pasa el WAL al archivo principal y lo vacía, para que lo borrado no quede en el WAL. */
+  /**
+   * Pasa el WAL al archivo principal y lo deja en cero bytes. Hace falta después de borrar:
+   * secure_delete pone ceros en el archivo principal, pero las versiones viejas de las páginas
+   * siguen en el -wal hasta que este se vacía.
+   */
   flush(): void {
-    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+    const r = this.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get() as { busy: number } | undefined
+    if (r && r.busy !== 0) console.warn('No se pudo vaciar el WAL: la base estaba ocupada. Se vacía en el siguiente borrado.')
   }
 
   /** «Aceptar» caduca tras maxIdleMs sin actividad: el dispositivo vuelve a pedir permiso. */
@@ -353,6 +393,11 @@ export class Store {
         .run(m.id, m.roomId, m.gameId, JSON.stringify(m.config), m.seed, JSON.stringify(m.seats), now, now)
       this.insertSnapshot(m.id, 0, initialState, now)
     })
+  }
+
+  matchById(id: string): Match | null {
+    const r = this.db.prepare('SELECT * FROM matches WHERE id = ?').get(id) as Row | undefined
+    return r ? toMatch(r) : null
   }
 
   activeMatch(roomId: string): Match | null {

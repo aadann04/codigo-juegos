@@ -116,6 +116,15 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('action', playerEvents.action, needDevice((id, p) => service.action(id, p.matchId, p.seq, p.action)))
       handle('rematch', playerEvents.rematch, needDevice((id) => service.requestRematch(id)))
       handle('profile:update', playerEvents['profile:update'], needDevice((id, p) => service.updateProfile(id, p.name, p.avatar)))
+      handle(
+        'claim:decide',
+        playerEvents['claim:decide'],
+        needDevice((id, p) => {
+          const r = service.decideClaim(id, p.deviceId, p.allow)
+          if (r.ok) rebindAfterLink(io, p.deviceId, r.data.device?.id ?? null, r.data.device?.tokenHash ?? null, service)
+          return r
+        }),
+      )
     } else {
       handle('host:decide', hostEvents['host:decide'], (p) => service.decide(p.deviceId, p.decision))
       handle('host:link', hostEvents['host:link'], (p) => {
@@ -130,11 +139,6 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config, { fillWithBots: p.fillWithBots ?? false }))
       handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
-      handle('host:transferSeat', hostEvents['host:transferSeat'], (p) => {
-        const r = service.transferSeat(p.fromDeviceId, p.toDeviceId)
-        if (r.ok) rebindAfterLink(io, r.data.tempId, r.data.device.id, r.data.device.tokenHash, service)
-        return r
-      })
       handle('host:wipe', hostEvents['host:wipe'], () => service.wipe())
     }
 
@@ -185,8 +189,9 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
 }
 
 /**
- * Tras «¿Es el mismo celular?»: los sockets de la solicitud temporal pasan al dispositivo conocido,
- * y los que todavía usan el token viejo se desconectan porque ese token ya no sirve.
+ * Tras resolver una solicitud: los sockets de la solicitud pasan al dispositivo conocido, y los que todavía
+ * usan el token viejo se quedan sin dispositivo (ese token ya no sirve): su siguiente vista llega sin `me`
+ * y el celular vuelve a la entrada.
  */
 function rebindAfterLink(io: Server, tempId: string, targetId: string | null, newTokenHash: string | null, service: RoomService): void {
   for (const raw of io.sockets.sockets.values()) {
@@ -197,7 +202,9 @@ function rebindAfterLink(io: Server, tempId: string, targetId: string | null, ne
       s.data.tokenHash = targetId ? newTokenHash : null
       if (targetId) service.connected(targetId)
     } else if (targetId && s.data.deviceId === targetId && s.data.tokenHash !== newTokenHash) {
-      s.disconnect(true)
+      service.disconnected(targetId)
+      s.data.deviceId = null
+      s.data.tokenHash = null
     }
   }
 }
