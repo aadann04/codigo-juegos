@@ -144,6 +144,8 @@ export interface MatchView {
   result: unknown
   /** Dispositivos que ya pidieron revancha. */
   rematch: string[]
+  /** Asientos que juega un bot porque su jugador lleva más de 60 s desconectado. */
+  covered: number[]
 }
 
 /** Los asientos de bot se identifican así en `MatchView.seats`. */

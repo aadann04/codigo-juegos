@@ -1,9 +1,12 @@
 // Partida en curso: estado en memoria, bitácora en SQLite antes de anunciar nada.
-import { ctxFor, randomSeed, replay, runAction, startMatch, type AnyGameModule } from '@recreo/engine'
+import { ctxFor, randomSeed, replay, runAction, runSystem, startMatch, SYSTEM_SEAT, type AnyGameModule, type SystemAction } from '@recreo/engine'
 import type { Match, Store } from '../db/store.ts'
 import { newId } from '../identity/tokens.ts'
 
 export type ActResult = { ok: true } | { ok: false; reason: string }
+
+/** Cuántas secuencias viejas se recuerdan para aceptar acciones simultáneas hechas sobre una vista atrasada. */
+const SYNC_MEMORY = 500
 
 export class ActiveMatch {
   readonly mod: AnyGameModule
@@ -21,6 +24,27 @@ export class ActiveMatch {
     this.state = state
     this.seq = seq
     this.endLogged = mod.result(state) !== null
+    this.rememberSync()
+  }
+
+  /** Llave de ronda y fase de cada secuencia reciente (solo juegos con acciones simultáneas). */
+  private readonly syncAt = new Map<number, string>()
+
+  private rememberSync(): void {
+    if (!this.mod.syncKey) return
+    this.syncAt.set(this.seq, this.mod.syncKey(this.state))
+    this.syncAt.delete(this.seq - SYNC_MEMORY)
+  }
+
+  /**
+   * Por turnos, la vista del cliente debe ser la última. Con acciones simultáneas basta con que no haya
+   * cambiado la ronda ni la fase desde la vista que veía.
+   */
+  private fresh(expectedSeq: number): boolean {
+    if (expectedSeq === this.seq) return true
+    if (!this.mod.syncKey || expectedSeq > this.seq) return false
+    const then = this.syncAt.get(expectedSeq)
+    return then !== undefined && then === this.mod.syncKey(this.state)
   }
 
   /** Fase actual, si el juego la tiene: sirve al monitor y a la ayuda «?». */
@@ -56,14 +80,39 @@ export class ActiveMatch {
   act(deviceId: string, expectedSeq: number, rawAction: unknown, now: number): ActResult {
     const seat = this.seatOf(deviceId)
     if (seat === null) return { ok: false, reason: 'error.asientoInvalido' }
-    if (expectedSeq !== this.seq) return { ok: false, reason: 'error.vistaVieja' }
+    if (!this.fresh(expectedSeq)) return { ok: false, reason: 'error.vistaVieja' }
+    return this.actAs(seat, rawAction, now)
+  }
+
+  /** Acción de un asiento sin revisar la secuencia: la usan los bots, que siempre juegan sobre el estado actual. */
+  actAs(seat: number, rawAction: unknown, now: number): ActResult {
     const seq = this.seq + 1
     const r = runAction(this.mod, this.state, rawAction, seat, ctxFor(this.info.seed, seq, now))
     if (!r.ok) return r
-    this.store.appendEvent(this.info.id, { seq, seat, action: r.action, at: now }, r.state)
-    this.state = r.state
-    this.seq = seq
+    this.commit(seat, r.action, r.state, now)
     return { ok: true }
+  }
+
+  /** Acción del sistema (vence el reloj, se pierde un asiento). Queda en la bitácora para que la repetición salga igual. */
+  system(action: SystemAction, now: number): boolean {
+    const seq = this.seq + 1
+    const next = runSystem(this.mod, this.state, action, ctxFor(this.info.seed, seq, now))
+    if (next === null) return false
+    this.commit(SYSTEM_SEAT, action, next, now)
+    return true
+  }
+
+  private commit(seat: number, action: unknown, state: unknown, now: number): void {
+    const seq = this.seq + 1
+    this.store.appendEvent(this.info.id, { seq, seat, action, at: now }, state)
+    this.state = state
+    this.seq = seq
+    this.rememberSync()
+  }
+
+  /** Hora en que vence el reloj de la fase, o null. */
+  deadline(): number | null {
+    return this.result() === null ? (this.mod.deadline?.(this.state) ?? null) : null
   }
 
   publicView(): unknown {

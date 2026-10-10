@@ -50,17 +50,29 @@ export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown
   configSchema: ZodType<C>
   actionSchema: ZodType<A>
   setup(ctx: SetupCtx<C>): S
-  /** Devuelve el motivo del rechazo, o null si la acción es válida. */
-  validate(s: S, a: A, seat: Seat): string | null
+  /** Devuelve el motivo del rechazo, o null si la acción es válida. `ctx.now` sirve para esperas y tiempos mínimos. */
+  validate(s: S, a: A, seat: Seat, ctx: Ctx): string | null
   /** Pura: nunca modifica s. */
   apply(s: S, a: A, seat: Seat, ctx: Ctx): S
   tick?(s: S, dtMs: number, inputs: Inputs, ctx: Ctx): S
   publicView(s: S): PublicView
   privateView(s: S, seat: Seat): PrivateView
+  /**
+   * Juegos con acciones simultáneas (votos, movimientos de todos a la vez): llave de la ronda y la fase.
+   * Si existe, una acción hecha sobre una vista vieja solo se rechaza cuando cambió esta llave.
+   * Sin ella, el juego es por turnos y la revisión de secuencia es estricta.
+   */
+  syncKey?(s: S): string
+  /** Hora (ctx.now) en que vence el reloj de la fase, o null si no hay reloj. */
+  deadline?(s: S): number | null
+  /** Lo llama el servidor al vencer `deadline`, como acción del sistema que queda en la bitácora. */
+  onDeadline?(s: S, ctx: Ctx): S
   onTimeout?(s: S, seat: Seat, ctx: Ctx): S
+  /** Un asiento lleva 60 s desconectado. Después de esto, un bot juega por él hasta que vuelva. */
   onSeatLost?(s: S, seat: Seat, ctx: Ctx): S
   result(s: S): Result | null
-  bot(s: S, seat: Seat, ctx: Ctx): A
+  /** Jugada del bot para ese asiento, o null si no tiene nada que hacer ahora. */
+  bot(s: S, seat: Seat, ctx: Ctx): A | null
   /**
    * Secretos por asiento, para la prueba genérica: al cambiar los secretos de B no debe cambiar
    * la vista privada de A ni la pública, y sí debe cambiar la vista privada de B.

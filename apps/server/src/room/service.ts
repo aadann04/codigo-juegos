@@ -9,6 +9,8 @@ import { Monitor } from '../monitor/monitor.ts'
 import { ActiveMatch } from './match.ts'
 
 export const SESSION_IDLE_MS = 12 * 60 * 60 * 1000
+/** Tras este tiempo desconectado, el juego recibe onSeatLost y un bot juega por ese asiento hasta que vuelva. */
+export const SEAT_LOST_MS = 60 * 1000
 const RETRY_WAIT_MS = 30 * 1000
 
 export interface Viewer {
@@ -29,6 +31,8 @@ export interface ServiceOptions {
   botDelayMs?: number
   /** Monitor de pruebas. Sin él, no se registra nada. */
   monitor?: Monitor
+  /** Reloj acelerado (solo simulador y pruebas): cuántas veces más rápido corre `now` que el reloj real. */
+  timeScale?: number
 }
 
 export class RoomService {
@@ -45,6 +49,11 @@ export class RoomService {
   private readonly listeners = new Set<() => void>()
   private readonly botDelayMs: number
   private botTimer: ReturnType<typeof setTimeout> | null = null
+  private deadlineTimer: ReturnType<typeof setTimeout> | null = null
+  private readonly lostTimers = new Map<string, ReturnType<typeof setTimeout>>()
+  /** Asientos de la partida en curso que juega un bot porque su jugador lleva más de 60 s fuera. */
+  private covered = new Set<number>()
+  private readonly timeScale: number
   private rematchVotes = new Set<string>()
 
   constructor(store: Store, opts: ServiceOptions) {
@@ -53,6 +62,7 @@ export class RoomService {
     this.url = opts.url
     this.qrSvg = opts.qrSvg
     this.botDelayMs = opts.botDelayMs ?? 700
+    this.timeScale = opts.timeScale ?? 1
     this.monitor = opts.monitor ?? new Monitor({ dir: null, enabled: false })
     this.room = store.latestRoom() ?? store.createRoom(this.now())
     const active = store.activeMatch(this.room.id)
@@ -61,12 +71,24 @@ export class RoomService {
       if (mod) this.match = ActiveMatch.restore(store, mod, active)
       else store.endMatch(active.id, this.now())
     }
+    // Tras un reinicio nadie está conectado todavía: cada asiento humano tiene 60 s para volver.
+    if (this.match) for (const id of this.match.info.seats) if (!isBotSeat(id)) this.watchSeat(id)
     this.scheduleBots()
+    this.scheduleDeadline()
   }
 
   stop(): void {
     if (this.botTimer) clearTimeout(this.botTimer)
+    if (this.deadlineTimer) clearTimeout(this.deadlineTimer)
+    for (const t of this.lostTimers.values()) clearTimeout(t)
+    this.lostTimers.clear()
     this.botTimer = null
+    this.deadlineTimer = null
+  }
+
+  /** Espera en tiempo real equivalente a `ms` del reloj de la sala. */
+  private wait(ms: number): number {
+    return Math.max(0, ms / this.timeScale)
   }
 
   onChange(fn: () => void): () => void {
@@ -289,6 +311,7 @@ export class RoomService {
     if (this.match) this.logMatchEnd(this.match, 'borrado')
     this.match = null
     this.rematchVotes = new Set()
+    this.covered = new Set()
     this.store.wipeAll(this.room.id, this.now())
     this.room = this.store.roomById(this.room.id) as Room
     this.online.clear()
@@ -371,8 +394,11 @@ export class RoomService {
     this.monitor.matchStarted({ juego: mod.id, jugadores: seats.filter((id) => !isBotSeat(id)).length, bots: seats.filter(isBotSeat).length, modo: this.room.mode })
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.rematchVotes = new Set()
+    this.covered = new Set()
+    for (const id of seats) if (!isBotSeat(id) && !this.online.has(id)) this.watchSeat(id)
     this.changed()
     this.scheduleBots()
+    this.scheduleDeadline()
     return ok(undefined)
   }
 
@@ -398,27 +424,37 @@ export class RoomService {
     return this.startRematch()
   }
 
-  /** Programa la siguiente jugada de bot, si hay bots en la partida y no ha terminado. */
+  private botSeats(m: ActiveMatch): number[] {
+    return m.info.seats.flatMap((id, seat) => (isBotSeat(id) || this.covered.has(seat) ? [seat] : []))
+  }
+
+  /** Programa la siguiente jugada de bot, si hay bots (o asientos cubiertos) y la partida no ha terminado. */
   private scheduleBots(): void {
     const m = this.match
-    if (this.botTimer || !m || m.result() !== null || !m.info.seats.some(isBotSeat)) return
+    if (this.botTimer || !m || m.result() !== null || this.botSeats(m).length === 0) return
     this.botTimer = setTimeout(() => {
       this.botTimer = null
       this.runBots()
     }, this.botDelayMs)
   }
 
+  /**
+   * Por turnos juega un bot por vez, con su pausa, para que se note en pantalla. Con acciones simultáneas
+   * (votos, movimientos) cada bot hace a lo más una acción en esta ronda.
+   */
   private runBots(): void {
     const m = this.match
     if (!m || m.result() !== null) return
     const now = this.now()
+    const simultaneous = !!m.mod.syncKey
     let acted = false
     try {
-      m.info.seats.forEach((id, seat) => {
-        if (acted || !isBotSeat(id)) return
-        const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot`, m.seq + 1, now))
-        acted = m.act(id, m.seq, action, now).ok
-      })
+      for (const seat of this.botSeats(m)) {
+        if (acted && !simultaneous) break
+        if (m.result() !== null) break
+        const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot:${seat}`, m.seq + 1, now))
+        if (action !== null && m.actAs(seat, action, now).ok) acted = true
+      }
     } catch (err) {
       console.error('Error en el turno de un bot:', err)
       this.monitor.serverError(err, 'temporizador', { evento: 'bot', juego: m.info.gameId, ...(m.phase() ? { fase: m.phase() } : {}) })
@@ -427,7 +463,56 @@ export class RoomService {
       this.afterAction(m)
       this.changed()
       this.scheduleBots()
+      this.scheduleDeadline()
     }
+  }
+
+  /** Programa el reloj de la fase. Al vencer, `onDeadline` corre como acción del sistema y queda en la bitácora. */
+  private scheduleDeadline(): void {
+    if (this.deadlineTimer) clearTimeout(this.deadlineTimer)
+    this.deadlineTimer = null
+    const m = this.match
+    const due = m?.deadline() ?? null
+    if (!m || due === null) return
+    this.deadlineTimer = setTimeout(() => {
+      this.deadlineTimer = null
+      if (this.match !== m) return
+      try {
+        if (m.system({ sys: 'deadline' }, Math.max(this.now(), due))) {
+          this.afterAction(m)
+          this.changed()
+          this.scheduleBots()
+        }
+      } catch (err) {
+        console.error('Error al vencer el reloj:', err)
+        this.monitor.serverError(err, 'temporizador', { evento: 'deadline', juego: m.info.gameId, ...(m.phase() ? { fase: m.phase() } : {}) })
+        return
+      }
+      this.scheduleDeadline()
+    }, this.wait(due - this.now()) + 5)
+  }
+
+  /** Si el jugador de ese dispositivo no vuelve en 60 s, el juego recibe onSeatLost y un bot juega por él. */
+  private watchSeat(deviceId: string): void {
+    const m = this.match
+    const seat = m?.seatOf(deviceId) ?? null
+    if (!m || seat === null || this.lostTimers.has(deviceId)) return
+    this.lostTimers.set(
+      deviceId,
+      setTimeout(() => {
+        this.lostTimers.delete(deviceId)
+        if (this.match !== m || this.online.has(deviceId) || m.result() !== null) return
+        try {
+          if (m.system({ sys: 'seatLost', seat }, this.now())) this.afterAction(m)
+        } catch (err) {
+          this.monitor.serverError(err, 'temporizador', { evento: 'seatLost', juego: m.info.gameId })
+        }
+        this.covered.add(seat)
+        this.changed()
+        this.scheduleBots()
+        this.scheduleDeadline()
+      }, this.wait(SEAT_LOST_MS)),
+    )
   }
 
   /** Tras cada acción aceptada: si la partida acaba de terminar, se anota en el monitor. */
@@ -447,6 +532,9 @@ export class RoomService {
     this.match.end(this.now())
     this.match = null
     this.rematchVotes = new Set()
+    this.covered = new Set()
+    if (this.deadlineTimer) clearTimeout(this.deadlineTimer)
+    this.deadlineTimer = null
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.changed()
     return ok(undefined)
@@ -465,6 +553,7 @@ export class RoomService {
     this.store.touchDevice(deviceId, null, now)
     this.changed()
     this.scheduleBots()
+    this.scheduleDeadline()
     return ok(undefined)
   }
 
@@ -476,6 +565,12 @@ export class RoomService {
     if (n === 0) {
       const d = this.store.deviceById(deviceId)
       if (d) this.monitor.online(deviceId, { uaLabel: d.uaLabel, ip: d.lastIp })
+      const timer = this.lostTimers.get(deviceId)
+      if (timer) clearTimeout(timer)
+      this.lostTimers.delete(deviceId)
+      // Al volver, el jugador retoma su asiento y el bot deja de jugar por él.
+      const seat = this.match?.seatOf(deviceId) ?? null
+      if (seat !== null) this.covered.delete(seat)
     }
     this.changed()
   }
@@ -485,6 +580,7 @@ export class RoomService {
     if (n <= 0) {
       if (this.online.has(deviceId)) this.monitor.offline(deviceId, reason)
       this.online.delete(deviceId)
+      this.watchSeat(deviceId)
       this.latency.delete(deviceId)
     } else this.online.set(deviceId, n)
     this.changed()
@@ -601,6 +697,7 @@ export class RoomService {
       private: seat === null ? null : m.privateView(seat),
       result: shared.matchPublic.result,
       rematch: [...this.rematchVotes],
+      covered: [...this.covered],
     }
   }
 

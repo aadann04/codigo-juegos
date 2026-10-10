@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { AnyGameModule } from './contract.ts'
 import { createRng } from './rng.ts'
-import { ctxFor, replay, runAction, startMatch, type LoggedAction } from './runner.ts'
+import { ctxFor, replay, runAction, runSystem, startMatch, SYSTEM_SEAT, type LoggedAction } from './runner.ts'
 
 export function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -31,14 +31,30 @@ export function playout(mod: AnyGameModule, opts: PlayoutOptions): { initial: un
   opts.onState?.(state)
   const log: LoggedAction[] = []
   const turnRng = createRng(`${opts.seed}:turnos`)
-  for (let seq = 1; seq <= opts.steps && mod.result(state) === null; seq++) {
+  let clock = 0
+  let seq = 0
+  for (let step = 1; step <= opts.steps && mod.result(state) === null; step++) {
+    clock += 1000
+    // A veces se deja correr el reloj hasta que vence la fase, como haría el servidor.
+    const due = mod.deadline?.(state) ?? null
+    if (due !== null && (due <= clock || turnRng.next() < 0.15)) {
+      clock = Math.max(clock, due)
+      const next = runSystem(mod, state, { sys: 'deadline' }, ctxFor(opts.seed, seq + 1, clock))
+      if (next !== null) {
+        seq++
+        log.push({ seq, seat: SYSTEM_SEAT, action: { sys: 'deadline' }, at: clock })
+        state = deepFreeze(next)
+        opts.onState?.(state)
+        continue
+      }
+    }
     const seat = turnRng.int(0, opts.seats - 1)
-    const at = seq * 1000
-    const ctx = ctxFor(opts.seed, seq, at)
-    const action = mod.bot(state, seat, ctxFor(`${opts.seed}:bot`, seq, at))
-    const r = runAction(mod, state, action, seat, ctx)
+    const action = mod.bot(state, seat, ctxFor(`${opts.seed}:bot`, seq + 1, clock))
+    if (action === null) continue
+    const r = runAction(mod, state, action, seat, ctxFor(opts.seed, seq + 1, clock))
     if (!r.ok) continue
-    log.push({ seq, seat, action: r.action, at })
+    seq++
+    log.push({ seq, seat, action: r.action, at: clock })
     state = deepFreeze(r.state)
     opts.onState?.(state)
   }

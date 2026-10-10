@@ -20,8 +20,8 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | # | Punto | Estado |
 | --- | --- | --- |
 | 1 | Monitor de pruebas y reporte de sesión | **Hecho** (ver abajo) |
-| 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | Pendiente |
-| 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | Pendiente |
+| 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
+| 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
 | 4 | Impostor | Pendiente |
 | 5 | Polizón por cuartos | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
@@ -42,6 +42,14 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 - Pruebas: `apps/server/src/monitor/monitor.test.ts` (11) y `e2e/monitor.spec.ts`. El simulador revisa el monitor de su servidor y falla si hay un solo error; `--reporte ruta.md` guarda el reporte.
 - Capturas: `pnpm capturas` (iPhone SE 3.ª gen., iPhone 17 Pro Max, Pixel 7; pantalla principal a 1920 × 1080) y `shot()` de `e2e/helpers.ts`, que además corre axe.
 - No hay emulador de Android en `~/Android` (solo el SDK, sin `emulator` ni AVD), así que las capturas de Android son las de Playwright.
+
+### Puntos 2 y 3: secuencia y reloj (hechos)
+
+- Contrato (`packages/engine/src/contract.ts`): `validate(s, a, seat, ctx)`; `syncKey?(s)` marca los juegos con acciones simultáneas (ronda y fase); `deadline?(s)` y `onDeadline?(s, ctx)`; `onSeatLost` a los 60 s; `bot` puede devolver `null`.
+- Acciones del sistema (`{ sys: 'deadline' }`, `{ sys: 'seatLost', seat }`) con asiento `-1` en la bitácora; `replay` las repite (`runSystem` en `runner.ts`). `playout` de las pruebas genéricas también deja vencer relojes.
+- Servidor (`room/match.ts`, `room/service.ts`): sin `syncKey`, revisión estricta; con `syncKey`, se recuerdan las llaves de las últimas 500 secuencias y se acepta una vista atrasada de la misma ronda y fase. Temporizador con `deadline`, reprogramado tras cada acción y al restaurar. A los 60 s sin conexión: `onSeatLost` y **un bot juega por ese asiento hasta que su jugador vuelve** (para todos los juegos; el nombre aparece como «Ana (juega un bot)»). Tras un reinicio, cada asiento tiene otros 60 s.
+- Para el simulador: `RECREO_TIME_SCALE` (reloj acelerado) y `RECREO_BOT_DELAY_MS`.
+- Pruebas: `apps/server/src/room/match.test.ts` y «asiento perdido» en `server.test.ts`.
 
 ## Reglas de trabajo anteriores (sustituidas por el plan 0.1)
 

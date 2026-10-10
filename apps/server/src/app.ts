@@ -25,10 +25,17 @@ export interface AppOptions {
   botDelayMs?: number
   /** Carpeta del monitor de pruebas. Sin carpeta, el monitor no escribe nada. */
   reportsDir?: string
+  /** Reloj acelerado para el simulador: `now` corre esta cantidad de veces más rápido. */
+  timeScale?: number
 }
 
 export async function buildApp(opts: AppOptions) {
   const db = openDb(opts.dbPath)
+  if (opts.timeScale && opts.timeScale !== 1 && !opts.now) {
+    const origin = Date.now()
+    const scale = opts.timeScale
+    opts = { ...opts, now: () => origin + (Date.now() - origin) * scale }
+  }
   const store = new Store(db)
   const detectedIp = process.env.RECREO_HOST_IP || localIpv4()
   const lanIp = detectedIp || 'localhost'
@@ -47,6 +54,7 @@ export async function buildApp(opts: AppOptions) {
     url,
     qrSvg,
     monitor,
+    ...(opts.timeScale ? { timeScale: opts.timeScale } : {}),
     ...(opts.now ? { now: opts.now } : {}),
     ...(opts.botDelayMs !== undefined ? { botDelayMs: opts.botDelayMs } : {}),
   })

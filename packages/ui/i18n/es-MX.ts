@@ -128,6 +128,7 @@ export const esMX = {
   'partida.volverSala': 'Volver a la sala',
 
   'bot.nombre': 'Bot',
+  'bot.cubre': '{nombre} (juega un bot)',
   'jugador.borrado': 'Jugador borrado',
 
   'host.juegos': 'Juegos',

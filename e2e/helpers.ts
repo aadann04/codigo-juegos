@@ -47,7 +47,11 @@ export const isCaptureRun = (info: TestInfo) => info.project.name.startsWith('ca
  */
 export async function shot(page: Page, name: string, info: TestInfo): Promise<void> {
   await page.waitForTimeout(350) // transiciones de 300 ms
-  const results = await new AxeBuilder({ page }).analyze()
+  // En WebKit, axe a veces pierde la página en su primer intento; se reintenta una vez.
+  const results = await new AxeBuilder({ page }).analyze().catch(async () => {
+    await page.waitForTimeout(500)
+    return new AxeBuilder({ page }).analyze()
+  })
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
   expect(serious.map((v) => `${v.id}: ${v.help} → ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`), `axe en «${name}»`).toEqual([])
   if (isCaptureRun(info)) await page.screenshot({ path: `capturas/${info.project.name}/${name}.png`, fullPage: false })

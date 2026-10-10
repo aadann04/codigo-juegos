@@ -20,10 +20,11 @@ let clock: number
 let server: App
 let port: number
 let botDelayMs = 5
+let timeScale = 1
 const sockets: Socket[] = []
 
 async function start(): Promise<void> {
-  server = await buildApp({ dbPath, port: 0, web: false, now: () => clock, botDelayMs })
+  server = await buildApp({ dbPath, port: 0, web: false, now: () => clock, botDelayMs, timeScale })
   port = await server.listen()
 }
 
@@ -37,6 +38,7 @@ beforeEach(async () => {
   dbPath = join(dir, 'recreo.db')
   clock = 1_700_000_000_000
   botDelayMs = 5
+  timeScale = 1
   await start()
 })
 
@@ -761,5 +763,27 @@ describe('cuatro en línea en la sala', () => {
     await host.emit('host:startMatch', { gameId: 'cuatro', fillWithBots: true })
     await host.waitFor((x) => x.match !== null)
     expect((await host.emit('host:rematch')).reason).toBe('error.sinPartida')
+  })
+})
+
+describe('asiento perdido', () => {
+  it('tras 60 s desconectado, un bot juega por ese asiento hasta que su jugador vuelve', async () => {
+    await stop()
+    timeScale = 1000 // los 60 s del reloj de la sala pasan en 60 ms
+    await start()
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).ok).toBe(true)
+    const v = await b.player.waitFor((x) => x.match !== null)
+    b.player.socket.disconnect()
+    // Ana tira; le toca a Beto, que no está: después de 60 s el bot tira por él.
+    expect((await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: 'drop', col: 3 } })).ok).toBe(true)
+    const covered = await a.player.waitFor((x) => x.match!.covered.includes(1) && x.match!.seq === 2, 3000)
+    expect((covered.match!.public as { moves: number }).moves).toBe(2)
+    // Beto vuelve y recupera su asiento: el bot ya no juega por él.
+    const back = client({ cookie: b.cookie })
+    await a.player.waitFor((x) => x.match!.covered.length === 0)
+    expect((await back.waitFor((x) => x.match !== null)).match!.seat).toBe(1)
   })
 })

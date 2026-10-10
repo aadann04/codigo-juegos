@@ -12,7 +12,10 @@ const port = Number(process.env.PORT ?? 8080)
 const dbPath = process.env.RECREO_DB ?? join(import.meta.dirname, '../../../data/recreo.db')
 const reportsDir = process.env.RECREO_REPORTES ?? join(import.meta.dirname, '../../../reportes')
 
-const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir })
+// RECREO_TIME_SCALE (solo simulador): el reloj de los juegos corre más rápido. RECREO_BOT_DELAY_MS: pausa de los bots.
+const timeScale = Number(process.env.RECREO_TIME_SCALE ?? 1) || 1
+const botDelayMs = process.env.RECREO_BOT_DELAY_MS ? Number(process.env.RECREO_BOT_DELAY_MS) : undefined
+const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir, timeScale, ...(botDelayMs !== undefined ? { botDelayMs } : {}) })
 
 // Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás.
 process.on('uncaughtException', (err) => {
