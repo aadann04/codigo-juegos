@@ -22,3 +22,6 @@ playwright/.cache/
 
 # Sistema
 .DS_Store
+
+# Windows portátil: Node, corepack, almacén de pnpm y descargas (los crea scripts\windows-setup.cmd)
+.portable/

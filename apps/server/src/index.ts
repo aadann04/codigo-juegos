@@ -1,7 +1,9 @@
 // Arranque del servidor de Recreo.
 //   pnpm dev    → con Vite en modo desarrollo y recarga en caliente
 //   pnpm start  → sirve la interfaz compilada (apps/web/dist)
+// Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal).
 import { join } from 'node:path'
+import QRCode from 'qrcode'
 import { buildApp } from './app.ts'
 
 const dev = process.argv.includes('--dev')
@@ -15,6 +17,8 @@ console.log(`Recreo escuchando en el puerto ${actualPort}${dev ? ' (desarrollo)'
 console.log(`  Anfitrión, en esta máquina: http://localhost:${actualPort}/host`)
 console.log(`  Celulares:                  ${server.url}`)
 console.log(`  Sala: ${server.service.room.code}`)
+// En Windows el script de arranque pide también el QR en la terminal (en la Mac basta /host).
+if (process.env.RECREO_QR_TERMINAL === '1') console.log(await QRCode.toString(server.url, { type: 'terminal', small: true }))
 
 let closing = false
 const shutdown = async () => {

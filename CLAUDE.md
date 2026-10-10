@@ -4,7 +4,7 @@
 - El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
 - Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada y actualízalo al cerrar.
 - Fase actual: 1 (Primeros juegos), en curso. La Fase 0 tiene su código terminado y su cierre pendiente de las pruebas con dispositivos reales del martes 13 de octubre de 2026; el usuario autorizó empezar la Fase 1 mientras tanto. No pases a la Fase 2 hasta cerrar la Fase 0 y la Fase 1 con sus listas de cierre del plan. Al cerrar una fase, actualiza esta línea.
-- Se desarrolla en Linux y el servidor final corre en una Mac. Nada puede depender solo de Linux.
+- Se desarrolla en Linux y el servidor final corre en una Mac o, en modo portátil, en Windows (sin instalar nada en el sistema: ver docs/INSTALAR-WINDOWS.md). Nada puede depender solo de Linux.
 - Node 24 LTS con nvm, y pnpm como gestor de paquetes.
 
 ## Cómo trabajar
@@ -18,7 +18,7 @@
 - privateView nunca incluye secretos de otro asiento. La prueba genérica debe pasar.
 - Todo mensaje entrante se valida con Zod.
 - Sin dependencias nativas. Si una librería necesita compilar, busca alternativa y pregunta.
-- Se permiten binarios precompilados por plataforma (esbuild, rolldown, TypeScript 7), porque no se compilan. Por eso node_modules nunca se copia entre máquinas: la Mac siempre corre su propio `pnpm install`.
+- Se permiten binarios precompilados por plataforma (esbuild, rolldown, TypeScript 7), porque no se compilan. Por eso node_modules nunca se copia entre máquinas: la Mac y Windows siempre corren su propio `pnpm install`.
 - El permiso de anfitrión nunca depende de cabeceras como X-Forwarded-For. Vite corre como middleware dentro de Fastify, en el puerto 8080 y sin proxy.
 - En scripts de shell, entrecomilla siempre las rutas: la carpeta en Linux se llama «Proyecto Recreo», con espacio.
 - Los tiros completos (billar, bolos, minigolf) y las salas de Torre y Ciudad corren en worker_threads.

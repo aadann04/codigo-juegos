@@ -140,6 +140,7 @@ El código está terminado y probado en casa con pruebas automáticas. **La fase
 | Atajo Espacio (pausa) | Falta; depende de juegos con pausa |
 | Estadísticas en el Perfil | Falta; no hay partidas que contar todavía |
 | Modo túnel | Solo el ajuste en la base; sin interfaz. Ver la condición en «Decisiones confirmadas» |
+| **Servidor en Windows, modo portátil** (`scripts/windows-*.cmd`, `scripts/windows-run.mjs`, `docs/INSTALAR-WINDOWS.md`) | Escrito el 10 de octubre; **sin probar** (prueba W en «Lo que te toca a ti»). No es parte de la lista de cierre de la Fase 0 |
 
 ## Estado de la Fase 1 (Primeros juegos)
 
@@ -203,6 +204,13 @@ Cuatro en línea trae también, para todos los juegos:
 
 - La Fase 0 queda con su cierre pendiente de las pruebas del martes; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice). Las reglas de trabajo hasta el martes están arriba, en su propia sección.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
+- **Windows como servidor, en modo portátil, además de la Mac.** Está en `docs/PLAN.md` («Servidor en Windows, modo portátil»). Condición: no se instala nada en el sistema (ni winget, ni instaladores, ni administrador, ni PATH, registro o energía); borrar la carpeta deja Windows como estaba, salvo la regla del firewall, que la guía explica cómo quitar. Lo que hice:
+  - `scripts/windows-env.cmd`: Node, `COREPACK_HOME` y el almacén, la caché y el estado de pnpm dentro de `.portable/` (en `.gitignore`), solo para esa ventana.
+  - `scripts/windows-setup.cmd`: baja el ZIP oficial de Node 24 (x64 o ARM64), comprueba su SHA-256 con `SHASUMS256.txt`, activa pnpm con su corepack, instala y compila. Usa `curl.exe`, `tar.exe` y `certutil.exe`, que ya trae Windows 10 1803 o más nuevo.
+  - `scripts/windows-start.cmd` y `scripts/windows-run.mjs`: arrancan el servidor, muestran dirección y QR (también en la terminal, con `RECREO_QR_TERMINAL=1`), abren `/host` y evitan la suspensión con `SetThreadExecutionState` desde un PowerShell hijo que termina cuando termina Node. PowerShell va con `-Command`, que no depende de la política de ejecución.
+  - `.gitattributes` guarda los `.cmd` con saltos CRLF, para que lleguen bien en el ZIP de GitHub.
+  - La IP del QR ahora reconoce «Wi-Fi» y «Ethernet» de Windows y deja al final los adaptadores virtuales (WSL, Hyper-V, VirtualBox, VMware). Pruebas en `apps/server/src/net/localIp.test.ts`.
+  - Probado en Linux, con un HOME falso, que corepack y pnpm no escriben fuera de la carpeta con esas variables, y que `windows-run.mjs` arranca el servidor. Lo propio de Windows (los `.cmd`, el firewall, la suspensión) queda **sin probar**.
 
 ### Condiciones de identidad del 10 de octubre (aplicadas)
 
@@ -234,7 +242,38 @@ Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambia
 
 ## Lo que te toca a ti
 
-Solo las pruebas del martes 13 de octubre, en el orden de la sección «Para el martes».
+1. Las pruebas del martes 13 de octubre, en el orden de la sección «Para el martes».
+2. La prueba en Windows, cuando tengas una computadora con Windows a la mano (no tiene fecha y no bloquea el cierre de la Fase 0).
+
+### Prueba en Windows (modo portátil, sin probar)
+
+Sigue `docs/INSTALAR-WINDOWS.md` paso a paso, sin saltarte nada. Repórtala con la misma plantilla, como «Prueba W · Windows».
+
+1. Descarga el ZIP, desbloquéalo y descomprímelo en `C:\Users\<usuario>\recreo`.
+2. Doble clic en `scripts\windows-setup.cmd`.
+3. Doble clic en `scripts\windows-start.cmd`. Acepta el aviso del firewall como dice la guía.
+4. Con un celular en el mismo Wi-Fi, escanea el QR, entra, inicia «eco» desde la consola y sube y baja tu número.
+5. Deja la computadora sin tocar con Recreo abierto, más tiempo del que tarda en suspenderse normalmente (Configuración › Sistema › Energía).
+6. Detén Recreo con Control + C.
+7. Si te animas: borra la carpeta y sigue «Quitar Recreo» de la guía.
+
+Anota:
+- Marca y modelo de la computadora, y la edición, versión y compilación de Windows (Configuración › Sistema › Información). Si tu cuenta es de administrador.
+- Si apareció la casilla **Desbloquear** y si después apareció «Windows protegió su PC».
+- Si `windows-setup.cmd` dijo «SHA-256 correcto» y terminó con «Listo. Para jugar: …». Si no, en qué paso falló y las últimas 20 líneas de la ventana.
+- Cuánto tardó la instalación, más o menos.
+- Si el QR se vio bien en la ventana negra o salieron símbolos raros, y si el navegador abrió `/host` solo.
+- La dirección que mostró Recreo y la que dice `ipconfig` para tu Wi-Fi (escribe `ipconfig` en una ventana de «Símbolo del sistema»; solo muestra datos, no cambia nada). Si eran distintas, anota los nombres de los adaptadores.
+- El aviso del firewall: qué marcaste, si pidió contraseña de administrador y si tu red estaba como pública o privada.
+- Si el celular entró y si «eco» funcionó.
+- Si la computadora se suspendió mientras Recreo estaba abierto.
+- Si Control + C la detuvo y qué preguntó.
+- Si borraste la carpeta: si quedaron estas carpetas (escribe cada línea en «Símbolo del sistema»; solo revisan, no cambian nada):
+  - `dir "%LOCALAPPDATA%\pnpm"`
+  - `dir "%LOCALAPPDATA%\node\corepack"`
+  - `dir "%LOCALAPPDATA%\pnpm-cache"`
+
+  Lo esperado es «No se encuentra el archivo» en las tres.
 
 ## Lo que sigue, en orden
 

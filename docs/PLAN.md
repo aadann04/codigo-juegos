@@ -931,11 +931,24 @@ Guía paso a paso en [`docs/INSTALAR-MAC.md`](INSTALAR-MAC.md).
 
 Un acceso directo en el Dock, hecho con Automator, ejecuta ese script con un clic.
 
+### Servidor en Windows, modo portátil (cambio de plan del 10 de octubre)
+
+Además de la Mac, una computadora con Windows 10 (1803 o más nuevo) u 11 de 64 bits puede ser el servidor. Guía paso a paso en [`docs/INSTALAR-WINDOWS.md`](INSTALAR-WINDOWS.md). **Sin probar todavía:** desde Linux no se puede.
+
+**Condición: no se instala nada en el sistema.** Nada de winget, instaladores, permisos de administrador, cambios al PATH, al registro ni a la configuración de energía. Borrar la carpeta deja Windows como estaba. La única excepción es la regla del firewall que Windows crea al aceptar su aviso; la guía explica cómo quitarla.
+
+1. El repo llega con «Code › Download ZIP» desde GitHub, sin git. La guía recomienda desbloquear el ZIP en Propiedades antes de descomprimirlo y usar una carpeta corta fuera de OneDrive, por ejemplo `C:\Users\<usuario>\recreo`.
+2. `scripts\windows-setup.cmd` descarga el ZIP oficial de Node (la versión mayor de `.nvmrc`) a `.portable\node`, comprueba su SHA-256 contra `SHASUMS256.txt` de nodejs.org y lo usa desde ahí. pnpm sale de su corepack, en la versión fijada. La caché de corepack (`COREPACK_HOME`) y el almacén, la caché y el estado de pnpm también quedan en `.portable\`, que está en `.gitignore`.
+3. `scripts\windows-start.cmd` arranca el servidor con ese Node, muestra la dirección y el QR (también en la terminal), abre `/host` y evita la suspensión solo mientras corre, con `SetThreadExecutionState` desde un PowerShell hijo (el equivalente de `caffeinate -i`).
+4. Los dos se abren con doble clic, sin cambiar la política de ejecución de PowerShell. Se guardan con saltos CRLF (`.gitattributes`).
+5. Para actualizar: bajar el ZIP nuevo, copiar la carpeta `data` para no perder jugadores y volver a correr `windows-setup.cmd`.
+
 ### Qué solo se prueba en la Mac
 
 - Rendimiento de las escenas 3D en Safari y Chrome de la Mac.
 - Aviso del firewall y suspensión.
 - Una sesión real con varios celulares antes de cada fase cerrada.
+- En Windows: los dos `.cmd`, el aviso del firewall, la suspensión y la detección de la IP (con adaptadores virtuales como WSL o VirtualBox).
 
 ### CLAUDE.md del proyecto
 
@@ -1024,6 +1037,7 @@ El riesgo más grande es el alcance: 26 juegos son muchos para una persona, aun 
 | 120 fps calientan el celular y gastan batería | Media | Sesiones cortas | Tope adaptable, dibujo solo cuando algo cambia y bajada por batería o calor |
 | La física frena al servidor | Media | Tirones en otras salas | Workers para tiros completos y para Torre y Ciudad; medición del ciclo de eventos |
 | La red de la escuela aísla dispositivos | Alta | No se puede jugar | Probar el primer día; router de viaje |
+| El modo portátil de Windows falla en una máquina real (antivirus, red pública, cuenta sin permiso para el firewall) | Media | No arranca o los celulares no entran | Prueba en Windows con lista de qué anotar; la Mac sigue como servidor principal |
 | iOS cierra el socket al bloquear la pantalla | Alta | Desconexiones frecuentes | Reconexión inmediata y estado en el servidor |
 | Contenido en español pobre o con regionalismos de España | Media | Juegos aburridos | Proceso de curación y revisión humana |
 | 3D lento en celulares baratos | Media | Juegos 3D injugables | Modo ligero y modo Pantalla Mac con vista 2D para apuntar |
