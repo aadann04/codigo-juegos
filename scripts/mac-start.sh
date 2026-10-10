@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Arranca Recreo en la Mac con un solo paso:
-#   1. Revisa que Node sea la versión 24.
+# Arranca Recreo en la Mac con un solo paso. El repo «codigo-juegos» se clona en ~/codigo-juegos.
+#   1. Carga nvm por su cuenta (sirve desde el Dock, donde no se lee ~/.zshrc) y usa el Node de .nvmrc.
 #   2. Trae cambios con git pull; si hubo, corre pnpm install y pnpm build.
 #   3. Arranca el servidor envuelto en caffeinate -i para que la Mac no se duerma.
 #   4. Imprime la IP local y abre el navegador en /host.
@@ -12,20 +12,30 @@ cd "$ROOT"
 PORT="${PORT:-8080}"
 export PORT
 
-# 1. Node 24 (con nvm si está instalado; si no, el de Homebrew).
-if [ -s "$HOME/.nvm/nvm.sh" ]; then
-  # shellcheck disable=SC1091
-  . "$HOME/.nvm/nvm.sh"
-  nvm use --silent >/dev/null 2>&1 || true
+# 1. Node 24 con nvm, leyendo .nvmrc. Si falta algo, mac-setup.sh lo instala.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+  echo "No encontré nvm. Corre primero: \"$ROOT/scripts/mac-setup.sh\""
+  exit 1
 fi
-NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)"
+# nvm no tolera set -eu mientras se carga; se apagan solo en este tramo.
+set +eu
+# shellcheck disable=SC1091
+. "$NVM_DIR/nvm.sh"
+nvm use --silent >/dev/null 2>&1
+NVM_STATUS=$?
+set -eu
+if [ "$NVM_STATUS" != "0" ]; then
+  echo "No está instalado el Node que pide .nvmrc ($(cat "$ROOT/.nvmrc")). Corre: \"$ROOT/scripts/mac-setup.sh\""
+  exit 1
+fi
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 if [ "$NODE_MAJOR" != "24" ]; then
-  echo "Recreo necesita Node 24. Encontré: $(node -v 2>/dev/null || echo 'ninguno')."
-  echo "Instálalo con «brew install node@24» o con nvm, y vuelve a intentar."
+  echo "Recreo necesita Node 24 y nvm activó $(node -v)."
   exit 1
 fi
 if ! command -v pnpm >/dev/null 2>&1; then
-  echo "No encontré pnpm. Actívalo con «corepack enable pnpm» y vuelve a intentar."
+  echo "No encontré pnpm. Corre: \"$ROOT/scripts/mac-setup.sh\""
   exit 1
 fi
 

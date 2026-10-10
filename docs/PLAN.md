@@ -295,7 +295,7 @@ El servidor es el único que conoce el estado completo; la pantalla de la Mac y 
 ### Estructura del repo
 
 ```
-recreo/
+codigo-juegos/       repo de la app Recreo
   apps/server/         Fastify + Socket.IO + motor + SQLite
   apps/web/            React: /host (Mac) y /play (celular)
   packages/engine/     contrato GameModule, azar con semilla, temporizadores
@@ -895,14 +895,17 @@ Se desarrolla y prueba todo en Linux; la Mac solo descarga el repo, instala y ar
 ### Preparar Linux, una vez
 
 1. Node.js 24 LTS con un gestor de versiones (fnm o nvm), pnpm y Claude Code.
-2. Repositorio privado en GitHub llamado `recreo`.
+2. Repositorio privado en GitHub llamado `codigo-juegos` (la app se sigue llamando Recreo).
 3. El archivo `.nvmrc` fija la versión de Node para que Linux y Mac usen la misma.
 
 ### Preparar la Mac, una vez
 
-1. Homebrew, Node 24 y pnpm.
-2. Clonar el repo.
-3. La primera vez que arranca el servidor, permitir las conexiones entrantes de Node en el aviso del firewall.
+Guía paso a paso en [`docs/INSTALAR-MAC.md`](INSTALAR-MAC.md).
+
+1. Herramientas de línea de comandos de Xcode (git), Homebrew y `gh` para clonar el repo privado.
+2. Clonar el repo en `~/codigo-juegos`, sin espacios en la ruta.
+3. `scripts/mac-setup.sh` instala nvm, Node 24 leyendo `.nvmrc`, pnpm con corepack, las dependencias y la compilación.
+4. La primera vez que arranca el servidor, permitir las conexiones entrantes de Node en el aviso del firewall.
 
 ### Ciclo de trabajo en Linux
 
@@ -916,7 +919,7 @@ Se desarrolla y prueba todo en Linux; la Mac solo descarga el repo, instala y ar
 
 `scripts/mac-start.sh` hace todo en un paso:
 
-1. Revisa que Node sea la versión 24.
+1. Carga nvm por su cuenta y revisa que Node sea la versión 24.
 2. Ejecuta `git pull`, `pnpm install` y `pnpm build` solo si hubo cambios.
 3. Arranca el servidor envuelto en `caffeinate -i`.
 4. Imprime la IP local y abre el navegador en `/host`.
