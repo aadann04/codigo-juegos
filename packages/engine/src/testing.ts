@@ -45,24 +45,36 @@ export function playout(mod: AnyGameModule, opts: PlayoutOptions): { initial: un
   return { initial, final: state, log }
 }
 
-export interface Leak {
-  victim: number
-  viewer: number | 'public'
+export type Problem =
+  /** La vista de otro asiento o la pública cambió al cambiar los secretos de `victim`: fuga. */
+  | { kind: 'fuga'; victim: number; viewer: number | 'public' }
+  /** La vista privada de `victim` no cambió: la perturbación no toca un secreto visible, o la vista no lo muestra. */
+  | { kind: 'sinCambio'; victim: number }
+
+export interface SecretCheck {
+  problems: Problem[]
+  /** Cuántos asientos se pudieron perturbar en este estado. */
+  perturbed: number
 }
 
-/** Cambia los secretos de cada asiento y revisa que ninguna vista ajena cambie. */
-export function findLeaks(mod: AnyGameModule, state: unknown, seats: number, seed: string): Leak[] {
-  const leaks: Leak[] = []
+/** Cambia los secretos de cada asiento y revisa qué vistas cambian. */
+export function checkSecrets(mod: AnyGameModule, state: unknown, seats: number, seed: string): SecretCheck {
+  const problems: Problem[] = []
+  let perturbed = 0
+  if (mod.secrets.kind === 'none') return { problems, perturbed }
   const rng = createRng(`${seed}:perturbar`)
   for (let victim = 0; victim < seats; victim++) {
-    const changed = mod.perturbSecret(state, victim, rng)
-    if (!isDeepStrictEqual(mod.publicView(state), mod.publicView(changed))) leaks.push({ victim, viewer: 'public' })
+    const changed = mod.secrets.perturb(state, victim, rng)
+    if (changed === null) continue
+    perturbed++
+    if (!isDeepStrictEqual(mod.publicView(state), mod.publicView(changed))) problems.push({ kind: 'fuga', victim, viewer: 'public' })
     for (let viewer = 0; viewer < seats; viewer++) {
-      if (viewer === victim) continue
-      if (!isDeepStrictEqual(mod.privateView(state, viewer), mod.privateView(changed, viewer))) leaks.push({ victim, viewer })
+      const same = isDeepStrictEqual(mod.privateView(state, viewer), mod.privateView(changed, viewer))
+      if (viewer === victim && same) problems.push({ kind: 'sinCambio', victim })
+      if (viewer !== victim && !same) problems.push({ kind: 'fuga', victim, viewer })
     }
   }
-  return leaks
+  return { problems, perturbed }
 }
 
 export { replay }

@@ -62,12 +62,23 @@ export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown
   result(s: S): Result | null
   bot(s: S, seat: Seat, ctx: Ctx): A
   /**
-   * Cambia solo la información que sigue siendo secreta del asiento indicado.
-   * La prueba genérica de secretos lo usa: si al cambiar los secretos de B cambia
-   * la vista privada de A o la pública, hay una fuga.
+   * Secretos por asiento, para la prueba genérica: al cambiar los secretos de B no debe cambiar
+   * la vista privada de A ni la pública, y sí debe cambiar la vista privada de B.
+   * Un juego sin secretos lo declara con { kind: 'none' }.
    */
-  perturbSecret(s: S, seat: Seat, rng: Rng): S
+  secrets: SecretsSpec<S>
   micro?: MicroConfig
 }
+
+export type SecretsSpec<S> =
+  | { kind: 'none' }
+  | {
+      kind: 'perSeat'
+      /**
+       * Cambia solo la información que sigue siendo secreta del asiento indicado.
+       * Devuelve null si en este estado ese asiento ya no tiene secretos (por ejemplo, eliminado).
+       */
+      perturb(s: S, seat: Seat, rng: Rng): S | null
+    }
 
 export type AnyGameModule = GameModule<any, any, any, any, any>

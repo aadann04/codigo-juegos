@@ -25,7 +25,7 @@ export const eco: GameModule<EcoState, EcoAction, EcoConfig, EcoPublic, EcoPriva
   privateView,
   result,
   bot,
-  perturbSecret,
+  secrets: { kind: 'perSeat', perturb: perturbSecret },
 }
 
 export type { EcoPrivate, EcoPublic }
