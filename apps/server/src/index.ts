@@ -1,7 +1,8 @@
 // Arranque del servidor de Plato Offline.
 //   pnpm dev    → con Vite en modo desarrollo y recarga en caliente
 //   pnpm start  → sirve la interfaz compilada (apps/web/dist)
-// Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal).
+// Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal),
+//            RECREO_REPORTES (carpeta del monitor de pruebas; por omisión reportes/ en la raíz del repo).
 import { join } from 'node:path'
 import QRCode from 'qrcode'
 import { buildApp } from './app.ts'
@@ -9,8 +10,19 @@ import { buildApp } from './app.ts'
 const dev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 8080)
 const dbPath = process.env.RECREO_DB ?? join(import.meta.dirname, '../../../data/recreo.db')
+const reportsDir = process.env.RECREO_REPORTES ?? join(import.meta.dirname, '../../../reportes')
 
-const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1' })
+const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir })
+
+// Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás.
+process.on('uncaughtException', (err) => {
+  console.error('Error sin atrapar:', err)
+  server.monitor.serverError(err, 'excepcion')
+})
+process.on('unhandledRejection', (reason) => {
+  console.error('Promesa sin atrapar:', reason)
+  server.monitor.serverError(reason, 'promesa')
+})
 const actualPort = await server.listen()
 
 console.log(`Plato Offline escuchando en el puerto ${actualPort}${dev ? ' (desarrollo)' : ''}`)
@@ -21,11 +33,15 @@ console.log(`  Sala: ${server.service.room.code}`)
 if (process.env.RECREO_QR_TERMINAL === '1') console.log(await QRCode.toString(server.url, { type: 'terminal', small: true }))
 
 let closing = false
-const shutdown = async () => {
+const shutdown = (motivo: 'ctrlc' | 'cierre') => async () => {
   if (closing) return
   closing = true
+  const report = server.monitor.close(motivo)
+  if (report) console.log(`Reporte de la sesión: ${report}`)
   await server.close()
   process.exit(0)
 }
-process.on('SIGINT', shutdown)
-process.on('SIGTERM', shutdown)
+process.on('SIGINT', shutdown('ctrlc'))
+process.on('SIGTERM', shutdown('cierre'))
+// En Windows, cerrar la ventana de la terminal manda SIGHUP.
+process.on('SIGHUP', shutdown('cierre'))

@@ -1,6 +1,7 @@
 import type { ClientView } from '@recreo/engine'
 import { t } from '@recreo/ui'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
+import { ReportarBoton } from '../components/Reportar.tsx'
 import { useRoom } from '../net/room.ts'
 import { useState } from 'react'
 import { Perfil } from './Perfil.tsx'
@@ -36,6 +37,9 @@ export function Sala({ view }: { view: ClientView }) {
         ))}
       </ul>
       <p className="muted center-text">{t('sala.esperandoJuego')}</p>
+      <div className="center-text">
+        <ReportarBoton />
+      </div>
       <div className="bottom-bar">
         <button className={`btn ${ready ? 'secondary' : 'primary'}`} onClick={() => void emit('ready', { ready: !ready })}>
           {ready ? t('sala.noListo') : t('sala.listo')}

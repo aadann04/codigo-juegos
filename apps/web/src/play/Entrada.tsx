@@ -1,7 +1,8 @@
 import { AVATARS, COLORS, NAME_MAX, NAME_MIN } from '@recreo/engine'
 import { playerColors, t } from '@recreo/ui'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AvatarPicker } from '../components/AvatarPicker.tsx'
+import { serverInfo } from '../net/monitor.ts'
 
 interface Props {
   /** `claimsName`: este celular pidió seguir como ese jugador y espera que lo autoricen. */
@@ -17,6 +18,10 @@ export function Entrada({ onJoined, notice }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [monitorOn, setMonitorOn] = useState(false)
+  useEffect(() => {
+    void serverInfo().then((info) => setMonitorOn(info?.monitor ?? false))
+  }, [])
   const trimmed = name.replace(/\s+/g, ' ').trim()
   const valid = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX
 
@@ -51,6 +56,7 @@ export function Entrada({ onJoined, notice }: Props) {
     >
       {notice && <p className="muted">{t(notice)}</p>}
       <h1>{t(claiming ? 'entrada.pedirTitulo' : 'entrada.titulo')}</h1>
+      {monitorOn && <p className="muted monitor-notice">{t('monitor.aviso')}</p>}
       <label className="field">
         <span>{t('entrada.nombre')}</span>
         <input

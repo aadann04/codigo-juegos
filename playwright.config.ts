@@ -18,10 +18,14 @@ export default defineConfig({
     command: 'node apps/server/src/index.ts',
     url: `http://localhost:${PORT}/play`,
     reuseExistingServer: false,
-    env: { PORT: String(PORT), RECREO_DB: join(tmpdir(), `recreo-e2e-${Date.now()}.db`) },
+    env: { PORT: String(PORT), RECREO_DB: join(tmpdir(), `recreo-e2e-${Date.now()}.db`), RECREO_REPORTES: join(tmpdir(), `recreo-e2e-reportes-${Date.now()}`) },
   },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'] } },
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    // `pnpm capturas`: las mismas pruebas, guardando capturas de cada pantalla en capturas/<proyecto>/.
+    { name: 'cap-iphone-se', use: { ...devices['iPhone SE (3rd gen)'] } },
+    { name: 'cap-iphone-grande', use: { ...devices['iPhone 17 Pro Max'] } },
+    { name: 'cap-pixel', use: { ...devices['Pixel 7'] } },
   ],
 })

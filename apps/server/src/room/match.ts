@@ -10,6 +10,8 @@ export class ActiveMatch {
   readonly info: Match
   state: unknown
   seq: number
+  /** Ya se avisó al monitor que terminó (por resultado o porque la cerraron). */
+  endLogged: boolean
   private readonly store: Store
 
   private constructor(store: Store, mod: AnyGameModule, info: Match, state: unknown, seq: number) {
@@ -18,12 +20,19 @@ export class ActiveMatch {
     this.info = info
     this.state = state
     this.seq = seq
+    this.endLogged = mod.result(state) !== null
+  }
+
+  /** Fase actual, si el juego la tiene: sirve al monitor y a la ayuda «?». */
+  phase(): string | undefined {
+    const p = (this.state as { phase?: unknown } | null)?.phase
+    return typeof p === 'string' ? p : undefined
   }
 
   static start(store: Store, mod: AnyGameModule, roomId: string, seats: string[], rawConfig: unknown, now: number): ActiveMatch {
     const seed = randomSeed()
     const { state, config } = startMatch(mod, rawConfig, seats.length, seed, now)
-    const info: Match = { id: newId('m'), roomId, gameId: mod.id, config, seed, seats, status: 'active', seq: 0 }
+    const info: Match = { id: newId('m'), roomId, gameId: mod.id, config, seed, seats, status: 'active', seq: 0, createdAt: now }
     store.createMatch(info, state, now)
     return new ActiveMatch(store, mod, info, state, 0)
   }

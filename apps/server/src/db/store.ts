@@ -31,6 +31,8 @@ export interface Room {
   hostKeyHash: string | null
   acceptAnyone: boolean
   tunnel: boolean
+  /** Monitor de pruebas encendido. */
+  monitor: boolean
   rev: number
 }
 
@@ -49,6 +51,7 @@ export interface Match {
   seats: string[]
   status: 'active' | 'suspended' | 'ended'
   seq: number
+  createdAt: number
 }
 
 export interface MatchEvent {
@@ -93,6 +96,7 @@ function toRoom(r: Row): Room {
     hostKeyHash: (r.host_key_hash as string | null) ?? null,
     acceptAnyone: r.accept_anyone === 1,
     tunnel: r.tunnel === 1,
+    monitor: r.monitor === 1,
     rev: r.rev as number,
   }
 }
@@ -107,6 +111,7 @@ function toMatch(r: Row): Match {
     seats: JSON.parse(r.seats as string),
     status: r.status as Match['status'],
     seq: r.seq as number,
+    createdAt: r.created_at as number,
   }
 }
 
@@ -313,6 +318,11 @@ export class Store {
     return base
   }
 
+  /** Nombres de todos los perfiles: el monitor los borra de cualquier texto antes de escribirlo. */
+  profileNames(): string[] {
+    return (this.db.prepare('SELECT name FROM profiles').all() as Row[]).map((r) => r.name as string)
+  }
+
   // ---------- Salas ----------
 
   latestRoom(): Room | null {
@@ -344,7 +354,8 @@ export class Store {
     return this.roomById(roomId) as Room
   }
 
-  setRoomSettings(roomId: string, s: { acceptAnyone?: boolean; tunnel?: boolean }, now: number): void {
+  setRoomSettings(roomId: string, s: { acceptAnyone?: boolean; tunnel?: boolean; monitor?: boolean }, now: number): void {
+    if (s.monitor !== undefined) this.db.prepare('UPDATE rooms SET monitor = ?, updated_at = ? WHERE id = ?').run(s.monitor ? 1 : 0, now, roomId)
     if (s.acceptAnyone !== undefined) this.db.prepare('UPDATE rooms SET accept_anyone = ?, updated_at = ? WHERE id = ?').run(s.acceptAnyone ? 1 : 0, now, roomId)
     if (s.tunnel !== undefined) this.db.prepare('UPDATE rooms SET tunnel = ?, updated_at = ? WHERE id = ?').run(s.tunnel ? 1 : 0, now, roomId)
   }
@@ -383,7 +394,7 @@ export class Store {
 
   // ---------- Partidas ----------
 
-  createMatch(m: Omit<Match, 'status' | 'seq'>, initialState: unknown, now: number): void {
+  createMatch(m: Omit<Match, 'status' | 'seq' | 'createdAt'>, initialState: unknown, now: number): void {
     transaction(this.db, () => {
       this.db
         .prepare(

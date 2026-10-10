@@ -86,6 +86,8 @@ const MIGRATIONS: string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+  // Versión 0.1: el monitor de pruebas viene encendido y el anfitrión lo puede apagar.
+  `ALTER TABLE rooms ADD COLUMN monitor INTEGER NOT NULL DEFAULT 1;`,
 ]
 
 export function openDb(path: string): Db {

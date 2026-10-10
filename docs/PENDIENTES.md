@@ -1,16 +1,52 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil, README, cambio de nombre a Plato Offline y diseño y reglas de Polizón por cuartos).
+Última actualización: 10 de octubre de 2026, cuarta sesión (plan «Plato Offline 0.1»), en curso.
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
-**Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
+**Siguiente paso:** el punto que siga sin marcar en «Plan 0.1» (abajo).
 
-## Reglas de trabajo hasta el martes
+## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
-- **Sin pruebas manuales.** Todas las pruebas con la Mac y con celulares reales son el martes 13 de octubre; antes no se te piden.
-- **La revisión de secuencia (`error.vistaVieja`) se resuelve después de las pruebas del martes y antes de la interfaz de Impostor** (decisión del 10 de octubre; antes esperaba a después de la Fase 1). La votación de Impostor es simultánea y en Polizón por cuartos todos se mueven a la vez. Hasta entonces, si rechaza acciones válidas en algún juego, me detengo y te aviso antes de rodearla. En Cuatro en línea no rechazó ninguna (0 en el simulador).
-- **De Impostor, solo `rules.ts` con sus pruebas** (ya está). Sus vistas, bots, interfaz y E2E esperan a la prueba del martes.
-- **De Polizón por cuartos, solo el diseño y `rules.ts` con sus pruebas** (ya están), igual que Impostor.
+El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el martes:
+- **Sí se construyen interfaces.**
+- **Un juego a la vez**, pero la sesión real de cada juego se sustituye por el **cierre automático**; la sesión real de todos es el martes.
+- Meta: los 14 juegos por turnos, en el orden de abajo. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
+- Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Polizón completo, Asesino, Fuga), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
+
+**Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim` con 200 partidas completas, cortes y un reinicio, sin errores en el monitor · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
+
+Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
+
+| # | Punto | Estado |
+| --- | --- | --- |
+| 1 | Monitor de pruebas y reporte de sesión | **Hecho** (ver abajo) |
+| 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | Pendiente |
+| 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | Pendiente |
+| 4 | Impostor | Pendiente |
+| 5 | Polizón por cuartos | Pendiente |
+| 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
+| 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
+| 8 | Ensayo general de 30 min con 8 bots | Pendiente |
+| 9 | Acabado de la versión 0.1 | Pendiente |
+| 10 | README y «Para el martes» | Pendiente |
+
+### Punto 1: monitor de pruebas (hecho)
+
+- `apps/server/src/monitor/`: `monitor.ts` (registro), `report.ts` (el .md), `sourcemaps.ts` (pilas traducidas con `SourceMap` de Node, sin dependencias) y `http.ts` (`/api/info`, `/api/monitor/error`, `/api/monitor/report`, `/api/monitor/latest`).
+- Escribe `reportes/sesion-AAAA-MM-DD-HHMM.jsonl` (tope de 20 MB; lo que pase del tope se cuenta y se avisa) y al terminar el `.md`. `reportes/` está en `.gitignore`. Carpeta configurable con `RECREO_REPORTES`.
+- **Decisión mía:** si el servidor vuelve a arrancar menos de 15 min después de una caída o de Control + C, **sigue la misma sesión** y lo anota como reinicio; así la prueba 4 del martes (reiniciar el servidor) queda en un solo reporte. Tras una caída, el `.md` pendiente se escribe al arrancar de todos modos. «Terminar sesión» siempre empieza una sesión nueva.
+- **Decisión mía:** un error sin atrapar del servidor se registra y **el servidor sigue funcionando** (en vez de cerrarse), para no sacar a todos de la partida.
+- Privacidad: alias J1, J2… por sesión; de la IP solo «misma red», «otra red local», «esta computadora» o «fuera de la red local»; nombres de perfiles y tokens se borran de todo texto (también del mensaje de error y de la nota); nunca se guardan acciones ni lo que escriben.
+- Celular y pantalla principal: `window.onerror`, `unhandledrejection` y un error boundary (toda la app y, aparte, cada juego), con a lo más 10 errores por minuto y sin repetir el mismo en 60 s; el servidor además limita a 30 por minuto por dispositivo.
+- «Reportar un problema»: en la sala, en la barra de cada juego («Reportar», junto a la ayuda «?») y en la consola. La consola tiene «Ajustes» (con «Registrar errores de esta sesión»), «Terminar sesión», «Descargar el último reporte» y la versión.
+- Pruebas: `apps/server/src/monitor/monitor.test.ts` (11) y `e2e/monitor.spec.ts`. El simulador revisa el monitor de su servidor y falla si hay un solo error; `--reporte ruta.md` guarda el reporte.
+- Capturas: `pnpm capturas` (iPhone SE 3.ª gen., iPhone 17 Pro Max, Pixel 7; pantalla principal a 1920 × 1080) y `shot()` de `e2e/helpers.ts`, que además corre axe.
+- No hay emulador de Android en `~/Android` (solo el SDK, sin `emulator` ni AVD), así que las capturas de Android son las de Playwright.
+
+## Reglas de trabajo anteriores (sustituidas por el plan 0.1)
+
+- Las pruebas con la Mac y con celulares reales siguen siendo el martes 13 de octubre.
+- La revisión de secuencia y el reloj del contrato se adelantaron (puntos 2 y 3 del plan 0.1), aprobados por ti.
 
 ## Para el martes 13 de octubre
 

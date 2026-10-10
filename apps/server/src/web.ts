@@ -29,10 +29,12 @@ export async function registerWeb(app: FastifyInstance, dev: boolean): Promise<(
     return async () => {}
   }
   const { default: fastifyStatic } = await import('@fastify/static')
-  await app.register(fastifyStatic, { root: dist, wildcard: false })
+  // Los source maps se quedan en el disco para traducir las pilas de errores; no se sirven.
+  await app.register(fastifyStatic, { root: dist, wildcard: false, allowedPath: (path) => !path.endsWith('.map') })
   // /host, /play y cualquier ruta de la app devuelven index.html; React Router decide qué mostrar.
   app.setNotFoundHandler((req, reply) => {
-    if (req.method === 'GET' && isAppPath(req.url)) return reply.sendFile('index.html')
+    // Las rutas de la app no tienen extensión; un archivo que no existe (o un .map) es 404, no la app.
+    if (req.method === 'GET' && isAppPath(req.url) && !/\.\w+$/.test(req.url.split('?')[0] ?? '')) return reply.sendFile('index.html')
     return reply.code(404).send({ error: 'error.noEncontrado' })
   })
   return async () => {}

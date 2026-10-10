@@ -29,6 +29,28 @@ export const claimBody = z.object({ name: nameSchema })
 
 export const screenMode = z.enum(['mac', 'phones'])
 
+// Monitor de pruebas: errores de los celulares y de la pantalla principal, y «Reportar un problema».
+const shortText = (max: number) => z.string().max(max * 2).transform((s) => s.slice(0, max))
+export const monitorErrorBody = z.object({
+  pantalla: z.enum(['play', 'host']),
+  tipo: z.enum(['excepcion', 'promesa', 'react']),
+  mensaje: shortText(500),
+  pila: shortText(8000).optional(),
+  componentes: shortText(4000).optional(),
+  juego: z.string().max(32).optional(),
+  fase: z.string().max(40).optional(),
+  ruta: z.string().max(100).optional(),
+})
+export type MonitorErrorBody = z.infer<typeof monitorErrorBody>
+
+export const monitorReportBody = z.object({
+  pantalla: z.enum(['play', 'host']),
+  nota: z.string().trim().min(1).max(500),
+  juego: z.string().max(32).optional(),
+  fase: z.string().max(40).optional(),
+})
+export type MonitorReportBody = z.infer<typeof monitorReportBody>
+
 // Eventos que manda un jugador.
 export const playerEvents = {
   ready: z.object({ ready: z.boolean() }),
@@ -50,7 +72,9 @@ export const hostEvents = {
   'host:link': z.object({ deviceId: z.string().max(64), same: z.boolean() }),
   'host:kick': z.object({ deviceId: z.string().max(64), block: z.boolean() }),
   'host:mode': z.object({ mode: screenMode }),
-  'host:settings': z.object({ acceptAnyone: z.boolean().optional(), tunnel: z.boolean().optional() }),
+  'host:settings': z.object({ acceptAnyone: z.boolean().optional(), tunnel: z.boolean().optional(), monitor: z.boolean().optional() }),
+  /** Cierra la sesión del monitor (escribe su .md) y, si sigue encendido, abre otra. */
+  'host:endSession': z.object({}),
   'host:newKey': z.object({}),
   'host:startMatch': z.object({ gameId: z.string().max(32), config: z.unknown().optional(), fillWithBots: z.boolean().optional() }),
   'host:rematch': z.object({}),
@@ -161,6 +185,8 @@ export interface HostPanel {
   acceptAnyone: boolean
   tunnel: boolean
   eventLoopDelayMs: number
+  monitor: { enabled: boolean; file: string | null; events: number; errors: number }
+  version: string
 }
 
 export interface ClientView {

@@ -100,6 +100,8 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
           reply(r.ok ? { ok: true, data: r.data } : { ok: false, reason: r.reason, data: r.data })
         } catch (err) {
           console.error(`Error en ${event}:`, err)
+          const m = service.match
+          service.monitor.serverError(err, 'manejador', { evento: event, ...(m ? { juego: m.info.gameId, ...(m.phase() ? { fase: m.phase() } : {}) } : {}) })
           reply({ ok: false, reason: 'error.desconocido' })
         }
       }) as never)
@@ -140,10 +142,11 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
       handle('host:wipe', hostEvents['host:wipe'], () => service.wipe())
+      handle('host:endSession', hostEvents['host:endSession'], () => service.endSession())
     }
 
-    socket.on('disconnect', () => {
-      if (socket.data.deviceId) service.disconnected(socket.data.deviceId)
+    socket.on('disconnect', (reason) => {
+      if (socket.data.deviceId) service.disconnected(socket.data.deviceId, reason)
     })
   })
 
@@ -169,6 +172,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
     const p99 = loop.percentile(99) / 1e6 - resolutionMs
     service.eventLoopDelayMs = Math.max(0, Math.round(p99 * 10) / 10)
     loop.reset()
+    service.monitor.perfTick(service.latencies(), service.eventLoopDelayMs, service.onlineCount)
     service.invalidate() // latencias y retraso nuevos en el panel del anfitrión
     for (const s of io.sockets.sockets.values()) {
       if ((s as AppSocket).data.role === 'host') sendView(s as AppSocket)

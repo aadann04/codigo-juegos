@@ -25,3 +25,9 @@ playwright/.cache/
 
 # Windows portátil: Node, corepack, almacén de pnpm y descargas (los crea scripts\windows-setup.cmd)
 .portable/
+
+# Monitor de pruebas: bitácoras y reportes de cada sesión (pueden traer notas de los jugadores)
+reportes/
+
+# Capturas de pantalla de `pnpm capturas`
+capturas/

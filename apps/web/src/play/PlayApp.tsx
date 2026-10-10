@@ -3,6 +3,7 @@ import { getGameUi } from '../games.tsx'
 import { t } from '@recreo/ui'
 import { useEffect, useState } from 'react'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
+import { GameFrame } from '../components/GameFrame.tsx'
 import { useRoom } from '../net/room.ts'
 import { load, PUBLIC_ID_KEY, save } from '../net/storage.ts'
 import { Entrada } from './Entrada.tsx'
@@ -107,7 +108,11 @@ export function PlayApp() {
   else if (me.status === 'pending' || !me.seated) body = <Espera claimsName={claimsName} code={view.room.code} />
   else if (view.match) {
     const Ui = getGameUi(view.match.gameId)
-    body = Ui ? <Ui.Celular view={view} /> : null
+    body = Ui ? (
+      <GameFrame view={view}>
+        <Ui.Celular view={view} />
+      </GameFrame>
+    ) : null
   } else body = <Sala view={view} />
 
   return (

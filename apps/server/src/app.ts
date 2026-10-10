@@ -7,6 +7,8 @@ import { openDb } from './db/sqlite.ts'
 import { Store } from './db/store.ts'
 import { registerIdentityRoutes } from './identity/http.ts'
 import { isAllowedIp } from './net/ip.ts'
+import { registerMonitorRoutes } from './monitor/http.ts'
+import { Monitor } from './monitor/monitor.ts'
 import { localIpv4 } from './net/localIp.ts'
 import { RoomService } from './room/service.ts'
 import { attachSockets } from './room/socket.ts'
@@ -21,20 +23,34 @@ export interface AppOptions {
   now?: () => number
   logger?: boolean
   botDelayMs?: number
+  /** Carpeta del monitor de pruebas. Sin carpeta, el monitor no escribe nada. */
+  reportsDir?: string
 }
 
 export async function buildApp(opts: AppOptions) {
   const db = openDb(opts.dbPath)
   const store = new Store(db)
-  const lanIp = process.env.RECREO_HOST_IP || localIpv4() || 'localhost'
+  const detectedIp = process.env.RECREO_HOST_IP || localIpv4()
+  const lanIp = detectedIp || 'localhost'
   const url = `http://${lanIp}:${opts.port}/play`
   const qrSvg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
+  // El monitor nace antes que la sala; los nombres a borrar los pide a la sala cuando ya existe.
+  let names: () => string[] = () => store.profileNames()
+  const monitor = new Monitor({
+    dir: opts.reportsDir ?? null,
+    enabled: store.latestRoom()?.monitor ?? true,
+    ...(opts.now ? { now: opts.now } : {}),
+    names: () => names(),
+    lanIp: detectedIp,
+  })
   const service = new RoomService(store, {
     url,
     qrSvg,
+    monitor,
     ...(opts.now ? { now: opts.now } : {}),
     ...(opts.botDelayMs !== undefined ? { botDelayMs: opts.botDelayMs } : {}),
   })
+  names = () => service.knownNames()
 
   // trustProxy apagado: request.ip es siempre la dirección real del socket.
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: false })
@@ -47,6 +63,7 @@ export async function buildApp(opts: AppOptions) {
   })
 
   await registerIdentityRoutes(app, service)
+  registerMonitorRoutes(app, service)
   const closeWeb = opts.web === false ? async () => {} : await registerWeb(app, opts.dev ?? false)
 
   const io = new Server(app.server, {
@@ -63,6 +80,7 @@ export async function buildApp(opts: AppOptions) {
     app,
     io,
     service,
+    monitor,
     url,
     async listen() {
       await app.listen({ port: opts.port, host: opts.host ?? '0.0.0.0' })

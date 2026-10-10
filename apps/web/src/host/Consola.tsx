@@ -4,7 +4,24 @@ import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
+import { ReportarBoton } from '../components/Reportar.tsx'
 import { useRoom } from '../net/room.ts'
+import { HOST_KEY, load } from '../net/storage.ts'
+
+/** Baja el reporte .md con fetch (así lleva la clave de anfitrión si la consola está en un celular). */
+async function downloadReport(): Promise<string | null> {
+  const key = load(HOST_KEY, true)
+  const res = await fetch('/api/monitor/latest', { headers: key ? { 'x-host-key': key } : {} }).catch(() => null)
+  if (!res?.ok) return res?.status === 404 ? 'monitor.sinReporte' : 'error.desconocido'
+  const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'reporte.md'
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  return null
+}
 
 export function Consola({ view }: { view: ClientView }) {
   const emit = useRoom((s) => s.emit)
@@ -12,6 +29,7 @@ export function Consola({ view }: { view: ClientView }) {
   const [confirmWipe, setConfirmWipe] = useState(false)
   const [fillWithBots, setFillWithBots] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const host = view.host!
 
   const run = async (event: string, payload?: unknown) => {
@@ -59,10 +77,49 @@ export function Consola({ view }: { view: ClientView }) {
       </section>
 
       <section>
+        <h3>{t('host.ajustes')}</h3>
         <label className="toggle">
           <input type="checkbox" checked={host.acceptAnyone} onChange={(e) => void run('host:settings', { acceptAnyone: e.target.checked })} />
           <span>{t('host.aceptarCualquiera')}</span>
         </label>
+        <label className="toggle">
+          <input type="checkbox" checked={host.monitor.enabled} onChange={(e) => void run('host:settings', { monitor: e.target.checked })} />
+          <span>{t('monitor.encendido')}</span>
+        </label>
+      </section>
+
+      <section>
+        <h3>{t('monitor.titulo')}</h3>
+        <p className="muted small" data-testid="monitor-estado">
+          {host.monitor.enabled && host.monitor.file
+            ? t('monitor.estado', { archivo: host.monitor.file, eventos: host.monitor.events, errores: host.monitor.errors })
+            : t('monitor.apagadoTexto')}
+        </p>
+        <div className="actions">
+          {host.monitor.enabled && <ReportarBoton />}
+          {host.monitor.enabled && (
+            <button
+              className="btn secondary"
+              onClick={async () => {
+                const r = await run('host:endSession')
+                const file = (r.data as { report?: string | null } | undefined)?.report
+                if (r.ok && file) setNotice(t('monitor.terminada', { archivo: file }))
+              }}
+            >
+              {t('monitor.terminar')}
+            </button>
+          )}
+          <button
+            className="btn secondary"
+            onClick={async () => {
+              const failure = await downloadReport()
+              setError(failure ? t(failure) : null)
+            }}
+          >
+            {t('monitor.descargar')}
+          </button>
+        </div>
+        {notice && <p className="small">{notice}</p>}
       </section>
 
       <section>
@@ -159,6 +216,7 @@ export function Consola({ view }: { view: ClientView }) {
 
       {error && <p className="error">{error}</p>}
       <p className="muted small">{t('host.cicloEventos', { ms: host.eventLoopDelayMs })}</p>
+      <p className="muted small" data-testid="version">{t('host.version', { version: host.version })}</p>
     </aside>
   )
 }

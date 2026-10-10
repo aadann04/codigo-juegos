@@ -2,9 +2,10 @@
 //   pnpm sim --players 8                          entrada, aprobación y sala
 //   pnpm sim --game eco --players 8 --chaos       además juega y corta conexiones al azar
 //   pnpm sim --game eco --players 8 --restart     reinicia el servidor a media prueba
+//   … --reporte ruta.md                           guarda el reporte .md del monitor
 // Sin --url levanta su propio servidor con una base temporal, para no tocar tus datos.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -24,6 +25,8 @@ const { values: args } = parseArgs({
     chaos: { type: 'boolean', default: false },
     restart: { type: 'boolean', default: false },
     seed: { type: 'string', default: String(Date.now()) },
+    /** Copia aquí el reporte .md del monitor del servidor propio. */
+    reporte: { type: 'string' },
   },
 })
 
@@ -51,7 +54,7 @@ const baseUrl = args.url ?? `http://127.0.0.1:${args.port}`
 
 async function startServer(): Promise<void> {
   server = spawn(process.execPath, [join(import.meta.dirname, '../../apps/server/src/index.ts')], {
-    env: { ...process.env, PORT: args.port, RECREO_NO_WEB: '1', RECREO_DB: join(tmp!, 'sim.db') },
+    env: { ...process.env, PORT: args.port, RECREO_NO_WEB: '1', RECREO_DB: join(tmp!, 'sim.db'), RECREO_REPORTES: join(tmp!, 'reportes') },
     stdio: ['ignore', 'ignore', 'inherit'],
   })
   for (let i = 0; i < 100; i++) {
@@ -250,6 +253,7 @@ async function main(): Promise<void> {
 
   for (const c of [host, ...bots]) c.socket.disconnect()
   await stopServer()
+  checkMonitor()
   if (tmp) rmSync(tmp, { recursive: true, force: true })
 
   if (problems.length) {
@@ -259,6 +263,27 @@ async function main(): Promise<void> {
   }
   console.log('\n✓ Sin problemas')
   process.exit(0)
+}
+
+/** El monitor del servidor propio no debe tener ni un error. Deja el reporte .md junto al simulador si lo pides. */
+function checkMonitor(): void {
+  const dir = tmp ? join(tmp, 'reportes') : null
+  if (!dir || !existsSync(dir)) return
+  let errors = 0
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.jsonl'))) {
+    for (const line of readFileSync(join(dir, f), 'utf8').split('\n')) {
+      if (!line.trim()) continue
+      const e = JSON.parse(line) as { k: string; mensaje?: string; origen?: string }
+      if (e.k === 'error') {
+        errors++
+        problems.push(`Error en el monitor (${e.origen}): ${e.mensaje}`)
+      }
+    }
+  }
+  const md = readdirSync(dir).find((x) => x.endsWith('.md'))
+  if (md && args.reporte) copyFileSync(join(dir, md), args.reporte)
+  console.log(`  Monitor: ${errors} errores${md ? '' : ' (sin reporte .md)'}`)
+  if (!md) problems.push('El monitor no escribió el reporte .md al cerrar')
 }
 
 // Pase lo que pase, el servidor propio no se queda vivo al salir.

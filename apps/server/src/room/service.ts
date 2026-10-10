@@ -1,10 +1,11 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
 import type { ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, ScreenMode } from '@recreo/engine'
-import { ctxFor, isBotSeat } from '@recreo/engine'
+import { APP_VERSION, ctxFor, isBotSeat } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import type { Device, Room, Store } from '../db/store.ts'
 import { hashSecret, newHostKey, newToken, normalizeHostKey, sameHash } from '../identity/tokens.ts'
+import { Monitor } from '../monitor/monitor.ts'
 import { ActiveMatch } from './match.ts'
 
 export const SESSION_IDLE_MS = 12 * 60 * 60 * 1000
@@ -26,6 +27,8 @@ export interface ServiceOptions {
   qrSvg: string
   /** Pausa antes de cada jugada de un bot, para que se note en pantalla. */
   botDelayMs?: number
+  /** Monitor de pruebas. Sin él, no se registra nada. */
+  monitor?: Monitor
 }
 
 export class RoomService {
@@ -33,6 +36,7 @@ export class RoomService {
   room: Room
   match: ActiveMatch | null = null
   eventLoopDelayMs = 0
+  readonly monitor: Monitor
   private readonly now: () => number
   private readonly url: string
   private readonly qrSvg: string
@@ -49,6 +53,7 @@ export class RoomService {
     this.url = opts.url
     this.qrSvg = opts.qrSvg
     this.botDelayMs = opts.botDelayMs ?? 700
+    this.monitor = opts.monitor ?? new Monitor({ dir: null, enabled: false })
     this.room = store.latestRoom() ?? store.createRoom(this.now())
     const active = store.activeMatch(this.room.id)
     if (active) {
@@ -69,8 +74,16 @@ export class RoomService {
     return () => this.listeners.delete(fn)
   }
 
+  private names: string[] | null = null
+
+  /** Nombres de jugadores conocidos, para que el monitor los borre de cualquier texto. */
+  knownNames(): string[] {
+    return (this.names ??= this.store.profileNames())
+  }
+
   private changed(): void {
     this.cache = null
+    this.names = null
     for (const fn of this.listeners) fn()
   }
 
@@ -238,9 +251,10 @@ export class RoomService {
     return ok(undefined)
   }
 
-  setSettings(s: { acceptAnyone?: boolean; tunnel?: boolean }): Outcome {
+  setSettings(s: { acceptAnyone?: boolean; tunnel?: boolean; monitor?: boolean }): Outcome {
     this.store.setRoomSettings(this.room.id, s, this.now())
     this.room = this.store.roomById(this.room.id) as Room
+    if (s.monitor !== undefined) this.monitor.setEnabled(s.monitor)
     this.changed()
     return ok(undefined)
   }
@@ -251,6 +265,13 @@ export class RoomService {
     this.store.setHostKeyHash(this.room.id, hashSecret(key), this.now())
     this.room = this.store.roomById(this.room.id) as Room
     return ok({ key })
+  }
+
+  /** «Terminar sesión»: el monitor escribe el .md de la sesión y empieza otra. */
+  endSession(): Outcome<{ report: string | null }> {
+    const md = this.monitor.endSession()
+    this.changed()
+    return ok({ report: md ? md.split(/[\\/]/).at(-1) ?? null : null })
   }
 
   verifyHostKey(key: string): boolean {
@@ -265,6 +286,7 @@ export class RoomService {
 
   /** Borrar todo: jugadores, perfiles y partidas. La sala y su código se quedan. */
   wipe(): Outcome {
+    if (this.match) this.logMatchEnd(this.match, 'borrado')
     this.match = null
     this.rematchVotes = new Set()
     this.store.wipeAll(this.room.id, this.now())
@@ -336,13 +358,17 @@ export class RoomService {
       return fail('error.jugadores', { min: mod.meta.minPlayers, max: mod.meta.maxPlayers })
     }
     const now = this.now()
-    this.match?.end(now)
+    if (this.match) {
+      this.logMatchEnd(this.match, 'reemplazada')
+      this.match.end(now)
+    }
     try {
       this.match = ActiveMatch.start(this.store, mod, this.room.id, seats, config, now)
     } catch {
       this.match = null
       return fail('error.accionInvalida')
     }
+    this.monitor.matchStarted({ juego: mod.id, jugadores: seats.filter((id) => !isBotSeat(id)).length, bots: seats.filter(isBotSeat).length, modo: this.room.mode })
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.rematchVotes = new Set()
     this.changed()
@@ -387,19 +413,37 @@ export class RoomService {
     if (!m || m.result() !== null) return
     const now = this.now()
     let acted = false
-    m.info.seats.forEach((id, seat) => {
-      if (acted || !isBotSeat(id)) return
-      const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot`, m.seq + 1, now))
-      acted = m.act(id, m.seq, action, now).ok
-    })
+    try {
+      m.info.seats.forEach((id, seat) => {
+        if (acted || !isBotSeat(id)) return
+        const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot`, m.seq + 1, now))
+        acted = m.act(id, m.seq, action, now).ok
+      })
+    } catch (err) {
+      console.error('Error en el turno de un bot:', err)
+      this.monitor.serverError(err, 'temporizador', { evento: 'bot', juego: m.info.gameId, ...(m.phase() ? { fase: m.phase() } : {}) })
+    }
     if (acted) {
+      this.afterAction(m)
       this.changed()
       this.scheduleBots()
     }
   }
 
+  /** Tras cada acción aceptada: si la partida acaba de terminar, se anota en el monitor. */
+  private afterAction(m: ActiveMatch): void {
+    if (!m.endLogged && m.result() !== null) this.logMatchEnd(m, 'resultado')
+  }
+
+  private logMatchEnd(m: ActiveMatch, motivo: 'resultado' | 'anfitrion' | 'reemplazada' | 'borrado'): void {
+    if (m.endLogged) return
+    m.endLogged = true
+    this.monitor.matchEnded({ juego: m.info.gameId, motivo, ms: this.now() - m.info.createdAt, acciones: m.seq })
+  }
+
   endMatch(): Outcome {
     if (!this.match) return fail('error.sinPartida')
+    this.logMatchEnd(this.match, 'anfitrion')
     this.match.end(this.now())
     this.match = null
     this.rematchVotes = new Set()
@@ -413,7 +457,11 @@ export class RoomService {
     if (!this.match || this.match.info.id !== matchId) return fail('error.sinPartida')
     const now = this.now()
     const r = this.match.act(deviceId, seq, action, now)
-    if (!r.ok) return fail(r.reason)
+    if (!r.ok) {
+      this.monitor.rejection(deviceId, r.reason, this.match.info.gameId, this.match.phase())
+      return fail(r.reason)
+    }
+    this.afterAction(this.match)
     this.store.touchDevice(deviceId, null, now)
     this.changed()
     this.scheduleBots()
@@ -423,17 +471,32 @@ export class RoomService {
   // ---------- Presencia ----------
 
   connected(deviceId: string): void {
-    this.online.set(deviceId, (this.online.get(deviceId) ?? 0) + 1)
+    const n = this.online.get(deviceId) ?? 0
+    this.online.set(deviceId, n + 1)
+    if (n === 0) {
+      const d = this.store.deviceById(deviceId)
+      if (d) this.monitor.online(deviceId, { uaLabel: d.uaLabel, ip: d.lastIp })
+    }
     this.changed()
   }
 
-  disconnected(deviceId: string): void {
+  disconnected(deviceId: string, reason?: string): void {
     const n = (this.online.get(deviceId) ?? 1) - 1
     if (n <= 0) {
+      if (this.online.has(deviceId)) this.monitor.offline(deviceId, reason)
       this.online.delete(deviceId)
       this.latency.delete(deviceId)
     } else this.online.set(deviceId, n)
     this.changed()
+  }
+
+  /** Latencias medidas en este momento, para el monitor. */
+  latencies(): number[] {
+    return [...this.latency.values()]
+  }
+
+  get onlineCount(): number {
+    return this.online.size
   }
 
   setLatency(deviceId: string, ms: number): void {
@@ -572,6 +635,8 @@ export class RoomService {
       acceptAnyone: this.room.acceptAnyone,
       tunnel: this.room.tunnel,
       eventLoopDelayMs: this.eventLoopDelayMs,
+      monitor: this.monitor.status(),
+      version: APP_VERSION,
     }
   }
 }
