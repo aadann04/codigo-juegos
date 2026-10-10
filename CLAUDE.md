@@ -11,6 +11,7 @@
 - Explica cada comando en lenguaje sencillo antes de ejecutarlo y di qué cambia en el sistema.
 - Un juego a la vez. No empieces otro hasta que el actual pase sus pruebas y una sesión real.
 - Orden por juego: rules.ts con pruebas, views.ts, interfaz, pruebas e2e.
+- Cuando un juego cambie de estado, actualiza su fila en README.md.
 - Responde en español de México.
 
 ## Reglas del motor

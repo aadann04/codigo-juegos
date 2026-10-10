@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, al cerrar la segunda sesión (después de las condiciones de identidad).
+Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil y README).
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
 **Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
@@ -164,11 +164,11 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **147 de 147** (13 archivos) |
-| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone) |
+| `pnpm test` | **153 de 153** (14 archivos), el 10 de octubre al cerrar la tercera sesión |
+| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), corrido en la segunda sesión; en la tercera no se tocó la interfaz |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.5 ms; retraso del ciclo de eventos p99 1.3 ms |
 | `pnpm sim --game cuatro --players 2 --chaos` | Sin problemas |
-| `pnpm build` | Pasa; carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
+| `pnpm build` | Pasa (tercera sesión); carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
 
 ## Decisiones
 
@@ -204,6 +204,7 @@ Cuatro en línea trae también, para todos los juegos:
 
 - La Fase 0 queda con su cierre pendiente de las pruebas del martes; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice). Las reglas de trabajo hasta el martes están arriba, en su propia sección.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
+- **README.md** en la raíz, para GitHub: qué es, cómo funciona (con diagrama), juegos con su estado, instalación en Mac y Windows, cómo jugar, cómo desarrollar y privacidad. `CLAUDE.md` pide actualizar la fila de un juego en el README cuando cambie de estado.
 - **Windows como servidor, en modo portátil, además de la Mac.** Está en `docs/PLAN.md` («Servidor en Windows, modo portátil»). Condición: no se instala nada en el sistema (ni winget, ni instaladores, ni administrador, ni PATH, registro o energía); borrar la carpeta deja Windows como estaba, salvo la regla del firewall, que la guía explica cómo quitar. Lo que hice:
   - `scripts/windows-env.cmd`: Node, `COREPACK_HOME` y el almacén, la caché y el estado de pnpm dentro de `.portable/` (en `.gitignore`), solo para esa ventana.
   - `scripts/windows-setup.cmd`: baja el ZIP oficial de Node 24 (x64 o ARM64), comprueba su SHA-256 con `SHASUMS256.txt`, activa pnpm con su corepack, instala y compila. Usa `curl.exe`, `tar.exe` y `certutil.exe`, que ya trae Windows 10 1803 o más nuevo.
@@ -232,7 +233,7 @@ Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambia
 5. **«Quien lo acusó primero»** es el primero, en orden de llegada, que votó por el impostor expulsado en la votación que decidió.
 6. **Adivinanza:** 30 s. Si se acaba el tiempo, cuenta como fallo. En «encubierto» no hay adivinanza, porque el impostor no sabe que lo es.
 7. **Con dos impostores:** atrapar a uno cierra la ronda; los inocentes puntúan, el atrapado tiene su adivinanza y el otro gana 2 por sobrevivir. Si uno detiene el reloj y acierta: 4 para él y 2 para el otro; si falla, 0 para los dos.
-8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda).
+8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda). Antes, el plan decía que en Palabra cada quien daba una pista en orden; ahora las tres variantes funcionan igual. **Pregunta abierta:** si en Palabra prefieres pistas en orden, dímelo antes de la interfaz.
 
 ### Avisos técnicos
 

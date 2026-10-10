@@ -1,0 +1,187 @@
+```
+ ____    _____    ____   ____    _____    ___
+|  _ \  | ____|  / ___| |  _ \  | ____|  / _ \
+| |_) | |  _|   | |     | |_) | |  _|   | | | |
+|  _ <  | |___  | |___  |  _ <  | |___  | |_| |
+|_| \_\ |_____|  \____| |_| \_\ |_____|  \___/
+```
+
+<p align="center">Juegos de fiesta y de mesa en la red de tu casa: una computadora es el servidor y cada quien juega desde el navegador de su celular.</p>
+
+<p align="center">
+  <img alt="Node 24" src="https://img.shields.io/badge/Node-24-339933">
+  <img alt="pnpm 12" src="https://img.shields.io/badge/pnpm-12-F69220">
+  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178C6">
+  <img alt="Red local" src="https://img.shields.io/badge/red-local-2EA44F">
+</p>
+
+## Índice
+
+- [Qué es](#qué-es)
+- [Cómo funciona](#cómo-funciona)
+- [Juegos](#juegos)
+- [Instalar](#instalar)
+- [Jugar](#jugar)
+- [Para desarrollar](#para-desarrollar)
+- [Privacidad](#privacidad)
+
+## Qué es
+
+Recreo es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 26 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
+
+## Cómo funciona
+
+```mermaid
+flowchart LR
+  subgraph wifi["Mismo Wi-Fi"]
+    PC["Computadora del anfitrión<br>servidor Recreo · /host"]
+    A["Celular · /play"]
+    B["Celular · /play"]
+    C["Celular · /play"]
+  end
+  A <--> PC
+  B <--> PC
+  C <--> PC
+```
+
+1. **Arrancar.** El anfitrión abre Recreo en la computadora. Aparecen un QR y la dirección.
+2. **Escanear el QR.** Cada quien lo escanea con su celular y escribe su nombre.
+3. **El anfitrión acepta.** A cada celular nuevo se le acepta una vez desde la computadora. Después, ese celular entra solo.
+4. **Elegir juego.** Desde la consola del anfitrión.
+
+Hay dos modos, y se cambian a media partida sin perder nada:
+
+| Modo | La computadora muestra | El celular sirve para |
+| --- | --- | --- |
+| **Pantalla Mac** | El tablero, para todos | Jugar tu turno y ver tus secretos |
+| **Cada celular** | La consola del anfitrión | Ver todo el juego en tu pantalla |
+
+Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perder la partida. Todo se guarda en el servidor, y aunque se reinicie, la partida sigue donde iba.
+
+## Juegos
+
+🧪 en prueba · 🚧 en desarrollo · 🗓️ planeado
+
+| Juego | Jugadores | Duración | De qué se trata |
+| --- | --- | --- | --- |
+| 🧪 Cuatro en línea | 2 (o 1 contra el bot) | 5 min | Suelta fichas en un tablero vertical y alinea cuatro |
+| 🚧 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
+| 🗓️ Basta | 2 a 10 | 5 a 10 min | Sale una letra, llenas las categorías y el primero grita ¡Basta! |
+| 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
+| 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
+| 🗓️ Golpe | 2 a 6 | 10 a 15 min | Dos cartas ocultas; puedes mentir sobre ellas para eliminar rivales |
+| 🗓️ Ocho locos | 2 a 8 | 10 min | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo |
+| 🗓️ Batalla naval | 2 | 10 min | Esconde tu flota y hunde la del rival a ciegas |
+| 🗓️ Ludo | 2 a 4 | 20 a 30 min | Lleva tus cuatro fichas de la salida a la meta |
+| 🗓️ Bolos | 2 a 6 | 10 min | Diez cuadros y diez pinos, en 3D |
+| 🗓️ Minigolf | 2 a 6 | 10 a 15 min | Nueve hoyos; gana quien use menos golpes |
+| 🗓️ Billar | 2 o 4 | 10 a 15 min | Mete tu grupo, lisas o rayadas, y al final la 8 |
+| 🗓️ Arena | 2 a 15 | rondas de 3 min | Crece comiendo puntos y jugadores más chicos |
+| 🗓️ Bombas | 2 a 6 | rondas de 3 min | Pon bombas, rompe bloques y sé el último en pie |
+| 🗓️ Sumo | 2 a 8 | rondas de 1 min | Empuja a los demás fuera de una plataforma que se encoge |
+| 🗓️ Polizón | 5 a 10 | 10 a 15 min | La tripulación hace tareas; los polizones sabotean sin que los descubran |
+| 🗓️ Asesino | 4 a 12 | rondas de 3 min | Hay un asesino y un sheriff; los demás sobreviven y juntan monedas |
+| 🗓️ Palabras clave | 4 a 10 | 15 min | Dos equipos; un jefe da pistas de una palabra para encontrar las suyas |
+| 🗓️ Onda | 4 a 12 | 10 a 15 min | Una pista para atinarle a un punto escondido entre dos extremos |
+| 🗓️ Damas | 2 | 10 a 20 min | Captura las piezas del rival o déjalo sin movimientos |
+| 🗓️ Póker Texas | 2 a 8 | 20 min o más | Dos cartas tuyas y cinco en la mesa: apuesta y farolea |
+| 🗓️ Pasarela | 3 a 12 | 8 a 10 min | Sale un tema, te vistes en el celular y los demás califican |
+| 🗓️ Fuga | 3 a 6 | 8 a 10 min | Una bestia persigue a los demás, que buscan abrir la salida |
+| 🗓️ Fiesta de tablero | 2 a 8 | 20 a 40 min | Dados, casillas con sorpresas y un minijuego por ronda |
+| 🗓️ Torre | 2 a 12 | 6 a 8 min | Una torre de obstáculos al azar y un reloj; gana quien llegue arriba |
+| 🗓️ Ciudad | 4 a 12 | 10 min | Un barrio en 3D con carros: unos roban y otros persiguen |
+
+<details>
+<summary><strong>Cómo se juega Cuatro en línea</strong></summary>
+
+- Tablero de 7 columnas y 6 filas. Cada ficha cae hasta el fondo de su columna.
+- Por turnos, cada quien suelta una ficha. Gana quien alinee cuatro en horizontal, vertical o diagonal.
+- Si el tablero se llena sin cuatro en línea, es empate.
+- Las fichas se distinguen por color y por forma (● y ★).
+- **Revancha:** cuando los dos la piden, empieza la otra persona.
+- **Solo:** con «Completar con bots» juegas contra el bot.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Impostor</strong></summary>
+
+- Todos reciben el secreto menos el impostor. Hay tres variantes:
+  - **Lugar:** el lugar, con un rol para cada quien.
+  - **Palabra:** una palabra; el impostor solo sabe la categoría.
+  - **Encubierto:** el impostor recibe una palabra parecida y no sabe que es el impostor.
+- **Preguntas:** quien tiene el turno toca el nombre de alguien para preguntarle. Esa persona pregunta después, pero no puede regresarle la pregunta a quien se la hizo.
+- **Votación:** al acabarse el reloj, o antes si más de la mitad lo pide. Es secreta, y el más votado sale. Si hay empate, se vota otra vez entre los empatados.
+- **Adivinanza:** el impostor puede detener el reloj y adivinar el secreto. Si lo atrapan, todavía puede adivinar para robarse la victoria.
+- **Puntos:** si atrapan al impostor, 1 para cada inocente y 2 para quien lo acusó primero. Si el impostor sobrevive, gana 2, y si adivina, 4.
+
+</details>
+
+## Instalar
+
+### En Mac
+
+Guía completa: [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md). En la app **Terminal**:
+
+```sh
+# Instala git y las herramientas básicas de Apple
+xcode-select --install
+
+# Instala Homebrew, para poder instalar gh (pide la contraseña de la Mac)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Instala gh y entra a GitHub (el repo es privado)
+brew install gh
+gh auth login
+
+# Descarga el repo en la carpeta codigo-juegos
+gh repo clone aadann04/codigo-juegos ~/codigo-juegos
+
+# Instala Node 24, pnpm y las dependencias (una sola vez)
+~/codigo-juegos/scripts/mac-setup.sh
+```
+
+### En Windows (modo portátil, sin probar)
+
+No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md).
+
+1. **Descargar:** en GitHub, con tu cuenta, botón **Code › Download ZIP**.
+2. **Desbloquear:** clic derecho en el ZIP › Propiedades › marca **Desbloquear**.
+3. **Descomprimir** en una carpeta corta fuera de OneDrive, como `C:\Users\<usuario>\recreo`.
+4. **Abrir** con doble clic `scripts\windows-setup.cmd` (una sola vez) y luego `scripts\windows-start.cmd`.
+
+## Jugar
+
+1. **Arranca Recreo.** En Mac, `~/codigo-juegos/scripts/mac-start.sh`. En Windows, doble clic en `scripts\windows-start.cmd`. Se abre la consola del anfitrión en el navegador.
+2. **Entra desde el celular.** Escanea el QR o escribe la dirección que aparece, por ejemplo `http://192.168.1.50:8080/play`.
+3. **Acepta a cada jugador** en la tarjeta que aparece en la computadora: **Aceptar**, **Aceptar siempre** o **Rechazar**.
+4. **Elige un juego** en la consola y toca **Iniciar**. La tecla **M** cambia de modo.
+
+La computadora y los celulares deben estar en el mismo Wi-Fi. La primera vez, permite las conexiones en el aviso del firewall.
+
+## Para desarrollar
+
+Se desarrolla en Linux, con Node 24 (nvm) y pnpm:
+
+```sh
+nvm install                # Node de .nvmrc
+corepack enable pnpm       # pnpm en la versión fijada
+pnpm install
+pnpm dev                   # servidor y app con recarga, en el puerto 8080
+pnpm test                  # pruebas unitarias y de integración
+pnpm e2e                   # pruebas de punta a punta (Android e iPhone emulados)
+pnpm sim --game eco --players 8   # jugadores simulados
+pnpm build                 # revisión de tipos y compilación
+```
+
+- [docs/PLAN.md](docs/PLAN.md): el plan completo, con fases, juegos y arquitectura.
+- [docs/PENDIENTES.md](docs/PENDIENTES.md): en qué va el trabajo y qué sigue.
+- [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md) y [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md): instalación en el servidor.
+- [CLAUDE.md](CLAUDE.md): reglas de trabajo del proyecto.
+
+## Privacidad
+
+- **Todo se queda en la computadora del anfitrión**, en `data/recreo.db`: nombres, avatares, permisos, partidas y la IP local de cada celular.
+- **Nada sale a internet mientras se juega.** La app no usa servicios externos, analíticas ni anuncios, y las fuentes e imágenes salen de la propia computadora. Solo hace falta internet para instalar y actualizar.
+- **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Recreo.
+- **Cada jugador puede borrar sus datos** desde su perfil, y el anfitrión puede borrar todo.
