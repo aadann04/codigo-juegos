@@ -47,7 +47,7 @@ El código de la fase está hecho y probado en casa con pruebas automáticas. **
 | Comando | Resultado |
 | --- | --- |
 | `pnpm test` | **75 de 75 pasan** (8 archivos) |
-| `pnpm e2e` | **3 de 6.** Las 3 de `android` pasan; las 3 de `iphone` fallan al arrancar WebKit porque falta la librería del sistema `libmanette-0.2-0` (se instala con `sudo apt-get install libmanette-0.2-0`). No es un fallo del código |
+| `pnpm e2e` | **6 de 6** desde el 10 de octubre, ya con `libmanette-0.2-0` instalada |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (última corrida en la sesión) |
 | `pnpm build` | Pasa; carga inicial del celular: 128 KB comprimidos (meta: menos de 300) |
 
@@ -73,21 +73,26 @@ El código de la fase está hecho y probado en casa con pruebas automáticas. **
 | Node 24 con nvm leyendo `.nvmrc`; pnpm con corepack; `mac-start.sh` carga nvm por su cuenta | `.nvmrc`, `scripts/mac-setup.sh`, `scripts/mac-start.sh`, `docs/INSTALAR-MAC.md` |
 | Commit y push al terminar cada pieza que funcione | Forma de trabajo acordada |
 
-### Decisiones abiertas (las tomé yo; falta que las confirmes)
+### Decisiones confirmadas el 10 de octubre
 
-1. **`perturbSecret` en el contrato `GameModule`.** Es una función obligatoria que cambia solo los secretos de un asiento; la prueba genérica la usa para comprobar que ninguna otra vista cambie. No estaba en el plan. Está en `packages/engine/src/contract.ts`.
-2. **La propia Mac no tiene límite de entradas por IP.** El límite de 10 por minuto aplica a la red; desde la Mac no, porque allí ya se es anfitrión y el simulador lo necesita. Está en `apps/server/src/identity/http.ts`.
-3. **La aprobación vale para todo el servidor, no por sala.** El asiento sí es por sala. Importa cuando haya varias salas.
+1. **`perturbSecret` en el contrato:** aprobado, con dos ajustes. La prueba genérica también comprueba que la vista privada del asiento perturbado sí cambie, y los juegos sin secretos lo declaran en el contrato en vez de implementar una función vacía.
+2. **La propia Mac no tiene límite de entradas:** aprobado. **Antes de activar el modo túnel**, el tráfico de Cloudflare debe entrar por un puerto interno aparte (por ejemplo 8081, solo en localhost) que el servidor trate siempre como remoto: nunca anfitrión y con límite de entradas.
+3. **Aprobación por servidor y asiento por sala:** aprobado.
+
+### Cambios de plan del 10 de octubre
+
+- Todas las pruebas con dispositivos reales (tu celular, la Mac, la red de la escuela y los 8 celulares) son el **martes 13 de octubre**. Hasta entonces no hay pruebas manuales.
+- La Fase 0 queda con su cierre pendiente de esas pruebas; la Fase 1 empezó mientras tanto.
+- **La revisión de secuencia (`error.vistaVieja`) se revisa después de la Fase 1.** Si en algún juego rechaza acciones válidas, se detiene el trabajo y se avisa antes de rodearla.
+- **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
 
 ### Avisos para la Fase 1
 
-- Hoy cada acción debe traer la secuencia más reciente de la partida (`error.vistaVieja`). En juegos donde todos actúan a la vez (Basta, Trivia) eso rechaza muchas acciones; en el simulador fueron entre 34 y 151 por corrida. Conviene que cada juego decida si usa esa revisión.
-- Modo túnel: Cloudflare Tunnel se conecta desde la propia Mac y el servidor lo trataría como anfitrión. Resolverlo antes de activar ese modo.
+- La revisión de secuencia rechaza acciones cuando todos actúan a la vez; en el simulador fueron entre 34 y 151 por corrida. Ver «Cambios de plan» arriba.
 - La interfaz del anfitrión va en el mismo paquete que la del celular. Separarla cuando el peso inicial se acerque a 300 KB.
 
 ## Lo que te toca a ti
 
-1. **Instalar la librería de WebKit** para que `pnpm e2e` pase completo: `sudo apt-get install libmanette-0.2-0`.
 2. **Probar con tu celular en casa:** en Linux corre `pnpm dev` y abre la dirección que imprime (por ejemplo `http://192.168.0.9:8080/play`) desde tu celular en el mismo Wi-Fi. Prueba entrar, que la Mac (aquí, `localhost:8080/host`) te acepte, cambiar de modo, iniciar «eco», bloquear la pantalla unos minutos y volver. Si Linux tiene firewall activo, puede que haya que permitir el puerto 8080.
 3. **Instalar en la Mac** siguiendo `docs/INSTALAR-MAC.md`, **incluida la instalación desde cero**, que no se ha probado: nvm, Node 24 y pnpm con `scripts/mac-setup.sh`. Anota cualquier mensaje raro.
 4. **Prueba de la red de la escuela:** Mac y un celular en esa red, arrancar Recreo y abrir la dirección. Si se queda cargando, la red aísla dispositivos (ver «Red y seguridad práctica» en el plan).

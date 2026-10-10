@@ -3,7 +3,7 @@
 ## Contexto
 - El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
 - Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada y actualízalo al cerrar.
-- Fase actual: 0 (Cimientos), en curso. El código está hecho y probado en casa; falta completar la identidad (Pasar asiento, Perfil, borrar datos) y el cierre con la Mac y celulares reales. No pases a la siguiente fase hasta cumplir su lista de cierre en el plan. Al cerrar una fase, actualiza esta línea.
+- Fase actual: 1 (Primeros juegos), en curso. La Fase 0 tiene su código terminado y su cierre pendiente de las pruebas con dispositivos reales del martes 13 de octubre de 2026; el usuario autorizó empezar la Fase 1 mientras tanto. No pases a la Fase 2 hasta cerrar la Fase 0 y la Fase 1 con sus listas de cierre del plan. Al cerrar una fase, actualiza esta línea.
 - Se desarrolla en Linux y el servidor final corre en una Mac. Nada puede depender solo de Linux.
 - Node 24 LTS con nvm, y pnpm como gestor de paquetes.
 
