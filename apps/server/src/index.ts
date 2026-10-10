@@ -1,4 +1,4 @@
-// Arranque del servidor de Recreo.
+// Arranque del servidor de Plato Offline.
 //   pnpm dev    → con Vite en modo desarrollo y recarga en caliente
 //   pnpm start  → sirve la interfaz compilada (apps/web/dist)
 // Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal).
@@ -13,7 +13,7 @@ const dbPath = process.env.RECREO_DB ?? join(import.meta.dirname, '../../../data
 const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1' })
 const actualPort = await server.listen()
 
-console.log(`Recreo escuchando en el puerto ${actualPort}${dev ? ' (desarrollo)' : ''}`)
+console.log(`Plato Offline escuchando en el puerto ${actualPort}${dev ? ' (desarrollo)' : ''}`)
 console.log(`  Anfitrión, en esta máquina: http://localhost:${actualPort}/host`)
 console.log(`  Celulares:                  ${server.url}`)
 console.log(`  Sala: ${server.service.room.code}`)

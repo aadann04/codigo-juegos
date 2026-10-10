@@ -9,7 +9,7 @@ async function openHost(browser: Browser): Promise<Page> {
   return host
 }
 
-async function setMode(host: Page, label: 'Pantalla Mac' | 'Cada celular') {
+async function setMode(host: Page, label: 'Pantalla principal' | 'Cada celular') {
   const radio = host.getByRole('radio', { name: label })
   await radio.click()
   await expect(radio).toHaveAttribute('aria-checked', 'true')
@@ -33,7 +33,7 @@ test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   const tag = info.project.name.slice(0, 3)
   const [ana, beto] = [`Kiko ${tag}`, `Lola ${tag}`]
   const host = await openHost(browser)
-  await setMode(host, 'Pantalla Mac')
+  await setMode(host, 'Pantalla principal')
   const a = await joinReady(browser, host, info.project.use, ana)
   const b = await joinReady(browser, host, info.project.use, beto)
 
@@ -85,5 +85,5 @@ test('una persona contra el bot, tocando el tablero en modo Cada celular', async
   await expect(status(a)).toHaveText('¡Te toca!')
 
   await host.getByRole('button', { name: 'Terminar partida' }).click()
-  await setMode(host, 'Pantalla Mac')
+  await setMode(host, 'Pantalla principal')
 })

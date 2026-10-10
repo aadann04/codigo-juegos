@@ -1,9 +1,13 @@
 ```
- ____    _____    ____   ____    _____    ___
-|  _ \  | ____|  / ___| |  _ \  | ____|  / _ \
-| |_) | |  _|   | |     | |_) | |  _|   | | | |
-|  _ <  | |___  | |___  |  _ <  | |___  | |_| |
-|_| \_\ |_____|  \____| |_| \_\ |_____|  \___/
+     ___   _        _     _____    ___
+    | _ \ | |      /_\   |_   _|  / _ \
+    |  _/ | |__   / _ \    | |   | (_) |
+    |_|   |____| /_/ \_\   |_|    \___/
+
+  ___    ___   ___   _      ___   _  _   ___
+ / _ \  | __| | __| | |    |_ _| | \| | | __|
+| (_) | | _|  | _|  | |__   | |  | .` | | _|
+ \___/  |_|   |_|   |____| |___| |_|\_| |___|
 ```
 
 <p align="center">Juegos de fiesta y de mesa en la red de tu casa: una computadora es el servidor y cada quien juega desde el navegador de su celular.</p>
@@ -27,14 +31,14 @@
 
 ## Qué es
 
-Recreo es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 26 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
+Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 26 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
 
 ## Cómo funciona
 
 ```mermaid
 flowchart LR
   subgraph wifi["Mismo Wi-Fi"]
-    PC["Computadora del anfitrión<br>servidor Recreo · /host"]
+    PC["Computadora del anfitrión<br>servidor Plato Offline · /host"]
     A["Celular · /play"]
     B["Celular · /play"]
     C["Celular · /play"]
@@ -44,7 +48,7 @@ flowchart LR
   C <--> PC
 ```
 
-1. **Arrancar.** El anfitrión abre Recreo en la computadora. Aparecen un QR y la dirección.
+1. **Arrancar.** El anfitrión abre Plato Offline en la computadora. Aparecen un QR y la dirección.
 2. **Escanear el QR.** Cada quien lo escanea con su celular y escribe su nombre.
 3. **El anfitrión acepta.** A cada celular nuevo se le acepta una vez desde la computadora. Después, ese celular entra solo.
 4. **Elegir juego.** Desde la consola del anfitrión.
@@ -53,7 +57,7 @@ Hay dos modos, y se cambian a media partida sin perder nada:
 
 | Modo | La computadora muestra | El celular sirve para |
 | --- | --- | --- |
-| **Pantalla Mac** | El tablero, para todos | Jugar tu turno y ver tus secretos |
+| **Pantalla principal** | El tablero, para todos | Jugar tu turno y ver tus secretos |
 | **Cada celular** | La consola del anfitrión | Ver todo el juego en tu pantalla |
 
 Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perder la partida. Todo se guarda en el servidor, y aunque se reinicie, la partida sigue donde iba.
@@ -147,12 +151,12 @@ No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [do
 
 1. **Descargar:** en GitHub, con tu cuenta, botón **Code › Download ZIP**.
 2. **Desbloquear:** clic derecho en el ZIP › Propiedades › marca **Desbloquear**.
-3. **Descomprimir** en una carpeta corta fuera de OneDrive, como `C:\Users\<usuario>\recreo`.
+3. **Descomprimir** en una carpeta corta fuera de OneDrive, como `C:\Users\<usuario>\plato-offline`.
 4. **Abrir** con doble clic `scripts\windows-setup.cmd` (una sola vez) y luego `scripts\windows-start.cmd`.
 
 ## Jugar
 
-1. **Arranca Recreo.** En Mac, `~/codigo-juegos/scripts/mac-start.sh`. En Windows, doble clic en `scripts\windows-start.cmd`. Se abre la consola del anfitrión en el navegador.
+1. **Arranca Plato Offline.** En Mac, `~/codigo-juegos/scripts/mac-start.sh`. En Windows, doble clic en `scripts\windows-start.cmd`. Se abre la consola del anfitrión en el navegador.
 2. **Entra desde el celular.** Escanea el QR o escribe la dirección que aparece, por ejemplo `http://192.168.1.50:8080/play`.
 3. **Acepta a cada jugador** en la tarjeta que aparece en la computadora: **Aceptar**, **Aceptar siempre** o **Rechazar**.
 4. **Elige un juego** en la consola y toca **Iniciar**. La tecla **M** cambia de modo.
@@ -183,5 +187,5 @@ pnpm build                 # revisión de tipos y compilación
 
 - **Todo se queda en la computadora del anfitrión**, en `data/recreo.db`: nombres, avatares, permisos, partidas y la IP local de cada celular.
 - **Nada sale a internet mientras se juega.** La app no usa servicios externos, analíticas ni anuncios, y las fuentes e imágenes salen de la propia computadora. Solo hace falta internet para instalar y actualizar.
-- **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Recreo.
+- **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Plato Offline.
 - **Cada jugador puede borrar sus datos** desde su perfil, y el anfitrión puede borrar todo.

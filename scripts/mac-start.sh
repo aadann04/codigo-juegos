@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arranca Recreo en la Mac con un solo paso. El repo «codigo-juegos» se clona en ~/codigo-juegos.
+# Arranca Plato Offline en la Mac con un solo paso. El repo «codigo-juegos» se clona en ~/codigo-juegos.
 #   1. Carga nvm por su cuenta (sirve desde el Dock, donde no se lee ~/.zshrc) y usa el Node de .nvmrc.
 #   2. Trae cambios con git pull; si hubo, corre pnpm install y pnpm build.
 #   3. Arranca el servidor envuelto en caffeinate -i para que la Mac no se duerma.
@@ -31,7 +31,7 @@ if [ "$NVM_STATUS" != "0" ]; then
 fi
 NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
 if [ "$NODE_MAJOR" != "24" ]; then
-  echo "Recreo necesita Node 24 y nvm activó $(node -v)."
+  echo "Plato Offline necesita Node 24 y nvm activó $(node -v)."
   exit 1
 fi
 if ! command -v pnpm >/dev/null 2>&1; then

@@ -30,7 +30,7 @@ process.env.RECREO_QR_TERMINAL = '1'
 await import('../apps/server/src/index.ts')
 
 console.log('Si Windows pregunta si Node.js puede comunicarse en redes, marca «Redes privadas» y elige «Permitir».')
-console.log('Para detener Recreo: Control + C, o cierra esta ventana.')
+console.log('Para detener Plato Offline: Control + C, o cierra esta ventana.')
 
 if (process.env.RECREO_NO_BROWSER !== '1') {
   // explorer.exe abre la dirección en el navegador predeterminado, con el entorno normal del usuario.

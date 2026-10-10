@@ -68,7 +68,7 @@ export function HostApp() {
   }
 
   const Ui = view.match ? getGameUi(view.match.gameId) : undefined
-  // Modo Pantalla Mac: la partida ocupa la pantalla. Modo Cada celular: consola y vista de espectador.
+  // Modo Pantalla principal: la partida ocupa la pantalla. Modo Cada celular: consola y vista de espectador.
   const main = Ui && view.match ? <Ui.Publica view={view} /> : <Inicio view={view} />
 
   return (

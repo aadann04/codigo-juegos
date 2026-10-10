@@ -1,4 +1,4 @@
-@rem Entorno portatil de Recreo. Lo llaman windows-setup.cmd y windows-start.cmd.
+@rem Entorno portatil de Plato Offline. Lo llaman windows-setup.cmd y windows-start.cmd.
 @rem Todo queda dentro de la carpeta del proyecto, en .portable\, y solo vale para esta ventana:
 @rem no cambia el PATH del sistema, ni el registro, ni nada fuera de la carpeta.
 @rem   .portable\node          Node oficial (ZIP de nodejs.org), con corepack

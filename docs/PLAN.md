@@ -1,8 +1,8 @@
-# Recreo: plan de desarrollo
+# Plato Offline: plan de desarrollo
 
 9 de octubre de 2026 · Adan
 
-> Versión en Markdown del documento «Recreo: plan de desarrollo». Pensada para ir en `docs/PLAN.md` del repo y servir de contexto a Claude Code.
+> Versión en Markdown del documento «Plato Offline: plan de desarrollo». Pensada para ir en `docs/PLAN.md` del repo y servir de contexto a Claude Code.
 
 ## Índice
 
@@ -32,7 +32,7 @@
 
 ## Resumen y decisiones
 
-Recreo es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 26 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
+Plato Offline es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 26 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
 
 | Decisión | Elección | Motivo |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ No se toma huella del navegador ni se guarda nada fuera de la Mac.
 
 ## Anfitrión y modos de pantalla
 
-El anfitrión es quien corre la Mac. Antes de jugar elige entre **Pantalla Mac** y **Cada celular**, y puede cambiar de modo a media partida sin perder nada, porque el estado vive en el servidor y el modo solo decide qué dibuja cada pantalla.
+El anfitrión es quien corre la Mac. Antes de jugar elige entre **Pantalla principal** y **Cada celular**, y puede cambiar de modo a media partida sin perder nada, porque el estado vive en el servidor y el modo solo decide qué dibuja cada pantalla.
 
 ### Qué controla el anfitrión
 
@@ -111,11 +111,11 @@ El anfitrión es quien corre la Mac. Antes de jugar elige entre **Pantalla Mac**
 - Cambiar el modo de pantalla.
 - Delegar el control a su propio celular con la clave de anfitrión, útil si la Mac queda lejos.
 
-El anfitrión también puede jugar. En modo Pantalla Mac, si el juego tiene información secreta, juega desde su celular como cualquiera; la Mac queda como pantalla pública.
+El anfitrión también puede jugar. En modo Pantalla principal, si el juego tiene información secreta, juega desde su celular como cualquiera; la Mac queda como pantalla pública.
 
 ### Los dos modos
 
-| | Pantalla Mac | Cada celular |
+| | Pantalla principal | Cada celular |
 | --- | --- | --- |
 | La Mac muestra | Tablero, mesa, marcador, animaciones 3D, temporizador y sonido | Consola del anfitrión y, si se quiere, una vista de espectador |
 | El celular muestra | Solo lo privado y los controles: tus cartas, tu rol, el joystick | Vista pública y privada juntas, adaptadas a la pantalla chica |
@@ -131,9 +131,9 @@ El anfitrión también puede jugar. En modo Pantalla Mac, si el juego tiene info
 
 ### Juegos con restricciones de modo
 
-- **Polizón, Asesino y Fuga** siempre se juegan en los celulares, porque una pantalla compartida revelaría dónde está cada quien. En modo Pantalla Mac, la Mac muestra marcadores, reuniones y votaciones.
-- **Billar, bolos y minigolf** en modo Pantalla Mac se ven en 3D en la Mac y el celular sirve para apuntar en una vista 2D. En modo Cada celular, cada teléfono dibuja la escena 3D en calidad reducida.
-- **Bombas** se juega mejor en modo Pantalla Mac; en modo Cada celular el mapa completo se muestra en horizontal.
+- **Polizón, Asesino y Fuga** siempre se juegan en los celulares, porque una pantalla compartida revelaría dónde está cada quien. En modo Pantalla principal, la Mac muestra marcadores, reuniones y votaciones.
+- **Billar, bolos y minigolf** en modo Pantalla principal se ven en 3D en la Mac y el celular sirve para apuntar en una vista 2D. En modo Cada celular, cada teléfono dibuja la escena 3D en calidad reducida.
+- **Bombas** se juega mejor en modo Pantalla principal; en modo Cada celular el mapa completo se muestra en horizontal.
 
 ## Guardado de partidas y reconexión
 
@@ -205,7 +205,7 @@ Dos superficies comparten un sistema visual: en el celular todo se hace con el p
 1. **Inicio**: QR grande, dirección, código de sala, jugadores entrando y tarjetas de aprobación.
 2. **Consola del anfitrión**: panel lateral plegable con jugadores (estado, latencia, dispositivo, IP), interruptor de modo, juego actual, pausa y configuración.
 3. **Catálogo**: cuadrícula grande con búsqueda y votos en vivo.
-4. **Juego en modo Pantalla Mac**: vista pública a pantalla completa. Atajos: Espacio pausa, M cambia de modo, Esc abre la consola.
+4. **Juego en modo Pantalla principal**: vista pública a pantalla completa. Atajos: Espacio pausa, M cambia de modo, Esc abre la consola.
 5. **Partidas guardadas**.
 
 ### Reglas de experiencia
@@ -250,14 +250,14 @@ Cada celular elige su propia tasa de cuadros según su pantalla, su potencia y s
 1. **Medir la pantalla.** Al abrir la app, el cliente mide durante un segundo el intervalo entre cuadros de `requestAnimationFrame` y deduce si la pantalla va a 30, 60, 90, 120 o 144 Hz.
 2. **Elegir la meta.** La meta es la frecuencia de la pantalla dividida entre un número entero, sin pasar de 120: 60 da 60, 90 da 90, 120 da 120 y 144 da 72. En una pantalla de 144 Hz, limitar a 120 obliga a repetir uno de cada seis cuadros y el movimiento se ve a tirones; quien lo prefiera puede elegir 120 en Ajustes.
 3. **Bajar calidad antes que cuadros.** En 3D, `PerformanceMonitor` de drei vigila el promedio. Si cae por debajo de la meta, primero baja la densidad de píxeles (2, 1.5 y 1), luego apaga sombras y posprocesado, y al final baja un nivel de cuadros (120, 60 y 30). Vuelve a subir tras 5 s estables, para no oscilar.
-4. **No dibujar si nada cambia.** Menús, sala y juegos por turnos usan `frameloop="demand"` de R3F y animaciones CSS: la pantalla se redibuja solo cuando algo cambia. En modo Pantalla Mac el celular funciona como control y casi no dibuja. Como la mayoría del catálogo es por turnos, esta regla ahorra más batería que el tope.
+4. **No dibujar si nada cambia.** Menús, sala y juegos por turnos usan `frameloop="demand"` de R3F y animaciones CSS: la pantalla se redibuja solo cuando algo cambia. En modo Pantalla principal el celular funciona como control y casi no dibuja. Como la mayoría del catálogo es por turnos, esta regla ahorra más batería que el tope.
 5. **Batería y calor.** En Android, si la API de batería reporta menos de 20 % sin cargador, el tope baja a 60. Si el tiempo por cuadro empeora varios minutos seguidos, señal de que el teléfono se calentó, baja un nivel.
 6. **Red aparte.** La tasa de cuadros no toca la red: el celular manda su `input` a 30 Hz y recibe instantáneas a 20 Hz aunque dibuje a 120. La interpolación de 100 ms reparte el movimiento entre cuadros, así que 120 fps se ven más fluidos sin cargar al servidor.
 7. **Dibujo a mano.** En Teléfono dibujado se leen todos los puntos del trazo con `getCoalescedEvents`, así la línea sale suave aunque la pantalla vaya a 60.
 
 Límites de cada plataforma que la app no puede cambiar:
 
-- **iPhone.** Safari dibuja a 60 fps por defecto, también en los modelos con pantalla de 120 Hz. Para llegar a 120, cada jugador tiene que apagar «Prefer Page Rendering Updates near 60fps» en Ajustes › Apps › Safari › Avanzado › Feature Flags ([Tom's Guide](https://www.tomsguide.com/phones/iphones/enable-120hz-safari-on-iphone)). La pantalla de ayuda de Recreo lo explica. La petición para abrir 120 Hz sin ese ajuste sigue abierta en WebKit ([bug 294338](https://www2.webkit.org/show_bug.cgi?id=294338)).
+- **iPhone.** Safari dibuja a 60 fps por defecto, también en los modelos con pantalla de 120 Hz. Para llegar a 120, cada jugador tiene que apagar «Prefer Page Rendering Updates near 60fps» en Ajustes › Apps › Safari › Avanzado › Feature Flags ([Tom's Guide](https://www.tomsguide.com/phones/iphones/enable-120hz-safari-on-iphone)). La pantalla de ayuda de Plato Offline lo explica. La petición para abrir 120 Hz sin ese ajuste sigue abierta en WebKit ([bug 294338](https://www2.webkit.org/show_bug.cgi?id=294338)).
 - **iPhone en modo de bajo consumo.** Safari limita las animaciones a 30 fps a propósito ([WebKit](https://bugs.webkit.org/show_bug.cgi?id=215745)). La medición inicial lo detecta y el cliente lo trata como una pantalla de 30 Hz.
 - **Android.** Chrome dibuja a la frecuencia de la pantalla; en muchos modelos el ahorro de batería la baja a 60.
 
@@ -267,7 +267,7 @@ Un monorepo en TypeScript donde el servidor ejecuta las reglas y los clientes so
 
 ```
 Mac del anfitrión
-├─ Navegador en /host ─── pantalla pública (modo Mac) y consola del anfitrión
+├─ Navegador en /host ─── pantalla pública (modo Pantalla principal) y consola del anfitrión
 │        ▲ vista y órdenes ▼
 └─ Servidor Node.js :8080 ─── única fuente de verdad
      ├─ Fastify + Socket.IO: entrada, salas, reconexión
@@ -300,7 +300,7 @@ El servidor es el único que conoce el estado completo; la pantalla de la Mac y 
 ### Estructura del repo
 
 ```
-codigo-juegos/       repo de la app Recreo
+codigo-juegos/       repo de la app Plato Offline
   apps/server/         Fastify + Socket.IO + motor + SQLite
   apps/web/            React: /host (Mac) y /play (celular)
   packages/engine/     contrato GameModule, azar con semilla, temporizadores
@@ -390,30 +390,30 @@ Son 26 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Impostor | Fiesta | 3 a 12 | 5 a 8 min | Ambos | 1 | 9/10 | 1 |
 | 2 | Basta | Fiesta | 2 a 10 | 5 a 10 min | Ambos | 1 | 9/10 | 1 |
-| 3 | Trivia | Fiesta | 2 a 20 | 10 min | Ambos, mejor Mac | 1 | 9/10 | 1 |
+| 3 | Trivia | Fiesta | 2 a 20 | 10 min | Ambos, mejor Pantalla principal | 1 | 9/10 | 1 |
 | 4 | Cuatro en línea | Mesa | 2 | 5 min | Ambos | 1 | 10/10 | 1 |
 | 5 | Teléfono dibujado | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 2 |
 | 6 | Golpe | Deducción | 2 a 6 | 10 a 15 min | Ambos | 2 | 9/10 | 2 |
 | 7 | Ocho locos | Cartas | 2 a 8 | 10 min | Ambos | 1 | 9/10 | 2 |
 | 8 | Batalla naval | Mesa | 2 | 10 min | Ambos | 1 | 9/10 | 2 |
 | 9 | Ludo | Mesa | 2 a 4 | 20 a 30 min | Ambos | 2 | 8/10 | 2 |
-| 10 | Bolos | Deporte 3D | 2 a 6 | 10 min | Ambos, mejor Mac | 1 | 7/10 | 3 |
-| 11 | Minigolf | Deporte 3D | 2 a 6 | 10 a 15 min | Ambos, mejor Mac | 1 | 7/10 | 3 |
-| 12 | Billar | Deporte 3D | 2 o 4 | 10 a 15 min | Ambos, mejor Mac | 2 | 6/10 | 3 |
+| 10 | Bolos | Deporte 3D | 2 a 6 | 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
+| 11 | Minigolf | Deporte 3D | 2 a 6 | 10 a 15 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 3 |
+| 12 | Billar | Deporte 3D | 2 o 4 | 10 a 15 min | Ambos, mejor Pantalla principal | 2 | 6/10 | 3 |
 | 13 | Arena | Acción | 2 a 15 | rondas de 3 min | Ambos | 1 | 8/10 | 4 |
-| 14 | Bombas | Acción | 2 a 6 | rondas de 3 min | Mejor Mac | 1 | 7/10 | 4 |
+| 14 | Bombas | Acción | 2 a 6 | rondas de 3 min | Mejor Pantalla principal | 1 | 7/10 | 4 |
 | 15 | Sumo | Acción | 2 a 8 | rondas de 1 min | Ambos | 1 | 7/10 | 4 |
 | 16 | Polizón | Deducción | 5 a 10 | 10 a 15 min | Solo celulares | 3 | 6/10 | 4 |
 | 17 | Asesino | Deducción | 4 a 12 | rondas de 3 min | Solo celulares | 1 | 8/10 | 4 |
-| 18 | Palabras clave | Fiesta | 4 a 10 | 15 min | Ambos, mejor Mac | 2 | 8/10 | 5 |
+| 18 | Palabras clave | Fiesta | 4 a 10 | 15 min | Ambos, mejor Pantalla principal | 2 | 8/10 | 5 |
 | 19 | Onda | Fiesta | 4 a 12 | 10 a 15 min | Ambos | 1 | 8/10 | 5 |
 | 20 | Damas | Mesa | 2 | 10 a 20 min | Ambos | 2 | 9/10 | 5 |
 | 21 | Póker Texas | Cartas | 2 a 8 | 20 min o más | Ambos | 3 | 6/10 | 5 |
-| 22 | Pasarela | Fiesta | 3 a 12 | 8 a 10 min | Ambos, mejor Mac | 1 | 7/10 | 5 |
+| 22 | Pasarela | Fiesta | 3 a 12 | 8 a 10 min | Ambos, mejor Pantalla principal | 1 | 7/10 | 5 |
 | 23 | Fuga | Acción | 3 a 6 | 8 a 10 min | Solo celulares | 2 | 6/10 | 5 |
-| 24 | Fiesta de tablero | Combinado | 2 a 8 | 20 a 40 min | Mejor Mac | 2 | 6/10 | 6 |
+| 24 | Fiesta de tablero | Combinado | 2 a 8 | 20 a 40 min | Mejor Pantalla principal | 2 | 6/10 | 6 |
 | 25 | Torre | Plataformas 3D | 2 a 12 | 6 a 8 min | Ambos | 1 | 5/10 | 6 |
-| 26 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Mac | 2 | 4/10 | 6 |
+| 26 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Pantalla principal | 2 | 4/10 | 6 |
 
 Los nombres evitan marcas registradas: Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. Se copia la mecánica, que no tiene dueño; nombres, arte y textos son propios. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
 
@@ -444,7 +444,7 @@ Seis juegos cortos que funcionan con la plática en persona; la app reparte secr
 - **Ayuda.** El botón «Dame una idea» saca una frase del banco.
 - **Lienzo.** 12 colores, tres grosores, borrador, deshacer, relleno y borrar todo con confirmación. Los trazos se guardan como vectores simplificados (algoritmo Ramer-Douglas-Peucker) y pesan de 5 a 30 KB por dibujo.
 - **Tiempo agotado.** Se envía lo que haya; un lienzo vacío aparece como «No alcanzó a dibujar».
-- **Revelación.** El anfitrión avanza cadena por cadena; los dibujos se redibujan trazo a trazo. En modo Pantalla Mac se ve en grande; en modo Cada celular todos avanzan sincronizados.
+- **Revelación.** El anfitrión avanza cadena por cadena; los dibujos se redibujan trazo a trazo. En modo Pantalla principal se ve en grande; en modo Cada celular todos avanzan sincronizados.
 - **Votos opcionales.** «Mejor deformación», con puntos.
 - **Desconexión.** El dibujo en curso se guarda en el navegador cada 2 s. Si alguien no vuelve a tiempo, su paso lo cubre una frase del banco y la cadena sigue.
 - **Contenido.** 3,000 palabras dibujables y 1,500 frases.
@@ -490,7 +490,7 @@ Seis juegos cortos que funcionan con la plática en persona; la app reparte secr
 - **Pista.** El jefe la escribe en su celular como «palabra, número». La app rechaza pistas que estén en el tablero o lo contengan.
 - **Adivinar.** Tocar una carta marca una propuesta con tu avatar. Se confirma cuando la apoya la mitad del equipo o el capitán. Así se evitan toques accidentales.
 - **Intentos.** El número de la pista más uno. La asesina hace perder al instante.
-- **Vistas.** Los jefes ven la llave en su celular; el resto solo el tablero. En modo Pantalla Mac el tablero va en la Mac.
+- **Vistas.** Los jefes ven la llave en su celular; el resto solo el tablero. En modo Pantalla principal el tablero va en la Mac.
 - **Contenido.** 600 palabras con varios significados.
 
 ## Deducción social
@@ -501,7 +501,7 @@ Dos juegos de mentir y descubrir. Polizón es el más grande del catálogo: equi
 
 **Ficha:** la tripulación hace tareas por el mapa; uno o dos polizones sabotean y eliminan sin que los descubran.
 
-**Por qué solo en celulares.** Cada jugador ve únicamente lo que alcanza su linterna. Una pantalla compartida revelaría las posiciones de todos. En modo Pantalla Mac, la Mac muestra la barra de tareas, la sala de juntas, las votaciones y las expulsiones.
+**Por qué solo en celulares.** Cada jugador ve únicamente lo que alcanza su linterna. Una pantalla compartida revelaría las posiciones de todos. En modo Pantalla principal, la Mac muestra la barra de tareas, la sala de juntas, las votaciones y las expulsiones.
 
 - **Jugadores.** De 5 a 10. Un polizón con 5 o 6 jugadores; dos con 7 o más.
 - **Mapa.** Vista desde arriba en mosaicos, de unos 40 × 30, armado en el editor Tiled. Tiene de 8 a 10 cuartos, pasillos, ductos solo para polizones, estaciones de tarea y un botón de emergencia en el comedor. Tema propio, por ejemplo una estación espacial o la Facultad; los personajes no imitan a los astronautas de Among Us.
@@ -545,7 +545,7 @@ Seis juegos clásicos con reglas de dominio público. Las reglas que varían ent
 - **Barrera.** Dos fichas propias juntas bloquean el paso. Apagada por defecto.
 - **Meta.** Requiere tiro exacto.
 - **Ritmo.** Si solo hay un movimiento válido, se hace solo. Turno de 20 s; al vencer, el bot mueve la ficha más avanzada que pueda.
-- **Interfaz.** El celular resalta las fichas que pueden moverse y muestra el recorrido antes de confirmar. En modo Pantalla Mac, el dado se lanza en 3D en la Mac.
+- **Interfaz.** El celular resalta las fichas que pueden moverse y muestra el recorrido antes de confirmar. En modo Pantalla principal, el dado se lanza en 3D en la Mac.
 - **Referencia.** Un Ludo con reglas completas en funciones puras y una IA que prioriza capturas y la recta final ([repo](https://github.com/Ismat-Samadov/ludo)).
 
 ### Ocho locos
@@ -598,7 +598,7 @@ Seis juegos clásicos con reglas de dominio público. Las reglas que varían ent
 
 Los tres usan la misma base: escena en React Three Fiber, física Rapier en el servidor y tiros por turnos, así que la latencia no importa. El servidor simula cada tiro completo y los clientes reproducen la trayectoria.
 
-**Cómo se ve en cada modo.** En Pantalla Mac, la escena 3D va en la Mac en calidad alta y el celular del jugador en turno muestra una vista 2D desde arriba para apuntar y graduar la fuerza. En Cada celular, cada teléfono dibuja la escena con densidad de píxeles 1, sombras precalculadas y menos polígonos; el jugador en turno apunta sobre la misma escena.
+**Cómo se ve en cada modo.** En Pantalla principal, la escena 3D va en la Mac en calidad alta y el celular del jugador en turno muestra una vista 2D desde arriba para apuntar y graduar la fuerza. En Cada celular, cada teléfono dibuja la escena con densidad de píxeles 1, sombras precalculadas y menos polígonos; el jugador en turno apunta sobre la misma escena.
 
 ### Billar (bola 8)
 
@@ -641,7 +641,7 @@ Rondas cortas, controles simples y servidor autoritativo. El control base es un 
 **Ficha:** crece comiendo puntos y jugadores más chicos; evita a los grandes.
 
 - **Jugadores.** 2 a 15; los bots rellenan para que el mapa no se sienta vacío.
-- **Modos.** Funciona igual en ambos porque cada celular dibuja su propia cámara. En modo Pantalla Mac, la Mac muestra el mapa completo y la tabla de líderes.
+- **Modos.** Funciona igual en ambos porque cada celular dibuja su propia cámara. En modo Pantalla principal, la Mac muestra el mapa completo y la tabla de líderes.
 - **Controles.** Joystick para moverse, botón Dividir y botón Soltar masa.
 - **Ronda.** 3 minutos; gana la mayor masa al final.
 - **Red.** Servidor a 30 Hz y cuadrícula espacial para colisiones. Cada celular recibe solo lo que tiene cerca.
@@ -654,7 +654,7 @@ Rondas cortas, controles simples y servidor autoritativo. El control base es un 
 - **Jugadores.** 2 a 6.
 - **Mapa.** Cuadrícula de 13 × 11 con bloques rompibles que sueltan poderes: bomba extra, más alcance, velocidad y patear bombas.
 - **Bombas.** Explotan a los 2.5 s y se encadenan. A los 2 minutos empieza la muerte súbita: las paredes se cierran.
-- **Controles.** Cruceta de cuatro direcciones con giro anticipado más el botón Bomba. En modo Pantalla Mac el celular es solo control; en modo Cada celular el mapa entero cabe en horizontal con los controles encima.
+- **Controles.** Cruceta de cuatro direcciones con giro anticipado más el botón Bomba. En modo Pantalla principal el celular es solo control; en modo Cada celular el mapa entero cabe en horizontal con los controles encima.
 - **Lógica.** Todo ocurre en casillas, así que es determinista y simple. Servidor a 20 Hz con movimiento interpolado.
 - **Referencias.** Un Bomberman con Phaser y Socket.io ([repo](https://www.github.com/DmytroVasin/bomber)), otro pensado para red local con acceso desde celulares por IP ([repo](https://github.com/UniCT-WebDevelopment/Bomberman)) y BoomBoom de HappyFunTimes, licencia MIT, con celulares como control ([itch.io](https://greggman.itch.io/boomboom)).
 
@@ -666,7 +666,7 @@ Rondas cortas, controles simples y servidor autoritativo. El control base es un 
 - **Ronda.** 60 s; la plataforma se reduce cada 15 s. Al mejor de 5 rondas.
 - **Controles.** Joystick más un botón de embestida con espera de 2 s.
 - **Física.** Rapier 2D en el servidor a 60 Hz.
-- **Modos.** Ideal en Pantalla Mac; en Cada celular la arena vista desde arriba cabe bien.
+- **Modos.** Ideal en Pantalla principal; en Cada celular la arena vista desde arriba cabe bien.
 - **Inspiración.** El juego de box de Air Jam, donde el jugador se mueve inclinando el teléfono ([artículo](https://dev.to/zerodays/what-if-every-phone-in-the-room-was-a-game-controller-in-the-age-of-ai-375g)).
 
 ### Detalles comunes
@@ -753,7 +753,7 @@ En el original, cada ronda da un tema y unos minutos para vestirse; luego cada q
 - **Reglas.** Sin puntos de control. Si nadie llega, gana quien subió más alto.
 - **Torre.** Se apilan secciones al azar de un banco de 30 piezas hechas en Blender: plataformas que giran, láseres, cintas, saltos.
 - **Controles.** Tercera persona con joystick, botón de salto y cámara automática.
-- **Modo.** Cada celular dibuja su propia vista; en modo Pantalla Mac, la Mac muestra la tabla de alturas y una cámara de espectador.
+- **Modo.** Cada celular dibuja su propia vista; en modo Pantalla principal, la Mac muestra la tabla de alturas y una cámara de espectador.
 - **Base.** NotBlox: licencia MIT con una cláusula que prohíbe usos de criptomonedas; Three.js, Rapier, servidor autoritativo e interpolación, con un modo de obstáculos con puntos de control ya hecho ([repo](https://github.com/iErcann/NotBlox), [licencia](https://github.com/iErcann/NotBlox/blob/main/LICENCE.md)). No tiene predicción en el cliente, algo que en red local casi no se nota.
 
 ### Ciudad (policías y ladrones)
@@ -771,7 +771,7 @@ En el original, cada ronda da un tema y unos minutos para vestirse; luego cada q
 
 Para 11 de los juegos existe un clon abierto idéntico o casi idéntico al original; el mejor de todos es el de Coup, que además mejora al juego de mesa. La tabla dice qué trae cada uno y qué se adopta.
 
-| Juego en Recreo | Clon más parecido | Qué tan parecido | Qué trae de más | Qué adoptamos |
+| Juego en Plato Offline | Clon más parecido | Qué tan parecido | Qué trae de más | Qué adoptamos |
 | --- | --- | --- | --- | --- |
 | Golpe | [8tp/Coup](https://github.com/8tp/Coup), MIT | Reglas completas de 2012 | Expansión Reformation con facciones e Inquisidor; bots con 7 personalidades ajustados con más de 689,000 partidas reales; reconexión con token firmado; un bot ocupa el asiento tras 60 s de desconexión; reacciones con emoji; revelación de faroles y premios al final; 588 pruebas | Portar su máquina de estados y sus bots con atribución; Reformation como variante; revelación final y premios |
 | Polizón | [Among Us en Scratch](https://turbowarp.org/689660080) y [among-us-3d](https://github.com/Twometer/among-us-3d) | Muy parecido en reglas; ninguno sirve como código base (Scratch y Java de escritorio) | Sabotaje de reactor, O2 con código en dos puntos, luces con interruptores, comunicaciones, tareas visuales y aviso al muerto de quién lo mató; among-us-3d agrega cámaras y ductos | Cámaras, mesa de administración, tareas visuales, aviso de quién te mató y sabotaje con código en dos puntos |
@@ -813,7 +813,7 @@ No encontré un banco abierto en español de México que sirva tal cual para Bas
 
 ### Fuentes
 
-| Fuente | Qué aporta | Licencia | Uso en Recreo |
+| Fuente | Qué aporta | Licencia | Uso en Plato Offline |
 | --- | --- | --- | --- |
 | [an-array-of-spanish-words](https://www.npmjs.com/an-array-of-spanish-words) | \~636,000 formas del español | MIT | Validar en Basta que una palabra existe |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords), lista es 50k de subtítulos | Frecuencia de uso | Código MIT, contenido CC BY-SA 4.0 | Ordenar por familiaridad y fijar dificultad; no se redistribuye |
@@ -900,7 +900,7 @@ Se desarrolla y prueba todo en Linux; la Mac solo descarga el repo, instala y ar
 ### Preparar Linux, una vez
 
 1. Node.js 24 LTS con un gestor de versiones (fnm o nvm), pnpm y Claude Code.
-2. Repositorio privado en GitHub llamado `codigo-juegos` (la app se sigue llamando Recreo).
+2. Repositorio privado en GitHub llamado `codigo-juegos` (la app se llama Plato Offline; `recreo` es solo el nombre interno del código).
 3. El archivo `.nvmrc` fija la versión de Node para que Linux y Mac usen la misma.
 
 ### Preparar la Mac, una vez
@@ -937,7 +937,7 @@ Además de la Mac, una computadora con Windows 10 (1803 o más nuevo) u 11 de 64
 
 **Condición: no se instala nada en el sistema.** Nada de winget, instaladores, permisos de administrador, cambios al PATH, al registro ni a la configuración de energía. Borrar la carpeta deja Windows como estaba. La única excepción es la regla del firewall que Windows crea al aceptar su aviso; la guía explica cómo quitarla.
 
-1. El repo llega con «Code › Download ZIP» desde GitHub, sin git. La guía recomienda desbloquear el ZIP en Propiedades antes de descomprimirlo y usar una carpeta corta fuera de OneDrive, por ejemplo `C:\Users\<usuario>\recreo`.
+1. El repo llega con «Code › Download ZIP» desde GitHub, sin git. La guía recomienda desbloquear el ZIP en Propiedades antes de descomprimirlo y usar una carpeta corta fuera de OneDrive, por ejemplo `C:\Users\<usuario>\plato-offline`.
 2. `scripts\windows-setup.cmd` descarga el ZIP oficial de Node (la versión mayor de `.nvmrc`) a `.portable\node`, comprueba su SHA-256 contra `SHASUMS256.txt` de nodejs.org y lo usa desde ahí. pnpm sale de su corepack, en la versión fijada. La caché de corepack (`COREPACK_HOME`) y el almacén, la caché y el estado de pnpm también quedan en `.portable\`, que está en `.gitignore`.
 3. `scripts\windows-start.cmd` arranca el servidor con ese Node, muestra la dirección y el QR (también en la terminal), abre `/host` y evita la suspensión solo mientras corre, con `SetThreadExecutionState` desde un PowerShell hijo (el equivalente de `caffeinate -i`).
 4. Los dos se abren con doble clic, sin cambiar la política de ejecución de PowerShell. Se guardan con saltos CRLF (`.gitattributes`).
@@ -1040,7 +1040,7 @@ El riesgo más grande es el alcance: 26 juegos son muchos para una persona, aun 
 | El modo portátil de Windows falla en una máquina real (antivirus, red pública, cuenta sin permiso para el firewall) | Media | No arranca o los celulares no entran | Prueba en Windows con lista de qué anotar; la Mac sigue como servidor principal |
 | iOS cierra el socket al bloquear la pantalla | Alta | Desconexiones frecuentes | Reconexión inmediata y estado en el servidor |
 | Contenido en español pobre o con regionalismos de España | Media | Juegos aburridos | Proceso de curación y revisión humana |
-| 3D lento en celulares baratos | Media | Juegos 3D injugables | Modo ligero y modo Pantalla Mac con vista 2D para apuntar |
+| 3D lento en celulares baratos | Media | Juegos 3D injugables | Modo ligero y modo Pantalla principal con vista 2D para apuntar |
 | liquid-glass-js inmaduro | Media | Fallas visuales | Envoltorio propio y respaldo CSS |
 | `node:sqlite` cambia su API antes de ser estable | Baja | Ajuste de código | Capa de acceso propia; respaldo better-sqlite3 |
 | Licencias (CC BY-SA, LGPL, marcas) | Baja | Problema legal | Nombres y arte propios, créditos en la app |

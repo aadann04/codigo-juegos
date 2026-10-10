@@ -1,6 +1,6 @@
-# Instalar Recreo en la Mac
+# Instalar Plato Offline en la Mac
 
-La app se llama **Recreo**; el repositorio privado en GitHub se llama **codigo-juegos**. En la Mac se clona en `~/codigo-juegos`, sin espacios en la ruta.
+La app se llama **Plato Offline**; el repositorio privado en GitHub se llama **codigo-juegos**. En la Mac se clona en `~/codigo-juegos`, sin espacios en la ruta.
 
 Todo se hace una sola vez. Después, jugar es un clic.
 
@@ -46,7 +46,7 @@ El script:
 
 Se puede volver a correr cuando quieras; no rompe nada.
 
-## 5. Arrancar Recreo
+## 5. Arrancar Plato Offline
 
 ```sh
 ~/codigo-juegos/scripts/mac-start.sh
@@ -73,7 +73,7 @@ Para detenerlo: **Control + C** en la Terminal.
    open -a Terminal "$HOME/codigo-juegos/scripts/mac-start.sh"
    ```
 
-4. Guárdala como **Recreo** en la carpeta Aplicaciones y arrástrala al Dock.
+4. Guárdala como **Plato Offline** en la carpeta Aplicaciones y arrástrala al Dock.
 
 Al hacer clic se abre una ventana de Terminal con el servidor; cerrarla lo detiene.
 
@@ -92,4 +92,4 @@ Al hacer clic se abre una ventana de Terminal con el servidor; cerrarla lo detie
 | «No encontré pnpm» | Corre `~/codigo-juegos/scripts/mac-setup.sh` |
 | «Falta git» | Corre `xcode-select --install` |
 | Los celulares no cargan la página | Revisa el permiso del firewall y que estén en el mismo Wi-Fi |
-| «Aviso: no se pudo actualizar» | Hay cambios locales o no hay internet; Recreo arranca con la versión que ya tiene |
+| «Aviso: no se pudo actualizar» | Hay cambios locales o no hay internet; Plato Offline arranca con la versión que ya tiene |

@@ -52,7 +52,7 @@ test('dos celulares entran, el anfitrión los acepta, cambia el modo y juegan «
   await expect(b.page.locator('.top-bar')).toContainText('Cada celular', { timeout: 1000 })
   await expect(host.getByRole('radio', { name: 'Cada celular' })).toHaveAttribute('aria-checked', 'true')
   await host.keyboard.press('m')
-  await expect(a.page.locator('.top-bar')).toContainText('Pantalla Mac', { timeout: 1000 })
+  await expect(a.page.locator('.top-bar')).toContainText('Pantalla principal', { timeout: 1000 })
 
   // «eco»: cada celular ve solo su número.
   await host.getByRole('button', { name: 'Iniciar «eco»' }).click()

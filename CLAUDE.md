@@ -1,6 +1,7 @@
-# Recreo
+# Plato Offline
 
 ## Contexto
+- La app se llama Plato Offline; recreo es solo el nombre interno del código y codigo-juegos el del repo. El alcance @recreo/*, data/recreo.db, las variables RECREO_* y las carpetas no cambian.
 - El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
 - Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada y actualízalo al cerrar.
 - Fase actual: 1 (Primeros juegos), en curso. La Fase 0 tiene su código terminado y su cierre pendiente de las pruebas con dispositivos reales del martes 13 de octubre de 2026; el usuario autorizó empezar la Fase 1 mientras tanto. No pases a la Fase 2 hasta cerrar la Fase 0 y la Fase 1 con sus listas de cierre del plan. Al cerrar una fase, actualiza esta línea.
@@ -27,7 +28,8 @@
 
 ## Texto
 - Toda la interfaz en español de México, desde packages/ui/i18n/es-MX.ts.
-- Nombres, arte y textos propios. Nada de marcas ni personajes de terceros.
+- Nombres, arte y textos propios. Nada de marcas ni personajes de terceros en los juegos, el arte y los personajes. El nombre de la app, Plato Offline, es una excepción que decidió el usuario.
+- El modo de pantalla compartida se llama «Pantalla principal» (antes «Pantalla Mac»), porque el servidor también corre en Windows.
 
 ## Comandos (se crean en la Fase 0)
 - pnpm dev · pnpm test · pnpm e2e · pnpm sim --game <id> --players <n> · pnpm build

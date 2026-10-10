@@ -1,4 +1,4 @@
-// El celular: «¡Te toca!», controles y revancha. En modo Pantalla Mac, botones de columna; en Cada celular, el tablero.
+// El celular: «¡Te toca!», controles y revancha. En modo Pantalla principal, botones de columna; en Cada celular, el tablero.
 import { t } from '@recreo/ui'
 import { useEffect, useRef, useState } from 'react'
 import { seatInfo } from '../../ui/players.ts'

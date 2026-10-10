@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil y README).
+Última actualización: 10 de octubre de 2026, al cerrar la tercera sesión (decisiones de Impostor, Windows portátil, README y cambio de nombre a Plato Offline).
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
 **Siguiente paso:** revisar contigo los resultados de las pruebas del martes 13 de octubre (sección «Para el martes») y corregir lo que haya fallado antes de seguir con Impostor.
@@ -29,7 +29,7 @@ Anota:
 
 ### 2. Red de la escuela
 
-Con la Mac y **un** celular conectados a la red de la escuela, arranca Recreo con `mac-start.sh` y abre en el celular la dirección que muestra la Mac (o escanea el QR).
+Con la Mac y **un** celular conectados a la red de la escuela, arranca Plato Offline con `mac-start.sh` y abre en el celular la dirección que muestra la Mac (o escanea el QR).
 
 Anota:
 - El nombre de la red Wi-Fi.
@@ -78,7 +78,7 @@ Anota:
 
 1. Dos personas en la sala tocan **Listo**.
 2. En la consola, sección Juegos, toca **Iniciar** junto a Cuatro en línea.
-3. Jueguen una partida completa en modo **Pantalla Mac** (botones de columna en el celular, tablero en la Mac).
+3. Jueguen una partida completa en modo **Pantalla principal** (botones de columna en el celular, tablero en la Mac).
 4. Al terminar, los dos tocan **Revancha**: debe empezar la otra persona.
 5. Jueguen otra en modo **Cada celular** (tocando el tablero en el celular).
 6. Una persona sola: **Listo**, marca «Completar con bots» y juega contra el bot.
@@ -165,7 +165,7 @@ Cuatro en línea trae también, para todos los juegos:
 | Comando | Resultado |
 | --- | --- |
 | `pnpm test` | **153 de 153** (14 archivos), el 10 de octubre al cerrar la tercera sesión |
-| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), corrido en la segunda sesión; en la tercera no se tocó la interfaz |
+| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), después del cambio de nombre |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.5 ms; retraso del ciclo de eventos p99 1.3 ms |
 | `pnpm sim --game cuatro --players 2 --chaos` | Sin problemas |
 | `pnpm build` | Pasa (tercera sesión); carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
@@ -188,7 +188,7 @@ Cuatro en línea trae también, para todos los juegos:
 | **j.** Rangos: loopback, privados, `169.254/16`, `fe80::/10`, `fc00::/7`; `100.64/10` solo con modo túnel | `apps/server/src/net/ip.ts`; `docs/PLAN.md` (Límites de acceso) |
 | **k.** `CLAUDE.md` es la fuente; el plan solo lo referencia | `docs/PLAN.md` |
 | **l.** Enlace de Socket.IO corregido | `docs/PLAN.md` |
-| Repo privado **codigo-juegos** (la app sigue siendo Recreo); en la Mac se clona en `~/codigo-juegos` | https://github.com/aadann04/codigo-juegos; `docs/PLAN.md`, `docs/INSTALAR-MAC.md`, `scripts/*.sh` |
+| Repo privado **codigo-juegos** (la app se llama Plato Offline desde el 10 de octubre; `recreo` es el nombre interno); en la Mac se clona en `~/codigo-juegos` | https://github.com/aadann04/codigo-juegos; `docs/PLAN.md`, `docs/INSTALAR-MAC.md`, `scripts/*.sh` |
 | **pnpm 12.10.1** fijo | `package.json` (`packageManager`) |
 | `@fastify/static` fijado en 10.1.5 (la 10.1.6 era del mismo día) | `apps/server/package.json` |
 | Node 24 con nvm leyendo `.nvmrc`; pnpm con corepack | `.nvmrc`, `scripts/mac-setup.sh`, `scripts/mac-start.sh`, `docs/INSTALAR-MAC.md` |
@@ -204,6 +204,8 @@ Cuatro en línea trae también, para todos los juegos:
 
 - La Fase 0 queda con su cierre pendiente de las pruebas del martes; la Fase 1 empezó mientras tanto (`CLAUDE.md` lo dice). Las reglas de trabajo hasta el martes están arriba, en su propia sección.
 - **Revisar el 17 de octubre** si `@fastify/static` ya se puede subir de la 10.1.5.
+- **La app se llama «Plato Offline»** (decisión tuya). Cambió el nombre visible en la interfaz (`app.nombre`, `<title>`), los mensajes de los scripts, `CLAUDE.md`, el plan, estos pendientes y las guías. «recreo» queda como nombre interno: `@recreo/*`, `data/recreo.db`, las variables `RECREO_*` y las carpetas no cambian; `CLAUDE.md` lo anota. La regla de marcas sigue para juegos, arte y personajes; el nombre de la app es tu excepción. La carpeta sugerida en Windows ahora es `C:\Users\<usuario>\plato-offline`.
+- **«Pantalla Mac» ahora es «Pantalla principal»** en la interfaz, el plan, las guías y las E2E. Por la misma razón cambié los textos de la interfaz que decían «la Mac»: «El anfitrión tiene que aceptarte desde su computadora», «Sin conexión con el servidor», «Mira la pantalla principal», «la clave que muestra la pantalla principal», y «el anfitrión» en lugar de «la Mac» al pasar asiento. Las claves internas (`modo.mac`, el valor `mac` del modo) no cambiaron.
 - **README.md** en la raíz, para GitHub: qué es, cómo funciona (con diagrama), juegos con su estado, instalación en Mac y Windows, cómo jugar, cómo desarrollar y privacidad. `CLAUDE.md` pide actualizar la fila de un juego en el README cuando cambie de estado.
 - **Windows como servidor, en modo portátil, además de la Mac.** Está en `docs/PLAN.md` («Servidor en Windows, modo portátil»). Condición: no se instala nada en el sistema (ni winget, ni instaladores, ni administrador, ni PATH, registro o energía); borrar la carpeta deja Windows como estaba, salvo la regla del firewall, que la guía explica cómo quitar. Lo que hice:
   - `scripts/windows-env.cmd`: Node, `COREPACK_HOME` y el almacén, la caché y el estado de pnpm dentro de `.portable/` (en `.gitignore`), solo para esa ventana.
@@ -250,13 +252,13 @@ Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambia
 
 Sigue `docs/INSTALAR-WINDOWS.md` paso a paso, sin saltarte nada. Repórtala con la misma plantilla, como «Prueba W · Windows».
 
-1. Descarga el ZIP, desbloquéalo y descomprímelo en `C:\Users\<usuario>\recreo`.
+1. Descarga el ZIP, desbloquéalo y descomprímelo en `C:\Users\<usuario>\plato-offline`.
 2. Doble clic en `scripts\windows-setup.cmd`.
 3. Doble clic en `scripts\windows-start.cmd`. Acepta el aviso del firewall como dice la guía.
 4. Con un celular en el mismo Wi-Fi, escanea el QR, entra, inicia «eco» desde la consola y sube y baja tu número.
-5. Deja la computadora sin tocar con Recreo abierto, más tiempo del que tarda en suspenderse normalmente (Configuración › Sistema › Energía).
-6. Detén Recreo con Control + C.
-7. Si te animas: borra la carpeta y sigue «Quitar Recreo» de la guía.
+5. Deja la computadora sin tocar con Plato Offline abierto, más tiempo del que tarda en suspenderse normalmente (Configuración › Sistema › Energía).
+6. Detén Plato Offline con Control + C.
+7. Si te animas: borra la carpeta y sigue «Quitar Plato Offline» de la guía.
 
 Anota:
 - Marca y modelo de la computadora, y la edición, versión y compilación de Windows (Configuración › Sistema › Información). Si tu cuenta es de administrador.
@@ -264,10 +266,10 @@ Anota:
 - Si `windows-setup.cmd` dijo «SHA-256 correcto» y terminó con «Listo. Para jugar: …». Si no, en qué paso falló y las últimas 20 líneas de la ventana.
 - Cuánto tardó la instalación, más o menos.
 - Si el QR se vio bien en la ventana negra o salieron símbolos raros, y si el navegador abrió `/host` solo.
-- La dirección que mostró Recreo y la que dice `ipconfig` para tu Wi-Fi (escribe `ipconfig` en una ventana de «Símbolo del sistema»; solo muestra datos, no cambia nada). Si eran distintas, anota los nombres de los adaptadores.
+- La dirección que mostró Plato Offline y la que dice `ipconfig` para tu Wi-Fi (escribe `ipconfig` en una ventana de «Símbolo del sistema»; solo muestra datos, no cambia nada). Si eran distintas, anota los nombres de los adaptadores.
 - El aviso del firewall: qué marcaste, si pidió contraseña de administrador y si tu red estaba como pública o privada.
 - Si el celular entró y si «eco» funcionó.
-- Si la computadora se suspendió mientras Recreo estaba abierto.
+- Si la computadora se suspendió mientras Plato Offline estaba abierto.
 - Si Control + C la detuvo y qué preguntó.
 - Si borraste la carpeta: si quedaron estas carpetas (escribe cada línea en «Símbolo del sistema»; solo revisan, no cambian nada):
   - `dir "%LOCALAPPDATA%\pnpm"`

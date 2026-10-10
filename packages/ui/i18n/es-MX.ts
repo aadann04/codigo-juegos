@@ -1,6 +1,6 @@
-// Todos los textos visibles de Recreo. Ningún componente escribe texto fuera de este archivo.
+// Todos los textos visibles de Plato Offline. Ningún componente escribe texto fuera de este archivo.
 export const esMX = {
-  'app.nombre': 'Recreo',
+  'app.nombre': 'Plato Offline',
 
   'entrada.titulo': '¿Cómo te llamas?',
   'entrada.nombre': 'Tu nombre',
@@ -11,14 +11,14 @@ export const esMX = {
   'entrada.sugerencia': '¿Qué tal «{nombre}»?',
   'entrada.yaJugaba': 'Ya estaba jugando en otro celular',
   'entrada.pedirTitulo': 'Seguir en este celular',
-  'entrada.pedirAyuda': 'Escribe tu nombre como aparece en la sala. Tu otro celular (o la Mac, si está apagado) tendrá que autorizarlo.',
+  'entrada.pedirAyuda': 'Escribe tu nombre como aparece en la sala. Tu otro celular (o el anfitrión, si está apagado) tendrá que autorizarlo.',
   'entrada.pedir': 'Pedir mi asiento',
   'entrada.soyNuevo': 'Soy nuevo',
   'entrada.fuera': 'Este celular ya no tiene lugar en la sala.',
 
   'espera.titulo': 'Esperando al anfitrión',
-  'espera.texto': 'La Mac tiene que aceptarte. Avísale al anfitrión que ya estás aquí.',
-  'espera.ligar': 'Le pedimos al celular de {nombre} que lo autorice. Si está apagado, lo decide la Mac.',
+  'espera.texto': 'El anfitrión tiene que aceptarte desde su computadora. Avísale que ya estás aquí.',
+  'espera.ligar': 'Le pedimos al celular de {nombre} que lo autorice. Si está apagado, lo decide el anfitrión.',
   'pedido.titulo': 'Otro celular quiere seguir como tú',
   'pedido.texto': 'Un {dispositivo} pide quedarse con tu lugar. Si aceptas, este celular sale de la sala y el otro sigue con tu asiento y tu partida.',
   'pedido.aceptar': 'Pasarle mi asiento',
@@ -50,11 +50,11 @@ export const esMX = {
   'perfil.cancelar': 'Cancelar',
 
   'conexion.reconectando': 'Reconectando…',
-  'conexion.sinConexion': 'Sin conexión con la Mac',
+  'conexion.sinConexion': 'Sin conexión con el servidor',
 
-  'modo.mac': 'Pantalla Mac',
+  'modo.mac': 'Pantalla principal',
   'modo.phones': 'Cada celular',
-  'modo.macCelular': 'Mira la pantalla de la Mac',
+  'modo.macCelular': 'Mira la pantalla principal',
 
   'host.inicio.entra': 'Entra desde tu celular',
   'host.inicio.direccion': 'O escribe esta dirección',
@@ -95,7 +95,7 @@ export const esMX = {
   'host.publica': 'Vista pública',
   'host.sinPartida': 'Sin partida en curso',
   'host.claveTitulo': 'Consola del anfitrión',
-  'host.claveTexto': 'Escribe la clave que muestra la Mac.',
+  'host.claveTexto': 'Escribe la clave que muestra la pantalla principal.',
   'host.claveEntrar': 'Entrar como anfitrión',
 
   'eco.nombre': 'Eco',

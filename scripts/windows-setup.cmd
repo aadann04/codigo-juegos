@@ -1,5 +1,5 @@
 @echo off
-rem Instalacion portatil de Recreo en Windows. Se abre con doble clic y se puede volver a correr.
+rem Instalacion portatil de Plato Offline en Windows. Se abre con doble clic y se puede volver a correr.
 rem No instala nada en el sistema: ni winget, ni instaladores, ni permisos de administrador,
 rem ni cambios al PATH, al registro o a la energia. Borrar la carpeta deja Windows como estaba.
 rem   1. Descarga el ZIP oficial de Node (la version mayor de .nvmrc) a .portable\node.
@@ -11,18 +11,18 @@ setlocal EnableExtensions
 chcp 65001 >nul
 call "%~dp0windows-env.cmd"
 cd /d "%RECREO_ROOT%"
-title Recreo · instalación
+title Plato Offline · instalación
 
-echo Recreo · instalación portátil en %RECREO_ROOT%
+echo Plato Offline · instalación portátil en %RECREO_ROOT%
 echo.
 
-echo "%RECREO_ROOT%" | findstr /i /c:"OneDrive" >nul && echo Aviso: la carpeta está dentro de OneDrive. Muévela a una carpeta corta fuera de OneDrive, por ejemplo C:\Users\%USERNAME%\recreo.
-echo "%RECREO_ROOT%" | findstr /c:" " >nul && echo Aviso: la ruta tiene espacios. Se recomienda una carpeta corta como C:\Users\%USERNAME%\recreo.
+echo "%RECREO_ROOT%" | findstr /i /c:"OneDrive" >nul && echo Aviso: la carpeta está dentro de OneDrive. Muévela a una carpeta corta fuera de OneDrive, por ejemplo C:\Users\%USERNAME%\plato-offline.
+echo "%RECREO_ROOT%" | findstr /c:" " >nul && echo Aviso: la ruta tiene espacios. Se recomienda una carpeta corta como C:\Users\%USERNAME%\plato-offline.
 
 rem Herramientas que ya trae Windows 10 (1803 o más nuevo) y Windows 11.
 for %%T in (curl.exe tar.exe certutil.exe) do (
   if not exist "%SystemRoot%\System32\%%T" (
-    echo Falta %%T en Windows. Recreo necesita Windows 10 versión 1803 o más nuevo.
+    echo Falta %%T en Windows. Plato Offline necesita Windows 10 versión 1803 o más nuevo.
     goto :fail
   )
 )
@@ -34,7 +34,7 @@ if /i "%PROCESSOR_ARCHITEW6432%"=="AMD64" set "ARCH=x64"
 if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "ARCH=arm64"
 if /i "%PROCESSOR_ARCHITEW6432%"=="ARM64" set "ARCH=arm64"
 if not defined ARCH (
-  echo Esta computadora es de 32 bits. Recreo necesita Windows de 64 bits.
+  echo Esta computadora es de 32 bits. Plato Offline necesita Windows de 64 bits.
   goto :fail
 )
 set "NODE_MAJOR="

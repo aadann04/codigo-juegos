@@ -12,7 +12,7 @@ NVM_VERSION="v0.40.8"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "Recreo · instalación en $ROOT"
+echo "Plato Offline · instalación en $ROOT"
 
 case "$ROOT" in
   *" "*) echo "Aviso: la ruta tiene espacios. Se recomienda clonar en ~/codigo-juegos." ;;
