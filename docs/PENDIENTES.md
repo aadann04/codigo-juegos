@@ -3,7 +3,7 @@
 Última actualización: 10 de octubre de 2026, cuarta sesión (plan «Plato Offline 0.1»), en curso.
 Se lee al iniciar cada sesión y se actualiza al cerrarla.
 
-**Siguiente paso:** el punto que siga sin marcar en «Plan 0.1» (abajo).
+**Siguiente paso:** terminar el cierre automático de Impostor (ver «Punto 4» abajo) y seguir con el punto 5.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -22,7 +22,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 1 | Monitor de pruebas y reporte de sesión | **Hecho** (ver abajo) |
 | 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
-| 4 | Impostor | Pendiente |
+| 4 | Impostor | **A medias**: reglas (pistas en orden en Palabra y Encubierto), banco, vistas, bots, registro e interfaz escritos; **oculto** (`hidden: true`) hasta su cierre automático |
 | 5 | Polizón por cuartos | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
@@ -50,6 +50,12 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 - Servidor (`room/match.ts`, `room/service.ts`): sin `syncKey`, revisión estricta; con `syncKey`, se recuerdan las llaves de las últimas 500 secuencias y se acepta una vista atrasada de la misma ronda y fase. Temporizador con `deadline`, reprogramado tras cada acción y al restaurar. A los 60 s sin conexión: `onSeatLost` y **un bot juega por ese asiento hasta que su jugador vuelve** (para todos los juegos; el nombre aparece como «Ana (juega un bot)»). Tras un reinicio, cada asiento tiene otros 60 s.
 - Para el simulador: `RECREO_TIME_SCALE` (reloj acelerado) y `RECREO_BOT_DELAY_MS`.
 - Pruebas: `apps/server/src/room/match.test.ts` y «asiento perdido» en `server.test.ts`.
+
+### Punto 4: Impostor (a medias, sesión cortada por límite de uso)
+
+Hecho: `rules.ts` (acción `clue` en orden fijo desde un asiento al azar; `lost` para que quien se cayó no sea impostor al repartir de nuevo; `syncKey`), `views.ts` + `views.test.ts`, `bots.ts`, `index.ts` (con `prepareConfig`, que saca el contenido del banco), banco en `packages/content/src/impostor.ts` (63 lugares, 400 palabras en 20 categorías, 123 pares), interfaz en `impostor/ui/`, textos y ayuda por fase. Infraestructura común: `serverNow` en la vista, `packages/games/ui/kit.tsx` (reloj, elegir jugador, tarjeta que se mantiene presionada, marcador, revancha), interfaces en diferido (`apps/web/src/games.tsx`), ajustes por juego en la consola (`meta.settings`), `prepareConfig` en el contrato.
+
+Falta para su cierre: quitar `hidden: true`; `pnpm sim` en modo de partidas completas (`--matches 200`, con `RECREO_TIME_SCALE` y elección de acciones en `tools/sim/games.ts`); E2E de partida completa con 3 y 12 celulares; `pnpm capturas` y revisión; README.
 
 ## Reglas de trabajo anteriores (sustituidas por el plan 0.1)
 

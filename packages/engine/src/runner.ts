@@ -18,7 +18,9 @@ export interface StartResult {
 }
 
 export function startMatch(mod: AnyGameModule, rawConfig: unknown, seats: number, seed: string, now: number): StartResult {
-  const config = mod.configSchema.parse(rawConfig ?? {})
+  const raw = (rawConfig && typeof rawConfig === 'object' ? rawConfig : {}) as Record<string, unknown>
+  const prepared = mod.prepareConfig ? mod.prepareConfig(raw, { seats, rng: createRng(`${seed}:config`) }) : raw
+  const config = mod.configSchema.parse(prepared)
   if (seats < mod.meta.minPlayers || seats > mod.meta.maxPlayers) {
     throw new Error(`${mod.id}: ${seats} asientos fuera de ${mod.meta.minPlayers}-${mod.meta.maxPlayers}`)
   }

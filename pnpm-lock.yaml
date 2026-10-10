@@ -295,6 +295,8 @@ importers:
         specifier: 8.3.4
         version: 8.3.4(@types/node@24.19.1)
 
+  packages/content: {}
+
   packages/engine:
     dependencies:
       zod:
@@ -303,6 +305,9 @@ importers:
 
   packages/games:
     dependencies:
+      '@recreo/content':
+        specifier: workspace:*
+        version: link:../content
       '@recreo/engine':
         specifier: workspace:*
         version: link:../engine

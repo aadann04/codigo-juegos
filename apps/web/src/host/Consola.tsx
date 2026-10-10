@@ -30,6 +30,12 @@ export function Consola({ view }: { view: ClientView }) {
   const [fillWithBots, setFillWithBots] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // Ajustes elegidos para cada juego; lo que no se toca usa el valor por omisión del juego.
+  const [settings, setSettings] = useState<Record<string, Record<string, string | number | boolean>>>({})
+  const configFor = (gameId: string) => {
+    const g = games.find((x) => x.id === gameId)
+    return Object.fromEntries((g?.meta.settings ?? []).map((st) => [st.key, settings[gameId]?.[st.key] ?? st.default]))
+  }
   const host = view.host!
 
   const run = async (event: string, payload?: unknown) => {
@@ -147,10 +153,30 @@ export function Consola({ view }: { view: ClientView }) {
             .filter((g) => !g.meta.hidden)
             .map((g) => (
               <li key={g.id}>
-                <span>{t(g.meta.nameKey)}</span>
-                <button className="btn primary" onClick={() => void run('host:startMatch', { gameId: g.id, fillWithBots })} aria-label={`${t('host.iniciar')} ${t(g.meta.nameKey)}`}>
-                  {t('host.iniciar')}
-                </button>
+                <div className="row spread">
+                  <span>
+                    {t(g.meta.nameKey)}{' '}
+                    <small className="muted">{t('host.jugadoresRango', { min: g.meta.minPlayers, max: g.meta.maxPlayers })}</small>
+                  </span>
+                  <button className="btn primary" onClick={() => void run('host:startMatch', { gameId: g.id, fillWithBots, config: configFor(g.id) })} aria-label={`${t('host.iniciar')} ${t(g.meta.nameKey)}`}>
+                    {t('host.iniciar')}
+                  </button>
+                </div>
+                {g.meta.settings?.map((st) => (
+                  <label key={st.key} className="setting">
+                    <span>{t(st.labelKey)}</span>
+                    <select
+                      value={String(st.options.findIndex((o) => o.value === (settings[g.id]?.[st.key] ?? st.default)))}
+                      onChange={(e) => setSettings({ ...settings, [g.id]: { ...settings[g.id], [st.key]: st.options[Number(e.target.value)]?.value ?? st.default } })}
+                    >
+                      {st.options.map((o, i) => (
+                        <option key={i} value={i}>
+                          {t(o.labelKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
               </li>
             ))}
         </ul>

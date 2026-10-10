@@ -653,6 +653,7 @@ export class RoomService {
     const seated = viewer.role === 'host' || me?.seated === true
     return {
       rev,
+      serverNow: this.now(),
       role: viewer.role,
       room: {
         roomId: this.room.id,

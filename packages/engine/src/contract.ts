@@ -30,6 +30,16 @@ export interface GameMeta {
   difficulty: 1 | 2 | 3
   /** Oculto del catálogo, como el módulo interno «eco». */
   hidden?: boolean
+  /** Ajustes que el anfitrión elige en la consola antes de iniciar. */
+  settings?: GameSetting[]
+}
+
+/** Un ajuste de la consola: una lista de opciones; el valor elegido va en la configuración bajo `key`. */
+export interface GameSetting {
+  key: string
+  labelKey: string
+  options: { value: string | number | boolean; labelKey: string }[]
+  default: string | number | boolean
 }
 
 export interface Result {
@@ -48,6 +58,11 @@ export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown
   id: string
   meta: GameMeta
   configSchema: ZodType<C>
+  /**
+   * Completa la configuración al iniciar, antes de validarla: por ejemplo, saca del banco las palabras de
+   * la partida. Lo que devuelve se guarda con la partida, así que al restaurar no se vuelve a llamar.
+   */
+  prepareConfig?(raw: Record<string, unknown>, ctx: { seats: number; rng: Rng }): Record<string, unknown>
   actionSchema: ZodType<A>
   setup(ctx: SetupCtx<C>): S
   /** Devuelve el motivo del rechazo, o null si la acción es válida. `ctx.now` sirve para esperas y tiempos mínimos. */

@@ -1,6 +1,8 @@
 // Impostor: todos conocen el secreto menos el impostor; hay que descubrirlo sin revelar el secreto.
 // Variantes: «lugar» (lugar y rol, al estilo Spyfall), «palabra» (el impostor solo sabe la categoría)
 // y «encubierto» (el impostor recibe una palabra cercana y no sabe que es impostor).
+// Turnos: en «lugar», quien tiene el turno elige a quién preguntarle; en «palabra» y «encubierto»,
+// cada quien da una pista en orden fijo de asientos, empezando por alguien al azar (decisión del 10 de octubre).
 // Las decisiones de diseño que el plan no fija están en docs/PENDIENTES.md.
 import { z } from 'zod'
 import type { Ctx, Result, Rng, Seat, SetupCtx } from '@recreo/engine'
@@ -45,8 +47,10 @@ export const impostorConfig = z
 export type ImpostorConfig = z.infer<typeof impostorConfig>
 
 export const impostorAction = z.discriminatedUnion('type', [
-  /** Quien tiene el turno elige a quién preguntarle; esa persona pregunta después. */
+  /** Variante «lugar»: quien tiene el turno elige a quién preguntarle; esa persona pregunta después. */
   z.object({ type: z.literal('ask'), target: z.number().int().min(0) }),
+  /** «Palabra» y «encubierto»: quien tiene el turno ya dio su pista en voz alta; sigue el siguiente asiento. */
+  z.object({ type: z.literal('clue') }),
   /** «Votar ya»: si más de la mitad lo pide, la votación empieza antes de que acabe el reloj. */
   z.object({ type: z.literal('callVote') }),
   z.object({ type: z.literal('vote'), target: z.number().int().min(0) }),
@@ -94,9 +98,13 @@ export interface ImpostorState {
   roles: (string | null)[]
   /** Opciones para adivinar (públicas, como la lista de lugares de Spyfall). */
   options: string[]
-  /** A quién le toca preguntar, y quién le acaba de preguntar (no puede regresarle la pregunta). */
+  /** A quién le toca preguntar (o dar su pista), y quién le acaba de preguntar (no puede regresarle la pregunta). */
   speaker: Seat
   askedBy: Seat | null
+  /** Pistas dadas en esta ronda («palabra» y «encubierto»). */
+  clues: number
+  /** Asientos que se cayeron más de 60 s: al repartir de nuevo no les toca ser impostor. */
+  lost: Seat[]
   deadline: number | null
   voteCalls: boolean[]
   /** Secretos hasta el resultado: el voto de cada asiento. */
@@ -151,8 +159,10 @@ function deal(variant: ImpostorState['variant'], content: ImpostorState['content
 }
 
 function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'options'>, round: number, ctx: Ctx): ImpostorState {
+  const all = Array.from({ length: s.seats }, (_, i) => i)
+  const eligible = all.filter((i) => !s.lost.includes(i))
   const impostors = ctx.rng
-    .shuffle(Array.from({ length: s.seats }, (_, i) => i))
+    .shuffle(eligible.length >= s.impostorCount ? eligible : all)
     .slice(0, s.impostorCount)
     .sort((a, b) => a - b)
   const d = deal(s.variant, s.content, s.seats, impostors, s.used, ctx.rng)
@@ -166,6 +176,7 @@ function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'o
     options: d.options,
     speaker: ctx.rng.int(0, s.seats - 1),
     askedBy: null,
+    clues: 0,
     deadline: ctx.now + s.roundMs,
     voteCalls: Array.from({ length: s.seats }, () => false),
     votes: Array.from({ length: s.seats }, () => null),
@@ -193,6 +204,8 @@ export function setup(ctx: SetupCtx<ImpostorConfig>): ImpostorState {
       phase: 'discussion',
       speaker: 0,
       askedBy: null,
+      clues: 0,
+      lost: [],
       deadline: null,
       voteCalls: [],
       votes: [],
@@ -222,8 +235,14 @@ export function validate(s: ImpostorState, a: ImpostorAction, seat: Seat): strin
   switch (a.type) {
     case 'ask':
       if (s.phase !== 'discussion') return 'impostor.error.fase'
+      if (s.variant !== 'lugar') return 'impostor.error.soloPistas'
       if (s.speaker !== seat) return 'error.noEsTuTurno'
       if (!inRange(s, a.target) || a.target === seat || a.target === s.askedBy) return 'impostor.error.preguntaInvalida'
+      return null
+    case 'clue':
+      if (s.phase !== 'discussion') return 'impostor.error.fase'
+      if (s.variant === 'lugar') return 'impostor.error.soloPreguntas'
+      if (s.speaker !== seat) return 'error.noEsTuTurno'
       return null
     case 'callVote':
       if (s.phase !== 'discussion') return 'impostor.error.fase'
@@ -328,6 +347,8 @@ export function apply(s: ImpostorState, a: ImpostorAction, seat: Seat, ctx: Ctx)
   switch (a.type) {
     case 'ask':
       return { ...s, speaker: a.target, askedBy: seat }
+    case 'clue':
+      return { ...s, speaker: (seat + 1) % s.seats, clues: s.clues + 1 }
     case 'callVote': {
       const voteCalls = s.voteCalls.map((v, i) => v || i === seat)
       const next = { ...s, voteCalls }
@@ -375,9 +396,15 @@ export function onDeadline(s: ImpostorState, ctx: Ctx): ImpostorState {
 
 /** Si se cae un impostor (el servidor llama tras 60 s), la ronda se anula y se reparte de nuevo. */
 export function onSeatLost(s: ImpostorState, seat: Seat, ctx: Ctx): ImpostorState {
-  if (!s.impostors.includes(seat) || s.phase === 'roundOver' || s.phase === 'matchOver') return s
+  const lost = s.lost.includes(seat) ? s.lost : [...s.lost, seat]
+  if (!s.impostors.includes(seat) || s.phase === 'roundOver' || s.phase === 'matchOver') return { ...s, lost }
   const { impostors: _i, secret: _s, roles: _r, options: _o, ...rest } = s
-  return startRound(rest, s.round, ctx)
+  return startRound({ ...rest, lost }, s.round, ctx)
+}
+
+/** Ronda y fase: la votación es simultánea, así que una vista atrasada de la misma fase sirve. */
+export function syncKey(s: ImpostorState): string {
+  return `${s.round}:${s.phase}`
 }
 
 export function result(s: ImpostorState): Result | null {

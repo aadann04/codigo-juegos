@@ -11,6 +11,8 @@ interface RoomStore {
   status: ConnStatus
   connectError: string | null
   socket: Socket | null
+  /** Diferencia entre la hora del servidor y la de este dispositivo. */
+  clockOffset: number
   connect: (role: 'player' | 'host', hostKey?: string) => void
   disconnect: () => void
   emit: (event: string, payload?: unknown) => Promise<Ack>
@@ -21,6 +23,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
   status: 'idle',
   connectError: null,
   socket: null,
+  clockOffset: 0,
 
   connect(role, hostKey) {
     get().socket?.disconnect()
@@ -43,7 +46,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
     socket.on('view', (v: ClientView) => {
       if (v.rev < lastRev) return // vista vieja
       lastRev = v.rev
-      set({ view: v })
+      set({ view: v, clockOffset: v.serverNow - Date.now() })
     })
     socket.on('ping', (cb: () => void) => cb())
   },

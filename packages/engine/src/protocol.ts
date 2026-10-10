@@ -193,6 +193,8 @@ export interface HostPanel {
 
 export interface ClientView {
   rev: number
+  /** Hora del servidor al mandar la vista: los relojes de los juegos se calculan contra ella. */
+  serverNow: number
   role: 'player' | 'host'
   room: RoomView
   me: MeView | null

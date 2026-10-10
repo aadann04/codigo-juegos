@@ -5,13 +5,21 @@
   "exports": {
     ".": "./index.ts",
     "./eco/ui": "./eco/ui/index.ts",
-    "./cuatro/ui": "./cuatro/ui/index.ts"
+    "./cuatro/ui": "./cuatro/ui/index.ts",
+    "./impostor/ui": "./impostor/ui/index.ts",
+    "./ui/types": "./ui/types.ts"
   },
   "dependencies": {
     "@recreo/engine": "workspace:*",
     "@recreo/ui": "workspace:*",
-    "zod": "4.6.5"
+    "zod": "4.6.5",
+    "@recreo/content": "workspace:*"
   },
-  "peerDependencies": { "react": "19.3.0" },
-  "devDependencies": { "@types/react": "19.3.0", "react": "19.3.0" }
+  "peerDependencies": {
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "react": "19.3.0"
+  }
 }

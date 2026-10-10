@@ -331,15 +331,41 @@ describe('impostor: rondas, desconexión y resultado', () => {
     expect(validate(s, { type: 'nextRound' }, 0)).toBe('impostor.error.fase')
   })
 
-  it('si se cae el impostor, la ronda se anula y se reparte de nuevo; si se cae un inocente, nada cambia', () => {
+  it('si se cae el impostor, la ronda se anula y se reparte de nuevo; si se cae un inocente, solo se anota', () => {
     const s = start(5)
     const imp = s.impostors[0]!
-    expect(onSeatLost(s, innocents(s)[0]!, ctxFor('x', 1, T0))).toBe(s)
-    const again = onSeatLost(s, imp, ctxFor('x', 2, T0 + 60_000))
+    const inn = innocents(s)[0]!
+    const afterInnocent = onSeatLost(s, inn, ctxFor('x', 1, T0))
+    expect(afterInnocent).toEqual({ ...s, lost: [inn] })
+    const again = onSeatLost(afterInnocent, imp, ctxFor('x', 2, T0 + 60_000))
     expect(again.round).toBe(1)
     expect(again.secret.answer).not.toBe(s.secret.answer)
     expect(again.deadline).toBe(T0 + 60_000 + s.roundMs)
     expect(again.scores).toEqual(s.scores)
+    // Al repartir de nuevo, a quien se cayó no le toca ser impostor (un bot no puede mentir en persona).
+    for (let i = 0; i < 20; i++) {
+      const r = onSeatLost(afterInnocent, imp, ctxFor(`x${i}`, 2, T0))
+      expect(r.impostors).not.toContain(inn)
+      expect(r.impostors).not.toContain(imp)
+    }
+  })
+
+  it('en «palabra» y «encubierto» las pistas van en orden fijo de asientos, desde alguien al azar', () => {
+    for (const variant of ['palabra', 'encubierto'] as const) {
+      let s = start(4, { variant })
+      const first = s.speaker
+      expect(validate(s, { type: 'ask', target: (first + 1) % 4 }, first)).toBe('impostor.error.soloPistas')
+      expect(validate(s, { type: 'clue' }, (first + 1) % 4)).toBe('error.noEsTuTurno')
+      for (let k = 0; k < 6; k++) {
+        expect(s.speaker).toBe((first + k) % 4)
+        s = act(s, s.speaker, { type: 'clue' })
+      }
+      expect(s.clues).toBe(6)
+    }
+    const starts = new Set(Array.from({ length: 30 }, (_, i) => start(5, { variant: 'palabra' }, `s${i}`).speaker))
+    expect(starts.size).toBeGreaterThan(2)
+    const lugar = start(4)
+    expect(validate(lugar, { type: 'clue' }, lugar.speaker)).toBe('impostor.error.soloPreguntas')
   })
 
   it('Zod rechaza acciones mal formadas', () => {

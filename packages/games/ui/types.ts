@@ -7,4 +7,12 @@ export interface GameUiProps {
   act: (action: unknown) => Promise<Ack>
   /** Pide revancha cuando la partida terminó. */
   rematch: () => Promise<Ack>
+  /** Hora estimada del servidor, para los relojes. */
+  now: () => number
+}
+
+/** Lo que recibe la vista pública (pantalla principal, o la parte pública en cada celular). */
+export interface PublicUiProps {
+  view: ClientView
+  now: () => number
 }

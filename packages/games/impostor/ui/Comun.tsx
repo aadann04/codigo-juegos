@@ -1,0 +1,74 @@
+// Textos y piezas que comparten el celular y la pantalla principal en Impostor.
+import { t } from '@recreo/ui'
+import type { SeatInfo } from '../../ui/players.ts'
+import { SeatName } from '../../ui/kit.tsx'
+import type { ImpostorPublic } from '../views.ts'
+
+const name = (seats: SeatInfo[], i: number | null | undefined) => (i === null || i === undefined ? '—' : (seats[i]?.name ?? '—'))
+
+/** Qué está pasando, en una línea. `me` es el asiento propio (o null en la pantalla principal). */
+export function statusText(pub: ImpostorPublic, seats: SeatInfo[], me: number | null): string {
+  switch (pub.phase) {
+    case 'discussion':
+      if (pub.variant === 'lugar') {
+        if (pub.speaker === me) return t('impostor.estado.tePreguntas')
+        return pub.askedBy === null ? t('impostor.estado.empiezaPreguntando', { nombre: name(seats, pub.speaker) }) : t('impostor.estado.pregunta', { nombre: name(seats, pub.speaker) })
+      }
+      return pub.speaker === me ? t('impostor.estado.tuPista') : t('impostor.estado.pista', { nombre: name(seats, pub.speaker) })
+    case 'voting':
+      return t('impostor.estado.votacion')
+    case 'runoff':
+      return t('impostor.estado.segundaVuelta')
+    case 'guess':
+      if (pub.guesser?.seat === me) return t('impostor.estado.adivinaTu')
+      return pub.guesser?.caught ? t('impostor.estado.atrapadoAdivina', { nombre: name(seats, pub.guesser.seat) }) : t('impostor.estado.detuvo', { nombre: name(seats, pub.guesser?.seat) })
+    case 'roundOver':
+    case 'matchOver':
+      return pub.last?.winner === 'impostor' ? t(pub.impostorCount === 2 ? 'impostor.gananImpostores' : 'impostor.ganaImpostor') : t('impostor.gananInocentes')
+  }
+}
+
+/** Resultado de la ronda: quién era impostor, la respuesta y los puntos. */
+export function RoundSummary({ pub, seats }: { pub: ImpostorPublic; seats: SeatInfo[] }) {
+  const last = pub.last
+  if (!last) return null
+  return (
+    <section className="panel" data-testid="imp-resultado">
+      <h3>{t('impostor.resultado.titulo', { ronda: pub.round })}</h3>
+      <p>
+        {t(last.impostors.length === 2 ? 'impostor.resultado.eranImpostores' : 'impostor.resultado.eraImpostor')}{' '}
+        {last.impostors.map((i) => (
+          <SeatName key={i} seat={seats[i] ?? { name: '—', avatar: null, color: null, isBot: false, covered: false }} />
+        ))}
+      </p>
+      <p>
+        {t(pub.variant === 'lugar' ? 'impostor.resultado.lugar' : 'impostor.resultado.palabra', { respuesta: last.answer })}
+        {pub.lastNear ? ` ${t('impostor.resultado.cercana', { palabra: pub.lastNear })}` : ''}
+      </p>
+      {last.expelled !== null && <p>{t('impostor.resultado.expulsado', { nombre: name(seats, last.expelled) })}</p>}
+      {last.expelled === null && !last.guess && <p>{t('impostor.resultado.nadie')}</p>}
+      {last.guess && last.guess.choice && (
+        <p>{t(last.guess.correct ? 'impostor.resultado.adivino' : 'impostor.resultado.fallo', { nombre: name(seats, last.guess.seat), opcion: last.guess.choice })}</p>
+      )}
+      {last.guess && !last.guess.choice && <p>{t('impostor.resultado.sinTiempo', { nombre: name(seats, last.guess.seat) })}</p>}
+      <ul className="tag-list" aria-label={t('impostor.resultado.puntos')}>
+        {last.points.map((p, i) => (p > 0 ? <li key={i}>{t('impostor.resultado.punto', { nombre: name(seats, i), n: p })}</li> : null))}
+      </ul>
+    </section>
+  )
+}
+
+/** En «lugar», la lista de lugares posibles: ayuda a todos a preguntar sin revelar el lugar. */
+export function PlaceList({ places }: { places: string[] | null }) {
+  if (!places) return null
+  return (
+    <details className="reference">
+      <summary>{t('impostor.lugaresPosibles', { n: places.length })}</summary>
+      <ul className="tag-list">
+        {places.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </details>
+  )
+}

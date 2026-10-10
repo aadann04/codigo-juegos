@@ -4,6 +4,7 @@ import { t } from '@recreo/ui'
 export interface SeatInfo {
   name: string
   avatar: string | null
+  color: string | null
   isBot: boolean
   /** Su jugador lleva más de 60 s fuera y un bot juega por él hasta que vuelva. */
   covered: boolean
@@ -13,11 +14,14 @@ export interface SeatInfo {
 export function seatInfo(view: ClientView): SeatInfo[] {
   const byId = new Map(view.room.players.map((p) => [p.deviceId, p]))
   const covered = new Set(view.match?.covered ?? [])
-  return (view.match?.seats ?? []).map((id, seat) => {
-    if (isBotSeat(id)) return { name: t('bot.nombre'), avatar: null, isBot: true, covered: false }
-    if (isDeletedSeat(id)) return { name: t('jugador.borrado'), avatar: null, isBot: false, covered: false }
+  const seats = view.match?.seats ?? []
+  const bots = seats.filter(isBotSeat)
+  return seats.map((id, seat) => {
+    // «Bot» si hay uno; «Bot 1», «Bot 2»… si hay varios.
+    if (isBotSeat(id)) return { name: bots.length > 1 ? t('bot.numero', { n: bots.indexOf(id) + 1 }) : t('bot.nombre'), avatar: null, color: null, isBot: true, covered: false }
+    if (isDeletedSeat(id)) return { name: t('jugador.borrado'), avatar: null, color: null, isBot: false, covered: false }
     const p = byId.get(id)
     const name = p?.name ?? '—'
-    return { name: covered.has(seat) ? t('bot.cubre', { nombre: name }) : name, avatar: p?.avatar ?? null, isBot: false, covered: covered.has(seat) }
+    return { name: covered.has(seat) ? t('bot.cubre', { nombre: name }) : name, avatar: p?.avatar ?? null, color: p?.color ?? null, isBot: false, covered: covered.has(seat) }
   })
 }
