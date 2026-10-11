@@ -44,7 +44,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 
 | Parte | Qué | Estado |
 | --- | --- | --- |
-| A | `docs/GUIA-VISUAL.md` con los dos niveles (interfaz y escenas) | Pendiente |
+| A | `docs/GUIA-VISUAL.md` con los dos niveles (interfaz y escenas) | **Hecho** (las capturas de referencia llegan en la E) |
 | B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | Pendiente |
 | C | Estilo aplicado a la entrada, la sala, la pantalla para escoger juegos (tarjetas de vidrio con nombre grande, ícono de línea, jugadores y duración), la consola y el chat (hoja de vidrio, burbujas planas, frases rápidas como etiquetas) | Pendiente |
 | D | Escena de Polizón: escuela de noche desde arriba con los 11 cuartos reconocibles; tu avatar en tu cuarto con quien esté contigo; vecinos resaltados; trayecto de 3 s animado; cuerpos; apagón con siluetas sin nombre; alarma con dos cuartos pulsando en rojo y cuenta grande; candados; reunión con avatares, votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | En curso: plano de la escuela hecho (sin commit) |

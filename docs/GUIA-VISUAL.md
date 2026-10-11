@@ -1,120 +1,118 @@
 # Guía visual de Plato Offline
 
-Todo lo que se ve en Plato Offline sigue esta guía: pantallas, juegos, escenas y arte. El cierre automático de cada juego la revisa: **la escena sigue `docs/GUIA-VISUAL.md`** (ver «Revisión de capturas» al final).
+Todo lo que se ve en Plato Offline sigue esta guía. El cierre automático de cada juego la revisa: **la escena sigue `docs/GUIA-VISUAL.md`** (ver «Revisión de capturas» al final). La dirección viene de `docs/PLAN.md` › Navegación y diseño › Efectos visuales.
 
-La guía en vivo está en **`/kit`** (por ejemplo `http://localhost:8080/kit`): muestra cada pieza con el código real. Los estilos viven en `packages/ui/kit/kit.css`; los componentes, en `packages/ui/kit/`.
+La guía en vivo está en **`/kit`** (por ejemplo `http://localhost:8080/kit`). Los estilos viven en `packages/ui/kit/kit.css` y los componentes en `packages/ui/kit/`.
 
-| Celular | Pantalla principal |
-| --- | --- |
-| ![Guía en el celular](guia-visual/celular-guia.jpg) | ![Guía en la pantalla principal](guia-visual/principal-guia.jpg) ![Celebración](guia-visual/principal-celebracion.jpg) |
+## En una línea
 
-Las capturas se vuelven a sacar con `pnpm capturas e2e/guia.spec.ts` (las guarda el proyecto `cap-pixel` en `docs/guia-visual/`).
+**Vidrio y degradados de noche, limpio y muy cuidado.** Nada de caricatura ni contornos gruesos: la forma la dan la luz, el desenfoque y la tipografía.
 
-## Estilo en una línea
+## Dos niveles, un mismo hilo
 
-**Caricatura nocturna:** contornos gruesos de tinta, colores vivos y planos sobre un cielo de noche, sombras suaves y letra redondeada. Nada de marcas ni personajes de terceros: todo personaje es original o de los paquetes CC0 de `CREDITOS.md`.
-
-## Reglas
-
-1. **Contorno de tinta** (`--ink`, `#0d0822`) en todo lo que se toca o se dibuja: 3 px en el celular (`--line`), 4 px en piezas grandes y en la pantalla principal (`--line-lg`). En dibujos SVG, de 4 a 6 unidades con `stroke-linejoin: round`.
-2. **Dos sombras:** una dura de tinta 4 px abajo (`--shadow-hard`, da el relieve de caricatura) y una suave y difusa (`--shadow-soft`, da profundidad). Juntas: `--shadow`.
-3. **Colores planos y vivos.** Un relleno y, como mucho, una franja de luz o de sombra. Sin degradados complicados salvo el cielo y la tarjeta destacada.
-4. **El fondo es la noche.** Las superficies son moradas sólidas, de más oscura a más clara: `--surface`, `--surface-2`, `--surface-3`. El texto es crema (`--text`), nunca blanco puro.
-5. **Una acción principal por pantalla**, en amarillo (`--accent`) y al alcance del pulgar (`.bottom-bar`).
-6. **Cada jugador por color y forma:** su color siempre va junto con su animal o su ficha, nunca solo.
-7. **Formas redondas:** botones en píldora, tarjetas con 18 px de radio (`--radius`), destacadas y hojas con 26 px (`--radius-lg`).
-
-## Colores
-
-| Variable | Valor | Uso |
+| | Interfaz | Escenas de los juegos |
 | --- | --- | --- |
-| `--accent` | `#ffc83d` | Acción principal, foco, ganador, «¡Te toca!» |
-| `--pink` | `#ff5fa2` | Derrota, polizones, acentos |
-| `--cyan` | `#3fd2ff` | Información, neutral, agua |
-| `--green` | `#4fe08e` | Listo, tarea hecha, barras de avance |
-| `--orange` | `#ff8a3d` | Avisos suaves |
-| `--danger` | `#ff6464` | Errores, sabotajes, alarmas, últimos 10 s |
-| `--surface` · `--surface-2` · `--surface-3` | `#2b2159` · `#3a2d73` · `#4a3b8c` | Tarjetas, botones, tarjeta destacada |
-| `--ink` | `#0d0822` | Contornos y sombra dura |
-| `--text` · `--muted` | `#fff8ec` · `#c9bfee` | Texto y texto secundario |
-| `--sky-top` · `--sky-bottom` | `#120c30` · `#33205e` | Cielo |
+| Qué es | Entrada, sala, pantalla para escoger juegos, menús, consola, perfil, ajustes, chat, ayuda «?», «Reportar», resultados y la barra de cada juego | Mapa de Polizón, tablero de Cuatro en línea, tarjetas de Impostor y lo que venga |
+| Carácter | Minimalista: mucho espacio, pocos elementos por pantalla, jerarquía por tipografía y no por color | Más detalle e ilustración: cuartos, muebles, fichas, tarjetas dibujadas |
+| Comparten | La paleta, la letra, el vidrio en todo lo que se toca (relojes, botones, barra de tareas, paneles de reunión, fichas de voto), los avatares, la luz nocturna con brillos suaves y los tiempos de animación | ← lo mismo |
 
-Los colores de jugador están en `packages/ui/tokens.ts` (`playerColors`): naranja, azul, verde, morado, rosa, amarillo, turquesa y rojo. Para dibujar en SVG o canvas se usa `kitColors`, con los mismos valores que las variables.
-
-## Letra
-
-**Fredoka** (licencia OFL), servida desde la propia computadora: funciona sin internet. Es variable de 300 a 700; solo se descarga la parte latina (29 KB).
-
-| Uso | Peso | Tamaño en el celular | En la pantalla principal |
-| --- | --- | --- | --- |
-| Título de pantalla (`h1`) | 650 | 1.7 rem | 2.2 rem o más |
-| Subtítulo (`h2`) | 650 | 1.3 rem | 2.2 rem |
-| Rótulo de sección (`h3`) | 600, mayúsculas, `--muted` | 0.95 rem | 1.2 rem |
-| Texto | 450 | 1 rem | 1.35 rem (se lee desde 3 m) |
-| Botón | 650 | 1.08 rem | 1.2 rem |
-
-Los números que cambian (relojes, puntos) van con `font-variant-numeric: tabular-nums` y `white-space: nowrap`, para que no salten ni se partan.
-
-## Piezas
-
-| Pieza | Clase o componente | Notas |
-| --- | --- | --- |
-| Botón | `.btn`, `.btn.primary`, `.btn.danger`, `.btn.ghost` | Al tocarlo baja 3 px y pierde la sombra dura. Mínimo 44 px de alto |
-| Tarjeta | `.card` (o `.panel`), `.card.hero` | La destacada es para lo más importante de la pantalla |
-| Panel de la computadora | `.glass` | Consola y tarjeta del QR |
-| Jugador | `PlayerBadge`, `.badge`, `SeatName`, `Avatar` | Desconectado: avatar gris y borde punteado, sin bajar la opacidad del texto |
-| Opción que se toca | `.choice`, `.pick-player`, `.pick` | Elegida: fondo ámbar y borde `--accent` |
-| Etiqueta | `.tag-list li`, `.tag` | Datos cortos: jugadores, duración, puntos |
-| Campo | `input`, `select`, `textarea` | Hundidos (sombra interior), con contorno de tinta. 16 px o más en iOS para que no haga zoom |
-| Reloj | `Countdown`, `.countdown` | Rojo en los últimos 10 s |
-| Hoja | `.sheet` dentro de `.sheet-backdrop` | Sube desde abajo con un rebote |
-| Fondo | `<Fondo />` | Uno solo, en `main.tsx` |
-| Resultado | `<Celebracion />`, `EstadoFinal` | Ver abajo |
+Prueba del hilo: al pasar de la sala a un juego debe sentirse la misma app. Si una escena necesita un color, una sombra o una curva que la interfaz no tiene, primero se agrega al kit.
 
 ## Fondo
 
-`<Fondo />` dibuja el cielo con estrellas, la luna, nubes y dos colinas con contorno. Es CSS y SVG, sin lienzo ni WebGL.
+- **Pantalla principal:** degradado animado con ShaderGradient (`<Fondo />` lo carga en diferido solo ahí), lento y de bajo contraste. Si WebGL falla, queda el degradado CSS.
+- **Celulares:** la misma paleta como degradado CSS, fijo o con un movimiento muy lento.
+- **Durante la partida** se pausa en todas las pantallas (`usePartida`, que pone `data-partida` en `<html>`).
+- Con «reducir movimiento» no se mueve.
 
-- **En la computadora** las estrellas titilan, las nubes cruzan despacio y la luna flota.
-- **En celulares y tabletas** (puntero táctil) queda quieto: no gasta batería.
-- **Durante una partida** se pausa (`usePartida`, que pone `data-partida` en `<html>`), en todas las pantallas.
-- **Con «reducir movimiento»** no se mueve.
+Colores del cielo: `--sky-1` `#0b1020` (fondo), `--sky-2` `#1a1f3d` (índigo), `--sky-3` `#2a1e47` (violeta), `--sky-4` `#123040` (azul petróleo).
 
-El plan deja para la Fase 3 un fondo 3D con ShaderGradient en la computadora; si llega, sustituye a este solo ahí.
+## Vidrio
+
+Todo lo que se toca o agrupa algo va en vidrio: tarjetas, botones, campos, hojas, relojes, fichas.
+
+| Pieza | Valor |
+| --- | --- |
+| Relleno | `rgba(255,255,255,0.06)`; `0.10` al pasar el dedo o el puntero; `0.14` cuando está elegido |
+| Desenfoque | `backdrop-filter: blur(20px) saturate(140%)` |
+| Borde | Interior de 1 px: `inset 0 0 0 1px rgba(255,255,255,0.12)` y una luz arriba `inset 0 1px 0 rgba(255,255,255,0.16)` |
+| Sombra | Suave: `0 8px 32px rgba(0,0,0,0.32)` |
+| Radio | 20 px en tarjetas y hojas, 14 px en botones y campos, círculo en avatares |
+
+En la pantalla principal, **liquid-glass-js** (en `packages/ui/vendor/liquid-glass-js`, MIT) puede usarse en 3 a 5 elementos fijos: la tarjeta del QR, el botón Iniciar y la tarjeta de resultado. Toma una captura fija de la página; si sobre el degradado animado se ve mal, esos elementos se quedan con el vidrio CSS.
+
+## Tipografía
+
+**Inter** (OFL), servida desde el proyecto; funciona sin internet. Una sola familia, pesos 400 a 600.
+
+| Uso | Tamaño celular | Pantalla principal | Peso | Interletrado |
+| --- | --- | --- | --- | --- |
+| Título de pantalla | 32 px | 56 px | 600 | −0.025 em |
+| Subtítulo | 20 px | 32 px | 600 | −0.015 em |
+| Texto | 16 px | 24 px | 400 | 0 |
+| Etiqueta | 13 px | 18 px | 500 | +0.02 em |
+| Número grande (reloj, marcador) | 40 px | 96 px | 500 | −0.02 em, `tabular-nums` |
+
+- La jerarquía se hace con tamaño, peso y opacidad, no con color.
+- Los números que cambian llevan `font-variant-numeric: tabular-nums` y `white-space: nowrap`: no saltan ni se parten en dos renglones.
+
+## Color
+
+- **Texto blanco con opacidades:** 100 % principal, 72 % secundario (`--text-2`), 48 % terciario (`--text-3`), 32 % apagado.
+- **Un solo acento:** `--accent` `#f2c46d` (ámbar suave, luz de lámpara). Es para la acción principal, «¡Te toca!», el foco y lo elegido. Sobre él, texto `#1a1405`.
+- **Avisos:** `--danger` `#ff7a7a` solo para errores, sabotajes, alarma y los últimos 10 s. `--ok` `#7fdcaa` solo para «listo» y tareas hechas.
+- **Colores de jugador, suaves:** naranja `#f4a27a`, azul `#8fb3f9`, verde `#8fd6a8`, morado `#b9a2f5`, rosa `#f3a6c8`, amarillo `#f2d58a`, turquesa `#84d9d2`, rojo `#f08a8a`. Siempre junto con el animal del jugador, nunca solo.
+
+## Íconos
+
+De línea y finos: **Lucide** (ISC), trazo de 1.5, 20 px en celular y 28 px en la pantalla principal, en blanco al 72 %. Los emoji solo para los avatares de animales y las reacciones del chat.
+
+## Avatares
+
+Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 px del color del jugador** y un brillo suave del mismo color. Igual en la sala, el chat, la consola y dentro de los juegos (también los personajes de Polizón). Componente: `Avatar` / `PlayerBadge`. Desconectado: aro punteado y el animal al 48 %.
 
 ## Movimiento
 
-- **Entrada:** cada pantalla nueva sube 10 px y aparece en 260 ms con un rebote leve (`--pop`). Las piezas de `.screen` llegan escalonadas, como máximo 90 ms después de la primera, para que todo esté quieto antes de 350 ms. Clases sueltas: `.entra` y `.entra-pop`.
-- **Al tocar:** botones y opciones bajan 3 px en 110 ms.
-- **Celebración:** al terminar una partida, el título del resultado salta con su dibujo: trofeo («gana»), estrella («neutral»: empates, espectadores) o nube con lluvia («pierde»). Si alguien ganó, caen 42 piezas de confeti una sola vez (de 2 a 3 s) y desaparecen. En tu celular el tono es el de tu lado; en la pantalla principal siempre hay confeti, salvo en empate.
-- Solo se animan `transform` y `opacity`. Nunca `width`, `top` ni sombras en bucle.
-- **«Reducir movimiento»:** todas las animaciones duran 1 ms, sin confeti y con el fondo quieto.
-- Juegos con lienzo o 3D: tope de 120 fps en celulares y `frameloop="demand"` fuera de los juegos de acción y 3D (ver `CLAUDE.md`).
+- Duración de 200 a 300 ms; curva `cubic-bezier(0.2, 0, 0, 1)` (`--ease`). **Sin rebotes.**
+- Entrada de pantalla: aparece con opacidad y 8 px hacia arriba en 240 ms; las piezas, escalonadas como máximo 90 ms.
+- Al tocar: el vidrio se aclara y baja la sombra en 150 ms.
+- **Celebración del resultado:** un brillo suave que se abre detrás del título y unas pocas partículas de luz que suben y se apagan (`<Celebracion />`). Nada de confeti.
+- Solo se animan `transform`, `opacity` y `filter`.
+- **«Reducir movimiento»:** sin desplazamientos ni partículas; solo cambios de opacidad de 1 ms.
+- **Tope de 120 fps** en celulares en todo lo que use `requestAnimationFrame` o React Three Fiber (`frameloop="demand"` fuera de los juegos de acción y 3D). El fondo de la pantalla principal tiene `frameloop` a 30 fps: es lento a propósito.
 
-## Escenas y arte de los juegos
+## Pantallas de la interfaz
 
-- **Vista desde arriba** para escenarios (la escuela de Polizón) y de frente para tableros y cartas.
-- Arte de los paquetes CC0 de `packages/ui/assets` (cada uno en `CREDITOS.md`) o dibujado aquí en SVG, siempre con el contorno de tinta y la paleta de arriba. Si un paquete trae otro estilo, se ajusta (contorno, colores) para que combine.
-- **Los personajes llevan el color de su jugador** y su animal o una forma propia: nunca solo el color.
-- La pantalla principal se lee desde 3 metros: personajes y textos al doble de tamaño que en el celular.
-- **Carga:** la carga inicial del celular no pasa de 300 KB comprimidos (`pnpm build` la mide con `tools/peso.ts` y falla si se pasa). El arte de cada juego se carga en diferido, junto con su interfaz.
+- **Una idea por pantalla.** Título grande, una línea de apoyo en 72 %, el contenido y la acción principal abajo.
+- **Pantalla para escoger juegos:** tarjetas de vidrio con el nombre en tipografía grande, un ícono de línea, jugadores y duración. Nada más.
+- **Chat:** hoja de vidrio, burbujas planas y discretas (relleno al 6 %, sin borde), frases rápidas como etiquetas de texto; las reacciones siguen con emoji.
+- **Consola:** panel de vidrio a la derecha, secciones separadas por espacio y rótulos pequeños, no por líneas.
+
+## Escenas de los juegos
+
+- **Luz nocturna con brillos suaves** en lugar de contornos: los bordes se marcan con luz (un borde interior claro y una sombra difusa), los objetos importantes con un halo de su color.
+- Misma paleta: pisos y muros en los tonos del cielo; los acentos de la escena son el ámbar, los colores de jugador y el rojo de alarma.
+- Lo que se toca en la escena (relojes, botones, barra de tareas, paneles de reunión, fichas de voto) es el mismo vidrio de la interfaz.
+- Arte CC0 solo si, recoloreado, encaja en esta guía; si no, se dibuja en SVG. Nada de arte, personajes ni mapas de juegos comerciales. Los paquetes van en `CREDITOS.md`.
+- La pantalla principal se lee desde 3 metros: las escenas y sus textos al doble de tamaño que en el celular.
+- **Carga:** la carga inicial del celular no pasa de 300 KB comprimidos (`pnpm build` la mide con `tools/peso.ts`). El arte de cada juego y ShaderGradient se cargan en diferido.
 
 ## Accesibilidad
 
-- Contraste AA: axe revisa cada pantalla en las E2E (`shot()`).
+- Contraste AA: axe revisa cada pantalla en las E2E (`shot()`). Con vidrio, el texto nunca baja del 72 % sobre el relleno.
 - Áreas táctiles de 44 px o más.
-- Color siempre con forma, letra o dibujo.
-- Foco visible: contorno `--accent` de 3 px.
+- Color siempre con forma, animal o texto.
+- Foco visible: anillo de 2 px en `--accent` con separación de 2 px.
 
 ## Revisión de capturas (cierre automático)
 
 Al cerrar un juego, con `pnpm capturas`, se revisa cada captura contra esta lista:
 
-1. ¿Lo que se toca tiene contorno de tinta y la sombra dura?
-2. ¿Hay una sola acción principal, amarilla y abajo?
-3. ¿Los colores salen de la paleta? ¿El texto es crema sobre morado, con buen contraste?
-4. ¿Cada jugador se distingue por algo más que su color?
-5. ¿La letra es Fredoka y ningún texto corto (relojes, botones) se parte en dos renglones?
+1. ¿Hay como mucho una acción principal (ámbar), y la jerarquía se lee por tamaño y opacidad del texto?
+2. ¿Todo lo que se toca es vidrio, sin contornos gruesos ni sombras duras?
+3. ¿Los colores salen de la paleta y hay un solo acento?
+4. ¿Los avatares son el círculo de vidrio con el aro del jugador?
+5. ¿La letra es Inter y ningún texto corto (relojes, botones) se parte en dos renglones?
 6. ¿La pantalla principal se lee desde 3 metros?
-7. ¿El resultado tiene su celebración?
-8. ¿La escena del juego usa arte propio o de `CREDITOS.md`, con el mismo contorno y paleta?
+7. ¿El resultado tiene su brillo discreto, sin confeti?
+8. ¿La escena del juego se siente de la misma app que la sala (paleta, vidrio, avatares, luz)?
