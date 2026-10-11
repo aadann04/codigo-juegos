@@ -1,6 +1,6 @@
-// Consola del anfitrión: dispositivos, modo de pantalla, chat, ajustes, clave y pruebas.
+// Consola del anfitrión: modo de pantalla, chat, dispositivos, ajustes, registro, clave, pruebas y datos.
+// Los juegos se escogen en la pantalla de inicio (Catalogo).
 import type { ClientView } from '@recreo/engine'
-import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
@@ -29,15 +29,8 @@ export function Consola({ view }: { view: ClientView }) {
   const emit = useRoom((s) => s.emit)
   const [key, setKey] = useState<string | null>(null)
   const [confirmWipe, setConfirmWipe] = useState(false)
-  const [fillWithBots, setFillWithBots] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  // Ajustes elegidos para cada juego; lo que no se toca usa el valor por omisión del juego.
-  const [settings, setSettings] = useState<Record<string, Record<string, string | number | boolean>>>({})
-  const configFor = (gameId: string) => {
-    const g = games.find((x) => x.id === gameId)
-    return Object.fromEntries((g?.meta.settings ?? []).map((st) => [st.key, settings[gameId]?.[st.key] ?? st.default]))
-  }
   const host = view.host!
 
   const run = async (event: string, payload?: unknown) => {
@@ -152,46 +145,9 @@ export function Consola({ view }: { view: ClientView }) {
         )}
       </section>
 
-      <section>
-        <h3>{t('host.juegos')}</h3>
-        <p className="muted small">{t('host.quienJuega')}</p>
-        <ul className="game-list">
-          {games
-            .filter((g) => !g.meta.hidden)
-            .map((g) => (
-              <li key={g.id}>
-                <div className="row spread">
-                  <span>
-                    {t(g.meta.nameKey)}{' '}
-                    <small className="muted">{t('host.jugadoresRango', { min: g.meta.minPlayers, max: g.meta.maxPlayers })}</small>
-                  </span>
-                  <button className="btn primary" onClick={() => void run('host:startMatch', { gameId: g.id, fillWithBots, config: configFor(g.id) })} aria-label={`${t('host.iniciar')} ${t(g.meta.nameKey)}`}>
-                    {t('host.iniciar')}
-                  </button>
-                </div>
-                {g.meta.settings?.map((st) => (
-                  <label key={st.key} className="setting">
-                    <span>{t(st.labelKey)}</span>
-                    <select
-                      value={String(st.options.findIndex((o) => o.value === (settings[g.id]?.[st.key] ?? st.default)))}
-                      onChange={(e) => setSettings({ ...settings, [g.id]: { ...settings[g.id], [st.key]: st.options[Number(e.target.value)]?.value ?? st.default } })}
-                    >
-                      {st.options.map((o, i) => (
-                        <option key={i} value={i}>
-                          {t(o.labelKey)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </li>
-            ))}
-        </ul>
-        <label className="toggle">
-          <input type="checkbox" checked={fillWithBots} onChange={(e) => setFillWithBots(e.target.checked)} />
-          <span>{t('host.completarBots')}</span>
-        </label>
-        {view.match?.result != null && (
+      {view.match?.result != null && (
+        <section>
+          <h3>{t('host.partida')}</h3>
           <div className="actions">
             <button className="btn primary" onClick={() => void run('host:rematch')}>
               {t('partida.revancha')}
@@ -200,8 +156,8 @@ export function Consola({ view }: { view: ClientView }) {
               {t('partida.volverSala')}
             </button>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section>
         <h3>{t('host.pruebas')}</h3>

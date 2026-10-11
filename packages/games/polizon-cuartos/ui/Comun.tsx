@@ -55,9 +55,9 @@ export function SabotageAlert({ pub, now }: { pub: PolizonPublic; now: () => num
   const s = pub.sabotage
   if (!s || pub.phase !== 'play') return null
   return (
-    <p className="pz-alert" role="alert" data-testid="pz-sabotaje">
+    <p className={`pz-alert pz-alert-${s.kind}`} role="alert" data-testid="pz-sabotaje">
       <span>{s.kind === 'puertas' ? t('polizon.sabotaje.puertasEn', { cuarto: roomName(s.room) }) : t(`polizon.sabotaje.aviso.${s.kind}`)}</span>
-      {s.kind !== 'luces' && <Countdown deadline={s.endsAt} now={now} />}
+      {s.kind !== 'luces' && <Countdown deadline={s.endsAt} now={now} size={s.kind === 'alarma' ? 'lg' : 'md'} />}
     </p>
   )
 }

@@ -128,7 +128,11 @@ b {
   white-space: nowrap;
 }
 
-/* ---------- Vidrio ---------- */
+/* ---------- Vidrio ----------
+ * El desenfoque real (backdrop-filter) va solo en superficies grandes: paneles, tarjetas, hojas y barras. Los controles
+ * chicos (botones, avatares, opciones, relojes) usan el mismo relleno translúcido y el borde de luz, sin desenfoque
+ * propio: con decenas en pantalla, el desenfoque de cada uno se come el celular.
+ */
 
 .glass,
 .panel,
@@ -175,8 +179,6 @@ b {
   font-size: 1rem;
   color: var(--text);
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge), 0 4px 16px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   transition:
@@ -323,8 +325,6 @@ legend {
   font-size: 1.3rem;
   line-height: 1;
   background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow:
     0 0 0 2px var(--player, rgba(255, 255, 255, 0.4)),
     0 0 14px -2px var(--player, transparent),
@@ -351,8 +351,6 @@ legend {
   padding: 10px 16px 10px 10px;
   border-radius: var(--radius);
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
 }
 
@@ -411,8 +409,6 @@ legend {
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
   color: var(--text);
   font: inherit;
@@ -503,8 +499,6 @@ legend {
   padding: 5px 14px;
   border-radius: 999px;
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-edge);
   white-space: nowrap;
 }

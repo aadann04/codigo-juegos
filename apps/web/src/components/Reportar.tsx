@@ -8,7 +8,7 @@ export function ReportarBoton({ short = false }: { short?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className="btn secondary" aria-label={t('reporte.abrir')} onClick={() => setOpen(true)}>
+      <button type="button" className="btn ghost reportar-btn" aria-label={t('reporte.abrir')} onClick={() => setOpen(true)}>
         {t(short ? 'reporte.corto' : 'reporte.abrir')}
       </button>
       {open && <ReportarDialogo onClose={() => setOpen(false)} />}

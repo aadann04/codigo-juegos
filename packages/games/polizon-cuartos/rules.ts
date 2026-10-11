@@ -44,7 +44,7 @@ export const LIGHTS_ROOM: Room = 'luz'
 export const ALARM_ROOMS: readonly [Room, Room] = ['radio', 'laboratorio']
 
 /** Puertas entre cuartos. Cada par va en los dos sentidos. */
-const DOORS: readonly [Room, Room][] = [
+export const DOORS: readonly [Room, Room][] = [
   ['cafeteria', 'patio'],
   ['cafeteria', 'biblioteca'],
   ['cafeteria', 'enfermeria'],
@@ -64,7 +64,7 @@ const DOORS: readonly [Room, Room][] = [
   ['arte', 'radio'],
 ]
 /** Ductos, solo para polizones vivos. Unen pares de cuartos que no son vecinos. */
-const VENTS: readonly [Room, Room][] = [
+export const VENTS: readonly [Room, Room][] = [
   ['bodega', 'direccion'],
   ['enfermeria', 'radio'],
   ['laboratorio', 'arte'],

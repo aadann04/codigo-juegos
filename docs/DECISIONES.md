@@ -77,6 +77,12 @@ Decisión tuya: la dirección visual es la de `docs/PLAN.md` (vidrio y degradado
 - **Avatares:** 32 animales (se agregaron 20 al final de `AVATARS`; los guardados siguen valiendo). Círculo de vidrio con aro de 2 px y brillo del color del jugador. Colores de jugador suaves.
 - **E2E:** `shot()` lleva las animaciones finitas a su estado final antes de axe: WebKit sin pantalla las deja a medias y axe medía el texto casi transparente.
 
+**Partes C y D, interfaz y escena de Polizón (hechas):**
+- **liquid-glass-js apagado en la app** (`LIQUIDO_EN_PRINCIPAL = false`): su captura fija de la página se ve mal en la pantalla principal (refracta «fantasmas» de los títulos y tarjetas que había al tomarla, no el degradado animado). La tarjeta del QR, «Iniciar» y el resultado quedan con vidrio CSS, como pediste. En `/kit` sigue encendido para que lo compares.
+- **Desenfoque solo en superficies grandes.** Con `backdrop-filter` en cada avatar, botón y opción (32 avatares en la entrada), WebKit se caía en las E2E y una página con 5 celulares se congelaba. Los controles chicos usan el relleno translúcido y el borde de luz sin desenfoque propio; en SVG, el halo del avatar es un degradado y no un `feGaussianBlur`.
+- **Pantalla para escoger juegos** en la pantalla principal (sin partida): salió de la consola. Las E2E usan `openGame` y `startGame` (`e2e/helpers.ts`) para abrir la tarjeta antes de «Iniciar».
+- **Escena de Polizón:** el plano de 4 × 3 de `escena/plano.ts` (13 de 17 puertas entre cuartos pegados; los otros 4 pasillos por los huecos y la celda libre). Muebles de Kenney Top-down Shooter con un filtro de luz de luna (`pz-luna`); pisos con tonos de la paleta. Nombres cortos en el mapa (`polizon.corto.*`) para que se lean en el celular. El trayecto de 3 s es SMIL `animateMotion` arrancado a mano (`beginElement`). En la pantalla principal el mapa nunca lleva personas; la E2E lo revisa (sin avatares ni nombres en el mapa) en lugar de buscar que no diga «Patio».
+
 Las dos secciones siguientes describen la primera versión, que queda reemplazada: del kit se conserva la estructura (`packages/ui/kit/`, `/kit`, `tools/peso.ts`, `EstadoFinal`, la pausa del fondo en partida), no el estilo.
 
 ### Punto 5b, parte 2: arte CC0 (hecho, 11 de octubre)

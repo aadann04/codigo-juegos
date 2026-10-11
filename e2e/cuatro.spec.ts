@@ -1,5 +1,5 @@
 // Cuatro en línea de punta a punta: dos personas con revancha, y una persona contra el bot.
-import { closeContexts } from './helpers.ts'
+import { closeContexts, startGame } from './helpers.ts'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -40,7 +40,7 @@ test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   const a = await joinReady(browser, host, info.project.use, ana)
   const b = await joinReady(browser, host, info.project.use, beto)
 
-  await host.getByRole('button', { name: 'Iniciar Cuatro en línea' }).click()
+  await startGame(host, 'Cuatro en línea')
   await expect(status(a)).toHaveText('¡Te toca!')
   await expect(status(b)).toHaveText(`Turno de ${ana}`)
   await expect(host.locator('.c4-board')).toBeVisible()
@@ -78,7 +78,7 @@ test('una persona contra el bot, tocando el tablero en modo Cada celular', async
   const a = await joinReady(browser, host, info.project.use, name)
 
   await host.getByRole('checkbox', { name: 'Completar con bots' }).check()
-  await host.getByRole('button', { name: 'Iniciar Cuatro en línea' }).click()
+  await startGame(host, 'Cuatro en línea')
   await expect(status(a)).toHaveText('¡Te toca!')
   await expect(a.locator('.c4-players')).toContainText('Bot')
 

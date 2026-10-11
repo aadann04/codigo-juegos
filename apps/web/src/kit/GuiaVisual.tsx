@@ -2,8 +2,10 @@
 import { avatarEmoji, kitColors, playerColors, t } from '@recreo/ui'
 import { Celebracion, VidrioLiquido } from '@recreo/ui/kit'
 import { MessageCircle, Play, Settings, Users } from 'lucide-react'
-import { useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useState, type CSSProperties } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
+
+const EscenasDemo = lazy(() => import('./EscenasDemo.tsx'))
 
 const textos: [string, string][] = [
   ['100 %', '#ffffff'],
@@ -132,6 +134,11 @@ export default function GuiaVisual() {
           </button>
         </VidrioLiquido>
       </section>
+
+      <h2 className="guia-ancho guia-seccion">{t('guia.escenas')}</h2>
+      <Suspense fallback={null}>
+        <EscenasDemo />
+      </Suspense>
     </main>
   )
 }

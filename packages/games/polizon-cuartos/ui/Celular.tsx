@@ -1,14 +1,18 @@
 // Polizón por cuartos en el celular: tu rol, tu cuarto y quién está ahí, las salidas, tus tareas, y para el
 // polizón eliminar y sabotear. En las reuniones, la votación. Se juega siempre en el celular.
 import { t } from '@recreo/ui'
-import { useEffect, useState } from 'react'
+import { avatarEmoji, playerColors } from '@recreo/ui'
+import { useEffect, useRef, useState } from 'react'
 import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, SeatName, useAct, useBuzz } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
-import { EMERGENCY_ROOM, LIGHTS_ROOM, ROOMS } from '../rules.ts'
+import { EMERGENCY_ROOM, LIGHTS_ROOM, MOVE_MS, ROOMS, type Room } from '../rules.ts'
 import type { PolizonPrivate, PolizonPublic } from '../views.ts'
 import { name, RolesSummary, roomName, SabotageAlert, statusText, TaskBar, VoteTally } from './Comun.tsx'
 import { TaskChallenge } from './Tarea.tsx'
+import { Cuarto } from './escena/Cuarto.tsx'
+import { Escuela } from './escena/Escuela.tsx'
+import { Reunion } from './escena/Reunion.tsx'
 
 function RoleCard({ priv, seats }: { priv: PolizonPrivate; seats: SeatInfo[] }) {
   return (
@@ -28,18 +32,21 @@ function RoleCard({ priv, seats }: { priv: PolizonPrivate; seats: SeatInfo[] }) 
   )
 }
 
-/** Quién está en tu cuarto. En el apagón, la tripulación solo ve cuántos. */
+/** Tu cuarto: la escena con quién está ahí. En el apagón, la tripulación solo ve siluetas. */
 function RoomPanel({ priv, seats }: { priv: PolizonPrivate; seats: SeatInfo[] }) {
   const { sight } = priv
   return (
-    <section className="panel" data-testid="pz-cuarto">
+    <section className="pz-panel-cuarto" data-testid="pz-cuarto">
       <h3>{t('polizon.estasEn', { cuarto: roomName(sight.room ?? '') })}</h3>
+      {sight.room && (
+        <Cuarto room={sight.room} yo={seats[priv.seat]} otros={sight.others} cuantos={sight.count} cuerpos={sight.bodies} cuantosCuerpos={sight.bodyCount} seats={seats} fantasma={!priv.alive} />
+      )}
       {sight.others === null ? (
-        <p>{t('polizon.apagonGente', { n: sight.count })}</p>
+        <p className="muted small">{t('polizon.apagonGente', { n: sight.count })}</p>
       ) : sight.others.length === 0 ? (
-        <p className="muted">{t('polizon.nadieAqui')}</p>
+        <p className="muted small">{t('polizon.nadieAqui')}</p>
       ) : (
-        <ul className="tag-list" aria-label={t('polizon.aqui')}>
+        <ul className="sr-only" aria-label={t('polizon.aqui')}>
           {sight.others.map((i) => (
             <li key={i}>
               <SeatName seat={seats[i]!} />
@@ -76,6 +83,11 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
   const t0 = now()
   const sabotage = pub.sabotage
   const activeTask = priv?.active ? priv.tasks.find((x) => x.spot === priv.active!.spot) : undefined
+  // El último cuarto en el que estuviste: de ahí sale el trayecto animado.
+  const ultimo = useRef<Room | null>(null)
+  if (room) ultimo.current = room
+  const me = priv ? seats[priv.seat] : undefined
+  const yo = me ? { color: me.color ? (playerColors[me.color] ?? '#fff') : '#fff', emoji: me.avatar ? (avatarEmoji[me.avatar] ?? '🙂') : '🙂' } : undefined
 
   return (
     <div className="screen pz-phone">
@@ -98,9 +110,18 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
           <p className="pz-honor">{alive ? t('polizon.honor.silencio') : t('polizon.honor.fantasma')}</p>
           <SabotageAlert pub={pub} now={now} />
           {priv.moving ? (
-            <section className="panel" data-testid="pz-camino">
-              <h3>{t('polizon.enCamino', { cuarto: roomName(priv.moving.to) })}</h3>
-              <Countdown deadline={priv.moving.arriveAt} now={now} />
+            <section className="pz-panel-mapa" data-testid="pz-camino">
+              <div className="row spread">
+                <h3>{t('polizon.enCamino', { cuarto: roomName(priv.moving.to) })}</h3>
+                <Countdown deadline={priv.moving.arriveAt} now={now} />
+              </div>
+              {yo && (
+                <Escuela
+                  yo={{ ...yo, trayecto: { desde: ultimo.current, hasta: priv.moving.to, ducto: false, ms: Math.min(MOVE_MS, Math.max(0, priv.moving.arriveAt - t0)) } }}
+                  sabotaje={sabotage}
+                  apagado={sabotage?.kind === 'luces' && priv.role !== 'polizon'}
+                />
+              )}
             </section>
           ) : (
             <>
@@ -199,9 +220,20 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                 </ul>
               </section>
 
-              <section className="panel" data-testid="pz-salidas">
+              <section className="pz-panel-mapa" data-testid="pz-salidas">
                 <h3>{t('polizon.irA')}</h3>
-                <div className="choices">
+                {yo && (
+                  <Escuela
+                    actual={room}
+                    salidas={priv.exits}
+                    onIr={(to) => void send({ type: 'move', to })}
+                    yo={{ ...yo, trayecto: null }}
+                    sabotaje={sabotage}
+                    apagado={sabotage?.kind === 'luces' && priv.role !== 'polizon'}
+                    ductos={priv.role === 'polizon' && alive}
+                  />
+                )}
+                <div className="choices pz-salidas">
                   {priv.exits.map((e) => (
                     <button key={`${e.room}${e.vent ? '-ducto' : ''}`} className="choice" disabled={busy || e.locked} onClick={() => void send({ type: e.vent ? 'vent' : 'move', to: e.room })}>
                       {e.locked ? '🔒 ' : ''}
@@ -214,6 +246,8 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
           )}
         </>
       )}
+
+      {(pub.phase === 'discussion' || pub.phase === 'voting' || pub.phase === 'result') && <Reunion pub={pub} seats={seats} />}
 
       {pub.phase === 'discussion' && <p className="pz-honor">{alive ? t('polizon.hablenAhora') : t('polizon.honor.fantasma')}</p>}
 

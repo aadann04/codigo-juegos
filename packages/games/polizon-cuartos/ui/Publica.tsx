@@ -6,6 +6,8 @@ import { seatInfo } from '../../ui/players.ts'
 import type { PublicUiProps } from '../../ui/types.ts'
 import type { PolizonPublic } from '../views.ts'
 import { RolesSummary, SabotageAlert, statusText, TaskBar, VoteTally } from './Comun.tsx'
+import { Escuela } from './escena/Escuela.tsx'
+import { Reunion } from './escena/Reunion.tsx'
 
 export function Publica({ view, now }: PublicUiProps) {
   const match = view.match
@@ -27,6 +29,8 @@ export function Publica({ view, now }: PublicUiProps) {
       )}
       <TaskBar pub={pub} />
       <SabotageAlert pub={pub} now={now} />
+      {pub.phase === 'play' && <Escuela principal sabotaje={pub.sabotage} apagado={pub.sabotage?.kind === 'luces'} testId="pz-mapa" />}
+      {(pub.phase === 'discussion' || pub.phase === 'voting' || pub.phase === 'result') && <Reunion pub={pub} seats={seats} principal />}
       {pub.phase === 'play' && (
         <ul className="help-steps pz-honor-list">
           <li>{t('polizon.honor.silencio')}</li>

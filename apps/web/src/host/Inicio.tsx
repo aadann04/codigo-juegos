@@ -1,29 +1,51 @@
-// Pantalla de inicio de la Mac: QR grande, dirección corta, código de sala y quién va entrando.
+// Pantalla de inicio de la computadora: QR grande, dirección corta, código de sala, quién va entrando y la pantalla
+// para escoger juegos.
 import type { ClientView } from '@recreo/engine'
 import { t } from '@recreo/ui'
+import { LIQUIDO_EN_PRINCIPAL, VidrioLiquido } from '@recreo/ui/kit'
+import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
+import { Catalogo } from './Catalogo.tsx'
+
+/** Pantalla grande sin toque: ahí iría el vidrio líquido (apagado por ahora, ver LIQUIDO_EN_PRINCIPAL). */
+const esPrincipal = () => LIQUIDO_EN_PRINCIPAL && typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches
 
 export function Inicio({ view }: { view: ClientView }) {
   const host = view.host!
+  const [error, setError] = useState<string | null>(null)
+  const [principal] = useState(esPrincipal)
+  const players = view.room.players
   return (
     <div className="inicio">
-      <div className="qr-card glass">
+      <VidrioLiquido activo={principal} className="qr-card" testId="qr-card">
         <h1>{t('host.inicio.entra')}</h1>
         <div className="qr" dangerouslySetInnerHTML={{ __html: host.qrSvg }} />
-        <p className="muted">{t('host.inicio.direccion')}</p>
-        <p className="address">{view.room.url.replace(/^http:\/\//, '')}</p>
-        <p className="muted">{t('host.inicio.codigo')}</p>
+        <p className="address num">{view.room.url.replace(/^http:\/\//, '')}</p>
+        <p className="room-code-label">{t('host.inicio.codigo')}</p>
         <p className="room-code" data-testid="codigo-sala">
           {view.room.code}
         </p>
-      </div>
-      <ul className="player-grid">
-        {view.room.players.map((p) => (
-          <li key={p.deviceId}>
-            <PlayerBadge name={p.name} avatar={p.avatar} color={p.color} online={p.online} size="lg" {...(p.ready ? { note: t('sala.estaListo') } : {})} />
-          </li>
-        ))}
-      </ul>
+      </VidrioLiquido>
+
+      <section className="inicio-sala" aria-labelledby="inicio-jugadores">
+        <header className="inicio-sala-head">
+          <h2 id="inicio-jugadores">{t('sala.jugadores')}</h2>
+          <span className="muted num">{players.length > 0 ? t('sala.enLaSala', { n: players.length }) : t('catalogo.sinJugadores')}</span>
+        </header>
+        <ul className="player-grid">
+          {players.map((p) => (
+            <li key={p.deviceId}>
+              <PlayerBadge name={p.name} avatar={p.avatar} color={p.color} online={p.online} size="lg" {...(p.ready ? { note: t('sala.estaListo') } : {})} />
+            </li>
+          ))}
+        </ul>
+        <Catalogo view={view} onError={setError} principal={principal} />
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 // Chat del celular: botón con mensajes nuevos, hoja con canales, mensajes y reacciones, y burbujas de reacción.
 import { CHAT_MAX, QUICK_PHRASES, REACTIONS, type ChannelId, type ClientView } from '@recreo/engine'
 import { esMX, playerColors, t } from '@recreo/ui'
+import { MessageCircle, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useChat } from '../net/chat.ts'
@@ -37,8 +38,8 @@ export function ChatBoton({ view }: { view: ClientView }) {
   if (!enabled) return null
   return (
     <>
-      <button className="btn secondary chat-btn" aria-label={unread ? t('chat.abrirNuevos', { n: unread }) : t('chat.abrir')} onClick={() => setOpen(true)}>
-        {t('chat.abrir')}
+      <button className="btn icon chat-btn" aria-label={unread ? t('chat.abrirNuevos', { n: unread }) : t('chat.abrir')} onClick={() => setOpen(true)}>
+        <MessageCircle aria-hidden="true" />
         {unread > 0 && (
           <span className="chat-unread" aria-hidden="true">
             {unread > 9 ? '9+' : unread}
@@ -101,10 +102,10 @@ function ChatHoja({ view, onClose }: { view: ClientView; onClose: () => void }) 
   return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet glass chat-sheet" role="dialog" aria-modal="true" aria-labelledby="chat-titulo" onClick={(e) => e.stopPropagation()}>
-        <div className="row spread">
+        <div className="sheet-head">
           <h2 id="chat-titulo">{t('chat.titulo')}</h2>
-          <button className="btn secondary" onClick={onClose}>
-            {t('chat.cerrar')}
+          <button className="btn icon ghost" aria-label={t('chat.cerrar')} onClick={onClose}>
+            <X aria-hidden="true" />
           </button>
         </div>
         {chat.read.length > 1 && (
@@ -123,7 +124,10 @@ function ChatHoja({ view, onClose }: { view: ClientView; onClose: () => void }) 
             const who = sender(view, m.from)
             return (
               <li key={m.id} className={m.from === view.me?.deviceId ? 'mine' : ''}>
-                <strong style={{ color: who.color }}>{who.name}</strong> <span>{m.text}</span>
+                <span className="chat-quien" style={{ color: who.color }}>
+                  {who.name}
+                </span>{' '}
+                <span>{m.text}</span>
               </li>
             )
           })}
@@ -148,16 +152,20 @@ function ChatHoja({ view, onClose }: { view: ClientView; onClose: () => void }) 
         {error && <p className="error small">{error}</p>}
         {chat.react && (
           <div className="chat-reactions" role="group" aria-label={t('chat.reacciones')}>
-            {REACTIONS.map((r) => (
-              <button key={r} className="btn secondary emoji" onClick={() => void react(r)}>
-                {r}
-              </button>
-            ))}
-            {QUICK_PHRASES.map((f) => (
-              <button key={f} className="btn secondary phrase" onClick={() => void react(f)}>
-                {t(f)}
-              </button>
-            ))}
+            <div className="chat-emojis">
+              {REACTIONS.map((r) => (
+                <button key={r} className="emoji" onClick={() => void react(r)}>
+                  {r}
+                </button>
+              ))}
+            </div>
+            <div className="chat-frases">
+              {QUICK_PHRASES.map((f) => (
+                <button key={f} className="tag phrase" onClick={() => void react(f)}>
+                  {t(f)}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {!notice && <p className="muted small">{t('chat.reglas')}</p>}
@@ -176,7 +184,7 @@ export function Reacciones({ view, big = false }: { view: ClientView; big?: bool
       {reactions.map((r) => {
         const who = sender(view, r.from)
         return (
-          <div key={r.n} className="reaction-bubble" style={{ borderColor: who.color }}>
+          <div key={r.n} className="reaction-bubble" style={{ '--player': who.color } as React.CSSProperties}>
             <span className="reaction-name">{who.name}</span> {reactionText(r.key)}
           </div>
         )

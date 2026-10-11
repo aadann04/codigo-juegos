@@ -1,6 +1,6 @@
 import { AVATARS, COLORS, NAME_MAX, NAME_MIN } from '@recreo/engine'
-import { playerColors, t } from '@recreo/ui'
-import { useEffect, useState } from 'react'
+import { avatarEmoji, playerColors, t } from '@recreo/ui'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { AvatarPicker } from '../components/AvatarPicker.tsx'
 import { serverInfo } from '../net/monitor.ts'
 
@@ -55,6 +55,13 @@ export function Entrada({ onJoined, notice }: Props) {
       }}
     >
       {notice && <p className="muted">{t(notice)}</p>}
+      {!claiming && (
+        <div className="entrada-vista" aria-hidden="true">
+          <span className="avatar avatar-xl" style={{ '--player': playerColors[color] } as CSSProperties}>
+            <span>{avatarEmoji[avatar]}</span>
+          </span>
+        </div>
+      )}
       <h1>{t(claiming ? 'entrada.pedirTitulo' : 'entrada.titulo')}</h1>
       {monitorOn && <p className="muted monitor-notice">{t('monitor.aviso')}</p>}
       <label className="field">
@@ -71,12 +78,12 @@ export function Entrada({ onJoined, notice }: Props) {
         <small id="nombre-ayuda">{t(claiming ? 'entrada.pedirAyuda' : 'entrada.nombreAyuda')}</small>
       </label>
 
-      {!claiming && <AvatarPicker value={avatar} onChange={setAvatar} />}
+      {!claiming && <AvatarPicker value={avatar} onChange={setAvatar} color={color} />}
 
       {!claiming && (
         <fieldset>
           <legend>{t('entrada.color')}</legend>
-          <div className="picker">
+          <div className="picker colores">
             {COLORS.map((c) => (
               <button
                 type="button"
@@ -98,20 +105,20 @@ export function Entrada({ onJoined, notice }: Props) {
           {t('entrada.sugerencia', { nombre: suggestion })}
         </button>
       )}
-      <div className="bottom-bar two">
+      <button
+        type="button"
+        className="btn ghost entrada-cambiar"
+        onClick={() => {
+          setClaiming(!claiming)
+          setError(null)
+          setSuggestion(null)
+        }}
+      >
+        {t(claiming ? 'entrada.soyNuevo' : 'entrada.yaJugaba')}
+      </button>
+      <div className="bottom-bar">
         <button className="btn primary" type="submit" disabled={!valid || busy}>
           {t(claiming ? 'entrada.pedir' : 'entrada.entrar')}
-        </button>
-        <button
-          type="button"
-          className="btn secondary"
-          onClick={() => {
-            setClaiming(!claiming)
-            setError(null)
-            setSuggestion(null)
-          }}
-        >
-          {t(claiming ? 'entrada.soyNuevo' : 'entrada.yaJugaba')}
         </button>
       </div>
     </form>

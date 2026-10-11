@@ -1,10 +1,11 @@
 import type { ClientView } from '@recreo/engine'
 import { t } from '@recreo/ui'
+import { UserRound } from 'lucide-react'
+import { useState } from 'react'
 import { ChatBoton } from '../components/Chat.tsx'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
 import { ReportarBoton } from '../components/Reportar.tsx'
 import { useRoom } from '../net/room.ts'
-import { useState } from 'react'
 import { Perfil } from './Perfil.tsx'
 
 export function Sala({ view }: { view: ClientView }) {
@@ -15,15 +16,22 @@ export function Sala({ view }: { view: ClientView }) {
   const mine = view.room.players.find((p) => p.deviceId === me.deviceId)
   const ready = mine?.ready ?? false
   return (
-    <div className="screen">
+    <div className="screen sala">
       <header className="top-bar">
-        <strong>{t('sala.titulo', { codigo: view.room.code })}</strong>
-        <span className="muted">{t(`modo.${view.room.mode}`)}</span>
-        <button className="btn secondary" onClick={() => setProfileOpen(true)}>
-          {t('perfil.abrir')}
-        </button>
+        <span className="eyebrow">
+          {t('sala.titulo', { codigo: view.room.code })} · {t(`modo.${view.room.mode}`)}
+        </span>
+        <div className="top-actions">
+          <ChatBoton view={view} />
+          <button className="btn icon" aria-label={t('perfil.abrir')} onClick={() => setProfileOpen(true)}>
+            <UserRound aria-hidden="true" />
+          </button>
+        </div>
       </header>
-      <h2>{t('sala.jugadores')}</h2>
+      <div className="sala-head">
+        <h1>{t('sala.jugadores')}</h1>
+        <span className="muted num">{t('sala.enLaSala', { n: view.room.players.length })}</span>
+      </div>
       <ul className="player-list">
         {view.room.players.map((p) => (
           <li key={p.deviceId}>
@@ -37,9 +45,8 @@ export function Sala({ view }: { view: ClientView }) {
           </li>
         ))}
       </ul>
-      <p className="muted center-text">{t('sala.esperandoJuego')}</p>
-      <div className="row center-row">
-        <ChatBoton view={view} />
+      <p className="muted center-text sala-espera">{t('sala.esperandoJuego')}</p>
+      <div className="sala-pie">
         <ReportarBoton />
       </div>
       <div className="bottom-bar">

@@ -8,7 +8,10 @@
     "./cuatro/ui": "./cuatro/ui/index.ts",
     "./impostor/ui": "./impostor/ui/index.ts",
     "./polizon-cuartos/ui": "./polizon-cuartos/ui/index.ts",
-    "./ui/types": "./ui/types.ts"
+    "./ui/types": "./ui/types.ts",
+    "./polizon-cuartos/escena": "./polizon-cuartos/ui/escena/index.ts",
+    "./ui/players": "./ui/players.ts",
+    "./polizon-cuartos/views": "./polizon-cuartos/views.ts"
   },
   "dependencies": {
     "@recreo/content": "workspace:*",

@@ -1,6 +1,6 @@
 // Chat de punta a punta: Sala y Partida, enlaces rechazados, reacciones en la pantalla principal y moderación.
 import { expect, test, type Page } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openHost, playerName, setMode, shot } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 test.afterEach(closeContexts)
 
@@ -56,7 +56,7 @@ test('Sala y Partida, reacciones en la pantalla principal y moderación del anfi
   await sheet(a).getByRole('button', { name: 'Cerrar' }).click()
 
   // Partida: los jugadores escriben en Partida; la Sala sigue a un toque.
-  await host.getByRole('button', { name: 'Iniciar Cuatro en línea' }).click()
+  await startGame(host, 'Cuatro en línea')
   await expect(a.getByTestId('c4-estado')).toBeVisible()
   await chatButton(a).click()
   await expect(sheet(a).getByRole('tab', { name: 'Partida' })).toHaveAttribute('aria-selected', 'true')

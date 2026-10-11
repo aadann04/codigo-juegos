@@ -1,6 +1,6 @@
 // Polizón por cuartos de punta a punta: una partida completa con el mínimo (5) y el máximo (10) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { closeContexts, clearRoom, joinPhone, openHost, playerName, setMode, shot } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const PLAYING = 'Haz tus tareas en silencio'
@@ -21,9 +21,9 @@ async function setup(browser: Browser, info: TestInfo, n: number, prefix: string
   const phones: Page[] = []
   for (let i = 0; i < n; i++) phones.push(await joinPhone(browser, host, info.project.use, playerName(`${prefix}${i}`, info)))
   const names = phones.map((_, i) => playerName(`${prefix}${i}`, info))
-  const game = host.locator('.game-list li', { hasText: 'Polizón por cuartos' })
+  const game = await openGame(host, 'Polizón por cuartos')
   await game.getByLabel('Tiempo de discusión').selectOption({ label: '60 segundos' })
-  await host.getByRole('button', { name: 'Iniciar Polizón por cuartos' }).click()
+  await startGame(host, 'Polizón por cuartos')
   for (const p of [...phones, host]) await expect(status(p)).toHaveText(PLAYING)
   const roles = await Promise.all(phones.map(readRole))
   const impostors = roles.flatMap((r, i) => (r.includes('¡Eres polizón!') ? [i] : []))
@@ -73,7 +73,11 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   await expect(phones[victim]!.getByTestId('pz-cuarto')).toContainText(names[imp]!)
   await expect(phones[reporter]!.getByTestId('pz-cuarto')).not.toContainText(names[imp]!)
   await expect(phones[victim]!.getByTestId('pz-eliminar')).toHaveCount(0)
-  await expect(host.getByText('Patio')).toHaveCount(0)
+  // La pantalla principal muestra el mapa, pero nunca a nadie en él.
+  const mapa = host.getByTestId('pz-mapa')
+  await expect(mapa).toBeVisible()
+  await expect(mapa.locator('.pz-av')).toHaveCount(0)
+  for (const n of names) await expect(mapa).not.toContainText(n)
   await shot(phones[imp]!, 'polizon-polizon', info)
 
   // A los 25 s puede eliminar; la pantalla principal no se entera hasta la reunión.

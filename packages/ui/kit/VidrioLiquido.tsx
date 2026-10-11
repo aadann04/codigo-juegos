@@ -4,6 +4,13 @@
 // La librería toma una sola captura de la página al crear el primer vidrio: refracta esa imagen fija.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+/**
+ * Decisión del 11 de octubre: en la pantalla principal la captura fija se ve mal (refracta «fantasmas» del contenido
+ * que había al tomarla, y no el degradado animado). Mientras sea false, la app usa el vidrio CSS; /kit lo sigue
+ * mostrando encendido para compararlo.
+ */
+export const LIQUIDO_EN_PRINCIPAL = false
+
 interface Props {
   children: ReactNode
   /** Solo en la pantalla principal. En celulares siempre es vidrio CSS. */

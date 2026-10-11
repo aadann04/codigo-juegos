@@ -25,6 +25,20 @@ export async function openHost(browser: Browser, info?: TestInfo): Promise<Page>
   return host
 }
 
+/** Abre la tarjeta de un juego en la pantalla para escoger juegos y la devuelve (con sus ajustes e «Iniciar»). */
+export async function openGame(host: Page, nombre: string) {
+  const card = host.locator('.game-list li', { hasText: nombre })
+  const abrir = card.locator('.juego-tarjeta')
+  if ((await abrir.getAttribute('aria-expanded')) !== 'true') await abrir.click()
+  return card
+}
+
+/** Abre la tarjeta del juego y toca «Iniciar». */
+export async function startGame(host: Page, nombre: string): Promise<void> {
+  const card = await openGame(host, nombre)
+  await card.getByRole('button', { name: `Iniciar ${nombre}` }).click()
+}
+
 export async function setMode(host: Page, label: 'Pantalla principal' | 'Cada celular') {
   const radio = host.getByRole('radio', { name: label })
   await radio.click()

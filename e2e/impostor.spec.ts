@@ -1,6 +1,6 @@
 // Impostor de punta a punta: una partida completa con el mínimo (3) y el máximo (12) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { closeContexts, clearRoom, joinPhone, openHost, playerName, setMode, shot } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('imp-estado')
 
@@ -18,9 +18,9 @@ async function setup(browser: Browser, info: TestInfo, n: number, variant: 'Luga
   await setMode(host, 'Pantalla principal')
   const phones: Page[] = []
   for (let i = 0; i < n; i++) phones.push(await joinPhone(browser, host, info.project.use, playerName(`${prefix}${i}`, info)))
-  const game = host.locator('.game-list li', { hasText: 'Impostor' })
+  const game = await openGame(host, 'Impostor')
   await game.getByLabel('Variante').selectOption({ label: variant })
-  await host.getByRole('button', { name: 'Iniciar Impostor' }).click()
+  await startGame(host, 'Impostor')
   for (const p of phones) await expect(status(p)).toBeVisible()
   return { host, phones }
 }
