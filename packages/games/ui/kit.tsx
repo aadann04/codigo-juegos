@@ -1,6 +1,7 @@
 // Piezas de interfaz que comparten los juegos: reloj, elegir jugador, tarjeta secreta, marcador y revancha.
 import type { Ack, ClientView } from '@recreo/engine'
 import { avatarEmoji, playerColors, t } from '@recreo/ui'
+import { Celebracion, type Tono } from '@recreo/ui/kit'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { SeatInfo } from './players.ts'
 
@@ -151,6 +152,18 @@ export function RematchBar({ view, rematch }: { view: ClientView; rematch: () =>
       <button className="btn primary" disabled={asked} onClick={() => void rematch()}>
         {asked ? t('partida.revanchaPedida') : t('partida.revancha')}
       </button>
+    </div>
+  )
+}
+
+/**
+ * Línea de estado al terminar: el resultado con su celebración. Conserva `role="status"` y el `testId` de la línea
+ * de estado normal. `tono`: «gana» si ganó tu lado, «pierde» si no, «neutral» para empates y espectadores.
+ */
+export function EstadoFinal({ texto, tono, confeti, testId }: { texto: string; tono: Tono; confeti?: boolean; testId?: string }) {
+  return (
+    <div role="status" data-testid={testId}>
+      <Celebracion titulo={texto} tono={tono} confeti={confeti} />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 // polizón eliminar y sabotear. En las reuniones, la votación. Se juega siempre en el celular.
 import { t } from '@recreo/ui'
 import { useEffect, useState } from 'react'
-import { ActError, Countdown, HoldToReveal, PlayerPicker, RematchBar, SeatName, useAct, useBuzz } from '../../ui/kit.tsx'
+import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, SeatName, useAct, useBuzz } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { EMERGENCY_ROOM, LIGHTS_ROOM, ROOMS } from '../rules.ts'
@@ -83,9 +83,13 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
         <span className="muted">{priv && !priv.alive ? t('polizon.eresFantasma') : t('polizon.nombre')}</span>
         <Countdown deadline={pub.deadline} now={now} />
       </div>
-      <p className="status-line" role="status" data-testid="pz-estado">
-        {statusText(pub, seats)}
-      </p>
+      {pub.phase === 'over' && pub.winner ? (
+        <EstadoFinal testId="pz-estado" texto={statusText(pub, seats)} tono={!priv ? 'neutral' : (priv.role === 'polizon') === (pub.winner.team === 'polizon') ? 'gana' : 'pierde'} />
+      ) : (
+        <p className="status-line" role="status" data-testid="pz-estado">
+          {statusText(pub, seats)}
+        </p>
+      )}
       <TaskBar pub={pub} />
       {priv && pub.phase !== 'over' && <RoleCard priv={priv} seats={seats} />}
 

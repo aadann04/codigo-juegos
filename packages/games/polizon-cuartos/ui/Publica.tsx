@@ -1,7 +1,7 @@
 // Polizón por cuartos en la pantalla principal: la barra de tareas, el aviso de sabotaje, las reuniones, la
 // votación y el resultado. Nunca muestra dónde está cada quien ni quién es polizón antes del final.
 import { t } from '@recreo/ui'
-import { Countdown, SeatName } from '../../ui/kit.tsx'
+import { Countdown, EstadoFinal, SeatName } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { PublicUiProps } from '../../ui/types.ts'
 import type { PolizonPublic } from '../views.ts'
@@ -18,9 +18,13 @@ export function Publica({ view, now }: PublicUiProps) {
         <h2>{t('polizon.nombre')}</h2>
         <Countdown deadline={pub.deadline} now={now} size="lg" />
       </div>
-      <p className="status-line" role="status" data-testid="pz-estado">
-        {statusText(pub, seats)}
-      </p>
+      {pub.phase === 'over' ? (
+        <EstadoFinal testId="pz-estado" texto={statusText(pub, seats)} tono="gana" />
+      ) : (
+        <p className="status-line" role="status" data-testid="pz-estado">
+          {statusText(pub, seats)}
+        </p>
+      )}
       <TaskBar pub={pub} />
       <SabotageAlert pub={pub} now={now} />
       {pub.phase === 'play' && (

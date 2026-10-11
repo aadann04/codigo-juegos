@@ -1,6 +1,7 @@
 // /play: el celular. Entrada → espera de aprobación → sala → juego.
 import { getGameUi } from '../games.tsx'
 import { t } from '@recreo/ui'
+import { usePartida } from '@recreo/ui/kit'
 import { useEffect, useState } from 'react'
 import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
@@ -21,6 +22,7 @@ export function PlayApp() {
   const disconnect = useRoom((s) => s.disconnect)
   const view = useRoom((s) => s.view)
   const status = useRoom((s) => s.status)
+  usePartida(!!view?.match && view.match.result == null)
 
   // Al abrir: ¿la cookie ya me identifica? Si no, ¿tengo la pista pública de un celular conocido?
   useEffect(() => {

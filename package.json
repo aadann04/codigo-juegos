@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "node --watch apps/server/src/index.ts --dev",
     "start": "node apps/server/src/index.ts",
-    "build": "pnpm typecheck && vite build --config apps/web/vite.config.ts",
+    "build": "pnpm typecheck && vite build --config apps/web/vite.config.ts && node tools/peso.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "e2e": "vite build --config apps/web/vite.config.ts && playwright test --project=android --project=iphone",

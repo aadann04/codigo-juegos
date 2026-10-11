@@ -66,6 +66,21 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
 - Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
 
+### Punto 5b, parte 1: kit visual (hecho, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+
+- **Guía:** `docs/GUIA-VISUAL.md`, con capturas en `docs/guia-visual/` y la guía en vivo en `/kit` (se carga en diferido). Las capturas se vuelven a sacar con `pnpm capturas e2e/guia.spec.ts`.
+- **El kit vive en `packages/ui/kit/`:** `kit.css` (variables, letra, botones, tarjetas, campos, jugadores, opciones, etiquetas, reloj, hojas, entradas, fondo, celebración y movimiento reducido) y los componentes `Fondo`, `usePartida` y `Celebracion`. Esas reglas salieron de `apps/web/src/styles.css`, que ahora solo tiene lo propio de cada pantalla y juego. `@recreo/ui` declara React como dependencia par, igual que `@recreo/games`.
+- **Letra:** Fredoka variable (`@fontsource-variable/fredoka` 5.3.0, OFL), servida desde la propia computadora. Solo se baja la parte latina: 29 KB.
+- **Fondo:** CSS y SVG (cielo, estrellas, luna, nubes y colinas), sin WebGL. Se anima solo si el puntero principal no es táctil; en partida se pausa con `data-partida` en `<html>`. El plan deja ShaderGradient para la Fase 3 en la computadora; este fondo no lo impide.
+- **Celebración:** `EstadoFinal` en `packages/games/ui/kit.tsx` sustituye la línea de estado al terminar (conserva su `data-testid` y `role="status"`). Tono según tu lado; confeti solo si alguien ganó. Ya está en Cuatro en línea, Impostor y Polizón.
+- **Entradas:** los hijos de `.screen` entran escalonados (máximo 90 ms de diferencia, todo quieto antes de 350 ms). Las animaciones usan relleno `backwards`: con `both`, el `transform` final convertiría al elemento en contenedor de sus hijos fijos (hojas y barras).
+- **Colores de jugador** un poco más vivos (mismos nombres) y `kitColors` en `tokens.ts` para SVG y canvas.
+- **Jugador desconectado:** avatar gris y borde punteado en lugar de opacidad de 55 %, que dejaba «Desconectado» sin contraste suficiente (axe lo marcó en la guía; pasaba también en la sala).
+- **Carga inicial:** `pnpm build` corre `tools/peso.ts`, que mide HTML, JS, CSS y la letra, y falla si se pasa de 300 KB. Hoy: 190 KB (antes 150; la letra y el kit).
+- **E2E:** `browser.newContext()` hereda la emulación de celular del proyecto (pantalla táctil incluida). La prueba de computadora de la guía la apaga con `isMobile: false, hasTouch: false`.
+
 ### Arreglos que salieron en el cierre de Impostor
 
 - **Tarjetas de solicitud en la pantalla principal**: se apilaban fijas sobre la consola y, con muchas, tapaban sus botones y se salían de la pantalla (pasaría el martes con 8 celulares a la vez). Ahora van abajo a la izquierda, con desplazamiento, y hay «Aceptar a todos» cuando son 2 o más.

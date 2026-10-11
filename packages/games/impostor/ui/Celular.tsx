@@ -1,7 +1,7 @@
 // Impostor en el celular: tu tarjeta secreta, el turno, «Votar ya», la votación, la adivinanza y el resultado.
 // Se ve igual en los dos modos: la plática es en persona y el celular lleva el reloj y los turnos.
 import { t } from '@recreo/ui'
-import { ActError, Countdown, HoldToReveal, PlayerPicker, RematchBar, Scoreboard, useAct, useBuzz } from '../../ui/kit.tsx'
+import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, Scoreboard, useAct, useBuzz } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import type { ImpostorCard, ImpostorPrivate, ImpostorPublic } from '../views.ts'
@@ -55,9 +55,13 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
         <span className="muted">{pub.totalRounds > 1 ? t('impostor.ronda', { n: pub.round, total: pub.totalRounds }) : t(`impostor.variante.${pub.variant}`)}</span>
         <Countdown deadline={pub.deadline} now={now} />
       </div>
-      <p className={`status-line${myTurn ? ' mine' : ''}`} role="status" data-testid="imp-estado">
-        {statusText(pub, seats, me)}
-      </p>
+      {(pub.phase === 'roundOver' || pub.phase === 'matchOver') && pub.last ? (
+        <EstadoFinal testId="imp-estado" texto={statusText(pub, seats, me)} tono={me === null ? 'neutral' : pub.last.impostors.includes(me) === (pub.last.winner === 'impostor') ? 'gana' : 'pierde'} />
+      ) : (
+        <p className={`status-line${myTurn ? ' mine' : ''}`} role="status" data-testid="imp-estado">
+          {statusText(pub, seats, me)}
+        </p>
+      )}
 
       {priv && pub.phase !== 'matchOver' && (
         <HoldToReveal testId="imp-tarjeta">

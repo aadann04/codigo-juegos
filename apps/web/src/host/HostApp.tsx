@@ -1,5 +1,6 @@
 // /host: la Mac. En la propia Mac no pide nada; desde otro dispositivo pide la clave de anfitrión.
 import { t } from '@recreo/ui'
+import { usePartida } from '@recreo/ui/kit'
 import { useEffect, useState } from 'react'
 import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
@@ -18,6 +19,7 @@ export function HostApp() {
   const connectError = useRoom((s) => s.connectError)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [keyInput, setKeyInput] = useState('')
+  usePartida(!!view?.match && view.match.result == null)
 
   useEffect(() => {
     connect('host', load(HOST_KEY, true) ?? undefined)

@@ -1,7 +1,7 @@
 // Impostor en la pantalla principal: reloj grande, turno, quién pidió votar, quién ya votó y el resultado.
 // Nunca muestra tarjetas ni votos individuales.
 import { t } from '@recreo/ui'
-import { Countdown, Scoreboard, SeatName } from '../../ui/kit.tsx'
+import { Countdown, EstadoFinal, Scoreboard, SeatName } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { PublicUiProps } from '../../ui/types.ts'
 import type { ImpostorPublic } from '../views.ts'
@@ -23,9 +23,13 @@ export function Publica({ view, now }: PublicUiProps) {
         </span>
       </div>
       <div className="row spread">
-        <p className="status-line" role="status" data-testid="imp-estado">
-          {statusText(pub, seats, null)}
-        </p>
+        {pub.phase === 'roundOver' || pub.phase === 'matchOver' ? (
+          <EstadoFinal testId="imp-estado" texto={statusText(pub, seats, null)} tono="gana" />
+        ) : (
+          <p className="status-line" role="status" data-testid="imp-estado">
+            {statusText(pub, seats, null)}
+          </p>
+        )}
         <Countdown deadline={pub.deadline} now={now} size="lg" />
       </div>
       {pub.category && <p>{t('impostor.tarjeta.categoria', { categoria: pub.category })}</p>}

@@ -1,6 +1,7 @@
 // El celular: «¡Te toca!», controles y revancha. En modo Pantalla principal, botones de columna; en Cada celular, el tablero.
 import { t } from '@recreo/ui'
 import { useEffect, useRef, useState } from 'react'
+import { EstadoFinal } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { COLS } from '../rules.ts'
@@ -39,9 +40,13 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const playable = busy ? [] : (priv?.playable ?? [])
   return (
     <div className="screen c4-phone">
-      <p className={`c4-status${myTurn ? ' c4-myturn' : ''}${over ? ' c4-over' : ''}`} role="status" data-testid="c4-estado">
-        {estadoTexto(pub, seats, mySeat)}
-      </p>
+      {over ? (
+        <EstadoFinal testId="c4-estado" texto={estadoTexto(pub, seats, mySeat)} tono={pub.draw || mySeat === null ? 'neutral' : pub.winner === mySeat ? 'gana' : 'pierde'} confeti={!pub.draw && pub.winner === mySeat} />
+      ) : (
+        <p className={`c4-status${myTurn ? ' c4-myturn' : ''}`} role="status" data-testid="c4-estado">
+          {estadoTexto(pub, seats, mySeat)}
+        </p>
+      )}
       {mySeat !== null && (
         <p className="muted center-text">
           {t('cuatro.tusFichas')}:{' '}

@@ -67,7 +67,6 @@ export function RolesSummary({ pub, seats }: { pub: PolizonPublic; seats: SeatIn
   if (!pub.roles) return null
   return (
     <section className="panel" data-testid="pz-resultado">
-      <h3>{winnerText(pub)}</h3>
       <p>{t(pub.impostorCount === 2 ? 'polizon.final.eranPolizones' : 'polizon.final.eraPolizon')}</p>
       <ul className="tag-list">
         {pub.roles.map((r, i) =>

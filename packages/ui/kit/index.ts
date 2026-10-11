@@ -1,0 +1,3 @@
+// Kit visual: componentes de React. Los estilos están en kit.css y la guía en docs/GUIA-VISUAL.md.
+export { Celebracion, type Tono } from './Celebracion.tsx'
+export { Fondo, usePartida } from './Fondo.tsx'
