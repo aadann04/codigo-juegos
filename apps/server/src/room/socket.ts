@@ -1,6 +1,6 @@
 // Socket.IO: autenticación, validación con Zod de cada mensaje y difusión de vistas.
 import { monitorEventLoopDelay } from 'node:perf_hooks'
-import { hostEvents, playerEvents, type Ack, type ClientView } from '@recreo/engine'
+import { chatEvents, hostChatEvents, hostEvents, playerEvents, type Ack, type ChatServerEvents, type ClientView } from '@recreo/engine'
 import type { Server, Socket } from 'socket.io'
 import type { ZodType } from 'zod'
 import { hashSecret, parseCookies, TOKEN_COOKIE } from '../identity/tokens.ts'
@@ -12,9 +12,11 @@ export interface SocketData {
   deviceId: string | null
   tokenHash: string | null
   ip: string
+  /** Canales de chat y época que ya tiene esta pantalla; si cambian, recibe su historial otra vez. */
+  chatSync?: string
 }
 
-type AppSocket = Socket<Record<string, never>, { view: (v: ClientView) => void; ping: (cb: () => void) => void }, Record<string, never>, SocketData>
+type AppSocket = Socket<Record<string, never>, { view: (v: ClientView) => void; ping: (cb: () => void) => void } & ChatServerEvents, Record<string, never>, SocketData>
 
 /** Intentos fallidos de clave de anfitrión por IP. */
 class KeyAttempts {
@@ -81,9 +83,27 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
     })
   }
   const sendView = (s: AppSocket, rev = service.room.rev) => {
-    s.emit('view', service.viewFor({ role: s.data.role, deviceId: s.data.deviceId }, rev))
+    const v = service.viewFor({ role: s.data.role, deviceId: s.data.deviceId }, rev)
+    s.emit('view', v)
+    const read = v.chat?.read ?? []
+    const key = `${read.join(',')}|${service.chat.epoch}`
+    if (s.data.chatSync !== key) {
+      s.data.chatSync = key
+      s.emit('chat:sync', service.chat.history(read))
+    }
   }
   const off = service.onChange(broadcast)
+
+  // Chat: cada mensaje llega solo a quien puede leer su canal en este momento; las reacciones, a todos los que tienen chat.
+  const offChat = service.onChat((e) => {
+    for (const raw of io.sockets.sockets.values()) {
+      const s = raw as AppSocket
+      const v = service.chatView({ role: s.data.role, deviceId: s.data.deviceId })
+      if (!v || v.mode === 'off') continue
+      if (e.type === 'msg' && v.read.includes(e.msg.channel)) s.emit('chat:msg', e.msg)
+      if (e.type === 'react') s.emit('chat:react', e.reaction)
+    }
+  })
 
   io.on('connection', (raw) => {
     const socket = raw as AppSocket
@@ -117,6 +137,8 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('retry', playerEvents.retry, needDevice((id) => service.retry(id)))
       handle('action', playerEvents.action, needDevice((id, p) => service.action(id, p.matchId, p.seq, p.action)))
       handle('rematch', playerEvents.rematch, needDevice((id) => service.requestRematch(id)))
+      handle('chat:send', chatEvents['chat:send'], needDevice((id, p) => service.sendChat({ role: 'player', deviceId: id }, p.channel, p.text)))
+      handle('chat:react', chatEvents['chat:react'], needDevice((id, p) => service.react({ role: 'player', deviceId: id }, p.key)))
       handle('profile:update', playerEvents['profile:update'], needDevice((id, p) => service.updateProfile(id, p.name, p.avatar)))
       handle(
         'claim:decide',
@@ -141,6 +163,10 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config, { fillWithBots: p.fillWithBots ?? false }))
       handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
+      handle('chat:send', chatEvents['chat:send'], (p) => service.sendChat({ role: 'host', deviceId: null }, p.channel, p.text))
+      handle('host:chatMode', hostChatEvents['host:chatMode'], (p) => service.setChatMode(p.mode))
+      handle('host:chatMute', hostChatEvents['host:chatMute'], (p) => service.muteChat(p.deviceId, p.muted))
+      handle('host:chatDelete', hostChatEvents['host:chatDelete'], (p) => service.deleteChat(p.id))
       handle('host:wipe', hostEvents['host:wipe'], () => service.wipe())
       handle('host:endSession', hostEvents['host:endSession'], () => service.endSession())
     }
@@ -184,6 +210,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
   return {
     stop() {
       off()
+      offChat()
       clearInterval(pingTimer)
       clearInterval(loopTimer)
       clearInterval(sweepTimer)

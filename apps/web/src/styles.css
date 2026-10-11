@@ -1117,6 +1117,10 @@ textarea:focus-visible {
   justify-content: space-between;
 }
 
+.row.center-row {
+  justify-content: center;
+}
+
 /* Vista pública en la pantalla principal: se lee desde 3 metros. */
 .public-game {
   display: flex;
@@ -1209,4 +1213,188 @@ details.reference summary::before {
 
 details.reference[open] summary::before {
   transform: rotate(90deg);
+}
+
+/* ---------- Chat ---------- */
+.chat-btn {
+  position: relative;
+}
+
+.chat-unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+}
+
+.chat-sheet {
+  max-height: 85dvh;
+}
+
+.chat-sheet h2 {
+  margin: 0;
+}
+
+/* En pantallas bajas solo se encoge la lista de mensajes; pestañas, campo y reacciones conservan su alto. */
+.chat-sheet > * {
+  flex-shrink: 0;
+}
+
+.chat-sheet > .chat-scroll {
+  flex-shrink: 1;
+  min-height: 96px;
+}
+
+.chat-scroll {
+  min-height: 120px;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.chat-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.chat-list li {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  align-self: flex-start;
+  max-width: 90%;
+}
+
+.chat-list li.mine {
+  align-self: flex-end;
+}
+
+.chat-list li.muted {
+  background: transparent;
+}
+
+.console-chat {
+  max-height: 260px;
+  min-height: 0;
+}
+
+.console-chat li {
+  max-width: 100%;
+  align-self: stretch;
+}
+
+.small-btn {
+  min-height: 32px;
+  min-width: 0;
+  padding: 2px 10px;
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16 px: iOS no hace zoom al escribir */
+}
+
+.chat-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-reactions .emoji {
+  min-width: var(--touch);
+  padding: 4px;
+  font-size: 1.4rem;
+}
+
+.chat-reactions .phrase {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+/* Reacciones flotando: no estorban los toques del juego. */
+.reactions-float {
+  position: fixed;
+  left: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.reaction-bubble {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--bg-2);
+  font-weight: 700;
+  animation: reaction-rise 3s ease-out forwards;
+}
+
+.reaction-name {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.reactions-float.big {
+  left: 32px;
+  bottom: 32px;
+  gap: 10px;
+}
+
+.reactions-float.big .reaction-bubble {
+  padding: 10px 20px;
+  font-size: 2rem;
+}
+
+@keyframes reaction-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-bubble {
+    animation: none;
+  }
 }

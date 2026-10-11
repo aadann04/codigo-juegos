@@ -240,6 +240,22 @@ describe('monitor de pruebas', () => {
     expect(await res.text()).toContain('Sesión en curso')
   })
 
+  it('cuenta el chat sin guardar lo que se escribe ni quién', async () => {
+    const z = await enter('Zacarías')
+    const host = await socket({ host: true })
+    await emit(host.s, 'host:decide', { deviceId: z.deviceId, decision: 'accept' })
+    const p = await socket({ cookie: z.cookie })
+    expect((await emit(p.s, 'chat:send', { channel: 'sala', text: 'secreto morado' })).ok).toBe(true)
+    expect((await emit(p.s, 'chat:send', { channel: 'sala', text: 'qué pendejo' })).ok).toBe(true)
+    expect((await emit(p.s, 'chat:send', { channel: 'sala', text: 'mira www.algo.com' })).ok).toBe(false)
+    expect((await emit(p.s, 'chat:react', { key: '👏' })).ok).toBe(true)
+    const md = readFileSync(server.monitor.close('boton')!, 'utf8')
+    expect(md).toContain('**Chat:** 2 mensajes · 1 reacciones · 1 con groserías cubiertas · 1 rechazados (enlace: 1')
+    const text = allReportText()
+    expect(text).not.toMatch(/morado|pendej|algo\.com/)
+    expect(text).not.toContain(z.deviceId)
+  })
+
   it('limita cuántos errores manda un mismo celular por minuto', async () => {
     const m = new Monitor({ dir: join(dir, 'limite'), enabled: true, now: () => clock })
     let accepted = 0

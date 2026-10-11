@@ -1,8 +1,9 @@
-// Marco de cada juego en el celular: barra con el nombre del juego, «Reportar» y la ayuda «?» de la fase actual.
+// Marco de cada juego en el celular: barra con el nombre del juego, el chat, «Reportar» y la ayuda «?» de la fase actual.
 import type { ClientView } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import { esMX, t } from '@recreo/ui'
 import { useState, type ReactNode } from 'react'
+import { ChatBoton } from './Chat.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { ReportarBoton } from './Reportar.tsx'
 
@@ -22,6 +23,7 @@ export function GameFrame({ view, children }: { view: ClientView; children: Reac
     <div className="game-frame">
       <header className="game-bar">
         <strong>{mod ? t(mod.meta.nameKey) : match.gameId}</strong>
+        <ChatBoton view={view} />
         <ReportarBoton short />
         <button className="btn secondary" aria-label={t('ayuda.abrir')} onClick={() => setHelp(true)}>
           ?

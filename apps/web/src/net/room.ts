@@ -3,6 +3,7 @@ import type { Ack, ClientView } from '@recreo/engine'
 import { io, type Socket } from 'socket.io-client'
 import msgpackParser from 'socket.io-msgpack-parser'
 import { create } from 'zustand'
+import { bindChat } from './chat.ts'
 
 export type ConnStatus = 'idle' | 'connecting' | 'online' | 'offline'
 
@@ -35,6 +36,7 @@ export const useRoom = create<RoomStore>((set, get) => ({
     })
     let lastRev = -1
     set({ socket, status: 'connecting', connectError: null })
+    bindChat(socket, () => (role === 'host' ? 'host' : (get().view?.me?.deviceId ?? null)))
 
     socket.on('connect', () => {
       // Una conexión nueva (no recuperada) puede venir de un servidor reiniciado: se acepta cualquier rev.

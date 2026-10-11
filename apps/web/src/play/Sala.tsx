@@ -1,5 +1,6 @@
 import type { ClientView } from '@recreo/engine'
 import { t } from '@recreo/ui'
+import { ChatBoton } from '../components/Chat.tsx'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
 import { ReportarBoton } from '../components/Reportar.tsx'
 import { useRoom } from '../net/room.ts'
@@ -37,7 +38,8 @@ export function Sala({ view }: { view: ClientView }) {
         ))}
       </ul>
       <p className="muted center-text">{t('sala.esperandoJuego')}</p>
-      <div className="center-text">
+      <div className="row center-row">
+        <ChatBoton view={view} />
         <ReportarBoton />
       </div>
       <div className="bottom-bar">

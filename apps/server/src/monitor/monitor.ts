@@ -67,6 +67,7 @@ export class Monitor {
   private readonly recent = new Map<string, MonitorEvent[]>()
   private readonly offlineSince = new Map<string, number>()
   private readonly errorBudget = new Map<string, { count: number; resetAt: number }>()
+  private chatCounts: Record<string, number> = {}
   private perf: { lat: number[]; loop: number[]; online: number; ticks: number } = { lat: [], loop: [], online: 0, ticks: 0 }
 
   constructor(opts: MonitorOptions) {
@@ -151,6 +152,7 @@ export class Monitor {
     if (!file) return null
     for (const [deviceId, since] of this.offlineSince) this.record({ k: 'sinVolver', a: this.aliasFor(deviceId), ms: this.now() - since })
     this.offlineSince.clear()
+    this.flushChat()
     this.record({ k: 'cierre', motivo, descartados: this.dropped }, true)
     this.file = null
     const md = mdPath(file)
@@ -305,6 +307,14 @@ export class Monitor {
     this.record({ k: 'reporte', a: alias, ...fields, recientes })
   }
 
+  /**
+   * Chat: solo se cuenta cuántos mensajes, reacciones, rechazos y borrados hubo; nunca qué decían ni quién.
+   * Los conteos se escriben junto con la muestra de rendimiento, una vez por minuto.
+   */
+  chat(kind: 'mensaje' | 'cubierto' | 'reaccion' | 'enlace' | 'rapido' | 'otro' | 'borrado'): void {
+    this.chatCounts[kind] = (this.chatCounts[kind] ?? 0) + 1
+  }
+
   /** Cada 5 s, desde la capa de sockets. Escribe una muestra por minuto. */
   perfTick(latencies: number[], loopP99: number, online: number): void {
     this.perf.lat.push(...latencies)
@@ -322,6 +332,13 @@ export class Monitor {
       memMB: Math.round(process.memoryUsage().rss / 1048576),
     })
     this.perf = { lat: [], loop: [], online: 0, ticks: 0 }
+    this.flushChat()
+  }
+
+  private flushChat(): void {
+    if (Object.keys(this.chatCounts).length === 0) return
+    this.record({ k: 'chat', ...this.chatCounts })
+    this.chatCounts = {}
   }
 }
 

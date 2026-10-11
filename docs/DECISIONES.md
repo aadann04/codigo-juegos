@@ -35,7 +35,21 @@ Registro de decisiones y de lo que se hizo en cada punto. Se lee solo cuando hac
 - Cierre: `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` → 200 partidas en 429 s, 125 reconexiones, reinicio superado, 0 errores en el monitor. `e2e/impostor.spec.ts` con 3 (Lugar) y 12 (Palabra) celulares en Android e iPhone. Capturas revisadas; corregí el espacio entre párrafos del resultado y el indicador de «Lugares posibles» (abierto en la pantalla principal).
 - Simulador: `--matches N` (los bots juegan rápido, el reloj va ×60 con `--scale`, el anfitrión inicia otra partida al terminar cada una y turna las configuraciones de `tools/sim/games.ts`; reinicio a la mitad). El origen del reloj acelerado es fijo (`RECREO_TIME_ORIGIN`) para que no retroceda al reiniciar.
 
-### Punto 4b: chat (en curso)
+### Punto 4b: chat (hecho, 11 de octubre)
+
+El plan no detallaba el chat; estas decisiones son mías y se pueden cambiar.
+
+- **Canales:** «Sala» (siempre) y «Partida» (se vacía al empezar cada partida, también en la revancha). Sin partida, todos leen y escriben en Sala. En partida, los jugadores leen las dos y escriben en Partida; quien mira sin jugar escribe en Sala. Cuando la partida termina (hay resultado), todos vuelven a lo normal.
+- **Reglas por juego:** `chat?(s, seat)` en el contrato devuelve `{ read, write, react }`. Un juego puede quitar canales, prohibir escribir o reaccionar, y agregar canales propios (nombres de 1 a 24 letras minúsculas, por ejemplo `fantasmas`). `sanitizeAccess` limpia lo que devuelve. Sin `chat`, se usa lo de arriba. Cuatro en línea e Impostor no lo necesitan; **Polizón por cuartos lo usará en el punto 5** (silencio fuera de las reuniones, canal de fantasmas).
+- **Pantalla principal:** solo lee Sala y Partida, nunca los canales propios de un juego (la ven todos). El anfitrión escribe como «Anfitrión» en el canal de ese momento y no reacciona.
+- **Secretos:** `checkSecrets` también revisa que los canales de chat de un asiento no cambien al cambiar los secretos de otro (`fugaChat`; prueba en `secrets.test.ts`). En el servidor, cada mensaje se entrega solo a las pantallas que pueden leer su canal en ese momento (prueba «los canales propios de un juego no llegan a nadie más» en `server.test.ts`).
+- **Entrega:** el estado del chat de cada pantalla (`ChatView`: modo, canales, si escribe, si reacciona, si está silenciada) viaja en la vista. Los mensajes van aparte: `chat:msg` al escribirse, `chat:react` para reacciones y `chat:sync` con el historial completo cuando cambian los canales de esa pantalla o se borra algo.
+- **Moderación:** modo Activado / Solo reacciones / Apagado, Silenciar por dispositivo y Borrar por mensaje, desde la consola. Límite de 5 mensajes cada 10 s y 6 reacciones cada 5 s por persona; 120 caracteres por mensaje. Groserías tapadas con asteriscos, enlaces (y direcciones IP) rechazados. Al borrar sus datos, los mensajes de esa persona desaparecen.
+- **Solo en memoria:** últimos 100 mensajes por canal. El modo y los silencios también se pierden al reiniciar (vuelve a «Activado»).
+- **Monitor:** cuenta mensajes, reacciones, groserías cubiertas, rechazos por motivo y borrados, una vez por minuto; el reporte .md tiene una línea «Chat». Nunca guarda el texto ni quién escribió.
+- **Interfaz:** botón **Chat** con contador de nuevos en la barra de cada juego y en la sala (junto a «Reportar un problema»; arriba no cabía en el iPhone SE). Hoja con pestañas por canal, campo, 8 emoji y 6 frases rápidas. Mientras la hoja está abierta, el resto de la página queda inerte. Las reacciones flotan 3 s abajo a la izquierda, más grandes en la pantalla principal.
+- **Arreglo que salió en la E2E:** el campo se vaciaba al llegar la confirmación del servidor, así que lo que escribías rápido después se borraba. Ahora se vacía al enviar y, si el servidor rechaza el mensaje, el texto regresa.
+- Pruebas: `chat.test.ts` (moderación), 6 en `server.test.ts` (describe «chat»), 1 en `monitor.test.ts`, la de `secrets.test.ts` y `e2e/chat.spec.ts` (Android e iPhone; capturas en las tres pantallas y la principal).
 
 - **Lista de groserías propia**, no la de `profanities` (MIT): su lista en español marcaría palabras comunes como «anda», «asesinato», «afilar» o «argolla». La nuestra tiene raíces escritas desde cero para México; algunas solo cuentan como palabra completa para no atrapar «gato», «tetera» o «pitón». No incluye «wey» ni «buey», que se usan sin ofender. Las groserías se cubren con asteriscos; los enlaces se rechazan.
 
@@ -131,5 +145,5 @@ Están en `docs/juegos/polizon-cuartos.md` («Ajustes a la base») y en `package
 
 - **Reloj de los juegos:** resuelto en el punto 3 del plan 0.1 (aprobado por ti); el servidor ya programa `deadline` y llama `onDeadline` y `onSeatLost`.
 - **El bot de Cuatro en línea corre en el hilo principal:** mediana de 6 ms y máximo de 17 ms por jugada; no mueve el p99 del ciclo de eventos. Si un bot futuro pesa más, va a un `worker_thread`.
-- **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 147 KB; las interfaces de cada juego ya se cargan en diferido).
+- **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 150 KB; las interfaces de cada juego ya se cargan en diferido).
 

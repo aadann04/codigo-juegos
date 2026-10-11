@@ -177,6 +177,8 @@ No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [do
 
 La computadora y los celulares deben estar en el mismo Wi-Fi. La primera vez, permite las conexiones en el aviso del firewall.
 
+**Chat:** cada celular tiene un botón **Chat** con dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Las groserías se tapan y los enlaces no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
+
 ## Para desarrollar
 
 Se desarrolla en Linux, con Node 24 (nvm) y pnpm:
@@ -202,4 +204,5 @@ pnpm build                 # revisión de tipos y compilación
 - **Todo se queda en la computadora del anfitrión**, en `data/recreo.db`: nombres, avatares, permisos, partidas y la IP local de cada celular.
 - **Nada sale a internet mientras se juega.** La app no usa servicios externos, analíticas ni anuncios, y las fuentes e imágenes salen de la propia computadora. Solo hace falta internet para instalar y actualizar.
 - **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Plato Offline.
+- **El chat no se guarda:** vive en la memoria del servidor (los últimos 100 mensajes por canal) y se borra al reiniciarlo. El reporte de pruebas solo cuenta cuántos mensajes hubo, nunca qué decían.
 - **Cada jugador puede borrar sus datos** desde su perfil, y el anfitrión puede borrar todo.

@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 11 de octubre de 2026, al cerrar el punto 4 (Impostor) del plan «Plato Offline 0.1».
+Última actualización: 11 de octubre de 2026, al cerrar el punto 4b (chat) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 4b, el chat (ya empezado; ver su fila en la tabla).
+**Siguiente paso:** punto 5, Polizón por cuartos (ver su fila en la tabla).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -25,8 +25,8 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
-| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Empezado**: `packages/engine/src/chat.ts` (canales, reacciones, frases rápidas, filtro de groserías propio y enlaces) con `chat.test.ts`. Falta: `chat?(s, seat)` en el contrato, el centro de mensajes en el servidor, moderación del anfitrión, reglas por juego, interfaz, prueba de secretos del chat, conteo en el monitor y la prueba corta para el martes |
-| 5 | Polizón por cuartos | Pendiente. **Ajustes 1 a 7 confirmados** (el 6 cambió: ver DECISIONES); hay que ajustar su `onSeatLost` |
+| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (detalle en DECISIONES; prueba 6 del martes) |
+| 5 | Polizón por cuartos | Pendiente. **Ajustes 1 a 7 confirmados** (el 6 cambió: ver DECISIONES); hay que ajustar su `onSeatLost` y escribir su `chat(s, seat)`: silencio fuera de las reuniones y canal «fantasmas» |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
@@ -111,6 +111,21 @@ Anota:
 - Si el tablero se lee bien desde 3 metros en la Mac y si las fichas se distinguen sin depender del color (● y ★).
 - Si el bot se sintió demasiado fácil o demasiado difícil.
 
+### 6. Chat (con las mismas personas de la prueba 4 o 5)
+
+1. En la sala, cada quien toca **Chat** y escribe un saludo. Revisa que a los demás les aparezca el número de mensajes nuevos.
+2. Alguien escribe una grosería y alguien más un enlace (por ejemplo `www.algo.com`): la grosería debe salir tapada con asteriscos y el enlace no debe mandarse.
+3. Toquen reacciones y frases rápidas: deben verse abajo a la izquierda de la pantalla principal, con el nombre de quien reaccionó.
+4. Inicien una partida: los jugadores escriben en **Partida**; quien no juega, en **Sala**.
+5. Desde la consola: **Silenciar** a alguien y quitarle el silencio, **Borrar** un mensaje, y cambiar a **Solo reacciones**, a **Apagado** y de vuelta a **Activado**.
+
+Anota:
+- Si el teclado del celular tapó el campo de escribir o los botones.
+- Si el número de mensajes nuevos se entendió.
+- Si las reacciones se leen desde 3 metros en la pantalla principal.
+- Si alguna palabra normal salió tapada, o si se coló alguna grosería (escribe cuál, para ajustar la lista).
+- Cuánto tardó en llegar un mensaje de un celular a otro (inmediato, 1 s, más).
+
 ### Cómo reportarme lo que falle
 
 Al empezar la siguiente sesión, pega un mensaje así por cada prueba:
@@ -187,11 +202,12 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **211 de 211**, el 11 de octubre al cerrar el punto 4 |
-| `pnpm e2e` | **26 de 26** (13 en Android y 13 en iPhone), dos corridas seguidas |
+| `pnpm test` | **219 de 219**, el 11 de octubre al cerrar el punto 4b |
+| `pnpm e2e` | **28 de 28** (14 en Android y 14 en iPhone, con el chat), dos corridas seguidas |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
+| `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; carga inicial del celular: 147 KB comprimidos (meta: menos de 300); cada juego se carga en diferido |
+| `pnpm build` | Pasa; carga inicial del celular: 150 KB comprimidos con el chat (meta: menos de 300); cada juego se carga en diferido |
 
 ## Lo que te toca a ti
 

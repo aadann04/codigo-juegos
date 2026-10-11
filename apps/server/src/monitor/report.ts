@@ -105,6 +105,8 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   const rejections = events.filter((e) => e.k === 'rechazo')
   const restarts = events.filter((e) => e.k === 'reinicio')
   const perf = events.filter((e) => e.k === 'rendimiento')
+  const chat = events.filter((e) => e.k === 'chat')
+  const chatTotal = (k: string) => chat.reduce((n, e) => n + (typeof e[k] === 'number' ? (e[k] as number) : 0), 0)
   const matches = events.filter((e) => e.k === 'partida')
   const offline = events.filter((e) => e.k === 'desconexion')
   const back = events.filter((e) => e.k === 'reconexion')
@@ -129,6 +131,15 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   out.push(`- **Reportes manuales:** ${reports.length}`)
   out.push(`- **Desconexiones:** ${offline.length} · **Reconexiones:** ${back.length}${lost.length ? ` · **No volvieron:** ${lost.length}` : ''}`)
   out.push(`- **Acciones rechazadas:** ${rejections.length}`)
+  {
+    const sent = chatTotal('mensaje') + chatTotal('cubierto')
+    const refused = chatTotal('enlace') + chatTotal('rapido') + chatTotal('otro')
+    const parts = [`${sent} mensajes`, `${chatTotal('reaccion')} reacciones`]
+    if (chatTotal('cubierto')) parts.push(`${chatTotal('cubierto')} con groserías cubiertas`)
+    if (refused) parts.push(`${refused} rechazados (enlace: ${chatTotal('enlace')}, demasiado seguido: ${chatTotal('rapido')}, otros: ${chatTotal('otro')})`)
+    if (chatTotal('borrado')) parts.push(`${chatTotal('borrado')} borrados por el anfitrión`)
+    out.push(`- **Chat:** ${parts.join(' · ')}`)
+  }
   out.push(`- **Reinicios del servidor:** ${restarts.length}${restarts.length ? ` (${restarts.map((r) => `${clock(r.t)}, ${r.motivo === 'caida' ? 'tras una caída' : r.motivo === 'ctrlc' ? 'tras Control + C' : 'tras cerrar el servidor'}`).join('; ')})` : ''}`)
   out.push('')
 

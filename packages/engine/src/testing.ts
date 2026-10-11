@@ -66,6 +66,8 @@ export type Problem =
   | { kind: 'fuga'; victim: number; viewer: number | 'public' }
   /** La vista privada de `victim` no cambió: la perturbación no toca un secreto visible, o la vista no lo muestra. */
   | { kind: 'sinCambio'; victim: number }
+  /** Los canales de chat de otro asiento cambiaron al cambiar los secretos de `victim`: fuga por el chat. */
+  | { kind: 'fugaChat'; victim: number; viewer: number }
 
 export interface SecretCheck {
   problems: Problem[]
@@ -73,7 +75,7 @@ export interface SecretCheck {
   perturbed: number
 }
 
-/** Cambia los secretos de cada asiento y revisa qué vistas cambian. */
+/** Cambia los secretos de cada asiento y revisa qué vistas (y qué canales de chat) cambian. */
 export function checkSecrets(mod: AnyGameModule, state: unknown, seats: number, seed: string): SecretCheck {
   const problems: Problem[] = []
   let perturbed = 0
@@ -88,6 +90,9 @@ export function checkSecrets(mod: AnyGameModule, state: unknown, seats: number, 
       const same = isDeepStrictEqual(mod.privateView(state, viewer), mod.privateView(changed, viewer))
       if (viewer === victim && same) problems.push({ kind: 'sinCambio', victim })
       if (viewer !== victim && !same) problems.push({ kind: 'fuga', victim, viewer })
+      if (viewer !== victim && mod.chat && !isDeepStrictEqual(mod.chat(state, viewer), mod.chat(changed, viewer))) {
+        problems.push({ kind: 'fugaChat', victim, viewer })
+      }
     }
   }
   return { problems, perturbed }

@@ -2,7 +2,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Ack, ClientView } from '@recreo/engine'
+import type { Ack, ChatMessage, ClientView, Reaction } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import { io as connect, type Socket } from 'socket.io-client'
 import msgpackParser from 'socket.io-msgpack-parser'
@@ -785,5 +785,163 @@ describe('asiento perdido', () => {
     const back = client({ cookie: b.cookie })
     await a.player.waitFor((x) => x.match!.covered.length === 0)
     expect((await back.waitFor((x) => x.match !== null)).match!.seat).toBe(1)
+  })
+})
+
+describe('chat', () => {
+  /** Junta lo que le llega a una pantalla por el chat: historial, mensajes nuevos y reacciones. */
+  function listen(c: Client) {
+    const box = { messages: [] as ChatMessage[], reactions: [] as Reaction[] }
+    c.socket.on('chat:sync', (list: ChatMessage[]) => (box.messages = list))
+    c.socket.on('chat:msg', (m: ChatMessage) => box.messages.push(m))
+    c.socket.on('chat:react', (r: Reaction) => box.reactions.push(r))
+    return {
+      box,
+      async until(pred: () => boolean, ms = 2000) {
+        const end = Date.now() + ms
+        while (!pred()) {
+          if (Date.now() > end) throw new Error('el chat esperado no llegó')
+          await new Promise((r) => setTimeout(r, 10))
+        }
+      },
+      texts: () => box.messages.map((m) => m.text),
+    }
+  }
+
+  it('en la sala: el mensaje llega a todos, con groserías cubiertas; los enlaces se rechazan', async () => {
+    const host = client({ host: true })
+    const hc = listen(host)
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    const bc = listen(b.player)
+    expect(a.player.last().chat).toMatchObject({ mode: 'on', read: ['sala'], write: 'sala' })
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'hola, pendejo' })).ok).toBe(true)
+    await bc.until(() => bc.texts().includes('hola, *******'))
+    await hc.until(() => hc.texts().includes('hola, *******'))
+    expect(bc.box.messages[0]!.from).toBe(a.deviceId)
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'entra a www.algo.com' })).reason).toBe('chat.error.enlace')
+    expect((await a.player.emit('chat:send', { channel: 'partida', text: 'hola' })).reason).toBe('chat.error.canal')
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 5 })).reason).toBe('error.mensajeInvalido')
+    // Un celular que todavía espera al anfitrión no tiene chat.
+    const c = await enter('Caro')
+    const pending = client({ cookie: c.cookie })
+    await pending.waitFor((v) => v.me !== null)
+    expect(pending.last().chat).toBeNull()
+    expect((await pending.emit('chat:send', { channel: 'sala', text: 'hola' })).reason).toBe('error.noAceptado')
+  })
+
+  it('en partida: los jugadores escriben en Partida y quien mira, en Sala; Partida empieza vacía en cada partida', async () => {
+    const host = client({ host: true })
+    const hc = listen(host)
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    const c = await seated(host, 'Caro')
+    const cc = listen(c.player)
+    await a.player.emit('ready', { ready: true })
+    await b.player.emit('ready', { ready: true })
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    await c.player.waitFor((v) => v.match !== null)
+    expect(a.player.last().chat).toMatchObject({ read: ['sala', 'partida'], write: 'partida' })
+    expect(c.player.last().chat).toMatchObject({ read: ['sala', 'partida'], write: 'sala' })
+    expect((await a.player.emit('chat:send', { channel: 'partida', text: 'buena' })).ok).toBe(true)
+    await cc.until(() => cc.texts().includes('buena'))
+    expect((await c.player.emit('chat:send', { channel: 'partida', text: 'yo también' })).reason).toBe('chat.error.canal')
+    expect((await c.player.emit('chat:send', { channel: 'sala', text: 'suerte' })).ok).toBe(true)
+    expect((await host.emit('chat:send', { channel: 'partida', text: 'última ronda' })).ok).toBe(true)
+    await hc.until(() => hc.texts().includes('última ronda'))
+    expect(hc.box.messages.at(-1)!.from).toBe('host')
+    // Otra partida: Partida se vacía y Sala se queda.
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    await cc.until(() => !cc.texts().includes('buena') && cc.texts().includes('suerte'))
+  })
+
+  it('los canales propios de un juego no llegan a nadie más, ni a la pantalla principal', async () => {
+    const eco = getGame('eco')!
+    eco.chat = (_s: unknown, seat: number) =>
+      seat === 0 ? { read: ['sala', 'partida', 'fantasmas'], write: 'fantasmas', react: false } : { read: ['sala', 'partida'], write: 'partida', react: true }
+    try {
+      const host = client({ host: true })
+      const hc = listen(host)
+      const a = await seated(host, 'Ana')
+      const b = await seated(host, 'Beto')
+      const bc = listen(b.player)
+      await host.emit('host:startMatch', { gameId: 'eco' })
+      const va = await a.player.waitFor((v) => v.match !== null)
+      const ghost = va.match!.seat === 0 ? a : b
+      const alive = ghost === a ? b : a
+      const aliveChat = ghost === a ? bc : listen(a.player)
+      await alive.player.waitFor((v) => v.match !== null)
+      expect(ghost.player.last().chat).toMatchObject({ read: ['sala', 'partida', 'fantasmas'], write: 'fantasmas', react: false })
+      expect(alive.player.last().chat!.read).toEqual(['sala', 'partida'])
+      expect(host.last().chat!.read).toEqual(['sala', 'partida'])
+      expect((await ghost.player.emit('chat:send', { channel: 'fantasmas', text: 'fue el de rojo' })).ok).toBe(true)
+      expect((await ghost.player.emit('chat:send', { channel: 'partida', text: 'hola' })).reason).toBe('chat.error.canal')
+      expect((await ghost.player.emit('chat:react', { key: '😱' })).reason).toBe('chat.error.apagado')
+      // Los mensajes llegan en orden: cuando llega el de Partida, el de fantasmas ya habría llegado.
+      expect((await alive.player.emit('chat:send', { channel: 'partida', text: 'sigo vivo' })).ok).toBe(true)
+      await aliveChat.until(() => aliveChat.texts().includes('sigo vivo'))
+      await hc.until(() => hc.texts().includes('sigo vivo'))
+      expect(aliveChat.texts()).not.toContain('fue el de rojo')
+      expect(hc.texts()).not.toContain('fue el de rojo')
+    } finally {
+      delete eco.chat
+    }
+  })
+
+  it('el anfitrión deja solo reacciones, apaga el chat, silencia y borra mensajes', async () => {
+    const host = client({ host: true })
+    const hc = listen(host)
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    const bc = listen(b.player)
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'uno' })).ok).toBe(true)
+    await hc.until(() => hc.texts().includes('uno'))
+
+    await host.emit('host:chatMode', { mode: 'reactions' })
+    await a.player.waitFor((v) => v.chat?.mode === 'reactions')
+    expect(a.player.last().chat!.write).toBeNull()
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'dos' })).reason).toBe('chat.error.soloReacciones')
+    expect((await a.player.emit('chat:react', { key: 'frase.bien' })).ok).toBe(true)
+    await hc.until(() => hc.box.reactions.some((r) => r.key === 'frase.bien' && r.from === a.deviceId))
+    await bc.until(() => bc.box.reactions.length === 1)
+
+    await host.emit('host:chatMode', { mode: 'off' })
+    await a.player.waitFor((v) => v.chat?.mode === 'off')
+    expect(a.player.last().chat!.read).toEqual([])
+    expect((await a.player.emit('chat:react', { key: '😂' })).reason).toBe('chat.error.apagado')
+
+    await host.emit('host:chatMode', { mode: 'on' })
+    await host.emit('host:chatMute', { deviceId: a.deviceId, muted: true })
+    await a.player.waitFor((v) => v.chat?.muted === true && v.chat.mode === 'on')
+    expect(host.last().host!.chatMuted).toEqual([a.deviceId])
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'tres' })).reason).toBe('chat.error.silenciado')
+    expect((await b.player.emit('chat:send', { channel: 'sala', text: 'cuatro' })).ok).toBe(true)
+
+    await bc.until(() => bc.texts().includes('uno'))
+    const id = bc.box.messages.find((m) => m.text === 'uno')!.id
+    expect((await host.emit('host:chatDelete', { id })).ok).toBe(true)
+    await bc.until(() => !bc.texts().includes('uno') && bc.texts().includes('cuatro'))
+    // Un jugador no puede moderar.
+    await expect(a.player.emit('host:chatDelete', { id: '1' })).rejects.toThrow()
+  })
+
+  it('a lo más 5 mensajes cada 10 s por persona', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    for (let i = 0; i < 5; i++) expect((await a.player.emit('chat:send', { channel: 'sala', text: `m${i}` })).ok).toBe(true)
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'otro' })).reason).toBe('chat.error.rapido')
+    clock += 10_000
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'ya' })).ok).toBe(true)
+  })
+
+  it('al borrar sus datos, sus mensajes desaparecen', async () => {
+    const host = client({ host: true })
+    const hc = listen(host)
+    const a = await seated(host, 'Ana')
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'me voy' })).ok).toBe(true)
+    await hc.until(() => hc.texts().includes('me voy'))
+    const res = await fetch(`${base()}/api/forget`, { method: 'POST', headers: { cookie: a.cookie } })
+    expect(res.ok).toBe(true)
+    await hc.until(() => !hc.texts().includes('me voy'))
   })
 })

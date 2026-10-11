@@ -1,6 +1,7 @@
 // /host: la Mac. En la propia Mac no pide nada; desde otro dispositivo pide la clave de anfitrión.
 import { t } from '@recreo/ui'
 import { useEffect, useState } from 'react'
+import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
 import { getGameUi } from '../games.tsx'
 import { useRoom } from '../net/room.ts'
@@ -78,6 +79,7 @@ export function HostApp() {
         {view.room.mode === 'phones' && view.match && <p className="muted">{t('host.publica')}</p>}
         {main}
       </main>
+      <Reacciones view={view} big />
       {consoleOpen && <Consola view={view} />}
       <Solicitudes pending={view.host.pending} />
     </div>

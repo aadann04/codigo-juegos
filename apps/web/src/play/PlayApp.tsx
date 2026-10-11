@@ -2,6 +2,7 @@
 import { getGameUi } from '../games.tsx'
 import { t } from '@recreo/ui'
 import { useEffect, useState } from 'react'
+import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
 import { GameFrame } from '../components/GameFrame.tsx'
 import { useRoom } from '../net/room.ts'
@@ -121,6 +122,7 @@ export function PlayApp() {
       <div key={view.room.mode} className={`mode-fade${locked ? ' locked' : ''}`} aria-busy={locked}>
         {body}
       </div>
+      {me?.seated && <Reacciones view={view} />}
       {me?.status === 'accepted' && me.claims[0] && <PedidoAsiento claim={me.claims[0]} />}
     </>
   )

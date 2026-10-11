@@ -1,5 +1,6 @@
 // Mensajes entre servidor y clientes. Todo lo que entra al servidor se valida con estos esquemas.
 import { z } from 'zod'
+import type { ChatView } from './chat.ts'
 import type { ScreenMode } from './contract.ts'
 
 export const AVATARS = ['zorro', 'buho', 'tortuga', 'pulpo', 'leon', 'rana', 'panda', 'pinguino', 'abeja', 'ballena', 'ajolote', 'colibri'] as const
@@ -189,6 +190,8 @@ export interface HostPanel {
   eventLoopDelayMs: number
   monitor: { enabled: boolean; file: string | null; events: number; errors: number }
   version: string
+  /** Dispositivos que el anfitrión silenció en el chat. */
+  chatMuted: string[]
 }
 
 export interface ClientView {
@@ -200,4 +203,6 @@ export interface ClientView {
   me: MeView | null
   match: MatchView | null
   host: HostPanel | null
+  /** Canales y permisos de chat de esta pantalla; null si todavía no tiene lugar en la sala. */
+  chat: ChatView | null
 }

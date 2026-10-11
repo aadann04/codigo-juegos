@@ -1,10 +1,12 @@
-// Consola del anfitrión: dispositivos, modo de pantalla, ajustes, clave y pruebas.
+// Consola del anfitrión: dispositivos, modo de pantalla, chat, ajustes, clave y pruebas.
 import type { ClientView } from '@recreo/engine'
 import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
+import { channelName, sender } from '../components/Chat.tsx'
 import { ReportarBoton } from '../components/Reportar.tsx'
+import { useChat } from '../net/chat.ts'
 import { useRoom } from '../net/room.ts'
 import { HOST_KEY, load } from '../net/storage.ts'
 
@@ -59,6 +61,8 @@ export function Consola({ view }: { view: ClientView }) {
         </div>
       </section>
 
+      <ChatConsola view={view} onError={setError} />
+
       <section>
         <h3>{t('host.dispositivos')}</h3>
         <ul className="device-list">
@@ -75,6 +79,9 @@ export function Consola({ view }: { view: ClientView }) {
                 </button>
                 <button className="btn danger" onClick={() => void run('host:kick', { deviceId: d.deviceId, block: true })}>
                   {t('host.bloquear')}
+                </button>
+                <button className="btn secondary" aria-pressed={host.chatMuted.includes(d.deviceId)} onClick={() => void run('host:chatMute', { deviceId: d.deviceId, muted: !host.chatMuted.includes(d.deviceId) })}>
+                  {host.chatMuted.includes(d.deviceId) ? t('chat.host.quitarSilencio') : t('chat.host.silenciar')}
                 </button>
               </div>
             </li>
@@ -244,5 +251,67 @@ export function Consola({ view }: { view: ClientView }) {
       <p className="muted small">{t('host.cicloEventos', { ms: host.eventLoopDelayMs })}</p>
       <p className="muted small" data-testid="version">{t('host.version', { version: host.version })}</p>
     </aside>
+  )
+}
+
+/** Chat en la consola: modo, últimos mensajes con «Borrar» y escribir como anfitrión. */
+function ChatConsola({ view, onError }: { view: ClientView; onError: (e: string | null) => void }) {
+  const emit = useRoom((s) => s.emit)
+  const messages = useChat((s) => s.messages)
+  const [text, setText] = useState('')
+  const chat = view.chat
+  if (!chat) return null
+  const run = async (event: string, payload?: unknown) => {
+    const r = await emit(event, payload)
+    onError(r.ok ? null : t(r.reason ?? 'error.desconocido'))
+    return r
+  }
+  return (
+    <section>
+      <h3>{t('chat.host.titulo')}</h3>
+      <div className="segmented" role="radiogroup" aria-label={t('chat.host.modo')}>
+        {(['on', 'reactions', 'off'] as const).map((m) => (
+          <button key={m} role="radio" aria-checked={chat.mode === m} className={chat.mode === m ? 'on' : ''} onClick={() => void run('host:chatMode', { mode: m })}>
+            {t(`chat.host.modo.${m}`)}
+          </button>
+        ))}
+      </div>
+      <div className="chat-scroll console-chat" tabIndex={0} role="log" aria-label={t('chat.host.titulo')}>
+      <ol className="chat-list">
+        {messages.length === 0 && <li className="muted small">{t('chat.vacio')}</li>}
+        {messages.slice(-30).map((m) => {
+          const who = sender(view, m.from)
+          return (
+            <li key={m.id}>
+              <small className="muted">{channelName(m.channel)} · </small>
+              <strong style={{ color: who.color }}>{who.name}</strong> <span>{m.text}</span>
+              <button className="btn secondary small-btn" aria-label={t('chat.host.borrarDe', { nombre: who.name })} onClick={() => void run('host:chatDelete', { id: m.id })}>
+                {t('chat.host.borrar')}
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      </div>
+      {chat.write && (
+        <form
+          className="chat-form"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!text.trim()) return
+            const sent = text
+            setText('')
+            const r = await run('chat:send', { channel: chat.write, text: sent })
+            if (!r.ok) setText((now) => now || sent)
+          }}
+        >
+          <input aria-label={t('chat.escribe')} placeholder={`${t('chat.escribe')} (${channelName(chat.write)})`} value={text} maxLength={120} onChange={(e) => setText(e.target.value)} autoComplete="off" />
+          <button className="btn primary" type="submit" disabled={!text.trim()}>
+            {t('chat.enviar')}
+          </button>
+        </form>
+      )}
+      <p className="muted small">{t('chat.host.privado')}</p>
+    </section>
   )
 }

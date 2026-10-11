@@ -67,6 +67,14 @@ describe('el detector de secretos atrapa los errores', () => {
     expect(kinds(blind)).toEqual(['sinCambio', 'sinCambio', 'sinCambio'])
   })
 
+  it('canales de chat que dependen del secreto de otro asiento', () => {
+    const leaky: AnyGameModule = {
+      ...eco,
+      chat: (s: EcoState, seat: number) => ({ read: ['sala', `vecino${s.values[(seat + 1) % s.values.length]}`], write: 'sala', react: true }),
+    }
+    expect(kinds(leaky)).toContain('fugaChat')
+  })
+
   it('eco no tiene problemas', () => {
     expect(kinds(eco)).toEqual([])
   })

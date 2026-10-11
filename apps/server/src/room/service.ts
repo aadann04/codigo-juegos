@@ -1,11 +1,12 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
-import type { ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, ScreenMode } from '@recreo/engine'
-import { APP_VERSION, ctxFor, isBotSeat } from '@recreo/engine'
+import type { ChatMessage, ChatMode, ChatView, ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, Reaction, ReactionKey, ScreenMode } from '@recreo/engine'
+import { APP_VERSION, cleanMessage, ctxFor, HOST_SENDER, isBotSeat, LOBBY_ACCESS, MATCH_ACCESS, PARTIDA, SALA, sanitizeAccess, SPECTATOR_ACCESS } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import type { Device, Room, Store } from '../db/store.ts'
 import { hashSecret, newHostKey, newToken, normalizeHostKey, sameHash } from '../identity/tokens.ts'
 import { Monitor } from '../monitor/monitor.ts'
+import { ChatHub } from './chat.ts'
 import { ActiveMatch } from './match.ts'
 
 export const SESSION_IDLE_MS = 12 * 60 * 60 * 1000
@@ -17,6 +18,9 @@ export interface Viewer {
   role: 'player' | 'host'
   deviceId: string | null
 }
+
+/** Lo que el chat manda aparte de la vista: la capa de sockets decide a quién le llega. */
+export type ChatEvent = { type: 'msg'; msg: ChatMessage } | { type: 'react'; reaction: Reaction }
 
 export type Outcome<T = undefined> = { ok: true; data: T } | { ok: false; reason: string; data?: unknown }
 
@@ -55,6 +59,8 @@ export class RoomService {
   private covered = new Set<number>()
   private readonly timeScale: number
   private rematchVotes = new Set<string>()
+  readonly chat = new ChatHub()
+  private readonly chatListeners = new Set<(e: ChatEvent) => void>()
 
   constructor(store: Store, opts: ServiceOptions) {
     this.store = store
@@ -94,6 +100,11 @@ export class RoomService {
   onChange(fn: () => void): () => void {
     this.listeners.add(fn)
     return () => this.listeners.delete(fn)
+  }
+
+  onChat(fn: (e: ChatEvent) => void): () => void {
+    this.chatListeners.add(fn)
+    return () => this.chatListeners.delete(fn)
   }
 
   private names: string[] | null = null
@@ -312,6 +323,7 @@ export class RoomService {
     this.match = null
     this.rematchVotes = new Set()
     this.covered = new Set()
+    this.chat.clearAll()
     this.store.wipeAll(this.room.id, this.now())
     this.room = this.store.roomById(this.room.id) as Room
     this.online.clear()
@@ -341,6 +353,7 @@ export class RoomService {
     if (this.inMatch(deviceId)) return fail('error.enPartida')
     for (const claim of this.store.claimsFor(deviceId)) this.store.deleteDevice(claim.id)
     this.store.forgetDevice(deviceId)
+    this.chat.removeFrom(deviceId)
     this.online.delete(deviceId)
     this.latency.delete(deviceId)
     this.changed()
@@ -391,6 +404,7 @@ export class RoomService {
       this.match = null
       return fail('error.accionInvalida')
     }
+    this.chat.clearMatch()
     this.monitor.matchStarted({ juego: mod.id, jugadores: seats.filter((id) => !isBotSeat(id)).length, bots: seats.filter(isBotSeat).length, modo: this.room.mode })
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.rematchVotes = new Set()
@@ -557,6 +571,91 @@ export class RoomService {
     return ok(undefined)
   }
 
+  // ---------- Chat ----------
+
+  /**
+   * Qué lee y dónde escribe cada pantalla. La pantalla principal solo ve Sala y Partida, nunca los canales
+   * propios de un juego. Un celular sin asiento en la sala no tiene chat.
+   */
+  chatView(viewer: Viewer): ChatView | null {
+    const mode = this.chat.mode
+    const m = this.match
+    if (viewer.role === 'host') {
+      return { mode, read: m ? [SALA, PARTIDA] : [SALA], write: m ? PARTIDA : SALA, react: false, muted: false }
+    }
+    const id = viewer.deviceId
+    if (!id || !this.shared().seated.has(id)) return null
+    const muted = this.chat.muted(id)
+    if (mode === 'off') return { mode, read: [], write: null, react: false, muted }
+    const seat = m?.seatOf(id) ?? null
+    let access = LOBBY_ACCESS
+    if (m && seat === null) access = SPECTATOR_ACCESS
+    else if (m && seat !== null) access = m.mod.chat && m.result() === null ? sanitizeAccess(m.mod.chat(m.state, seat)) : MATCH_ACCESS
+    return {
+      mode,
+      read: access.read,
+      write: mode === 'on' && !muted ? access.write : null,
+      react: access.react && !muted,
+      muted,
+    }
+  }
+
+  sendChat(viewer: Viewer, channel: string, raw: string): Outcome {
+    const view = this.chatView(viewer)
+    if (!view) return fail('error.noAceptado')
+    if (view.mode === 'off') return fail('chat.error.apagado')
+    if (view.muted) return fail('chat.error.silenciado')
+    if (view.mode === 'reactions' && viewer.role !== 'host') return fail('chat.error.soloReacciones')
+    if (view.write !== channel) return fail('chat.error.canal')
+    const from = viewer.role === 'host' ? HOST_SENDER : (viewer.deviceId as string)
+    const now = this.now()
+    if (!this.chat.allow(from, 'msg', now)) {
+      this.monitor.chat('rapido')
+      return fail('chat.error.rapido')
+    }
+    const clean = cleanMessage(raw)
+    if (!clean.ok) {
+      this.monitor.chat(clean.reason === 'chat.error.enlace' ? 'enlace' : 'otro')
+      return fail(clean.reason)
+    }
+    const msg = this.chat.add(channel, from, clean.text, now)
+    this.monitor.chat(clean.masked ? 'cubierto' : 'mensaje')
+    for (const fn of this.chatListeners) fn({ type: 'msg', msg })
+    return ok(undefined)
+  }
+
+  react(viewer: Viewer, key: ReactionKey): Outcome {
+    const view = this.chatView(viewer)
+    if (!view) return fail('error.noAceptado')
+    if (!view.react) return fail(view.muted ? 'chat.error.silenciado' : 'chat.error.apagado')
+    const from = viewer.deviceId as string
+    const now = this.now()
+    if (!this.chat.allow(from, 'react', now)) return fail('chat.error.rapido')
+    this.monitor.chat('reaccion')
+    for (const fn of this.chatListeners) fn({ type: 'react', reaction: { from, key, at: now } })
+    return ok(undefined)
+  }
+
+  setChatMode(mode: ChatMode): Outcome {
+    this.chat.mode = mode
+    this.changed()
+    return ok(undefined)
+  }
+
+  muteChat(deviceId: string, muted: boolean): Outcome {
+    if (!this.store.deviceById(deviceId)) return fail('error.noEncontrado')
+    this.chat.setMuted(deviceId, muted)
+    this.changed()
+    return ok(undefined)
+  }
+
+  deleteChat(id: string): Outcome {
+    if (!this.chat.remove(id)) return fail('error.noEncontrado')
+    this.monitor.chat('borrado')
+    this.changed()
+    return ok(undefined)
+  }
+
   // ---------- Presencia ----------
 
   connected(deviceId: string): void {
@@ -666,6 +765,7 @@ export class RoomService {
       me,
       match: seated ? this.matchView(viewer, shared) : null,
       host: viewer.role === 'host' ? (shared.hostPanel ??= this.hostPanel()) : null,
+      chat: this.chatView(viewer),
     }
   }
 
@@ -735,6 +835,7 @@ export class RoomService {
       eventLoopDelayMs: this.eventLoopDelayMs,
       monitor: this.monitor.status(),
       version: APP_VERSION,
+      chatMuted: this.chat.mutedList(),
     }
   }
 }

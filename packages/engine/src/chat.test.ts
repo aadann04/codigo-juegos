@@ -21,6 +21,7 @@ describe('moderación del chat', () => {
     expect(cleanMessage('192.168.1.5')).toEqual({ ok: false, reason: 'chat.error.enlace' })
     expect(cleanMessage('   ')).toEqual({ ok: false, reason: 'chat.error.vacio' })
     expect(cleanMessage('a'.repeat(CHAT_MAX + 1))).toEqual({ ok: false, reason: 'chat.error.largo' })
-    expect(cleanMessage('  ¡ya   voy!  ')).toEqual({ ok: true, text: '¡ya voy!' })
+    expect(cleanMessage('  ¡ya   voy!  ')).toEqual({ ok: true, text: '¡ya voy!', masked: false })
+    expect(cleanMessage('qué pendejo')).toEqual({ ok: true, text: 'qué *******', masked: true })
   })
 })

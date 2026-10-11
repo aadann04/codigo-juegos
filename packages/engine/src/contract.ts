@@ -1,4 +1,5 @@
 import type { ZodType } from 'zod'
+import type { ChatAccess } from './chat.ts'
 import type { Rng } from './rng.ts'
 
 /** Índice del asiento dentro de la partida: 0, 1, 2… */
@@ -86,6 +87,13 @@ export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown
   /** Un asiento lleva 60 s desconectado. Después de esto, un bot juega por él hasta que vuelva. */
   onSeatLost?(s: S, seat: Seat, ctx: Ctx): S
   result(s: S): Result | null
+  /**
+   * Chat de ese asiento mientras la partida no termina: qué canales lee, en cuál escribe y si reacciona.
+   * Sin esta función lee Sala y Partida y escribe en Partida. Un juego puede tener canales propios
+   * (por ejemplo «fantasmas»), que nunca llegan a la pantalla principal. Como las vistas, no puede
+   * depender de los secretos de otro asiento: la prueba genérica lo revisa.
+   */
+  chat?(s: S, seat: Seat): ChatAccess
   /** Jugada del bot para ese asiento, o null si no tiene nada que hacer ahora. */
   bot(s: S, seat: Seat, ctx: Ctx): A | null
   /**

@@ -10,15 +10,32 @@ export type ChannelId = string
 export const SALA: ChannelId = 'sala'
 export const PARTIDA: ChannelId = 'partida'
 
-/** Qué canales puede leer un asiento y en cuál puede escribir (null: solo reacciones). */
+/** Qué canales puede leer un asiento, en cuál puede escribir (null: en ninguno) y si puede mandar reacciones. */
 export interface ChatAccess {
   read: ChannelId[]
   write: ChannelId | null
+  react: boolean
 }
 
 export type ChatMode = 'on' | 'reactions' | 'off'
 
-/** Reacciones: emoji y frases rápidas. Siempre disponibles (salvo con el chat apagado) y se ven también en la pantalla principal. */
+/** Nombres válidos para los canales propios de un juego. */
+export const CHANNEL_ID = /^[a-z]{1,24}$/
+
+/** Sin partida: todos en Sala. */
+export const LOBBY_ACCESS: ChatAccess = { read: [SALA], write: SALA, react: true }
+/** Jugadores de una partida, si el juego no dice otra cosa: leen Sala y Partida y escriben en Partida. */
+export const MATCH_ACCESS: ChatAccess = { read: [SALA, PARTIDA], write: PARTIDA, react: true }
+/** Quien mira la partida sin jugarla: lee Sala y Partida y escribe en Sala. */
+export const SPECTATOR_ACCESS: ChatAccess = { read: [SALA, PARTIDA], write: SALA, react: true }
+
+/** Lo que devuelve `chat` de un juego, revisado: canales con nombre válido, sin repetir, y solo escribe donde lee. */
+export function sanitizeAccess(a: ChatAccess): ChatAccess {
+  const read = [...new Set(a.read.filter((c) => CHANNEL_ID.test(c)))]
+  return { read, write: a.write !== null && read.includes(a.write) ? a.write : null, react: a.react === true }
+}
+
+/** Reacciones: emoji y frases rápidas. Se ven también en la pantalla principal. */
 export const REACTIONS = ['😂', '😮', '👏', '🔥', '😱', '🤔', '😅', '❤️'] as const
 export const QUICK_PHRASES = ['frase.bien', 'frase.casi', 'frase.sospecho', 'frase.yoNo', 'frase.rapido', 'frase.otra'] as const
 export const reactionKey = z.union([z.enum(REACTIONS), z.enum(QUICK_PHRASES)])
@@ -34,6 +51,9 @@ export const hostChatEvents = {
   'host:chatMute': z.object({ deviceId: z.string().max(64), muted: z.boolean() }),
   'host:chatDelete': z.object({ id: z.string().max(32) }),
 } as const
+
+/** Quien escribe desde la consola del anfitrión. */
+export const HOST_SENDER = 'host'
 
 export interface ChatMessage {
   id: string
@@ -55,7 +75,17 @@ export interface ChatView {
   mode: ChatMode
   read: ChannelId[]
   write: ChannelId | null
+  react: boolean
   muted: boolean
+}
+
+/** Eventos del chat que manda el servidor, aparte de la vista. */
+export interface ChatServerEvents {
+  /** Un mensaje nuevo, solo para quien puede leer su canal. */
+  'chat:msg': (m: ChatMessage) => void
+  /** Todo lo que esa pantalla puede leer; llega al cambiar sus canales o al borrarse mensajes. */
+  'chat:sync': (messages: ChatMessage[]) => void
+  'chat:react': (r: Reaction) => void
 }
 
 // ---------- Moderación ----------
@@ -104,7 +134,7 @@ export function maskProfanity(text: string): string {
 
 const LINK = /(https?:\/\/|www\.|\b[\w-]+\.(com|mx|net|org|io|gg|ly|me|app|xyz|tv|co)\b|\b\d{1,3}(\.\d{1,3}){3}\b)/i
 
-export type CleanResult = { ok: true; text: string } | { ok: false; reason: string }
+export type CleanResult = { ok: true; text: string; masked: boolean } | { ok: false; reason: string }
 
 /** Revisa un mensaje: largo, enlaces y groserías. Las groserías se cubren; los enlaces se rechazan. */
 export function cleanMessage(raw: string): CleanResult {
@@ -112,5 +142,6 @@ export function cleanMessage(raw: string): CleanResult {
   if (!text) return { ok: false, reason: 'chat.error.vacio' }
   if ([...text].length > CHAT_MAX) return { ok: false, reason: 'chat.error.largo' }
   if (LINK.test(text)) return { ok: false, reason: 'chat.error.enlace' }
-  return { ok: true, text: maskProfanity(text) }
+  const masked = maskProfanity(text)
+  return { ok: true, text: masked, masked: masked !== text }
 }
