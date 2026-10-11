@@ -107,29 +107,29 @@ Las propuse yo porque el plan no las fijaba. Confirmaste de la 1 a la 7 y cambia
 5. **«Quien lo acusó primero»** es el primero, en orden de llegada, que votó por el impostor expulsado en la votación que decidió.
 6. **Adivinanza:** 30 s. Si se acaba el tiempo, cuenta como fallo. En «encubierto» no hay adivinanza, porque el impostor no sabe que lo es.
 7. **Con dos impostores:** atrapar a uno cierra la ronda; los inocentes puntúan, el atrapado tiene su adivinanza y el otro gana 2 por sobrevivir. Si uno detiene el reloj y acierta: 4 para él y 2 para el otro; si falla, 0 para los dos.
-8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda). Antes, el plan decía que en Palabra cada quien daba una pista en orden; ahora las tres variantes funcionan igual. **Pregunta abierta:** si en Palabra prefieres pistas en orden, dímelo antes de la interfaz.
+8. **Turno de preguntas (cambiada):** la app elige al azar quién empieza. Quien tiene el turno elige a quién preguntarle tocando su nombre (acción `ask`); la persona preguntada es la siguiente en preguntar y no puede regresarle la pregunta a quien se la acaba de hacer (`impostor.error.preguntaInvalida`). Vale en las tres variantes; también quedó así en `docs/PLAN.md` (Impostor › Ronda). Antes, el plan decía que en Palabra cada quien daba una pista en orden; ahora las tres variantes funcionan igual. **Resuelta (10 de octubre, cuarta sesión):** en «Palabra» y «Encubierto» las pistas van en orden fijo de asientos, empezando por alguien al azar (acción `clue`); en «Lugar» se sigue eligiendo a quién preguntar.
 
-### Ajustes de Polizón por cuartos que tomé yo (falta que los confirmes)
+### Ajustes de Polizón por cuartos (confirmados el 11 de octubre)
 
-Están en `docs/juegos/polizon-cuartos.md` («Ajustes a la base») y en `packages/games/polizon-cuartos/rules.ts`. Se pueden cambiar antes de la interfaz.
+Están en `docs/juegos/polizon-cuartos.md` («Ajustes a la base») y en `packages/games/polizon-cuartos/rules.ts`. Del 1 al 5 y el 7 quedan tal cual; el 6 cambió.
 
 1. **Los fantasmas solo ven su cuarto** (el Polizón del plan les deja ver todo el mapa). Así tienen menos que delatar con gestos y la posición se puede probar como secreto.
 2. **Esperas al empezar y después de cada reunión:** 25 s para eliminar, 30 s para sabotear y 15 s para el botón de emergencia.
 3. **El botón de emergencia no sirve durante un sabotaje.** Reportar un cuerpo sí, y la reunión termina el sabotaje.
 4. **La alarma se apaga con solo estar ahí:** una persona viva en la cabina de radio y otra en el laboratorio, sea polizón o no.
 5. **El expulsado no deja cuerpo** y su rol se revela por defecto (configurable).
-6. **Desconexión:** el polizón sale y se revisa la victoria; el tripulante se queda quieto y sus tareas pendientes dejan de contar.
+6. **Desconexión (cambiada por ti):** si cualquiera se desconecta, su personaje se queda quieto y a los 60 s un bot toma su lugar, sea tripulante o polizón, como ya hace el servidor en todos los juegos. Así una desconexión nunca revela quién era el polizón. **Pendiente para el punto 5:** ajustar `onSeatLost` de `polizon-cuartos/rules.ts` para que ya no saque al polizón (ni deje de contar las tareas del tripulante), y actualizar el diseño en `docs/juegos/polizon-cuartos.md`.
 7. **Reglas de honor en pantalla:** silencio fuera de las reuniones, los fantasmas no hablan y cada quien ve su celular. El eliminado sabe quién lo eliminó (fue a solas), y la app no puede impedir que lo diga.
 
-### Requisitos antes de la interfaz de Polizón por cuartos
+### Requisitos antes de la interfaz de Polizón por cuartos (resueltos)
 
-1. **La revisión de secuencia**, porque todos se mueven a la vez. Se resuelve después del martes y antes de la interfaz de Impostor.
-2. **El reloj del contrato:** temporizadores que llamen a `onDeadline` y `onSeatLost`.
-3. **La hora en `validate`:** las esperas (eliminar, sabotear, emergencia) y la duración mínima de las tareas dependen de la hora, así que `validate` de Polizón recibe `now`. El contrato todavía llama `validate(s, a, seat)`. Que el runner le pase `ctx.now` es un cambio pequeño al contrato: **lo consulto contigo junto con el reloj.**
+1. **La revisión de secuencia:** resuelta en el punto 2 del plan 0.1 (`syncKey`).
+2. **El reloj del contrato:** resuelto en el punto 3 (`deadline`, `onDeadline` y `onSeatLost` a los 60 s, llamados por el servidor).
+3. **La hora en `validate`:** resuelta en el punto 3 (`validate(s, a, seat, ctx)`). El `validate` de Polizón todavía recibe `now: number`; al registrarlo en el punto 5 se envuelve con `ctx.now`.
 
 ### Avisos técnicos
 
-- **Reloj de los juegos:** las reglas de Impostor y de Polizón por cuartos exponen `deadline(s)` y `onDeadline(s, ctx)`, pero el servidor todavía no llama temporizadores ni `onSeatLost`. Para la interfaz de Impostor hará falta agregar al contrato un reloj opcional; **lo consulto contigo antes de hacerlo**.
+- **Reloj de los juegos:** resuelto en el punto 3 del plan 0.1 (aprobado por ti); el servidor ya programa `deadline` y llama `onDeadline` y `onSeatLost`.
 - **El bot de Cuatro en línea corre en el hilo principal:** mediana de 6 ms y máximo de 17 ms por jugada; no mueve el p99 del ciclo de eventos. Si un bot futuro pesa más, va a un `worker_thread`.
-- **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 133 KB).
+- **La interfaz del anfitrión** va en el mismo paquete que la del celular. Separarla cuando la carga inicial se acerque a 300 KB (hoy: 147 KB; las interfaces de cada juego ya se cargan en diferido).
 

@@ -1,39 +1,41 @@
 # Pendientes
 
-Última actualización: 10 de octubre de 2026, cuarta sesión (plan «Plato Offline 0.1»), en curso.
+Última actualización: 11 de octubre de 2026, al cerrar el punto 4 (Impostor) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 4b, el chat.
+**Siguiente paso:** punto 4b, el chat (ya empezado; ver su fila en la tabla).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
 El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el martes:
 - **Sí se construyen interfaces.**
 - **Un juego a la vez**, pero la sesión real de cada juego se sustituye por el **cierre automático**; la sesión real de todos es el martes.
-- Meta: los 14 juegos por turnos, en el orden de abajo. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
+- Meta: los 14 juegos por turnos, en el orden de la tabla. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
 - Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Polizón completo, Asesino, Fuga), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
 
 **Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim --game <id> --players <n> --matches 200 --chaos --restart` (200 partidas completas, cortes y un reinicio, sin errores en el monitor) · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
 
 Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 
+**Orden (cambio del 11 de octubre):** después del punto 5 (Polizón) van el 8, el 9 y el 10, porque el martes los necesita sí o sí; después siguen el 6 y el 7. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
+
 | # | Punto | Estado |
 | --- | --- | --- |
-| 1 | Monitor de pruebas y reporte de sesión | **Hecho** (ver abajo) |
+| 1 | Monitor de pruebas y reporte de sesión | **Hecho** (detalle en DECISIONES) |
 | 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Empezado**: `packages/engine/src/chat.ts` (canales, reacciones, frases rápidas, filtro de groserías propio y enlaces) con `chat.test.ts`. Falta: `chat?(s, seat)` en el contrato, el centro de mensajes en el servidor, moderación del anfitrión, reglas por juego, interfaz, prueba de secretos del chat, conteo en el monitor y la prueba corta para el martes |
-| 5 | Polizón por cuartos | Pendiente |
-| 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
-| 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
+| 5 | Polizón por cuartos | Pendiente. **Ajustes 1 a 7 confirmados** (el 6 cambió: ver DECISIONES); hay que ajustar su `onSeatLost` |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
+| 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
+| 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
 ## Para el martes 13 de octubre
 
-Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final.
+Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. El punto 10 del plan 0.1 completa esta sección con una prueba corta por cada juego disponible, el chat, «Reportar un problema» y la descarga del reporte .md.
 
 ### 1. Instalar en la Mac desde cero
 
@@ -159,7 +161,7 @@ El código está terminado y probado en casa con pruebas automáticas. **La fase
 | `scripts/mac-start.sh` y `scripts/mac-setup.sh` | Probados en Linux; **falta la Mac** (prueba 1) |
 | Atajo Espacio (pausa) | Falta; depende de juegos con pausa |
 | Estadísticas en el Perfil | Falta; no hay partidas que contar todavía |
-| Modo túnel | Solo el ajuste en la base; sin interfaz. Ver la condición en «Decisiones confirmadas» |
+| Modo túnel | Solo el ajuste en la base; sin interfaz. Ver la condición en `docs/DECISIONES.md` («Decisiones confirmadas el 10 de octubre») |
 | **Servidor en Windows, modo portátil** (`scripts/windows-*.cmd`, `scripts/windows-run.mjs`, `docs/INSTALAR-WINDOWS.md`) | Escrito el 10 de octubre; **sin probar** (prueba W en «Lo que te toca a ti»). No es parte de la lista de cierre de la Fase 0 |
 
 ## Estado de la Fase 1 (Primeros juegos)
@@ -171,25 +173,25 @@ Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la pr
 | Juego | Reglas y pruebas | Vistas | Interfaz | E2E | Registrado | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
-| Impostor | Sí: `rules.ts` (27 pruebas, tres variantes) | No | No (espera al martes) | No | No (no aparece en el catálogo) | **Solo reglas** |
-| Polizón por cuartos | Sí: `rules.ts` (30 pruebas, con la prueba propia de posición); diseño en `docs/juegos/polizon-cuartos.md` | No | No (espera al martes y a los requisitos de abajo) | No | No | **Diseño y reglas** |
+| Impostor | Sí: `rules.ts` (28 pruebas, tres variantes) y `bots.ts`; banco en `packages/content` | Sí: `views.ts` (5 pruebas y la prueba genérica de secretos) | Sí: `impostor/ui/` (celular y pantalla principal, ayuda por fase) | Sí: `e2e/impostor.spec.ts` (3 y 12 celulares, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
+| Polizón por cuartos | Sí: `rules.ts` (30 pruebas, con la prueba propia de posición); diseño en `docs/juegos/polizon-cuartos.md` | No | No | No | No | **Diseño y reglas**; sigue en el punto 5 |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
 Cuatro en línea trae también, para todos los juegos:
 - **Quién juega:** si alguien marcó «Listo», solo los listos; si no, todos los de la sala.
-- **Asientos de bot:** con «Completar con bots», el servidor juega por los asientos vacíos con una pausa de 700 ms, y sigue tras un reinicio.
+- **Asientos de bot:** con «Completar con bots», el servidor juega por los asientos vacíos con una pausa de 700 ms, y sigue tras un reinicio. Desde el punto 3, también juega por quien lleva más de 60 s desconectado, hasta que vuelva.
 - **Revancha:** cuando todos los humanos la piden, o la ordena el anfitrión; mismos jugadores, rotados un asiento.
 
 ## Resultado de las pruebas al cerrar
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **183 de 183** (15 archivos), el 10 de octubre al cerrar la tercera sesión, con Polizón por cuartos |
-| `pnpm e2e` | **18 de 18** (9 en Android y 9 en iPhone), después del cambio de nombre; Polizón por cuartos no tocó la interfaz |
-| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas; latencia p99 2.5 ms; retraso del ciclo de eventos p99 1.3 ms |
-| `pnpm sim --game cuatro --players 2 --chaos` | Sin problemas |
-| `pnpm build` | Pasa (tercera sesión); carga inicial del celular: 133 KB comprimidos (meta: menos de 300) |
+| `pnpm test` | **211 de 211**, el 11 de octubre al cerrar el punto 4 |
+| `pnpm e2e` | **26 de 26** (13 en Android y 13 en iPhone), dos corridas seguidas |
+| `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
+| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
+| `pnpm build` | Pasa; carga inicial del celular: 147 KB comprimidos (meta: menos de 300); cada juego se carga en diferido |
 
 ## Lo que te toca a ti
 
