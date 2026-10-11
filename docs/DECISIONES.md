@@ -66,6 +66,12 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
 - Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
 
+### Punto 5b: cambio de dirección (11 de octubre)
+
+Decisión tuya: la dirección visual es la de `docs/PLAN.md` (vidrio y degradados, limpio y muy cuidado), con dos niveles (interfaz minimalista y escenas con más ilustración) y un mismo hilo. Se descarta la caricatura con contornos gruesos de la primera versión del 5b. Reglas: fondo con ShaderGradient en la pantalla principal y degradado CSS en celulares; vidrio CSS en celulares y liquid-glass-js en 3 a 5 elementos fijos de la pantalla principal; una sola familia sans (Inter) de 400 a 600; texto blanco con opacidades y un solo acento; íconos de línea (Lucide); avatares de animales en círculo de vidrio con aro del color del jugador; movimiento de 200 a 300 ms sin rebotes; celebración con brillo o partículas discretas. Se para en la parte E para que revises las capturas.
+
+Las dos secciones siguientes describen la primera versión, que queda reemplazada: del kit se conserva la estructura (`packages/ui/kit/`, `/kit`, `tools/peso.ts`, `EstadoFinal`, la pausa del fondo en partida), no el estilo.
+
 ### Punto 5b, parte 2: arte CC0 (hecho, 11 de octubre)
 
 - **10 paquetes de Kenney** en `packages/ui/assets/kenney/`, cada uno con su `License.txt`; la lista con enlaces y para qué sirve cada uno está en `CREDITOS.md`. CC0 comprobado en el `License.txt` de cada ZIP (`publicdomain/zero/1.0`) y en su página.

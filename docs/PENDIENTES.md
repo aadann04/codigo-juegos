@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 5b, parte 3: Polizón por cuartos con escena completa (ver «Punto 5b» abajo).
+**Siguiente paso:** punto 5b, partes A a E con la dirección nueva (vidrio y degradados) y **alto en la E** para que revises las capturas (ver «Punto 5b» abajo).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -17,7 +17,7 @@ El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el
 
 Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 
-**Orden (cambio del 11 de octubre, segunda vez):** ningún juego debe verse simple. Después del punto 5 (Polizón) va el **5b** (escenas ilustradas), luego el 8, el 9 y el 10, y después el 6 y el 7, que ya usan el kit visual y los paquetes de cartas y tableros. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
+**Orden (cambio del 11 de octubre, segunda vez):** ningún juego debe verse simple. Después del punto 5 (Polizón) va el **5b** (diseño visual), luego el 8, el 9 y el 10, y después el 6 y el 7, que ya usan el kit visual y los paquetes de cartas y tableros. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
 
 | # | Punto | Estado |
 | --- | --- | --- |
@@ -27,28 +27,34 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
-| 5b | Escenas ilustradas: kit visual, arte CC0, Polizón con escena completa y retos propios, Cuatro en línea e Impostor ilustrados, consola plegable y sonidos | En curso: partes 1 y 2 hechas (detalle abajo) |
+| 5b | Diseño visual: vidrio y degradados en la interfaz y escenas ilustradas en los juegos (Polizón con escena y retos propios, Cuatro en línea e Impostor), consola plegable y sonidos | En curso, con la dirección nueva del 11 de octubre (detalle abajo) |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
-### Punto 5b: escenas ilustradas
+### Punto 5b: diseño visual (cambio de dirección del 11 de octubre)
+
+**Dirección vigente:** la de `docs/PLAN.md` › Navegación y diseño › Efectos visuales: vidrio y degradados, limpio y muy cuidado. **Nada de caricatura ni contornos gruesos.** Dos niveles con un mismo hilo: la interfaz minimalista (jerarquía por tipografía) y las escenas de los juegos con más ilustración, con la misma paleta, letra, vidrio, avatares, luz nocturna con brillos suaves y tiempos de animación. Detalle en `docs/GUIA-VISUAL.md` y en DECISIONES.
+
+La primera versión del 5b (caricatura, Fredoka, confeti; commits `990e941` y `8f7d396`) queda **reemplazada**: el kit se rehace con vidrio; los paquetes de Kenney se quedan solo si, recoloreados, encajan en la guía.
 
 En este orden; al terminar cada parte: commit, push y esta lista al día.
 
 | Parte | Qué | Estado |
 | --- | --- | --- |
-| 1 | Kit visual en `packages/ui`: `docs/GUIA-VISUAL.md` (caricatura con contornos gruesos y colores vivos sobre fondo nocturno, sombras suaves, tipografía redondeada) con capturas de referencia; fondo animado ligero (estático en celulares o en pausa durante la partida); tarjetas, botones, transiciones de entrada y celebración del resultado | **Hecho**: guía con capturas en `docs/guia-visual/` y en vivo en `/kit`; kit en `packages/ui/kit/`; letra Fredoka; celebración ya puesta en los tres juegos; `pnpm build` mide la carga inicial (190 KB). Detalle en DECISIONES |
-| 2 | Arte CC0 de Kenney (personajes desde arriba, interiores, cartas, fichas, tableros, íconos, sonidos): licencia comprobada paquete por paquete, en `packages/ui/assets`, cada uno en `CREDITOS.md` con su enlace | **Hecho**: 10 paquetes con CC0 comprobado en su `License.txt` y en su página (12 MB, solo lo útil y en un tamaño); personajes de Polizón propios en SVG. Detalle en DECISIONES |
-| 3 | Polizón con escena completa: escuela de noche desde arriba con los 11 cuartos reconocibles; personajes con el color de cada jugador; vecinos resaltados; trayecto de 3 s animado; cuerpos; sabotajes visibles (oscuridad con siluetas, alarma con dos cuartos parpadeando y cuenta grande, candados); reunión ilustrada con votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | Pendiente |
-| 4 | Los 5 retos de Polizón con dibujo propio (cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más), de 10 a 20 s y sin instrucciones; reemplazan los retos simplificados | Pendiente |
-| 5 | Cuatro en línea con tablero ilustrado, fichas que caen con rebote y línea ganadora iluminada. Impostor con tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
-| 6 | Todos los juegos: consola del anfitrión plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones y el título repetido de Polizón | Pendiente |
-| 7 | Sonidos cortos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
+| A | `docs/GUIA-VISUAL.md` con los dos niveles (interfaz y escenas) | Pendiente |
+| B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | Pendiente |
+| C | Estilo aplicado a la entrada, la sala, la pantalla para escoger juegos (tarjetas de vidrio con nombre grande, ícono de línea, jugadores y duración), la consola y el chat (hoja de vidrio, burbujas planas, frases rápidas como etiquetas) | Pendiente |
+| D | Escena de Polizón: escuela de noche desde arriba con los 11 cuartos reconocibles; tu avatar en tu cuarto con quien esté contigo; vecinos resaltados; trayecto de 3 s animado; cuerpos; apagón con siluetas sin nombre; alarma con dos cuartos pulsando en rojo y cuenta grande; candados; reunión con avatares, votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | En curso: plano de la escuela hecho (sin commit) |
+| E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | Pendiente |
+| F | (Con tu visto bueno) Los 5 retos de Polizón con dibujo propio: cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más; de 10 a 20 s, sin instrucciones | Pendiente |
+| G | (Con tu visto bueno) Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
+| H | (Con tu visto bueno) El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego. Consola plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones y el título repetido de Polizón | Pendiente |
+| I | (Con tu visto bueno) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
 
-Límites: «reducir movimiento», tope de 120 fps y carga inicial de menos de 300 KB (el arte se carga en diferido por juego). El cierre automático suma desde aquí: **la escena sigue `docs/GUIA-VISUAL.md`** y las capturas se revisan contra la guía.
+Límites: «reducir movimiento», tope de 120 fps y carga inicial del celular de menos de 300 KB (`pnpm build` la mide; el arte y ShaderGradient se cargan en diferido). El cierre automático incluye **la escena sigue `docs/GUIA-VISUAL.md`** y las capturas se revisan contra la guía.
 
 ## Para el martes 13 de octubre
 
