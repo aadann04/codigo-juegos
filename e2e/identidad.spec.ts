@@ -1,4 +1,5 @@
 // Identidad de la Fase 0 de punta a punta: perfil, borrar mis datos, pasar asiento y borrar todo.
+import { closeContexts } from './helpers.ts'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -21,6 +22,8 @@ async function joinAccepted(browser: Browser, host: Page, opts: object, name: st
 }
 
 const deviceRow = (host: Page, name: string) => host.locator('.console .device-list > li', { hasText: name })
+
+test.afterEach(closeContexts)
 
 test('perfil: cambiar nombre y avatar, y borrar mis datos', async ({ browser }, info) => {
   const tag = info.project.name.slice(0, 3)

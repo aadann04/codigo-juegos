@@ -1,4 +1,5 @@
 // Cuatro en línea de punta a punta: dos personas con revancha, y una persona contra el bot.
+import { closeContexts } from './helpers.ts'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -28,6 +29,8 @@ async function joinReady(browser: Browser, host: Page, opts: object, name: strin
 }
 
 const status = (p: Page) => p.getByTestId('c4-estado')
+
+test.afterEach(closeContexts)
 
 test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   const tag = info.project.name.slice(0, 3)

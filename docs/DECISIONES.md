@@ -27,7 +27,24 @@ Registro de decisiones y de lo que se hizo en cada punto. Se lee solo cuando hac
 
 
 
-### Primera sesión (9 de octubre)
+#### Punto 4: Impostor (hecho, 11 de octubre)
+
+- Reglas: en «Palabra» y «Encubierto», acción `clue` en orden fijo desde un asiento al azar (tu decisión del 10 de octubre); `lost` para que, al repartir de nuevo, a quien se cayó no le toque ser impostor (un bot no puede mentir en persona). `syncKey` por ronda y fase.
+- Banco `packages/content/src/impostor.ts`: 63 lugares con 6 o 7 roles, 400 palabras en 20 categorías y 123 pares. `prepareConfig` lo mete en la configuración al iniciar.
+- Infraestructura común: `serverNow` en la vista, `packages/games/ui/kit.tsx`, interfaces en diferido, ajustes por juego en la consola (`meta.settings`).
+- Cierre: `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` → 200 partidas en 429 s, 125 reconexiones, reinicio superado, 0 errores en el monitor. `e2e/impostor.spec.ts` con 3 (Lugar) y 12 (Palabra) celulares en Android e iPhone. Capturas revisadas; corregí el espacio entre párrafos del resultado y el indicador de «Lugares posibles» (abierto en la pantalla principal).
+- Simulador: `--matches N` (los bots juegan rápido, el reloj va ×60 con `--scale`, el anfitrión inicia otra partida al terminar cada una y turna las configuraciones de `tools/sim/games.ts`; reinicio a la mitad). El origen del reloj acelerado es fijo (`RECREO_TIME_ORIGIN`) para que no retroceda al reiniciar.
+
+### Punto 4b: chat (en curso)
+
+- **Lista de groserías propia**, no la de `profanities` (MIT): su lista en español marcaría palabras comunes como «anda», «asesinato», «afilar» o «argolla». La nuestra tiene raíces escritas desde cero para México; algunas solo cuentan como palabra completa para no atrapar «gato», «tetera» o «pitón». No incluye «wey» ni «buey», que se usan sin ofender. Las groserías se cubren con asteriscos; los enlaces se rechazan.
+
+### Arreglos que salieron en el cierre de Impostor
+
+- **Tarjetas de solicitud en la pantalla principal**: se apilaban fijas sobre la consola y, con muchas, tapaban sus botones y se salían de la pantalla (pasaría el martes con 8 celulares a la vez). Ahora van abajo a la izquierda, con desplazamiento, y hay «Aceptar a todos» cuando son 2 o más.
+- **E2E**: cada spec cierra todos los contextos del navegador al terminar (`closeContexts`); WebKit se caía al acumularlos. `clearRoom()` bloquea a los jugadores de las pruebas con muchos celulares, para no estorbar a las siguientes.
+
+## Primera sesión (9 de octubre)
 
 | Decisión | Dónde quedó |
 | --- | --- |

@@ -1,12 +1,26 @@
 // Ayudantes compartidos por las pruebas de punta a punta.
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Browser, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Browser, type BrowserContext, type Page, type TestInfo } from '@playwright/test'
+
+/** Contextos abiertos por los ayudantes; `closeContexts()` los cierra al terminar cada prueba (WebKit se cae si se acumulan). */
+const contexts: BrowserContext[] = []
+
+export async function closeContexts({ browser }: { browser: Browser }): Promise<void> {
+  contexts.splice(0)
+  // Todos los del navegador, también los que las pruebas abren por su cuenta.
+  await Promise.all(browser.contexts().map((c) => c.close().catch(() => {})))
+}
 
 export async function openHost(browser: Browser, info?: TestInfo): Promise<Page> {
   const viewport = info && isCaptureRun(info) ? { width: 1920, height: 1080 } : { width: 1440, height: 900 }
   const ctx = await browser.newContext({ viewport })
+  contexts.push(ctx)
   const host = await ctx.newPage()
   await host.goto('/host')
+  // Si una prueba anterior falló a media partida, la partida sigue abierta: se termina.
+  const end = host.getByRole('button', { name: 'Terminar partida' })
+  await expect(host.getByRole('heading', { name: 'Consola' })).toBeVisible()
+  if (await end.isVisible()) await end.click()
   await expect(host.getByTestId('codigo-sala')).toHaveText(/^[A-Z]{4}$/)
   return host
 }
@@ -20,6 +34,7 @@ export async function setMode(host: Page, label: 'Pantalla principal' | 'Cada ce
 /** Un celular entra, el anfitrión lo acepta y (si se pide) marca «Listo». */
 export async function joinPhone(browser: Browser, host: Page, opts: object, name: string, ready = true): Promise<Page> {
   const ctx = await browser.newContext(opts)
+  contexts.push(ctx)
   const page = await ctx.newPage()
   await page.goto('/play')
   await page.getByLabel('Tu nombre').fill(name)
@@ -61,4 +76,17 @@ export async function shot(page: Page, name: string, info: TestInfo): Promise<vo
 export function playerName(base: string, info: TestInfo): string {
   const rep = info.repeatEachIndex + info.retry * 10
   return `${base} ${tagOf(info.project.name)}${rep ? rep : ''}`.slice(0, 16)
+}
+
+/** Saca de la sala a todos los jugadores (las pruebas comparten sala; los muchos celulares estorban a las siguientes). */
+export async function clearRoom(host: Page): Promise<void> {
+  const end = host.getByRole('button', { name: 'Terminar partida' })
+  if (await end.isVisible()) await end.click()
+  // Bloquear y no expulsar: un expulsado vuelve a pedir permiso y su tarjeta se queda en la pantalla.
+  const kick = host.locator('.device-list').getByRole('button', { name: 'Bloquear' })
+  while ((await kick.count()) > 0) {
+    const before = await kick.count()
+    await kick.first().click()
+    await expect(kick).toHaveCount(before - 1)
+  }
 }

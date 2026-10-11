@@ -2,7 +2,9 @@
 // «Reportar un problema» y la descarga del reporte desde la consola.
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { joinPhone, openHost, playerName, shot } from './helpers.ts'
+import { closeContexts, joinPhone, openHost, playerName, shot } from './helpers.ts'
+
+test.afterEach(closeContexts)
 
 test('un error del celular y un reporte manual llegan al reporte que descarga el anfitrión', async ({ browser }, info) => {
   const name = playerName('Nora', info)

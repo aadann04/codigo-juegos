@@ -3,6 +3,8 @@
 //   pnpm sim --game eco --players 8 --chaos       además juega y corta conexiones al azar
 //   pnpm sim --game eco --players 8 --restart     reinicia el servidor a media prueba
 //   … --reporte ruta.md                           guarda el reporte .md del monitor
+//   pnpm sim --game impostor --players 8 --matches 200 --chaos --restart
+//                                                 juega 200 partidas completas (reloj acelerado, reinicio a la mitad)
 // Sin --url levanta su propio servidor con una base temporal, para no tocar tus datos.
 import { spawn, type ChildProcess } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -19,6 +21,10 @@ const { values: args } = parseArgs({
     game: { type: 'string' },
     players: { type: 'string', default: '4' },
     seconds: { type: 'string', default: '20' },
+    /** Partidas completas que hay que jugar; en este modo los bots juegan rápido y el reloj va acelerado. */
+    matches: { type: 'string' },
+    /** Cuántas veces más rápido corre el reloj de los juegos en el servidor propio. */
+    scale: { type: 'string' },
     url: { type: 'string' },
     port: { type: 'string', default: '8090' },
     'host-key': { type: 'string' },
@@ -31,6 +37,11 @@ const { values: args } = parseArgs({
 })
 
 const players = Number(args.players)
+const matchGoal = args.matches ? Number(args.matches) : 0
+const timeScale = Number(args.scale ?? (matchGoal ? 60 : 1))
+const timeOrigin = Date.now()
+/** En modo de partidas, tope de tiempo real por si algo se atora. */
+const MATCHES_LIMIT_MS = 30 * 60_000
 const seconds = Number(args.seconds)
 const rng = createRng(args.seed)
 const sim = args.game ? simGames[args.game] : undefined
@@ -54,7 +65,11 @@ const baseUrl = args.url ?? `http://127.0.0.1:${args.port}`
 
 async function startServer(): Promise<void> {
   server = spawn(process.execPath, [join(import.meta.dirname, '../../apps/server/src/index.ts')], {
-    env: { ...process.env, PORT: args.port, RECREO_NO_WEB: '1', RECREO_DB: join(tmp!, 'sim.db'), RECREO_REPORTES: join(tmp!, 'reportes') },
+    env: { ...process.env, PORT: args.port, RECREO_NO_WEB: '1', RECREO_DB: join(tmp!, 'sim.db'), RECREO_REPORTES: join(tmp!, 'reportes'),
+      RECREO_TIME_SCALE: String(timeScale),
+      RECREO_TIME_ORIGIN: String(timeOrigin),
+      RECREO_BOT_DELAY_MS: matchGoal ? '30' : '700',
+    },
     stdio: ['ignore', 'ignore', 'inherit'],
   })
   for (let i = 0; i < 100; i++) {
@@ -149,7 +164,8 @@ async function enterAs(name: string): Promise<{ cookie: string; deviceId: string
 
 async function main(): Promise<void> {
   if (!args.url) await startServer()
-  console.log(`Simulador: ${players} jugadores${args.game ? ` en «${args.game}»` : ''} durante ${seconds} s · semilla ${args.seed}`)
+  console.log(`Simulador: ${players} jugadores${args.game ? ` en «${args.game}»` : ''} ${matchGoal ? `hasta ${matchGoal} partidas completas (reloj ×${timeScale})` : `durante ${seconds} s`} · semilla ${args.seed}`)
+  if (matchGoal && !args.game) fail('--matches necesita --game')
 
   const host = makeClient('anfitrión', { host: true })
   const hv = await host.waitFor(() => true)
@@ -170,21 +186,27 @@ async function main(): Promise<void> {
   await Promise.all(bots.map((b) => b.emit('ready', { ready: true })))
   console.log(`  ✓ ${players} entraron y quedaron aprobados en la sala ${code}`)
 
+  let configIndex = 0
+  const nextConfig = () => sim?.configs?.[configIndex++ % sim.configs.length] ?? {}
   if (args.game) {
-    const r = await host.emit('host:startMatch', { gameId: args.game })
+    const r = await host.emit('host:startMatch', { gameId: args.game, config: nextConfig() })
     if (!r.ok) fail(`No se pudo iniciar: ${r.reason}`)
     await Promise.all(bots.map((b) => b.waitFor((v) => v.match !== null)))
     console.log(`  ✓ partida de «${args.game}» iniciada`)
   }
 
-  const deadline = Date.now() + seconds * 1000
+  const started = Date.now()
+  const deadline = matchGoal ? started + MATCHES_LIMIT_MS : started + seconds * 1000
+  let completed = 0
+  const running = () => Date.now() < deadline && (!matchGoal || completed < matchGoal)
   const away = new Set<Client>()
   let restarted = false
+  let restarting = false
 
-  // Cada bot juega a su ritmo mientras está conectado.
+  // Cada bot juega a su ritmo mientras está conectado (en modo de partidas, rápido).
   const playing = bots.map(async (b) => {
-    while (Date.now() < deadline) {
-      await sleep(80 + rng.int(0, 220))
+    while (running()) {
+      await sleep(matchGoal ? 8 + rng.int(0, 30) : 80 + rng.int(0, 220))
       if (!sim || away.has(b) || !b.socket.connected || !b.view?.match) continue
       const action = sim.pick(b.view, rng)
       if (action === null) continue
@@ -197,13 +219,14 @@ async function main(): Promise<void> {
   // Caos: corta a un bot entre 1 y 6 s y revisa que vuelva a su asiento con lo mismo.
   const chaos = (async () => {
     if (!args.chaos) return
-    while (Date.now() < deadline - 7000) {
+    while (running() && Date.now() < deadline - 7000) {
       await sleep(1500 + rng.int(0, 1500))
+      if (restarting) continue
       const b = rng.pick(bots.filter((x) => !away.has(x)))
       const before = b.view!
       away.add(b)
       b.socket.disconnect()
-      await sleep(1000 + rng.int(0, 5000))
+      await sleep(matchGoal ? 300 + rng.int(0, 1700) : 1000 + rng.int(0, 5000))
       b.socket.connect()
       try {
         const v = await b.waitFor((x) => x.me?.seated === true && (!args.game || x.match !== null))
@@ -223,9 +246,8 @@ async function main(): Promise<void> {
   })()
 
   // Reinicio a media prueba: la sala y la partida deben sobrevivir.
-  const restart = (async () => {
-    if (!args.restart) return
-    await sleep((seconds * 1000) / 2)
+  const doRestart = async () => {
+    restarting = true
     const seqBefore = host.view?.match?.seq ?? 0
     const playersBefore = host.view!.room.players.map((p) => p.deviceId).join()
     console.log('  … reiniciando el servidor')
@@ -238,10 +260,42 @@ async function main(): Promise<void> {
     if (args.game && (v.match?.seq ?? -1) < seqBefore) problems.push(`Tras el reinicio la partida perdió acciones (${seqBefore} → ${v.match?.seq})`)
     await Promise.all(bots.map((b) => b.waitFor((x) => x.me?.seated === true, 10_000))).catch((e) => problems.push(String(e)))
     restarted = true
+    restarting = false
     console.log(`  ✓ el servidor reinició y la sala ${code} sigue ahí${args.game ? ` (partida en la acción ${v.match?.seq})` : ''}`)
+  }
+  const restart = (async () => {
+    if (!args.restart || matchGoal) return
+    await sleep((seconds * 1000) / 2)
+    await doRestart()
   })()
 
-  await Promise.all([...playing, chaos, restart])
+  // Modo de partidas: cuando una termina, el anfitrión inicia otra (con la siguiente configuración).
+  // A la mitad, el servidor se reinicia a media partida.
+  const matches = (async () => {
+    if (!matchGoal) return
+    let lastId = host.view?.match?.matchId
+    while (running()) {
+      await sleep(20)
+      const m = host.view?.match
+      if (!m || m.result === null || restarting) continue
+      if (m.matchId !== lastId) lastId = m.matchId
+      completed++
+      if (completed % 20 === 0 || completed === matchGoal) console.log(`  … ${completed} partidas completas`)
+      if (completed >= matchGoal) break
+      const r = await host.emit('host:startMatch', { gameId: args.game, config: nextConfig() })
+      if (!r.ok) problems.push(`No se pudo iniciar la partida ${completed + 1}: ${r.reason}`)
+      await host.waitFor((v) => v.match !== null && v.match.matchId !== lastId && v.match.result === null, 10_000).catch(() => problems.push('La partida nueva no llegó'))
+      lastId = host.view?.match?.matchId
+      if (args.restart && !restarted && completed === Math.floor(matchGoal / 2)) {
+        await sleep(300) // a media partida
+        await doRestart()
+      }
+    }
+    if (completed < matchGoal) problems.push(`Solo se completaron ${completed} de ${matchGoal} partidas en ${MATCHES_LIMIT_MS / 60000} min`)
+  })()
+
+  await Promise.all([...playing, chaos, restart, matches])
+  if (matchGoal) console.log(`  Partidas completas: ${completed} en ${((Date.now() - started) / 1000).toFixed(0)} s`)
 
   const lat = stats.latencies.sort((a, b) => a - b)
   const p = (q: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(q * lat.length))]!.toFixed(1) : '—')

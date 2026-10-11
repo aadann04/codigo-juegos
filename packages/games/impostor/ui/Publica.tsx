@@ -48,7 +48,7 @@ export function Publica({ view, now }: PublicUiProps) {
           {pub.totalRounds > 1 && <Scoreboard seats={seats} scores={pub.scores} />}
         </>
       )}
-      {pub.phase === 'discussion' && <PlaceList places={pub.places} />}
+      {pub.phase === 'discussion' && <PlaceList places={pub.places} open />}
     </section>
   )
 }

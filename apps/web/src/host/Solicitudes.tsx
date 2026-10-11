@@ -7,8 +7,14 @@ import { useRoom } from '../net/room.ts'
 export function Solicitudes({ pending }: { pending: PendingCard[] }) {
   const emit = useRoom((s) => s.emit)
   if (pending.length === 0) return null
+  const fresh = pending.filter((p) => !p.claimsName)
   return (
     <section className="requests" aria-label={t('host.solicitudes')}>
+      {fresh.length >= 2 && (
+        <button className="btn primary" onClick={() => fresh.forEach((p) => void emit('host:decide', { deviceId: p.deviceId, decision: 'accept' }))}>
+          {t('host.aceptarTodos', { n: fresh.length })}
+        </button>
+      )}
       {pending.map((p) => (
         <article key={p.deviceId} className="request glass" style={{ '--player': playerColors[p.color] ?? '#888' } as React.CSSProperties}>
           <span className="request-avatar" aria-hidden="true">

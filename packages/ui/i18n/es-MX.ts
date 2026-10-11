@@ -69,6 +69,7 @@ export const esMX = {
   'host.aceptar': 'Aceptar',
   'host.rechazar': 'Rechazar',
   'host.aceptarSiempre': 'Aceptar siempre',
+  'host.aceptarTodos': 'Aceptar a todos ({n})',
   'host.expulsar': 'Expulsar',
   'host.bloquear': 'Bloquear',
   'host.dispositivos': 'Dispositivos',

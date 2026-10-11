@@ -3,7 +3,7 @@
 Última actualización: 10 de octubre de 2026, cuarta sesión (plan «Plato Offline 0.1»), en curso.
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** terminar el cierre automático de Impostor (ver «Punto 4» abajo) y seguir con el punto 5.
+**Siguiente paso:** punto 4b, el chat.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -13,7 +13,7 @@ El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el
 - Meta: los 14 juegos por turnos, en el orden de abajo. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
 - Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Polizón completo, Asesino, Fuga), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
 
-**Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim` con 200 partidas completas, cortes y un reinicio, sin errores en el monitor · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
+**Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim --game <id> --players <n> --matches 200 --chaos --restart` (200 partidas completas, cortes y un reinicio, sin errores en el monitor) · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
 
 Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 
@@ -22,20 +22,14 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 1 | Monitor de pruebas y reporte de sesión | **Hecho** (ver abajo) |
 | 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
-| 4 | Impostor | **A medias**: reglas (pistas en orden en Palabra y Encubierto), banco, vistas, bots, registro e interfaz escritos; **oculto** (`hidden: true`) hasta su cierre automático |
-| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | Pendiente (agregado el 11 de octubre) |
+| 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
+| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Empezado**: `packages/engine/src/chat.ts` (canales, reacciones, frases rápidas, filtro de groserías propio y enlaces) con `chat.test.ts`. Falta: `chat?(s, seat)` en el contrato, el centro de mensajes en el servidor, moderación del anfitrión, reglas por juego, interfaz, prueba de secretos del chat, conteo en el monitor y la prueba corta para el martes |
 | 5 | Polizón por cuartos | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
-
-### Punto 4: Impostor (a medias, sesión cortada por límite de uso)
-
-Hecho: `rules.ts` (acción `clue` en orden fijo desde un asiento al azar; `lost` para que quien se cayó no sea impostor al repartir de nuevo; `syncKey`), `views.ts` + `views.test.ts`, `bots.ts`, `index.ts` (con `prepareConfig`, que saca el contenido del banco), banco en `packages/content/src/impostor.ts` (63 lugares, 400 palabras en 20 categorías, 123 pares), interfaz en `impostor/ui/`, textos y ayuda por fase. Infraestructura común: `serverNow` en la vista, `packages/games/ui/kit.tsx` (reloj, elegir jugador, tarjeta que se mantiene presionada, marcador, revancha), interfaces en diferido (`apps/web/src/games.tsx`), ajustes por juego en la consola (`meta.settings`), `prepareConfig` en el contrato.
-
-Falta para su cierre: quitar `hidden: true`; `pnpm sim` en modo de partidas completas (`--matches 200`, con `RECREO_TIME_SCALE` y elección de acciones en `tools/sim/games.ts`); E2E de partida completa con 3 y 12 celulares; `pnpm capturas` y revisión; README.
 
 ## Para el martes 13 de octubre
 

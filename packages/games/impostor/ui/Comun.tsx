@@ -59,10 +59,10 @@ export function RoundSummary({ pub, seats }: { pub: ImpostorPublic; seats: SeatI
 }
 
 /** En «lugar», la lista de lugares posibles: ayuda a todos a preguntar sin revelar el lugar. */
-export function PlaceList({ places }: { places: string[] | null }) {
+export function PlaceList({ places, open = false }: { places: string[] | null; open?: boolean }) {
   if (!places) return null
   return (
-    <details className="reference">
+    <details className="reference" open={open}>
       <summary>{t('impostor.lugaresPosibles', { n: places.length })}</summary>
       <ul className="tag-list">
         {places.map((p) => (

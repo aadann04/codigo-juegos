@@ -69,7 +69,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | Juego | Jugadores | Duración | De qué se trata |
 | --- | --- | --- | --- |
 | 🧪 Cuatro en línea | 2 (o 1 contra el bot) | 5 min | Suelta fichas en un tablero vertical y alinea cuatro |
-| 🚧 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
+| 🧪 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
 | 🚧 Polizón por cuartos | 5 a 10 | 10 a 15 min | En una escuela de noche, haz tareas cuarto por cuarto y descubre al polizón |
 | 🗓️ Basta | 2 a 10 | 5 a 10 min | Sale una letra, llenas las categorías y el primero grita ¡Basta! |
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
@@ -115,7 +115,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
   - **Lugar:** el lugar, con un rol para cada quien.
   - **Palabra:** una palabra; el impostor solo sabe la categoría.
   - **Encubierto:** el impostor recibe una palabra parecida y no sabe que es el impostor.
-- **Preguntas:** quien tiene el turno toca el nombre de alguien para preguntarle. Esa persona pregunta después, pero no puede regresarle la pregunta a quien se la hizo.
+- **Turnos:** en **Lugar**, quien tiene el turno toca el nombre de alguien para preguntarle; esa persona pregunta después, pero no puede regresarle la pregunta a quien se la hizo. En **Palabra** y **Encubierto**, cada quien da una pista en voz alta en orden, empezando por alguien al azar.
 - **Votación:** al acabarse el reloj, o antes si más de la mitad lo pide. Es secreta, y el más votado sale. Si hay empate, se vota otra vez entre los empatados.
 - **Adivinanza:** el impostor puede detener el reloj y adivinar el secreto. Si lo atrapan, todavía puede adivinar para robarse la victoria.
 - **Puntos:** si atrapan al impostor, 1 para cada inocente y 2 para quien lo acusó primero. Si el impostor sobrevive, gana 2, y si adivina, 4.

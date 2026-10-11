@@ -1,4 +1,5 @@
 // Fase 0 de punta a punta: entrada por la dirección, aprobación, sala, cambio de modo, «eco» y reconexión.
+import { closeContexts } from './helpers.ts'
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -26,6 +27,8 @@ async function enter(page: Page, name: string) {
 function card(host: Page, text: string) {
   return host.locator('.request', { hasText: text })
 }
+
+test.afterEach(closeContexts)
 
 test('dos celulares entran, el anfitrión los acepta, cambia el modo y juegan «eco»', async ({ browser }, info) => {
   const tag = info.project.name.slice(0, 3)

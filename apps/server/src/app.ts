@@ -27,12 +27,14 @@ export interface AppOptions {
   reportsDir?: string
   /** Reloj acelerado para el simulador: `now` corre esta cantidad de veces más rápido. */
   timeScale?: number
+  /** Origen del reloj acelerado; el simulador lo fija para que el reloj siga igual tras un reinicio. */
+  timeOrigin?: number
 }
 
 export async function buildApp(opts: AppOptions) {
   const db = openDb(opts.dbPath)
   if (opts.timeScale && opts.timeScale !== 1 && !opts.now) {
-    const origin = Date.now()
+    const origin = opts.timeOrigin ?? Date.now()
     const scale = opts.timeScale
     opts = { ...opts, now: () => origin + (Date.now() - origin) * scale }
   }

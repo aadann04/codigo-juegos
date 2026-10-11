@@ -32,8 +32,6 @@ export const impostor: GameModule<ImpostorState, ImpostorAction, ImpostorConfig,
     minutes: [5, 8],
     modes: ['mac', 'phones'],
     difficulty: 1,
-    // Oculto del catálogo hasta pasar su cierre automático (sim de 200 partidas, E2E, capturas y axe).
-    hidden: true,
     settings: [
       {
         key: 'variant',
