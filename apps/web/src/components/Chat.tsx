@@ -95,6 +95,7 @@ function ChatHoja({ view, onClose }: { view: ClientView; onClose: () => void }) 
   let notice: string | null = null
   if (chat.muted) notice = t('chat.silenciadoTexto')
   else if (chat.mode === 'reactions') notice = t('chat.soloReaccionesTexto')
+  else if (chat.write === null) notice = t('chat.soloReaccionesJuego')
   else if (chat.write !== current) notice = t('chat.soloLeer')
 
   return createPortal(

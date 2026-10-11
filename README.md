@@ -177,7 +177,7 @@ No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [do
 
 La computadora y los celulares deben estar en el mismo Wi-Fi. La primera vez, permite las conexiones en el aviso del firewall.
 
-**Chat:** cada celular tiene un botón **Chat** con dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Las groserías se tapan y los enlaces no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
+**Chat:** cada celular tiene un botón **Chat** con dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Los mensajes llegan tal como se escriben; solo los enlaces no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
 
 ## Para desarrollar
 

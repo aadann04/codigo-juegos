@@ -132,10 +132,9 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   out.push(`- **Desconexiones:** ${offline.length} · **Reconexiones:** ${back.length}${lost.length ? ` · **No volvieron:** ${lost.length}` : ''}`)
   out.push(`- **Acciones rechazadas:** ${rejections.length}`)
   {
-    const sent = chatTotal('mensaje') + chatTotal('cubierto')
+    const sent = chatTotal('mensaje')
     const refused = chatTotal('enlace') + chatTotal('rapido') + chatTotal('otro')
     const parts = [`${sent} mensajes`, `${chatTotal('reaccion')} reacciones`]
-    if (chatTotal('cubierto')) parts.push(`${chatTotal('cubierto')} con groserías cubiertas`)
     if (refused) parts.push(`${refused} rechazados (enlace: ${chatTotal('enlace')}, demasiado seguido: ${chatTotal('rapido')}, otros: ${chatTotal('otro')})`)
     if (chatTotal('borrado')) parts.push(`${chatTotal('borrado')} borrados por el anfitrión`)
     out.push(`- **Chat:** ${parts.join(' · ')}`)

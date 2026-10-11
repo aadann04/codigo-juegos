@@ -619,7 +619,7 @@ export class RoomService {
       return fail(clean.reason)
     }
     const msg = this.chat.add(channel, from, clean.text, now)
-    this.monitor.chat(clean.masked ? 'cubierto' : 'mensaje')
+    this.monitor.chat('mensaje')
     for (const fn of this.chatListeners) fn({ type: 'msg', msg })
     return ok(undefined)
   }

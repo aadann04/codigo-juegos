@@ -7,6 +7,7 @@ import {
   GUESS_OPTIONS,
   VOTE_MS,
   apply,
+  chat,
   deadline,
   impostorAction,
   impostorConfig,
@@ -425,5 +426,21 @@ describe('impostor: propiedades con jugadas al azar', () => {
       ),
       { numRuns: 60 },
     )
+  })
+})
+
+describe('impostor: chat', () => {
+  it('mientras se juega, solo reacciones para todos (nadie escribe el secreto); al llegar el resultado se abre', () => {
+    let s = start(5)
+    for (let seat = 0; seat < 5; seat++) expect(chat(s, seat)).toEqual({ read: ['sala', 'partida'], write: null, react: true })
+    s = toVoting(s)
+    expect(chat(s, s.impostors[0]!)).toEqual(chat(s, innocents(s)[0]!))
+    expect(chat(s, 0).write).toBeNull()
+    const imp = s.impostors[0]!
+    for (const i of innocents(s)) s = act(s, i, { type: 'vote', target: imp })
+    s = act(s, imp, { type: 'vote', target: innocents(s)[0]! })
+    s = act(s, imp, { type: 'guess', choice: s.options.find((o) => o !== s.secret.answer)! })
+    expect(result(s)).not.toBeNull()
+    expect(chat(s, 0)).toEqual({ read: ['sala', 'partida'], write: 'partida', react: true })
   })
 })

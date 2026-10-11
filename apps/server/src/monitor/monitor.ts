@@ -311,7 +311,7 @@ export class Monitor {
    * Chat: solo se cuenta cuántos mensajes, reacciones, rechazos y borrados hubo; nunca qué decían ni quién.
    * Los conteos se escriben junto con la muestra de rendimiento, una vez por minuto.
    */
-  chat(kind: 'mensaje' | 'cubierto' | 'reaccion' | 'enlace' | 'rapido' | 'otro' | 'borrado'): void {
+  chat(kind: 'mensaje' | 'reaccion' | 'enlace' | 'rapido' | 'otro' | 'borrado'): void {
     this.chatCounts[kind] = (this.chatCounts[kind] ?? 0) + 1
   }
 

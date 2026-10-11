@@ -60,6 +60,15 @@ test('3 celulares, variante Lugar: preguntas, votación, adivinanza y resultado'
   await shot(phones[innocent]!, 'impostor-tarjeta', info)
   await card.dispatchEvent('pointerup')
 
+  // Chat: mientras se juega no hay texto libre (nadie puede escribir el secreto), solo reacciones.
+  await phones[innocent]!.getByRole('button', { name: /^Chat/ }).click()
+  const chatSheet = phones[innocent]!.getByRole('dialog', { name: 'Chat' })
+  await expect(chatSheet.getByText('En este juego solo hay reacciones mientras se juega.', { exact: false })).toBeVisible()
+  await expect(chatSheet.getByLabel('Escribe un mensaje')).toHaveCount(0)
+  await expect(chatSheet.getByRole('button', { name: '🤔' })).toBeVisible()
+  await shot(phones[innocent]!, 'impostor-chat', info)
+  await chatSheet.getByRole('button', { name: 'Cerrar' }).click()
+
   // Quien tiene el turno pregunta a alguien; la persona preguntada sigue.
   const speaker = (await Promise.all(phones.map(async (p) => (await status(p).textContent()) === '¡Te toca preguntar!'))).indexOf(true)
   expect(speaker).toBeGreaterThanOrEqual(0)
@@ -89,6 +98,10 @@ test('3 celulares, variante Lugar: preguntas, votación, adivinanza y resultado'
   await expect(host.getByTestId('imp-resultado')).toContainText(names[impostor]!)
   await shot(phones[innocent]!, 'impostor-resultado', info)
   await shot(host, 'impostor-host-resultado', info)
+  // Con el resultado, el chat se abre de nuevo.
+  await phones[innocent]!.getByRole('button', { name: /^Chat/ }).click()
+  await expect(phones[innocent]!.getByRole('dialog', { name: 'Chat' }).getByLabel('Escribe un mensaje')).toBeVisible()
+  await phones[innocent]!.getByRole('dialog', { name: 'Chat' }).getByRole('button', { name: 'Cerrar' }).click()
 
   for (const p of phones) await p.getByRole('button', { name: 'Revancha' }).click()
   for (const p of phones) await expect(status(p)).not.toHaveText('Ganaron los inocentes')

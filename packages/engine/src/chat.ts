@@ -1,4 +1,4 @@
-// Chat de toda la app: canales, reacciones, frases rápidas y moderación. Lo usan el servidor y los clientes.
+// Chat de toda la app: canales, reacciones, frases rápidas y revisión de mensajes. Lo usan el servidor y los clientes.
 import { z } from 'zod'
 
 export const CHAT_MAX = 120
@@ -88,60 +88,17 @@ export interface ChatServerEvents {
   'chat:react': (r: Reaction) => void
 }
 
-// ---------- Moderación ----------
-
-/**
- * Groserías e insultos comunes en México, escritos desde cero para Plato Offline (no se copió ninguna lista).
- * Se comparan sin acentos, sin mayúsculas, con letras repetidas juntas y con números que imitan letras.
- * Cada entrada es la raíz: también atrapa plurales y derivados que empiezan igual («pendej» → pendejo, pendejada).
- */
-const ROOTS = [
-  'pendej', 'pinche', 'chingad', 'chingon', 'chingar', 'chinga', 'verga', 'vergaz', 'culer', 'cabron', 'cabrona',
-  'mamon', 'mamona', 'mamada', 'puto', 'puta', 'putit', 'putaz', 'putiz', 'joto', 'jota', 'maricon', 'marica',
-  'pucha', 'panocha', 'pito', 'pitos', 'chichi', 'nalgas', 'ojete', 'culo', 'mierd', 'cagad', 'cagon', 'zorra',
-  'perra', 'hijueputa', 'hdp', 'ptm', 'alv', 'nmms', 'nmames', 'naco', 'naca', 'idiota', 'imbecil', 'estupid',
-  'tarad', 'retrasad', 'baboso', 'babosa', 'menso', 'mensa', 'cojer', 'coger',
-  'cogid', 'follar', 'pinga', 'teta', 'tetas', 'mampo', 'putisim', 'malparid', 'bastard', 'carajo', 'joder', 'jodid',
-  'huevon', 'guevon', 'webon', 'puñet', 'chaquet', 'gonorre', 'matate', 'muerete',
-]
-/** Raíces que solo cuentan como palabra completa (si no, atraparían palabras inocentes: «gato», «tetera», «pitón»). */
-const WHOLE = new Set(['teta', 'tetas', 'pito', 'pitos', 'culo', 'naco', 'naca', 'jota', 'perra', 'zorra', 'coger', 'mensa', 'menso', 'puta', 'puto', 'alv', 'ptm', 'hdp', 'nmms', 'chinga', 'pucha'])
-
-const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's' }
-
-/** Llave para comparar: sin acentos (la ñ se queda), minúsculas, números como letras y sin letras repetidas. */
-export function chatKey(word: string): string {
-  return word
-    .toLowerCase()
-    .replace(/ñ/g, '\u0000')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/\u0000/g, 'ñ')
-    .replace(/[013457@$]/g, (c) => LEET[c] ?? c)
-    .replace(/(.)\1+/g, '$1')
-}
-
-function isProfane(word: string): boolean {
-  const k = chatKey(word)
-  if (k.length < 2) return false
-  return ROOTS.some((r) => (WHOLE.has(r) ? k === r || k === `${r}s` : k.startsWith(r)))
-}
-
-/** Cubre las groserías con asteriscos. */
-export function maskProfanity(text: string): string {
-  return text.replace(/[\p{L}\p{N}@$]+/gu, (w) => (isProfane(w) ? '*'.repeat(w.length) : w))
-}
+// ---------- Revisión de mensajes ----------
 
 const LINK = /(https?:\/\/|www\.|\b[\w-]+\.(com|mx|net|org|io|gg|ly|me|app|xyz|tv|co)\b|\b\d{1,3}(\.\d{1,3}){3}\b)/i
 
-export type CleanResult = { ok: true; text: string; masked: boolean } | { ok: false; reason: string }
+export type CleanResult = { ok: true; text: string } | { ok: false; reason: string }
 
-/** Revisa un mensaje: largo, enlaces y groserías. Las groserías se cubren; los enlaces se rechazan. */
+/** Revisa un mensaje: que no esté vacío, su largo y que no lleve enlaces ni direcciones IP. El texto no se filtra. */
 export function cleanMessage(raw: string): CleanResult {
   const text = raw.normalize('NFC').replace(/\s+/g, ' ').trim()
   if (!text) return { ok: false, reason: 'chat.error.vacio' }
   if ([...text].length > CHAT_MAX) return { ok: false, reason: 'chat.error.largo' }
   if (LINK.test(text)) return { ok: false, reason: 'chat.error.enlace' }
-  const masked = maskProfanity(text)
-  return { ok: true, text: masked, masked: masked !== text }
+  return { ok: true, text }
 }

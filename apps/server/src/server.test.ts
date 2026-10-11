@@ -808,16 +808,16 @@ describe('chat', () => {
     }
   }
 
-  it('en la sala: el mensaje llega a todos, con groserías cubiertas; los enlaces se rechazan', async () => {
+  it('en la sala: el mensaje llega a todos tal como se escribió; los enlaces se rechazan', async () => {
     const host = client({ host: true })
     const hc = listen(host)
     const a = await seated(host, 'Ana')
     const b = await seated(host, 'Beto')
     const bc = listen(b.player)
     expect(a.player.last().chat).toMatchObject({ mode: 'on', read: ['sala'], write: 'sala' })
-    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'hola, pendejo' })).ok).toBe(true)
-    await bc.until(() => bc.texts().includes('hola, *******'))
-    await hc.until(() => hc.texts().includes('hola, *******'))
+    expect((await a.player.emit('chat:send', { channel: 'sala', text: 'hola, wey, no manches' })).ok).toBe(true)
+    await bc.until(() => bc.texts().includes('hola, wey, no manches'))
+    await hc.until(() => hc.texts().includes('hola, wey, no manches'))
     expect(bc.box.messages[0]!.from).toBe(a.deviceId)
     expect((await a.player.emit('chat:send', { channel: 'sala', text: 'entra a www.algo.com' })).reason).toBe('chat.error.enlace')
     expect((await a.player.emit('chat:send', { channel: 'partida', text: 'hola' })).reason).toBe('chat.error.canal')

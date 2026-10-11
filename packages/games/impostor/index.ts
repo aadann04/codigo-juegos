@@ -3,6 +3,7 @@ import { CATEGORIES, PAIRS, PLACES } from '@recreo/content'
 import { bot } from './bots.ts'
 import {
   apply,
+  chat,
   deadline,
   impostorAction,
   impostorConfig,
@@ -76,6 +77,7 @@ export const impostor: GameModule<ImpostorState, ImpostorAction, ImpostorConfig,
   setup,
   validate,
   apply,
+  chat,
   syncKey,
   deadline,
   onDeadline,

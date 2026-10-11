@@ -5,7 +5,7 @@
 // cada quien da una pista en orden fijo de asientos, empezando por alguien al azar (decisión del 10 de octubre).
 // Las decisiones de diseño que el plan no fija están en docs/PENDIENTES.md.
 import { z } from 'zod'
-import type { Ctx, Result, Rng, Seat, SetupCtx } from '@recreo/engine'
+import { MATCH_ACCESS, PARTIDA, SALA, type ChatAccess, type Ctx, type Result, type Rng, type Seat, type SetupCtx } from '@recreo/engine'
 
 export const MIN_PLAYERS = 3
 export const MAX_PLAYERS = 12
@@ -411,4 +411,13 @@ export function result(s: ImpostorState): Result | null {
   if (s.phase !== 'matchOver') return null
   const best = Math.max(...s.scores)
   return { winners: s.scores.flatMap((v, i) => (v === best ? [i] : [])), scores: s.scores }
+}
+
+/**
+ * Chat: mientras dura la partida no hay texto libre, solo reacciones; cualquiera podría escribir el secreto
+ * en Partida y el impostor lo leería. Al llegar el resultado se abre de nuevo. Es igual para todos los
+ * asientos, así que no revela quién es el impostor.
+ */
+export function chat(s: ImpostorState, _seat: Seat): ChatAccess {
+  return result(s) === null ? { read: [SALA, PARTIDA], write: null, react: true } : MATCH_ACCESS
 }

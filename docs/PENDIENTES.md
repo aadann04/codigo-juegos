@@ -25,7 +25,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 2 | Revisión de secuencia: estricta por turnos; simultáneos solo por ronda o fase | **Hecho** |
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
-| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (detalle en DECISIONES; prueba 6 del martes) |
+| 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | Pendiente. **Ajustes 1 a 7 confirmados** (el 6 cambió: ver DECISIONES); hay que ajustar su `onSeatLost` y escribir su `chat(s, seat)`: silencio fuera de las reuniones y canal «fantasmas» |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
@@ -114,16 +114,16 @@ Anota:
 ### 6. Chat (con las mismas personas de la prueba 4 o 5)
 
 1. En la sala, cada quien toca **Chat** y escribe un saludo. Revisa que a los demás les aparezca el número de mensajes nuevos.
-2. Alguien escribe una grosería y alguien más un enlace (por ejemplo `www.algo.com`): la grosería debe salir tapada con asteriscos y el enlace no debe mandarse.
+2. Alguien escribe un enlace (por ejemplo `www.algo.com`): no debe mandarse. Cualquier otro mensaje llega tal como se escribió.
 3. Toquen reacciones y frases rápidas: deben verse abajo a la izquierda de la pantalla principal, con el nombre de quien reaccionó.
-4. Inicien una partida: los jugadores escriben en **Partida**; quien no juega, en **Sala**.
+4. Inicien una partida de Cuatro en línea: los jugadores escriben en **Partida**; quien no juega, en **Sala**. Luego una de Impostor: mientras se juega solo hay reacciones (ni en Sala ni en Partida se puede escribir) y al terminar la partida se puede escribir otra vez.
 5. Desde la consola: **Silenciar** a alguien y quitarle el silencio, **Borrar** un mensaje, y cambiar a **Solo reacciones**, a **Apagado** y de vuelta a **Activado**.
 
 Anota:
 - Si el teclado del celular tapó el campo de escribir o los botones.
 - Si el número de mensajes nuevos se entendió.
 - Si las reacciones se leen desde 3 metros en la pantalla principal.
-- Si alguna palabra normal salió tapada, o si se coló alguna grosería (escribe cuál, para ajustar la lista).
+- Si en Impostor se entendió por qué no se podía escribir.
 - Cuánto tardó en llegar un mensaje de un celular a otro (inmediato, 1 s, más).
 
 ### Cómo reportarme lo que falle

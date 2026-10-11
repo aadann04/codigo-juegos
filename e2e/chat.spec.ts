@@ -1,4 +1,4 @@
-// Chat de punta a punta: Sala y Partida, groserías y enlaces, reacciones en la pantalla principal y moderación.
+// Chat de punta a punta: Sala y Partida, enlaces rechazados, reacciones en la pantalla principal y moderación.
 import { expect, test, type Page } from '@playwright/test'
 import { clearRoom, closeContexts, joinPhone, openHost, playerName, setMode, shot } from './helpers.ts'
 
@@ -39,9 +39,9 @@ test('Sala y Partida, reacciones en la pantalla principal y moderación del anfi
   await expect(log(b)).toContainText(`${na} hola desde ${tag}`)
   await expect(b.getByRole('button', { name: 'Chat', exact: true })).toBeAttached() // abrir el chat borra el contador
 
-  // Groserías cubiertas y enlaces rechazados.
-  await say(b, `qué pendejo ${tag}`)
-  await expect(log(a)).toContainText(`qué ******* ${tag}`)
+  // El texto llega tal como se escribió; los enlaces se rechazan.
+  await say(b, `no manches, wey ${tag}`)
+  await expect(log(a)).toContainText(`no manches, wey ${tag}`)
   await say(b, 'entra a www.algo.com')
   await expect(sheet(b).getByText('No se pueden mandar enlaces')).toBeVisible()
   await expect(sheet(b).getByLabel('Escribe un mensaje')).toHaveValue('entra a www.algo.com')
