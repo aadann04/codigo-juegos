@@ -41,7 +41,7 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   return (
     <div className="screen c4-phone">
       {over ? (
-        <EstadoFinal testId="c4-estado" texto={estadoTexto(pub, seats, mySeat)} tono={pub.draw || mySeat === null ? 'neutral' : pub.winner === mySeat ? 'gana' : 'pierde'} confeti={!pub.draw && pub.winner === mySeat} />
+        <EstadoFinal testId="c4-estado" texto={estadoTexto(pub, seats, mySeat)} tono={pub.draw || mySeat === null ? 'neutral' : pub.winner === mySeat ? 'gana' : 'pierde'} particulas={!pub.draw && pub.winner === mySeat} />
       ) : (
         <p className={`c4-status${myTurn ? ' c4-myturn' : ''}`} role="status" data-testid="c4-estado">
           {estadoTexto(pub, seats, mySeat)}

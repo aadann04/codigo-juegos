@@ -2,7 +2,7 @@
 import type { Ack, ClientView } from '@recreo/engine'
 import { avatarEmoji, playerColors, t } from '@recreo/ui'
 import { Celebracion, type Tono } from '@recreo/ui/kit'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SeatInfo } from './players.ts'
 
 /** Manda acciones con un solo envío a la vez y guarda el último motivo de rechazo. */
@@ -57,8 +57,8 @@ export function Countdown({ deadline, now, size = 'md', label }: { deadline: num
 
 export function Avatar({ seat }: { seat: SeatInfo }) {
   return (
-    <span className="seat-avatar" style={{ background: seat.color ? playerColors[seat.color] : '#555' }} aria-hidden="true">
-      {seat.avatar ? (avatarEmoji[seat.avatar] ?? '🙂') : '🤖'}
+    <span className="seat-avatar" style={{ '--player': seat.color ? playerColors[seat.color] : 'rgba(255,255,255,0.4)' } as CSSProperties} aria-hidden="true">
+      <span>{seat.avatar ? (avatarEmoji[seat.avatar] ?? '🙂') : '🤖'}</span>
     </span>
   )
 }
@@ -160,10 +160,10 @@ export function RematchBar({ view, rematch }: { view: ClientView; rematch: () =>
  * Línea de estado al terminar: el resultado con su celebración. Conserva `role="status"` y el `testId` de la línea
  * de estado normal. `tono`: «gana» si ganó tu lado, «pierde» si no, «neutral» para empates y espectadores.
  */
-export function EstadoFinal({ texto, tono, confeti, testId }: { texto: string; tono: Tono; confeti?: boolean; testId?: string }) {
+export function EstadoFinal({ texto, tono, particulas, testId }: { texto: string; tono: Tono; particulas?: boolean; testId?: string }) {
   return (
     <div role="status" data-testid={testId}>
-      <Celebracion titulo={texto} tono={tono} confeti={confeti} />
+      <Celebracion titulo={texto} tono={tono} particulas={particulas} />
     </div>
   )
 }

@@ -45,7 +45,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | Parte | Qué | Estado |
 | --- | --- | --- |
 | A | `docs/GUIA-VISUAL.md` con los dos niveles (interfaz y escenas) | **Hecho** (las capturas de referencia llegan en la E) |
-| B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | Pendiente |
+| B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | **Hecho**: `kit.css` de vidrio, Inter, Lucide, `Fondo` (CSS; ShaderGradient en diferido solo en pantallas no táctiles de `/host`, a 30 fps y sin internet), `VidrioLiquido`, 32 avatares, `Celebracion` con brillo y 9 partículas; `/kit` y su E2E. Carga inicial: 211 KB |
 | C | Estilo aplicado a la entrada, la sala, la pantalla para escoger juegos (tarjetas de vidrio con nombre grande, ícono de línea, jugadores y duración), la consola y el chat (hoja de vidrio, burbujas planas, frases rápidas como etiquetas) | Pendiente |
 | D | Escena de Polizón: escuela de noche desde arriba con los 11 cuartos reconocibles; tu avatar en tu cuarto con quien esté contigo; vecinos resaltados; trayecto de 3 s animado; cuerpos; apagón con siluetas sin nombre; alarma con dos cuartos pulsando en rojo y cuenta grande; candados; reunión con avatares, votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | En curso: plano de la escuela hecho (sin commit) |
 | E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | Pendiente |
@@ -265,7 +265,7 @@ Cuatro en línea trae también, para todos los juegos:
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Con el kit visual: **190 KB** (antes 150; la letra son 29 KB); cada juego se carga en diferido |
+| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Con el kit de vidrio: **211 KB** (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
 
 ## Lo que te toca a ti
 

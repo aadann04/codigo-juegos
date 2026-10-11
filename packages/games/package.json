@@ -11,10 +11,11 @@
     "./ui/types": "./ui/types.ts"
   },
   "dependencies": {
+    "@recreo/content": "workspace:*",
     "@recreo/engine": "workspace:*",
     "@recreo/ui": "workspace:*",
-    "zod": "4.6.5",
-    "@recreo/content": "workspace:*"
+    "lucide-react": "1.48.0",
+    "zod": "4.6.5"
   },
   "peerDependencies": {
     "react": "19.3.0"

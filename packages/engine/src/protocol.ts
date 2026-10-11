@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { ChatView } from './chat.ts'
 import type { ScreenMode } from './contract.ts'
 
-export const AVATARS = ['zorro', 'buho', 'tortuga', 'pulpo', 'leon', 'rana', 'panda', 'pinguino', 'abeja', 'ballena', 'ajolote', 'colibri'] as const
+export const AVATARS = ['zorro', 'buho', 'tortuga', 'pulpo', 'leon', 'rana', 'panda', 'pinguino', 'abeja', 'ballena', 'ajolote', 'colibri', 'gato', 'perro', 'conejo', 'oso', 'koala', 'tigre', 'mono', 'unicornio', 'pollito', 'raton', 'erizo', 'nutria', 'flamenco', 'delfin', 'mariposa', 'caracol', 'cerdo', 'vaca', 'jirafa', 'cebra'] as const
 export const COLORS = ['naranja', 'azul', 'verde', 'morado', 'rosa', 'amarillo', 'turquesa', 'rojo'] as const
 
 export const NAME_MIN = 2

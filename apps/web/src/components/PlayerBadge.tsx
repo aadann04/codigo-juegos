@@ -14,7 +14,7 @@ export function PlayerBadge({ name, avatar, color, online = true, note, size = '
   return (
     <div className={`badge badge-${size}${online ? '' : ' badge-offline'}`} style={{ '--player': playerColors[color] ?? '#888' } as React.CSSProperties}>
       <span className="badge-avatar" aria-hidden="true">
-        {avatarEmoji[avatar] ?? '🙂'}
+        <span>{avatarEmoji[avatar] ?? '🙂'}</span>
       </span>
       <span className="badge-name">{name}</span>
       {!online && <span className="badge-note">{t('sala.desconectado')}</span>}

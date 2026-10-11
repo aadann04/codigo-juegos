@@ -1,5 +1,5 @@
 // Mide la carga inicial del celular (lo que pide /play antes de entrar a un juego) y falla si pasa de 300 KB
-// comprimidos. Cuenta el HTML, el JS y el CSS de index.html y la letra que usa el español (Fredoka latina).
+// comprimidos. Cuenta el HTML, el JS y el CSS de index.html y la letra que usa el español (Inter latina).
 // Las interfaces y el arte de cada juego no cuentan: se cargan en diferido.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -17,7 +17,7 @@ for (const m of html.matchAll(/(?:src|href)="\/([^"]+\.(?:js|css))"/g)) archivos
 const fuentes = new Set<string>()
 for (const f of [...archivos].filter((a) => a.endsWith('.css'))) {
   const css = readFileSync(join(dist, f), 'utf8')
-  for (const m of css.matchAll(/url\(\/?([^)]*fredoka-latin-wght[^)]*\.woff2)\)/g)) fuentes.add(m[1]!.replace(/^\.\//, ''))
+  for (const m of css.matchAll(/url\(\/?([^)]*inter-latin-wght[^)]*\.woff2)\)/g)) fuentes.add(m[1]!.replace(/^\.\//, ''))
 }
 
 let total = 0
@@ -35,7 +35,7 @@ for (const f of fuentes) {
 
 for (const [a, s] of filas.sort((x, y) => y[1] - x[1])) console.log(`  ${kb(s).toFixed(1).padStart(6)} KB  ${a}`)
 console.log(`Carga inicial del celular: ${kb(total).toFixed(1)} KB comprimidos (límite ${LIMITE_KB} KB)`)
-if (fuentes.size === 0) console.log('Aviso: no encontré la letra Fredoka en el CSS de entrada.')
+if (fuentes.size === 0) console.log('Aviso: no encontré la letra Inter en el CSS de entrada.')
 if (kb(total) > LIMITE_KB) {
   console.error('La carga inicial pasa del límite: carga en diferido lo que no se usa al entrar.')
   process.exit(1)

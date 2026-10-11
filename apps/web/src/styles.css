@@ -1111,14 +1111,14 @@ details.reference[open] summary::before {
 .guia {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 20px;
+  gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px 48px;
+  padding: max(24px, env(safe-area-inset-top)) 20px 64px;
 }
 
 .guia > * {
-  animation: k-entra var(--fade) var(--pop) backwards;
+  animation: k-entra var(--fade) var(--ease) backwards;
 }
 
 .guia .card > .btn {
@@ -1126,48 +1126,85 @@ details.reference[open] summary::before {
 }
 
 .guia-head,
-.guia-celebra,
-.guia-par {
+.guia-ancho {
   grid-column: 1 / -1;
 }
 
-.guia-par {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 20px;
+.guia-head h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin: 0;
 }
 
-.guia-colores {
+.guia-eyebrow {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.guia-display {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.guia-sub {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-2);
+}
+
+.guia-numero {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.guia-textos {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 10px;
-}
-
-.guia-colores li {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.8rem;
 }
 
-.guia-colores span {
-  height: 44px;
-  border-radius: 12px;
-  border: var(--line) solid var(--ink);
-  box-shadow: var(--shadow-hard);
+.guia-muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.guia-muestras span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.guia-avatares {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 14px;
+  justify-items: center;
 }
 
 .guia-jugadores {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
 }
 
 .guia-trio {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 12px;
 }

@@ -17,7 +17,7 @@ export function Publica({ view }: { view: import('@recreo/engine').ClientView })
       <h2>{t('cuatro.nombre')}</h2>
       <Jugadores seats={seats} turn={pub.turn} over={over} />
       {over ? (
-        <EstadoFinal testId="c4-estado" texto={estadoTexto(pub, seats, null)} tono={pub.draw ? 'neutral' : 'gana'} confeti={!pub.draw} />
+        <EstadoFinal testId="c4-estado" texto={estadoTexto(pub, seats, null)} tono={pub.draw ? 'neutral' : 'gana'} particulas={!pub.draw} />
       ) : (
         <p className="c4-status" role="status" data-testid="c4-estado">
           {estadoTexto(pub, seats, null)}

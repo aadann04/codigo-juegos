@@ -62,6 +62,10 @@ export const isCaptureRun = (info: TestInfo) => info.project.name.startsWith('ca
  */
 export async function shot(page: Page, name: string, info: TestInfo): Promise<void> {
   await page.waitForTimeout(350) // transiciones de 300 ms
+  // WebKit sin pantalla deja detenidas a medias las animaciones de entrada: se llevan a su estado final (las infinitas no).
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish()
+  })
   // En WebKit, axe a veces pierde la página en su primer intento; se reintenta una vez.
   const results = await new AxeBuilder({ page }).analyze().catch(async () => {
     await page.waitForTimeout(500)
