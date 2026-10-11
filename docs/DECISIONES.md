@@ -66,6 +66,15 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
 - Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
 
+### Punto 5b, parte 2: arte CC0 (hecho, 11 de octubre)
+
+- **10 paquetes de Kenney** en `packages/ui/assets/kenney/`, cada uno con su `License.txt`; la lista con enlaces y para qué sirve cada uno está en `CREDITOS.md`. CC0 comprobado en el `License.txt` de cada ZIP (`publicdomain/zero/1.0`) y en su página.
+- **Solo lo útil y en un tamaño** (12 MB en el repositorio en lugar de 33): sin `.swf`, hojas de sprites repetidas, vistas previas ni `Thumbs.db`.
+- **Personajes de Polizón: propios, en SVG.** Los de Top-down Shooter tienen colores fijos y no se pueden pintar del color de cada jugador; además vienen de un juego de disparos. Se guardaron sus 6 poses sin arma (sin zombi, sicario ni soldado) como respaldo. De ese paquete se usan sobre todo los muebles y los pisos.
+- **Interiores:** Roguelike Indoors es pixel art y no combina con la guía; se usa Top-down Shooter, que es vectorial y plano. Sus muebles no tienen contorno: la escena se los agrega para seguir la guía.
+- **Sonidos en OGG:** Safari en iPhone no siempre reproduce OGG. En la parte 7 los sonidos que se usen se convierten a un formato que funcione en iOS (o se generan con Web Audio).
+- El arte nunca entra a la carga inicial: se importa solo desde la interfaz de cada juego, que se carga en diferido.
+
 ### Punto 5b, parte 1: kit visual (hecho, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.

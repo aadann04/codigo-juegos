@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 11 de octubre de 2026, al cerrar la parte 1 del punto 5b (kit visual) del plan «Plato Offline 0.1».
+Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 5b, parte 2: arte CC0 de Kenney con su licencia comprobada y `CREDITOS.md` (ver «Punto 5b» abajo).
+**Siguiente paso:** punto 5b, parte 3: Polizón por cuartos con escena completa (ver «Punto 5b» abajo).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -27,7 +27,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
-| 5b | Escenas ilustradas: kit visual, arte CC0, Polizón con escena completa y retos propios, Cuatro en línea e Impostor ilustrados, consola plegable y sonidos | En curso: parte 1 hecha (detalle abajo) |
+| 5b | Escenas ilustradas: kit visual, arte CC0, Polizón con escena completa y retos propios, Cuatro en línea e Impostor ilustrados, consola plegable y sonidos | En curso: partes 1 y 2 hechas (detalle abajo) |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
@@ -41,7 +41,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | Parte | Qué | Estado |
 | --- | --- | --- |
 | 1 | Kit visual en `packages/ui`: `docs/GUIA-VISUAL.md` (caricatura con contornos gruesos y colores vivos sobre fondo nocturno, sombras suaves, tipografía redondeada) con capturas de referencia; fondo animado ligero (estático en celulares o en pausa durante la partida); tarjetas, botones, transiciones de entrada y celebración del resultado | **Hecho**: guía con capturas en `docs/guia-visual/` y en vivo en `/kit`; kit en `packages/ui/kit/`; letra Fredoka; celebración ya puesta en los tres juegos; `pnpm build` mide la carga inicial (190 KB). Detalle en DECISIONES |
-| 2 | Arte CC0 de Kenney (personajes desde arriba, interiores, cartas, fichas, tableros, íconos, sonidos): licencia comprobada paquete por paquete, en `packages/ui/assets`, cada uno en `CREDITOS.md` con su enlace | Pendiente |
+| 2 | Arte CC0 de Kenney (personajes desde arriba, interiores, cartas, fichas, tableros, íconos, sonidos): licencia comprobada paquete por paquete, en `packages/ui/assets`, cada uno en `CREDITOS.md` con su enlace | **Hecho**: 10 paquetes con CC0 comprobado en su `License.txt` y en su página (12 MB, solo lo útil y en un tamaño); personajes de Polizón propios en SVG. Detalle en DECISIONES |
 | 3 | Polizón con escena completa: escuela de noche desde arriba con los 11 cuartos reconocibles; personajes con el color de cada jugador; vecinos resaltados; trayecto de 3 s animado; cuerpos; sabotajes visibles (oscuridad con siluetas, alarma con dos cuartos parpadeando y cuenta grande, candados); reunión ilustrada con votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | Pendiente |
 | 4 | Los 5 retos de Polizón con dibujo propio (cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más), de 10 a 20 s y sin instrucciones; reemplazan los retos simplificados | Pendiente |
 | 5 | Cuatro en línea con tablero ilustrado, fichas que caen con rebote y línea ganadora iluminada. Impostor con tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
