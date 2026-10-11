@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar el punto 5 (Polizón por cuartos) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 8, ensayo general de 30 min con 8 bots (ver su fila en la tabla).
+**Siguiente paso:** punto 5b, escenas ilustradas, parte 1: kit visual de toda la app (ver «Punto 5b» abajo).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -13,11 +13,11 @@ El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el
 - Meta: los 14 juegos por turnos, en el orden de la tabla. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
 - Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Polizón completo, Asesino, Fuga), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
 
-**Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim --game <id> --players <n> --matches 200 --chaos --restart` (200 partidas completas, cortes y un reinicio, sin errores en el monitor) · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
+**Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim --game <id> --players <n> --matches 200 --chaos --restart` (200 partidas completas, cortes y un reinicio, sin errores en el monitor) · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · la escena sigue `docs/GUIA-VISUAL.md` (capturas revisadas contra la guía; desde el punto 5b) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
 
 Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 
-**Orden (cambio del 11 de octubre):** después del punto 5 (Polizón) van el 8, el 9 y el 10, porque el martes los necesita sí o sí; después siguen el 6 y el 7. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
+**Orden (cambio del 11 de octubre, segunda vez):** ningún juego debe verse simple. Después del punto 5 (Polizón) va el **5b** (escenas ilustradas), luego el 8, el 9 y el 10, y después el 6 y el 7, que ya usan el kit visual y los paquetes de cartas y tableros. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
 
 | # | Punto | Estado |
 | --- | --- | --- |
@@ -27,15 +27,32 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
+| 5b | Escenas ilustradas: kit visual, arte CC0, Polizón con escena completa y retos propios, Cuatro en línea e Impostor ilustrados, consola plegable y sonidos | Pendiente (detalle abajo) |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
+### Punto 5b: escenas ilustradas
+
+En este orden; al terminar cada parte: commit, push y esta lista al día.
+
+| Parte | Qué | Estado |
+| --- | --- | --- |
+| 1 | Kit visual en `packages/ui`: `docs/GUIA-VISUAL.md` (caricatura con contornos gruesos y colores vivos sobre fondo nocturno, sombras suaves, tipografía redondeada) con capturas de referencia; fondo animado ligero (estático en celulares o en pausa durante la partida); tarjetas, botones, transiciones de entrada y celebración del resultado | Pendiente |
+| 2 | Arte CC0 de Kenney (personajes desde arriba, interiores, cartas, fichas, tableros, íconos, sonidos): licencia comprobada paquete por paquete, en `packages/ui/assets`, cada uno en `CREDITOS.md` con su enlace | Pendiente |
+| 3 | Polizón con escena completa: escuela de noche desde arriba con los 11 cuartos reconocibles; personajes con el color de cada jugador; vecinos resaltados; trayecto de 3 s animado; cuerpos; sabotajes visibles (oscuridad con siluetas, alarma con dos cuartos parpadeando y cuenta grande, candados); reunión ilustrada con votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | Pendiente |
+| 4 | Los 5 retos de Polizón con dibujo propio (cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más), de 10 a 20 s y sin instrucciones; reemplazan los retos simplificados | Pendiente |
+| 5 | Cuatro en línea con tablero ilustrado, fichas que caen con rebote y línea ganadora iluminada. Impostor con tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
+| 6 | Todos los juegos: consola del anfitrión plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones y el título repetido de Polizón | Pendiente |
+| 7 | Sonidos cortos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
+
+Límites: «reducir movimiento», tope de 120 fps y carga inicial de menos de 300 KB (el arte se carga en diferido por juego). El cierre automático suma desde aquí: **la escena sigue `docs/GUIA-VISUAL.md`** y las capturas se revisan contra la guía.
+
 ## Para el martes 13 de octubre
 
-Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. El punto 10 del plan 0.1 completa esta sección con una prueba corta por cada juego disponible, el chat, «Reportar un problema» y la descarga del reporte .md.
+Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. Las pruebas 7 y 8 (Impostor y Polizón por cuartos) ya están; el punto 10 del plan 0.1 completa esta sección con una prueba corta por cada juego que se agregue, el chat, «Reportar un problema» y la descarga del reporte .md.
 
 ### 1. Instalar en la Mac desde cero
 
@@ -125,6 +142,40 @@ Anota:
 - Si las reacciones se leen desde 3 metros en la pantalla principal.
 - Si en Impostor se entendió por qué no se podía escribir.
 - Cuánto tardó en llegar un mensaje de un celular a otro (inmediato, 1 s, más).
+
+### 7. Impostor (3 a 12 personas; mejor 6 u 8)
+
+1. Todos en la sala tocan **Listo**. En la consola, sección Juegos, inicia **Impostor** en modo **Pantalla principal** con la variante **Lugar**.
+2. Cada quien mira su tarjeta en secreto. Jueguen la ronda de preguntas, voten y vean el resultado y los puntos.
+3. Otra partida con la variante **Palabra** (pistas en voz alta, en orden).
+4. Otra con **Encubierto**, ahora en modo **Cada celular**.
+5. En alguna partida, que el impostor detenga el reloj y trate de adivinar el secreto.
+
+Anota:
+- Cuántas personas jugaron y con qué celulares.
+- Si alguien vio en pantalla un secreto que no le tocaba (en su celular o en la pantalla principal). **Esto es importante**: si pasa, se detiene el trabajo para revisarlo.
+- Si se entendió de quién era el turno y a quién se le podía preguntar.
+- Si la votación y el empate (si hubo) se entendieron sin explicar.
+- Cuánto duró cada partida, más o menos, y si el reloj se sintió corto o largo.
+- Si la ayuda «?» respondió las dudas que surgieron.
+
+### 8. Polizón por cuartos (5 a 10 personas; mejor 8, para tener dos polizones)
+
+Todos en el mismo salón, **en silencio fuera de las reuniones** y sin ver el celular de los demás.
+
+1. Todos tocan **Listo**. Inicia **Polizón por cuartos** desde la consola (es solo para celulares: la pantalla principal muestra la barra, los sabotajes y las reuniones).
+2. Cada quien mira su tarjeta. Los tripulantes hacen tareas; los polizones fingen, usan ductos, eliminan y sabotean (luces, alarma, puertas).
+3. Alguien reporta un cuerpo y alguien más usa el botón de emergencia en la cafetería. Discutan, voten (alguien que salte el voto) y vean el resultado.
+4. Jueguen hasta que alguien gane. Si sobra tiempo, otra partida con 5 o 6 personas.
+
+Anota:
+- Cuántas personas jugaron, cuántos polizones hubo y quién ganó.
+- Si la pantalla principal mostró en algún momento dónde estaba alguien, o una eliminación antes de la reunión. **Esto es importante**: si pasa, se detiene el trabajo para revisarlo.
+- Si moverse entre cuartos y los 3 s del trayecto se entendieron.
+- Si los retos de las tareas se entendieron sin explicar y cuánto tardaba cada uno.
+- Si los sabotajes se notaron en los celulares y en la pantalla principal, y si se pudo apagar la alarma a tiempo.
+- Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
+- Cuánto duró la partida.
 
 ### Cómo reportarme lo que falle
 

@@ -56,12 +56,12 @@ El plan no detallaba el chat; estas decisiones son mías y se pueden cambiar.
 
 Decisiones mías que el diseño no fijaba; se pueden cambiar.
 
-- **Los polizones se conocen entre sí.** Con dos, cada uno ve al otro en su tarjeta y no puede eliminarlo. Por eso la perturbación genérica no cambia roles; hay una prueba propia en `polizon-cuartos/views.test.ts`: intercambiar el rol entre otros dos asientos no cambia la vista de un tripulante, su chat ni la pública.
+- **Los polizones se conocen entre sí** (confirmado por ti el 11 de octubre). Con dos, cada uno ve al otro en su tarjeta y no puede eliminarlo. Por eso la perturbación genérica no cambia roles; hay una prueba propia en `polizon-cuartos/views.test.ts`: intercambiar el rol entre otros dos asientos no cambia la vista de un tripulante, su chat ni la pública.
 - **Las muertes se anuncian en la reunión** (`known` en el estado). Una eliminación no cambia la vista pública hasta que alguien reporta o llama a reunión; así la pantalla principal no delata cuándo pasó.
 - **Desconexión (decisión 6):** se quitó `onSeatLost` y el campo `left`; un bot cubre a quien falte 60 s.
 - **Chat:** silencio total mientras se juega (ni texto ni reacciones), Partida en las reuniones y canal «Fantasmas» para los eliminados. El chat muestra un aviso nuevo para ese caso (`chat.silencioJuego`).
 - **`syncKey`** es la fase más `emergencyReadyAt`, que cambia solo al empezar y terminar cada reunión.
-- **Retos de las tareas simplificados:** tocar fichas en orden o todas, más la duración mínima. Los retos distintos por tipo (cables, regadera, deslizar) quedan para después del martes.
+- **Retos de las tareas simplificados:** tocar fichas en orden o todas, más la duración mínima. Cambio del 11 de octubre: se reemplazan en el punto 5b por cinco retos con dibujo propio (cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más).
 - **Servidor:** en juegos simultáneos, los bots se vuelven a revisar cada 700 ms aunque ninguno haya jugado; antes, un bot que esperaba a terminar su tarea se quedaba atorado si nadie más hacía nada.
 - **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
 - Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
