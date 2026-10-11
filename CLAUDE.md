@@ -2,8 +2,10 @@
 
 ## Contexto
 - La app se llama Plato Offline; recreo es solo el nombre interno del código y codigo-juegos el del repo. El alcance @recreo/*, data/recreo.db, las variables RECREO_* y las carpetas no cambian.
-- El plan completo está en `docs/PLAN.md`. Léelo antes de proponer o escribir código y síguelo. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
-- Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada y actualízalo al cerrar.
+- El plan completo está en `docs/PLAN.md`. No lo leas completo: busca solo la sección del juego o tema que vas a trabajar (con grep) y síguela. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
+- Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada. Las decisiones viven en docs/DECISIONES.md: léelo solo cuando haga falta.
+- Corre las pruebas con salida corta: solo fallas y resumen.
+- Al cerrar cada punto: actualiza PENDIENTES, commit y push, y avisa al usuario para que haga /clear antes del siguiente.
 - Fase actual: 1 (Primeros juegos), en curso. La Fase 0 tiene su código terminado y su cierre pendiente de las pruebas con dispositivos reales del martes 13 de octubre de 2026; el usuario autorizó empezar la Fase 1 mientras tanto. No pases a la Fase 2 hasta cerrar la Fase 0 y la Fase 1 con sus listas de cierre del plan. Al cerrar una fase, actualiza esta línea.
 - Se desarrolla en Linux y el servidor final corre en una Mac o, en modo portátil, en Windows (sin instalar nada en el sistema: ver docs/INSTALAR-WINDOWS.md). Nada puede depender solo de Linux.
 - Node 24 LTS con nvm, y pnpm como gestor de paquetes.
