@@ -19,10 +19,11 @@ import {
   TASK_TYPES,
   VENT_LINKS,
   VOTE_MS,
+  GHOSTS,
   apply,
+  chat,
   deadline,
   onDeadline,
-  onSeatLost,
   perturbPosition,
   polizonAction,
   polizonConfig,
@@ -30,6 +31,7 @@ import {
   setup,
   sight,
   spotById,
+  syncKey,
   taskProgress,
   validate,
   type Player,
@@ -397,14 +399,37 @@ describe('polizón por cuartos: sabotajes', () => {
   })
 })
 
-describe('polizón por cuartos: desconexión', () => {
-  it('si se va el único polizón, ganan los tripulantes; si se va un tripulante, sus tareas pendientes dejan de contar', () => {
-    const s = start(6)
-    const [imp] = imps(s) as [Seat]
-    expect(onSeatLost(s, imp, ctxFor('x', 1, READY)).winner).toEqual({ team: 'tripulante', reason: 'abandono' })
-    const gone = onSeatLost(s, crew(s)[0]!, ctxFor('x', 1, READY))
-    expect(gone.winner).toBeNull()
-    expect(taskProgress(gone).total).toBe(taskProgress(s).total - 5)
+describe('polizón por cuartos: muertes anunciadas, sincronía y chat', () => {
+  it('una eliminación no se anuncia hasta la reunión; el expulsado se anuncia al votar', () => {
+    const { s, imp, victim } = aloneWithVictim()
+    const killed = act(s, imp, { type: 'kill', target: victim })
+    expect(killed.known).toEqual([])
+    const meeting = act(killed, imp, { type: 'report' })
+    expect(meeting.known).toEqual([victim])
+  })
+
+  it('la llave de sincronía cambia con la fase y con cada reunión, no con moverse', () => {
+    const s = start(5)
+    const moved = act(s, 0, { type: 'move', to: 'patio' })
+    expect(syncKey(moved)).toBe(syncKey(s))
+    const m = act(s, 0, { type: 'emergency' })
+    expect(syncKey(m)).not.toBe(syncKey(s))
+    let back = tick(m, m.deadline!)
+    back = tick(back, back.deadline!)
+    while (back.phase !== 'play') back = tick(back, back.deadline!)
+    expect(syncKey(back)).not.toBe(syncKey(s))
+  })
+
+  it('silencio mientras se juega; en la reunión hablan los vivos; los fantasmas solo en su canal', () => {
+    const { s, imp, victim } = aloneWithVictim()
+    const alive = crew(s).find((i) => i !== victim)!
+    expect(chat(s, alive)).toEqual({ read: ['sala', 'partida'], write: null, react: false })
+    const killed = act(s, imp, { type: 'kill', target: victim })
+    expect(chat(killed, victim)).toEqual({ read: ['sala', 'partida', GHOSTS], write: GHOSTS, react: false })
+    const meeting = act(killed, imp, { type: 'report' })
+    expect(chat(meeting, alive)).toEqual({ read: ['sala', 'partida'], write: 'partida', react: true })
+    expect(chat(meeting, imp)).toEqual(chat(meeting, alive))
+    expect(chat(meeting, victim).write).toBe(GHOSTS)
   })
 })
 

@@ -478,6 +478,10 @@ export class RoomService {
       this.changed()
       this.scheduleBots()
       this.scheduleDeadline()
+    } else if (simultaneous) {
+      // Un bot puede estar esperando algo que depende de la hora (terminar una tarea, que pase su espera):
+      // se le vuelve a preguntar aunque nadie haya jugado.
+      this.scheduleBots()
     }
   }
 

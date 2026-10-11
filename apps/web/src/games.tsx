@@ -15,6 +15,7 @@ const loaders: Record<string, () => Promise<GameUiModule>> = {
   eco: () => import('@recreo/games/eco/ui'),
   cuatro: () => import('@recreo/games/cuatro/ui'),
   impostor: () => import('@recreo/games/impostor/ui'),
+  polizon: () => import('@recreo/games/polizon-cuartos/ui'),
 }
 
 const cache = new Map<string, { Celular: LazyExoticComponent<ComponentType<GameUiProps>>; Publica: LazyExoticComponent<ComponentType<PublicUiProps>> }>()

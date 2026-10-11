@@ -1,0 +1,152 @@
+// Polizón por cuartos de punta a punta: una partida completa con el mínimo (5) y el máximo (10) de celulares.
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
+import { closeContexts, clearRoom, joinPhone, openHost, playerName, setMode, shot } from './helpers.ts'
+
+const status = (p: Page) => p.getByTestId('pz-estado')
+const PLAYING = 'Haz tus tareas en silencio'
+const VOTING = 'A votar: ¿quién es el polizón?'
+
+/** Lee el rol manteniendo presionada la tarjeta. */
+async function readRole(p: Page): Promise<string> {
+  const card = p.getByTestId('pz-rol')
+  await card.dispatchEvent('pointerdown')
+  const text = (await card.textContent()) ?? ''
+  await card.dispatchEvent('pointerup')
+  return text
+}
+
+async function setup(browser: Browser, info: TestInfo, n: number, prefix: string) {
+  const host = await openHost(browser, info)
+  await setMode(host, 'Pantalla principal')
+  const phones: Page[] = []
+  for (let i = 0; i < n; i++) phones.push(await joinPhone(browser, host, info.project.use, playerName(`${prefix}${i}`, info)))
+  const names = phones.map((_, i) => playerName(`${prefix}${i}`, info))
+  const game = host.locator('.game-list li', { hasText: 'Polizón por cuartos' })
+  await game.getByLabel('Tiempo de discusión').selectOption({ label: '60 segundos' })
+  await host.getByRole('button', { name: 'Iniciar Polizón por cuartos' }).click()
+  for (const p of [...phones, host]) await expect(status(p)).toHaveText(PLAYING)
+  const roles = await Promise.all(phones.map(readRole))
+  const impostors = roles.flatMap((r, i) => (r.includes('¡Eres polizón!') ? [i] : []))
+  return { host, phones, names, roles, impostors }
+}
+
+async function goTo(p: Page, room: string) {
+  await p.getByTestId('pz-salidas').getByRole('button', { name: room, exact: true }).click()
+  await expect(p.getByTestId('pz-cuarto').getByRole('heading')).toHaveText(`Estás en: ${room}`)
+}
+
+/** Los vivos votan: la tripulación por `target` y los polizones saltan. El último voto cierra la votación. */
+async function vote(phones: Page[], names: string[], voters: number[], impostors: number[], target: number) {
+  for (const p of phones) await expect(status(p)).toHaveText(VOTING, { timeout: 75_000 })
+  for (const [k, i] of voters.entries()) {
+    const p = phones[i]!
+    if (impostors.includes(i)) await p.getByRole('button', { name: 'Saltar voto' }).click()
+    else await p.getByTestId('pz-votar').getByRole('button', { name: names[target] }).click()
+    if (k < voters.length - 1) await expect(p.getByText(/^Votaste:/)).toBeVisible()
+  }
+}
+
+test.afterEach(closeContexts)
+
+test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y revancha', async ({ browser }, info) => {
+  test.setTimeout(180_000)
+  const { host, phones, names, roles, impostors } = await setup(browser, info, 5, 'Z')
+  expect(impostors).toHaveLength(1)
+  const imp = impostors[0]!
+  const victim = (imp + 1) % 5
+  const reporter = (imp + 2) % 5
+  expect(roles[victim]).toContain('Eres tripulante')
+  await shot(host, 'polizon-host-juego', info)
+  await shot(phones[victim]!, 'polizon-celular', info)
+
+  // Silencio: mientras se juega no hay chat ni reacciones.
+  await phones[victim]!.getByRole('button', { name: /^Chat/ }).click()
+  const sheet = phones[victim]!.getByRole('dialog', { name: 'Chat' })
+  await expect(sheet.getByText('Silencio: mientras se juega no hay chat', { exact: false })).toBeVisible()
+  await expect(sheet.getByLabel('Escribe un mensaje')).toHaveCount(0)
+  await expect(sheet.getByRole('button', { name: '🤔' })).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Cerrar' }).click()
+
+  // El polizón y su víctima se van solos al patio; cada quien ve solo su cuarto.
+  await goTo(phones[imp]!, 'Patio')
+  await goTo(phones[victim]!, 'Patio')
+  await expect(phones[victim]!.getByTestId('pz-cuarto')).toContainText(names[imp]!)
+  await expect(phones[reporter]!.getByTestId('pz-cuarto')).not.toContainText(names[imp]!)
+  await expect(phones[victim]!.getByTestId('pz-eliminar')).toHaveCount(0)
+  await expect(host.getByText('Patio')).toHaveCount(0)
+  await shot(phones[imp]!, 'polizon-polizon', info)
+
+  // A los 25 s puede eliminar; la pantalla principal no se entera hasta la reunión.
+  const kill = phones[imp]!.getByTestId('pz-eliminar').getByRole('button', { name: names[victim] })
+  await expect(kill).toBeVisible({ timeout: 40_000 })
+  await kill.click()
+  await expect(phones[victim]!.getByText('Eres fantasma', { exact: true })).toBeVisible()
+  await expect(host.locator('.pz-dead')).toHaveCount(0)
+  await expect(status(host)).toHaveText(PLAYING)
+  await shot(phones[victim]!, 'polizon-fantasma', info)
+  await phones[victim]!.getByRole('button', { name: /^Chat/ }).click()
+  await expect(phones[victim]!.getByRole('tab', { name: 'Fantasmas' })).toBeVisible()
+  await phones[victim]!.getByRole('dialog', { name: 'Chat' }).getByRole('button', { name: 'Cerrar' }).click()
+
+  // Alguien encuentra el cuerpo y lo reporta: todos a la reunión.
+  await goTo(phones[reporter]!, 'Patio')
+  await expect(phones[reporter]!.getByTestId('pz-cuarto')).toContainText(`Hay un cuerpo: ${names[victim]}`)
+  await phones[reporter]!.getByRole('button', { name: 'Reportar cuerpo' }).click()
+  for (const p of [...phones, host]) await expect(status(p)).toHaveText(`${names[reporter]} encontró el cuerpo de ${names[victim]}`)
+  await expect(host.locator('.pz-dead')).toHaveCount(1)
+  await phones[reporter]!.getByRole('button', { name: /^Chat/ }).click()
+  await expect(phones[reporter]!.getByRole('dialog', { name: 'Chat' }).getByLabel('Escribe un mensaje')).toBeVisible()
+  await phones[reporter]!.getByRole('dialog', { name: 'Chat' }).getByRole('button', { name: 'Cerrar' }).click()
+  await shot(host, 'polizon-host-reunion', info)
+  await shot(phones[reporter]!, 'polizon-reunion', info)
+
+  const alive = [0, 1, 2, 3, 4].filter((i) => i !== victim)
+  await expect(status(phones[0]!)).toHaveText(VOTING, { timeout: 75_000 })
+  await shot(phones[reporter]!, 'polizon-votar', info)
+  await expect(phones[victim]!.getByText('Los fantasmas no votan.')).toBeVisible()
+  await vote(phones, names, alive, impostors, imp)
+
+  for (const p of [...phones, host]) await expect(status(p)).toHaveText('Ganó la tripulación · ya no quedan polizones')
+  await expect(host.getByTestId('pz-resultado')).toContainText(names[imp]!)
+  await shot(host, 'polizon-host-resultado', info)
+  await shot(phones[reporter]!, 'polizon-resultado', info)
+
+  for (const p of phones) await p.getByRole('button', { name: 'Revancha' }).click()
+  for (const p of phones) await expect(status(p)).toHaveText(PLAYING)
+  await clearRoom(host)
+})
+
+test('10 celulares: dos polizones y dos reuniones de emergencia', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(360_000)
+  const { host, phones, names, roles, impostors } = await setup(browser, info, 10, 'Y')
+  expect(impostors).toHaveLength(2)
+  const [a, b] = impostors as [number, number]
+  // Los polizones se conocen.
+  expect(roles[a]).toContain(names[b]!)
+  expect(roles[b]).toContain(names[a]!)
+  const crew = phones.map((_, i) => i).filter((i) => !impostors.includes(i))
+  const all = phones.map((_, i) => i)
+
+  // Primera reunión: a los 15 s se habilita el botón de emergencia de la cafetería.
+  const emergency = (i: number) => phones[i]!.getByRole('button', { name: 'Reunión de emergencia' })
+  await expect(emergency(crew[0]!)).toBeEnabled({ timeout: 25_000 })
+  await emergency(crew[0]!).click()
+  for (const p of [...phones, host]) await expect(status(p)).toHaveText(`${names[crew[0]!]} llamó a reunión de emergencia`)
+  await vote(phones, names, all, impostors, a)
+  await expect(status(host)).toHaveText(`Expulsaron a ${names[a]}: era polizón`)
+
+  // A los 8 s se sigue jugando; el expulsado es fantasma y ya no vota.
+  for (const p of phones) await expect(status(p)).toHaveText(PLAYING, { timeout: 15_000 })
+  await expect(emergency(crew[1]!)).toBeEnabled({ timeout: 25_000 })
+  await emergency(crew[1]!).click()
+  await vote(
+    phones,
+    names,
+    all.filter((i) => i !== a),
+    impostors,
+    b,
+  )
+  for (const p of [...phones, host]) await expect(status(p)).toHaveText('Ganó la tripulación · ya no quedan polizones')
+  await clearRoom(host)
+})

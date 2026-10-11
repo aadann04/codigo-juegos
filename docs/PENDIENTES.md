@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 11 de octubre de 2026, al cerrar el punto 4b (chat) del plan «Plato Offline 0.1».
+Última actualización: 11 de octubre de 2026, al cerrar el punto 5 (Polizón por cuartos) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 5, Polizón por cuartos (ver su fila en la tabla).
+**Siguiente paso:** punto 8, ensayo general de 30 min con 8 bots (ver su fila en la tabla).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -26,7 +26,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 3 | Reloj y hora en el contrato (`validate` con ctx, `onDeadline`, `onSeatLost` a los 60 s) | **Hecho** |
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
-| 5 | Polizón por cuartos | Pendiente. **Ajustes 1 a 7 confirmados** (el 6 cambió: ver DECISIONES); hay que ajustar su `onSeatLost` y escribir su `chat(s, seat)`: silencio fuera de las reuniones y canal «fantasmas» |
+| 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
@@ -189,7 +189,7 @@ Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la pr
 | --- | --- | --- | --- | --- | --- | --- |
 | Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
 | Impostor | Sí: `rules.ts` (28 pruebas, tres variantes) y `bots.ts`; banco en `packages/content` | Sí: `views.ts` (5 pruebas y la prueba genérica de secretos) | Sí: `impostor/ui/` (celular y pantalla principal, ayuda por fase) | Sí: `e2e/impostor.spec.ts` (3 y 12 celulares, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
-| Polizón por cuartos | Sí: `rules.ts` (30 pruebas, con la prueba propia de posición); diseño en `docs/juegos/polizon-cuartos.md` | No | No | No | No | **Diseño y reglas**; sigue en el punto 5 |
+| Polizón por cuartos | Sí: `rules.ts` (32 pruebas, con la prueba propia de posición) y `bots.ts` (2 pruebas); diseño en `docs/juegos/polizon-cuartos.md` | Sí: `views.ts` (4 pruebas, la prueba genérica de secretos y la propia de roles) | Sí: `polizon-cuartos/ui/` (celular y pantalla principal, ayuda por fase) | Sí: `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
@@ -202,8 +202,9 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **219 de 219**, el 11 de octubre al cerrar el punto 4b |
-| `pnpm e2e` | **28 de 28** (14 en Android y 14 en iPhone, con el chat), dos corridas seguidas |
+| `pnpm test` | **229 de 229**, el 11 de octubre al cerrar el punto 5 |
+| `pnpm e2e` | **32 de 32** (16 en Android y 16 en iPhone, con Polizón), al cerrar el punto 5 |
+| `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |

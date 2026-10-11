@@ -63,4 +63,54 @@ export const simGames: Record<string, SimGame> = {
     privateStableWhileAway: false,
     configs: [{ variant: 'lugar' }, { variant: 'palabra' }, { variant: 'encubierto', rounds: 3 }, { variant: 'lugar', impostors: 2, rounds: 3 }],
   },
+  polizon: {
+    pick(view, rng) {
+      const m = view.match
+      const pub = m?.public as { phase: string; sabotage: { kind: string } | null; dead: boolean[] } | undefined
+      const priv = m?.private as
+        | {
+            seat: number
+            role: string
+            alive: boolean
+            moving: unknown
+            sight: { room: string | null; bodyCount: number }
+            exits: { room: string; vent: boolean; locked: boolean }[]
+            tasks: { spot: string; room: string; done: boolean }[]
+            active: { readyAt: number } | null
+            killReadyAt: number | null
+            killTargets: number[]
+            sabotageReadyAt: number | null
+            myVote: unknown
+          }
+        | null
+      if (!m || !pub || !priv) return null
+      const now = view.serverNow
+      if (pub.phase === 'voting') {
+        if (!priv.alive || priv.myVote !== null || rng.next() < 0.5) return null
+        const pool = pub.dead.flatMap((d, i) => (!d && i !== priv.seat ? [i] : []))
+        return rng.next() < 0.6 || pool.length === 0 ? { type: 'vote', target: 'skip' } : { type: 'vote', target: rng.pick(pool) }
+      }
+      if (pub.phase !== 'play' || priv.moving || !priv.sight.room) return null
+      if (priv.active) return now >= priv.active.readyAt ? { type: 'finishTask' } : null
+      if (priv.killReadyAt !== null && now >= priv.killReadyAt && priv.killTargets.length) return { type: 'kill', target: priv.killTargets[0] }
+      if (priv.sabotageReadyAt !== null && !pub.sabotage && now >= priv.sabotageReadyAt && rng.next() < 0.05) {
+        const kind = rng.pick(['luces', 'alarma', 'puertas'])
+        return kind === 'puertas' ? { type: 'sabotage', kind, room: rng.pick(priv.exits).room } : { type: 'sabotage', kind }
+      }
+      if (priv.alive && priv.sight.bodyCount > 0 && rng.next() < 0.5) return { type: 'report' }
+      if (priv.alive && pub.sabotage?.kind === 'luces' && priv.sight.room === 'luz') return { type: 'fixLights' }
+      if (priv.alive && priv.sight.room === 'cafeteria' && rng.next() < 0.002) return { type: 'emergency' }
+      const local = priv.tasks.find((t) => !t.done && t.room === priv.sight.room)
+      if (local && rng.next() < 0.7) return { type: 'startTask', spot: local.spot }
+      const exits = priv.exits.filter((e) => !e.locked)
+      if (!exits.length || rng.next() > 0.3) return null
+      // Prefiere un cuarto vecino con tarea pendiente; si no, cualquiera.
+      const toTask = exits.filter((e) => priv.tasks.some((t) => !t.done && t.room === e.room))
+      const e = rng.pick(toTask.length && rng.next() < 0.8 ? toTask : exits)
+      return { type: e.vent ? 'vent' : 'move', to: e.room }
+    },
+    // Lo que ve cada quien cambia cuando los demás se mueven.
+    privateStableWhileAway: false,
+    configs: [{}, { revealRole: false, discussMs: 60_000 }],
+  },
 }

@@ -8,7 +8,7 @@
 | Jugadores | 5 a 10: un polizón con 5 a 7 y dos con 8 a 10 |
 | Duración | 10 a 15 min |
 | Modos | Solo celulares; la pantalla principal muestra reuniones, votaciones, la barra de tareas y el resultado |
-| Estado | Diseño y `packages/games/polizon-cuartos/rules.ts` con pruebas. Vistas, bot, interfaz y E2E esperan (ver [`PENDIENTES.md`](../PENDIENTES.md)) |
+| Estado | Completo (cierre automático del 11 de octubre): reglas, vistas, bot, interfaz, simulador y E2E. Falta la sesión real del martes |
 
 Es la versión por turnos del [Polizón del plan](../PLAN.md#polizón). En lugar de un mapa en mosaicos con visión por radio, el mapa son cuartos conectados y cada quien ve solo el suyo. El Polizón de tiempo real de la Fase 4 se queda como versión completa y reutiliza estas reglas: tareas, reuniones, votación, sabotajes y victoria.
 
@@ -60,6 +60,8 @@ Una escuela de noche con 11 cuartos. Te mueves tocando un cuarto vecino, y el tr
 - Los fantasmas ven a vivos y fantasmas de su cuarto. Los vivos nunca ven a los fantasmas.
 - Nadie ve más allá de su cuarto. Quien va en camino no ve nada.
 - **La pantalla principal nunca muestra dónde está cada quien.** Solo muestra reuniones, votaciones, la barra de tareas, el aviso de sabotaje y el resultado.
+- **Las eliminaciones se anuncian en la reunión**, no en el momento: la pantalla principal marca a los eliminados cuando empieza una reunión (y al expulsado al votar), para no delatar cuándo pasó.
+- **Los polizones se conocen entre sí** (con dos polizones, cada uno ve el nombre del otro en su tarjeta).
 
 ## Eliminación
 
@@ -107,10 +109,7 @@ Los hace un polizón, vivo o fantasma. Solo puede haber uno a la vez, con 30 s d
 
 ## Desconexión
 
-El servidor llama `onSeatLost` cuando alguien falta demasiado tiempo (60 s, como en Impostor).
-
-- **Polizón:** sale de la partida y se revisa la victoria. Si era el último, gana la tripulación.
-- **Tripulante:** se queda quieto en su cuarto y se le puede eliminar. Sus tareas pendientes dejan de contar.
+Cambiada el 11 de octubre (decisión 6): si cualquiera se desconecta, su personaje se queda quieto y a los 60 s un bot toma su lugar, sea tripulante o polizón, como en todos los juegos. El juego no tiene `onSeatLost`, así que una desconexión nunca revela quién era el polizón; las tareas del ausente las sigue haciendo el bot.
 
 ## Bot
 
@@ -142,7 +141,7 @@ Puntos que la base no fijaba o que cambié; los decidí yo y se pueden cambiar a
 3. **El botón de emergencia no sirve durante un sabotaje**; si no, la alarma se escaparía con un toque. Reportar un cuerpo sí se puede, y la reunión termina el sabotaje.
 4. **La alarma se apaga con solo estar ahí:** una persona viva en cada cuarto, sea polizón o no, sin tocar nada.
 5. **El expulsado no deja cuerpo**, y su rol se revela por defecto (configurable, como en el plan).
-6. **Desconexión:** igual que el plan para el polizón; para el tripulante, sus tareas pendientes dejan de contar, para que la partida no se atore.
+6. **Desconexión (cambiada el 11 de octubre):** un bot toma el lugar de quien falte 60 s, sea tripulante o polizón (ver «Desconexión»).
 
 ## Posición y prueba de secretos
 
@@ -172,10 +171,14 @@ Usan el patrón `deadline`/`onDeadline` de Impostor: `deadline(s)` da el próxim
 | Votación | 30 s |
 | Resultado en pantalla | 8 s |
 
-## Antes de la interfaz
+## Chat
 
-Están en `docs/PENDIENTES.md`:
+Regla de honor «silencio fuera de las reuniones» en el chat (`chat(s, seat)` en `rules.ts`):
 
-1. **Revisión de secuencia:** todos se mueven a la vez, y la revisión actual podría rechazar acciones válidas.
-2. **El reloj del contrato:** temporizadores que llamen a `onDeadline`, y `onSeatLost`.
-3. **La hora en `validate`:** las esperas y la duración de las tareas dependen de la hora, así que `validate` de este juego recibe `now`. El contrato todavía llama `validate(s, a, seat)`, y el runner tiene que pasarle la hora antes de registrar el juego.
+- Mientras se juega, los vivos no escriben ni reaccionan (las reacciones salen en la pantalla principal con su nombre).
+- En las reuniones, los vivos escriben y reaccionan en Partida.
+- Los fantasmas leen todo y escriben solo en el canal «Fantasmas», que nunca llega a los vivos ni a la pantalla principal.
+
+## Retos de las tareas
+
+En la versión 0.1 cada reto es tocar fichas: en orden (copias y libros por número, proyector por color) o todas (plantas y pizarrón). El botón «Terminar tarea» se habilita al completar el reto y cumplir la duración mínima. Es igual para la tripulación y el polizón.

@@ -1,0 +1,48 @@
+// Polizón por cuartos en la pantalla principal: la barra de tareas, el aviso de sabotaje, las reuniones, la
+// votación y el resultado. Nunca muestra dónde está cada quien ni quién es polizón antes del final.
+import { t } from '@recreo/ui'
+import { Countdown, SeatName } from '../../ui/kit.tsx'
+import { seatInfo } from '../../ui/players.ts'
+import type { PublicUiProps } from '../../ui/types.ts'
+import type { PolizonPublic } from '../views.ts'
+import { RolesSummary, SabotageAlert, statusText, TaskBar, VoteTally } from './Comun.tsx'
+
+export function Publica({ view, now }: PublicUiProps) {
+  const match = view.match
+  if (!match) return null
+  const pub = match.public as PolizonPublic
+  const seats = seatInfo(view)
+  return (
+    <section className="public-game pz-public">
+      <div className="row spread">
+        <h2>{t('polizon.nombre')}</h2>
+        <Countdown deadline={pub.deadline} now={now} size="lg" />
+      </div>
+      <p className="status-line" role="status" data-testid="pz-estado">
+        {statusText(pub, seats)}
+      </p>
+      <TaskBar pub={pub} />
+      <SabotageAlert pub={pub} now={now} />
+      {pub.phase === 'play' && (
+        <ul className="help-steps pz-honor-list">
+          <li>{t('polizon.honor.silencio')}</li>
+          <li>{t('polizon.honor.fantasmas')}</li>
+          <li>{t('polizon.honor.celular')}</li>
+        </ul>
+      )}
+      <ul className="public-players">
+        {seats.map((s, i) => {
+          const note = pub.dead[i] ? t('polizon.muerto') : pub.phase === 'voting' && pub.voted[i] ? t('polizon.yaVoto') : ''
+          return (
+            <li key={i} className={pub.dead[i] ? 'pz-dead' : ''}>
+              <SeatName seat={s} />
+              {note && <span className="seat-note">{note}</span>}
+            </li>
+          )
+        })}
+      </ul>
+      {pub.phase === 'result' && <VoteTally pub={pub} seats={seats} />}
+      {pub.phase === 'over' && <RolesSummary pub={pub} seats={seats} />}
+    </section>
+  )
+}

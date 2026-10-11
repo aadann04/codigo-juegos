@@ -1398,3 +1398,109 @@ details.reference[open] summary::before {
     animation: none;
   }
 }
+
+/* ---------- Polizón por cuartos ---------- */
+
+.pz-bar {
+  position: relative;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.pz-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #3fbf7f;
+  transition: width 400ms ease-out;
+}
+
+.pz-bar-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.pz-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 107, 107, 0.18);
+  border: 2px solid var(--danger);
+  font-weight: 800;
+}
+
+.pz-honor {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.pz-body {
+  color: var(--danger);
+  font-weight: 800;
+}
+
+.pz-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pz-tasks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--touch);
+}
+
+.pz-tasks li.done {
+  color: var(--muted);
+}
+
+.pz-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pz-tile {
+  min-height: 56px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pz-tile.done {
+  border-color: #3fbf7f;
+  background: rgba(63, 191, 127, 0.25);
+}
+
+.public-players li.pz-dead {
+  opacity: 0.55;
+}
+
+.pz-public .pz-bar {
+  height: 48px;
+  font-size: 1.5rem;
+}

@@ -3,11 +3,12 @@ import type { AnyGameModule } from '@recreo/engine'
 import { cuatro } from './cuatro/index.ts'
 import { eco } from './eco/index.ts'
 import { impostor } from './impostor/index.ts'
+import { polizon } from './polizon-cuartos/index.ts'
 
-export const games: readonly AnyGameModule[] = [eco, cuatro, impostor]
+export const games: readonly AnyGameModule[] = [eco, cuatro, impostor, polizon]
 
 export function getGame(id: string): AnyGameModule | undefined {
   return games.find((g) => g.id === id)
 }
 
-export { cuatro, eco, impostor }
+export { cuatro, eco, impostor, polizon }

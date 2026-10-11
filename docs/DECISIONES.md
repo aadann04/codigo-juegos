@@ -52,6 +52,20 @@ El plan no detallaba el chat; estas decisiones son mías y se pueden cambiar.
 - Pruebas: `chat.test.ts` (enlaces, largo y vacío), 6 en `server.test.ts` (describe «chat»), 1 en `monitor.test.ts`, la de `secrets.test.ts` y `e2e/chat.spec.ts` (Android e iPhone; capturas en las tres pantallas y la principal).
 
 
+### Punto 5: Polizón por cuartos (hecho, 11 de octubre)
+
+Decisiones mías que el diseño no fijaba; se pueden cambiar.
+
+- **Los polizones se conocen entre sí.** Con dos, cada uno ve al otro en su tarjeta y no puede eliminarlo. Por eso la perturbación genérica no cambia roles; hay una prueba propia en `polizon-cuartos/views.test.ts`: intercambiar el rol entre otros dos asientos no cambia la vista de un tripulante, su chat ni la pública.
+- **Las muertes se anuncian en la reunión** (`known` en el estado). Una eliminación no cambia la vista pública hasta que alguien reporta o llama a reunión; así la pantalla principal no delata cuándo pasó.
+- **Desconexión (decisión 6):** se quitó `onSeatLost` y el campo `left`; un bot cubre a quien falte 60 s.
+- **Chat:** silencio total mientras se juega (ni texto ni reacciones), Partida en las reuniones y canal «Fantasmas» para los eliminados. El chat muestra un aviso nuevo para ese caso (`chat.silencioJuego`).
+- **`syncKey`** es la fase más `emergencyReadyAt`, que cambia solo al empezar y terminar cada reunión.
+- **Retos de las tareas simplificados:** tocar fichas en orden o todas, más la duración mínima. Los retos distintos por tipo (cables, regadera, deslizar) quedan para después del martes.
+- **Servidor:** en juegos simultáneos, los bots se vuelven a revisar cada 700 ms aunque ninguno haya jugado; antes, un bot que esperaba a terminar su tarea se quedaba atorado si nadie más hacía nada.
+- **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
+- Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
+
 ### Arreglos que salieron en el cierre de Impostor
 
 - **Tarjetas de solicitud en la pantalla principal**: se apilaban fijas sobre la consola y, con muchas, tapaban sus botones y se salían de la pantalla (pasaría el martes con 8 celulares a la vez). Ahora van abajo a la izquierda, con desplazamiento, y hay «Aceptar a todos» cuando son 2 o más.
@@ -131,7 +145,7 @@ Están en `docs/juegos/polizon-cuartos.md` («Ajustes a la base») y en `package
 3. **El botón de emergencia no sirve durante un sabotaje.** Reportar un cuerpo sí, y la reunión termina el sabotaje.
 4. **La alarma se apaga con solo estar ahí:** una persona viva en la cabina de radio y otra en el laboratorio, sea polizón o no.
 5. **El expulsado no deja cuerpo** y su rol se revela por defecto (configurable).
-6. **Desconexión (cambiada por ti):** si cualquiera se desconecta, su personaje se queda quieto y a los 60 s un bot toma su lugar, sea tripulante o polizón, como ya hace el servidor en todos los juegos. Así una desconexión nunca revela quién era el polizón. **Pendiente para el punto 5:** ajustar `onSeatLost` de `polizon-cuartos/rules.ts` para que ya no saque al polizón (ni deje de contar las tareas del tripulante), y actualizar el diseño en `docs/juegos/polizon-cuartos.md`.
+6. **Desconexión (cambiada por ti):** si cualquiera se desconecta, su personaje se queda quieto y a los 60 s un bot toma su lugar, sea tripulante o polizón, como ya hace el servidor en todos los juegos. Así una desconexión nunca revela quién era el polizón. **Hecho en el punto 5.**
 7. **Reglas de honor en pantalla:** silencio fuera de las reuniones, los fantasmas no hablan y cada quien ve su celular. El eliminado sabe quién lo eliminó (fue a solas), y la app no puede impedir que lo diga.
 
 ### Requisitos antes de la interfaz de Polizón por cuartos (resueltos)

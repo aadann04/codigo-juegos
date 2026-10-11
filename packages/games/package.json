@@ -7,6 +7,7 @@
     "./eco/ui": "./eco/ui/index.ts",
     "./cuatro/ui": "./cuatro/ui/index.ts",
     "./impostor/ui": "./impostor/ui/index.ts",
+    "./polizon-cuartos/ui": "./polizon-cuartos/ui/index.ts",
     "./ui/types": "./ui/types.ts"
   },
   "dependencies": {
