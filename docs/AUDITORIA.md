@@ -185,3 +185,48 @@ Solo auditoría: no se cambió código. Cada hallazgo se verificó siguiendo el 
 - **Qué pasa:** un `filter` en un ancestro hace que los hijos con `position: fixed` se acomoden respecto a ese contenedor y no a la pantalla. Mientras dura el corte, `.pzr-juego` queda de alto 0: no se ven el plano, el joystick ni los botones, solo el fondo; el lienzo se redimensiona a 0. Las barras fijas de abajo (por ejemplo «Listo») también brincan.
 - **Cómo lo verifiqué:** leyendo el CSS (comportamiento estándar de `filter` como bloque contenedor de `position: fixed`). El subagente de cliente lo midió cortando el WebSocket con Playwright (`/tmp/auditoria-cliente/joystick-corte.aud.ts`): durante el corte, `.pzr-juego` mide `{"width":844,"height":0}`; captura `/tmp/auditoria-cliente/out/rt-durante-corte.png`. Ninguna prueba lo cubre.
 - **Arreglo sugerido y riesgo:** quitar el `filter` de `.locked` y dejar solo `opacity` y `pointer-events`, o atenuar con una capa encima. Riesgo mínimo.
+
+### A-21 · Polizón por cuartos: la barra de 6 botones queda fuera de la pantalla en todos los celulares
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, prueba 8: para hacer una tarea, reportar o sabotear hay que bajar, y entonces el mapa sale de la vista.
+- **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:315-410` (antes de la barra van el mapa, la escena del cuarto, el estado, la barra de tareas y el aviso de silencio).
+- **Qué pasa:** en un iPhone SE (375 × 667) la barra empieza en y = 908 y en un Pixel 7 (412 × 839) en y = 972: no se ve sin desplazarse. Las E2E pasan porque Playwright desplaza solo antes de tocar. Además, quien tiene que bajar más seguido (el polizón, para sabotear o usar ductos) se nota de reojo.
+- **Cómo lo verifiqué:** captura `capturas/cap-pixel/polizon-celular.png` (en la pantalla solo caben el mapa, la escena del cuarto y el principio de «Haz tus tareas en silencio»; la barra no aparece) y medición del subagente de cliente con Playwright.
+- **Arreglo sugerido y riesgo:** fijar la barra abajo (como en tiempo real) o subirla justo debajo del mapa, y achicar la escena del cuarto. Riesgo bajo: revisar que no tape las salidas en el iPhone SE.
+
+### A-22 · Pantalla principal: escribir una «m» en «Reportar un problema» cambia el modo para todos; Esc borra la nota
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, si se escribe un reporte desde la consola (pruebas 9 y 10); cualquier nota con «m» («mapa», «me salió»…) lo dispara.
+- **Archivo:** `apps/web/src/host/HostApp.tsx:43-50` (el atajo solo ignora teclas que vienen de `HTMLInputElement`; el campo del reporte es un `<textarea>`: `apps/web/src/components/Reportar.tsx:50`).
+- **Qué pasa:** cada «m» alterna entre «Pantalla principal» y «Cada celular», y todos los celulares cambian de pantalla a media partida. Esc dentro del diálogo pliega toda la consola y se pierde lo escrito.
+- **Cómo lo verifiqué:** leyendo el manejador de teclas (no revisa `HTMLTextAreaElement`, `select` ni elementos editables). El subagente de cliente lo reprodujo con Playwright (`/tmp/auditoria-cliente/tecla-m.aud.ts`): tras escribir la «m» de «el mapa», la consola marcaba «Cada celular» y el celular cambió de modo; tras Esc, diálogo y consola cerrados. Ninguna prueba lo cubre.
+- **Arreglo sugerido y riesgo:** ignorar los atajos cuando el foco está en `textarea`, `select` o un elemento editable, y que Esc con un diálogo abierto cierre solo el diálogo. Riesgo nulo.
+
+### A-23 · La clave de anfitrión no se revoca: un celular que ya entró como anfitrión sigue mandando tras «Generar clave» o «Borrar todo»
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Solo si se delega el anfitrión en un celular y después se quiere quitar.
+- **Archivo:** `apps/server/src/room/socket.ts:56-66` (la clave se revisa solo al conectar), `apps/server/src/room/service.ts:408-413` (`newHostKey`) y `:433-445` (`wipe`), que no tocan los sockets abiertos; `apps/server/src/app.ts:81` (`skipMiddlewares`).
+- **Qué pasa:** tras «Generar clave» o «Borrar todo» (cuyo texto dice «La clave de anfitrión deja de servir»), el celular que ya había entrado con la clave vieja sigue pudiendo cambiar el modo, iniciar partidas, expulsar o borrar, y sigue recibiendo el panel con nombres e IPs. Tras un corte de red se reconecta sin que se revise la clave (por la recuperación de A-02).
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/09-anfitrion-red-local.ts` (simula la IP 192.168.1.77): (c) la clave vieja ya no entra en una conexión nueva, pero el celular que ya estaba dentro manda `host:mode -> {"ok":true}`; (d) tras «Borrar todo», `host:mode -> {"ok":true}` y sigue recibiendo el panel; (e) tras un corte, `recuperado= true host:mode -> {"ok":true}`.
+- **Arreglo sugerido y riesgo:** con `host:newKey` y `host:wipe`, desconectar los sockets de anfitrión que no sean de la propia Mac; y quitar la recuperación (A-02). Riesgo bajo.
+
+### A-24 · En una red con IP pública o 100.64/10, nadie puede entrar y el QR dice `localhost`, sin ningún aviso
+
+- **Severidad:** Medio (los rangos permitidos son tu decisión j del 9 de octubre; lo que falla es que no avisa)
+- **¿Afecta el martes?:** Solo en la prueba 2, opción A, si la red de la escuela usa ese direccionamiento (hay redes escolares y universitarias que dan IP pública por Wi-Fi).
+- **Archivo:** `apps/server/src/net/localIp.ts:23` (descarta lo que no es red local), `apps/server/src/net/direcciones.ts:29` (sin dirección, el QR usa `localhost`), `apps/server/src/app.ts:62-68` (403 en JSON).
+- **Qué pasa:** la Mac no encuentra dirección de red local y el QR apunta a `http://localhost:8080/play`; si alguien escribe la IP a mano, el celular ve el texto `{"error":"error.redNoPermitida"}` en lugar de una página. La guía solo cubre el caso de la página «que se queda girando», así que no queda claro que hay que pasar al router portátil.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/09-anfitrion-red-local.ts`, caso (h): desde `132.248.10.20` y desde `100.64.3.4`, `GET /play -> 403` y el socket rechazado; y leyendo `localIp.ts` y `direcciones.ts`.
+- **Arreglo sugerido y riesgo:** en `/host`, un aviso claro cuando no hay dirección de red local («Esta red no sirve: usa el router portátil»), y una página 403 en español. Abrir más rangos es decisión tuya. Riesgo bajo.
+
+### A-25 · Polizón en tiempo real: tocar «Usar» sin soltar el joystick cancela la tarea en el siguiente tick
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, como fricción en la prueba 8b: lo natural es llegar al aro con el pulgar izquierdo todavía puesto y tocar «Usar» con el derecho.
+- **Archivo:** `packages/games/polizon/rules.ts:154-170` (moverse pone `active: null`), `apps/server/src/room/service.ts:203` (la última entrada sigue en `rtInputs`), `packages/games/polizon/ui/Celular.tsx:204` (`activo` se apaga solo cuando llega la vista con la tarea activa).
+- **Qué pasa:** el servidor acepta `startTask`; 33 ms después todavía tiene el joystick hacia adelante, mueve al jugador y cancela la tarea. El reto aparece y desaparece, sin explicación.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/polizon-rt-usar-caminando.ts`: «startTask aceptada: true · distancia 1.25 · tick 1 (33 ms): tarea activa = false». La E2E suelta el joystick antes de actuar (`e2e/polizon-rt.spec.ts:26-34`).
+- **Arreglo sugerido y riesgo:** en el cliente, al tocar «Usar», poner el joystick en cero y mandar esa entrada antes de la acción (van por el mismo socket, en orden); o en las reglas, no mover a quien empezó una tarea hace menos de 300 ms. Riesgo bajo.
