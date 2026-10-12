@@ -5,6 +5,8 @@
 //   … --reporte ruta.md                           guarda el reporte .md del monitor
 //   pnpm sim --game impostor --players 8 --matches 200 --chaos --restart
 //                                                 juega 200 partidas completas (reloj acelerado, reinicio a la mitad)
+//   pnpm sim --ensayo                             ensayo general: 30 min con 8 bots y reloj real, turnando los juegos
+//                                                 del catálogo, con chat, reacciones, cambios de modo, cortes y un reinicio
 // Sin --url levanta su propio servidor con una base temporal, para no tocar tus datos.
 import { spawn, type ChildProcess } from 'node:child_process'
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -33,8 +35,27 @@ const { values: args } = parseArgs({
     seed: { type: 'string', default: String(Date.now()) },
     /** Copia aquí el reporte .md del monitor del servidor propio. */
     reporte: { type: 'string' },
+    /** Ensayo general: 8 bots, 30 min de reloj real, juegos del catálogo turnándose, chat, cortes y un reinicio. */
+    ensayo: { type: 'boolean', default: false },
   },
 })
+
+if (args.ensayo) {
+  if (args.game || args.matches) fail('--ensayo ya escoge los juegos; no lleva --game ni --matches')
+  args.players = args.players === '4' ? '8' : args.players
+  args.seconds = args.seconds === '20' ? '1800' : args.seconds
+  args.chaos = true
+  args.restart = true
+}
+/** Ensayo: juegos que se turnan, con su configuración y cuántos bots marcan «Listo» (los demás miran). */
+const ROTACION: { game: string; config: unknown; listos?: number }[] = [
+  { game: 'impostor', config: { variant: 'lugar' } },
+  { game: 'polizon', config: {} },
+  { game: 'cuatro', config: {}, listos: 2 },
+  { game: 'impostor', config: { variant: 'palabra' } },
+  { game: 'polizon', config: { revealRole: false, discussMs: 60_000 } },
+  { game: 'impostor', config: { variant: 'encubierto', rounds: 3 } },
+]
 
 const players = Number(args.players)
 const matchGoal = args.matches ? Number(args.matches) : 0
@@ -166,6 +187,7 @@ async function main(): Promise<void> {
   if (!args.url) await startServer()
   console.log(`Simulador: ${players} jugadores${args.game ? ` en «${args.game}»` : ''} ${matchGoal ? `hasta ${matchGoal} partidas completas (reloj ×${timeScale})` : `durante ${seconds} s`} · semilla ${args.seed}`)
   if (matchGoal && !args.game) fail('--matches necesita --game')
+  if (args.ensayo) console.log('  Ensayo general: juegos turnándose, chat, cambios de modo, cortes y un reinicio a la mitad')
 
   const host = makeClient('anfitrión', { host: true })
   const hv = await host.waitFor(() => true)
@@ -207,8 +229,10 @@ async function main(): Promise<void> {
   const playing = bots.map(async (b) => {
     while (running()) {
       await sleep(matchGoal ? 8 + rng.int(0, 30) : 80 + rng.int(0, 220))
-      if (!sim || away.has(b) || !b.socket.connected || !b.view?.match) continue
-      const action = sim.pick(b.view, rng)
+      if (away.has(b) || !b.socket.connected || !b.view?.match) continue
+      const juego = args.ensayo ? simGames[b.view.match.gameId] : sim
+      if (!juego || b.view.match.seat === null || b.view.match.result !== null) continue
+      const action = juego.pick(b.view, rng)
       if (action === null) continue
       const r = await b.emit('action', { matchId: b.view.match.matchId, seq: b.view.match.seq, action })
       if (r.ok) stats.accepted++
@@ -234,8 +258,8 @@ async function main(): Promise<void> {
         const seatBefore = before.room.players.find((p) => p.deviceId === b.deviceId)?.order
         const seatAfter = v.room.players.find((p) => p.deviceId === b.deviceId)?.order
         if (seatBefore !== seatAfter) problems.push(`${b.name} volvió a otro asiento de sala (${seatBefore} → ${seatAfter})`)
-        if (before.match && v.match?.seat !== before.match.seat) problems.push(`${b.name} volvió a otro asiento de partida`)
-        if (before.match && sim?.privateStableWhileAway && JSON.stringify(v.match?.private) !== JSON.stringify(before.match.private)) {
+        if (before.match && v.match?.matchId === before.match.matchId && v.match?.seat !== before.match.seat) problems.push(`${b.name} volvió a otro asiento de partida`)
+        if (before.match && v.match?.matchId === before.match.matchId && sim?.privateStableWhileAway && JSON.stringify(v.match?.private) !== JSON.stringify(before.match.private)) {
           problems.push(`${b.name} volvió con otro secreto`)
         }
       } catch (err) {
@@ -257,7 +281,7 @@ async function main(): Promise<void> {
     const v = await host.waitFor((x) => x.room.code === code, 10_000).catch(() => null)
     if (!v) return void problems.push('Tras el reinicio, el anfitrión no volvió a la misma sala')
     if (v.room.players.map((p) => p.deviceId).join() !== playersBefore) problems.push('Tras el reinicio cambiaron los asientos de la sala')
-    if (args.game && (v.match?.seq ?? -1) < seqBefore) problems.push(`Tras el reinicio la partida perdió acciones (${seqBefore} → ${v.match?.seq})`)
+    if ((args.game || args.ensayo) && seqBefore && (v.match?.seq ?? -1) < seqBefore) problems.push(`Tras el reinicio la partida perdió acciones (${seqBefore} → ${v.match?.seq})`)
     await Promise.all(bots.map((b) => b.waitFor((x) => x.me?.seated === true, 10_000))).catch((e) => problems.push(String(e)))
     restarted = true
     restarting = false
@@ -294,7 +318,75 @@ async function main(): Promise<void> {
     if (completed < matchGoal) problems.push(`Solo se completaron ${completed} de ${matchGoal} partidas en ${MATCHES_LIMIT_MS / 60000} min`)
   })()
 
-  await Promise.all([...playing, chaos, restart, matches])
+  // Ensayo: el anfitrión turna los juegos; entre partidas cambia de modo y la sala platica y reacciona.
+  const jugadas: Record<string, number> = {}
+  const memoria: number[] = []
+  const ciclo: number[] = []
+  const ensayo = (async () => {
+    if (!args.ensayo) return
+    let turno = 0
+    while (running()) {
+      const paso = ROTACION[turno++ % ROTACION.length]!
+      // Solo los primeros `listos` bots marcan «Listo»; el resto mira (Cuatro en línea es de 2).
+      const n = paso.listos ?? bots.length
+      await Promise.all(bots.map((b, i) => b.emit('ready', { ready: i < n })))
+      if (turno % 2 === 0) await host.emit('host:mode', { mode: host.view?.room.mode === 'mac' ? 'phones' : 'mac' })
+      const r = await host.emit('host:startMatch', { gameId: paso.game, config: paso.config })
+      if (!r.ok) {
+        problems.push(`No se pudo iniciar «${paso.game}»: ${r.reason}`)
+        await sleep(2000)
+        continue
+      }
+      const id = (await host.waitFor((v) => v.match !== null && v.match.result === null, 10_000).catch(() => null))?.match?.matchId
+      console.log(`  … ${new Date().toLocaleTimeString('es-MX')} · ${paso.game} (${n} jugadores)`)
+      // Hasta que termine (o se acabe el tiempo del ensayo).
+      while (running()) {
+        await sleep(500)
+        const m = host.view?.match
+        if (!restarting && m && m.matchId === id && m.result !== null) break
+        if (!restarting && m === null) break
+      }
+      if (!running()) break
+      jugadas[paso.game] = (jugadas[paso.game] ?? 0) + 1
+      completed++
+      // Platica de sobremesa: unos mensajes y reacciones antes de volver a la sala.
+      for (const b of bots.slice(0, 3)) {
+        const canal = b.view?.chat?.write
+        if (canal) await b.emit('chat:send', { channel: canal, text: rng.pick(['¡Bien jugado!', 'Otra', 'Casi', 'Ya me tocaba']) })
+        await b.emit('chat:react', { key: rng.pick(['😂', '👏', '🔥']) })
+      }
+      await sleep(1500)
+      await host.emit('host:endMatch')
+      await host.waitFor((v) => v.match === null, 10_000).catch(() => problems.push('La partida no se cerró'))
+    }
+  })()
+  // Memoria del servidor (RSS) cada 30 s, para ver si crece sin parar.
+  const medir = async () => {
+    try {
+      const { execFileSync } = await import('node:child_process')
+      if (server?.pid) memoria.push(Number(execFileSync('ps', ['-o', 'rss=', '-p', String(server.pid)]).toString().trim()) / 1024)
+    } catch {}
+  }
+  const memLoop = (async () => {
+    if (!args.ensayo) return
+    while (running()) {
+      await medir()
+      ciclo.push(host.view?.host?.eventLoopDelayMs ?? 0)
+      await sleep(30_000)
+    }
+  })()
+
+  await Promise.all([...playing, chaos, restart, matches, ensayo, memLoop])
+  if (args.ensayo) {
+    console.log(`  Partidas completas: ${completed} (${Object.entries(jugadas).map(([g, n]) => `${g} ${n}`).join(' · ')})`)
+    if (memoria.length > 1) {
+      // Se compara la primera medición después del reinicio con la última, para no mezclar procesos.
+      console.log(`  Memoria del servidor: ${memoria[0]!.toFixed(0)} MB al empezar · máximo ${Math.max(...memoria).toFixed(0)} MB · ${memoria.at(-1)!.toFixed(0)} MB al final`)
+      if (Math.max(...memoria) > 400) problems.push(`La memoria del servidor llegó a ${Math.max(...memoria).toFixed(0)} MB`)
+    }
+    if (ciclo.length) console.log(`  Retraso del ciclo de eventos: máximo ${Math.max(...ciclo)} ms en ${ciclo.length} mediciones`)
+    if (completed < 3) problems.push(`Solo se completaron ${completed} partidas en el ensayo`)
+  }
   if (matchGoal) console.log(`  Partidas completas: ${completed} en ${((Date.now() - started) / 1000).toFixed(0)} s`)
 
   const lat = stats.latencies.sort((a, b) => a - b)

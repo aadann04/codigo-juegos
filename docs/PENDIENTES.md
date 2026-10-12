@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 8 (ensayo general de 30 min con 8 bots). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
+**Siguiente paso:** punto 9 (acabado de la versión 0.1). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -36,7 +36,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
 | 5b | Diseño visual: vidrio y degradados en la interfaz y escenas ilustradas en los juegos (Polizón con escena y retos propios, Cuatro en línea e Impostor), consola plegable y sonidos | En curso, con la dirección nueva del 11 de octubre (detalle abajo) |
-| 8 | Ensayo general de 30 min con 8 bots | Pendiente |
+| 8 | Ensayo general de 30 min con 8 bots | **Hecho** (11 de octubre): `pnpm sim --ensayo`. 30 min de reloj real con 8 bots turnando Impostor (tres variantes), Polizón por cuartos y Cuatro en línea (2 listos, 6 miran), con chat y reacciones entre partidas, cambios de modo, 317 cortes y un reinicio a la mitad: 13 partidas completas, reinicio superado, memoria del servidor de 128 a 140 MB (máximo 153), ciclo de eventos máximo 1.1 ms, latencia p99 5.2 ms, 0 errores en el monitor |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
 | 11 | Polizón en tiempo real (juego aparte, oculto hasta pasar su cierre automático; detalle abajo) | Pendiente |
@@ -281,6 +281,7 @@ Cuatro en línea trae también, para todos los juegos:
 | --- | --- |
 | `pnpm test` | **229 de 229**, el 11 de octubre al cerrar el punto 5 |
 | `pnpm e2e` | **40 de 40** (20 en Android y 20 en iPhone), al cerrar la parte F del 5b (11 de octubre) |
+| `pnpm sim --ensayo` | Ensayo general (punto 8), 11 de octubre: 30 min, 13 partidas, 317 reconexiones, reinicio superado, memoria estable (128 → 140 MB), ciclo de eventos máximo 1.1 ms, 0 errores |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |

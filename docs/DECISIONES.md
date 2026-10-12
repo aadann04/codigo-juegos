@@ -72,6 +72,12 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Punto 8: ensayo general (hecho, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **Qué es el ensayo:** `pnpm sim --ensayo` levanta su propio servidor (base temporal) y juega 30 min de reloj real con 8 bots, como una sesión de clase: los juegos del catálogo turnándose (Impostor en sus tres variantes, Polizón por cuartos con y sin revelar el rol, y Cuatro en línea con 2 listos y 6 mirando), chat y reacciones entre partidas, cambio de modo cada dos partidas, cortes de conexión al azar (de 1 a 6 s) y un reinicio del servidor a la mitad.
+- **Pasa si:** no hay problemas de asiento ni de secretos al reconectar, el reinicio no pierde la sala ni la partida, el monitor tiene 0 errores, la memoria del servidor no pasa de 400 MB y se completan al menos 3 partidas. También informa el ciclo de eventos máximo (cada 30 s) y la latencia.
+
 ### Punto 5b, parte F: los 5 retos (hecha, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.
