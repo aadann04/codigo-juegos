@@ -566,7 +566,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - `apps/web/src/kit/` (la guía en vivo), `polizon-cuartos/ui/escena/plano.ts`, `eco/views.ts` y `eco/bots.ts`.
 - Por dentro: `match.test.ts`, `store.test.ts`, `ip.test.ts`, `localIp.test.ts`, `userAgent.test.ts` y las pruebas de reglas de cada juego (solo sus títulos).
 
-**Capturas:** 40 de `cap-pixel` (Pixel 7 y pantalla principal a 1920 × 1080, Chromium) más 33 propias de la auditoría (comparaciones entre roles, apagón, cortes, 8 jugadores). Para correrlas hubo que apuntar a la versión de Chromium que trae el contenedor (Playwright 1.64 pide la 1248 y aquí está la 1194): es del contenedor, no del proyecto.
+**Capturas:** 40 de `cap-pixel` (Pixel 7 y pantalla principal a 1920 × 1080, Chromium) más 26 propias de la auditoría (comparaciones entre roles, apagón, cortes, 8 jugadores). Para correrlas hubo que apuntar a la versión de Chromium que trae el contenedor (Playwright 1.64 pide la 1248 y aquí está la 1194): es del contenedor, no del proyecto.
 
 ## Pendiente de revisar en iPhone
 
@@ -586,5 +586,5 @@ Aquí no hay WebKit. Lo que solo se puede comprobar en Safari de iPhone, y cómo
 
 ## Notas
 
-- Al generar las capturas, `e2e/guia.spec.ts` **sobrescribió** `docs/guia-visual/celular-guia.jpg` y `docs/guia-visual/principal-guia.jpg`, que están en el repositorio. No van en ningún commit de esta auditoría; quedaron modificadas en la copia de la sesión. Para descartarlas: `git checkout -- docs/guia-visual/celular-guia.jpg docs/guia-visual/principal-guia.jpg`. Además, `pnpm capturas` no escribe solo en `capturas/`, como decía DECISIONES.
+- Al generar las capturas, `e2e/guia.spec.ts` **sobrescribió** `docs/guia-visual/celular-guia.jpg` y `docs/guia-visual/principal-guia.jpg`, que están en el repositorio. Es a propósito (DECISIONES: «Las capturas se vuelven a sacar con `pnpm capturas e2e/guia.spec.ts`»), pero no van en ningún commit de esta auditoría: quedaron modificadas solo en la copia de la sesión, sin subir.
 - Varias cifras de PENDIENTES no comprobaron lo que dicen (A-11): conviene no apoyarse en ellas hasta arreglar el simulador.

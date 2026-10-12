@@ -3,7 +3,7 @@
 Última actualización: 12 de octubre de 2026, al cerrar el punto 14 (el rol de Polizón no se nota de reojo ni por el sonido).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** el martes. Antes: tu revisión de las capturas nuevas de los dos Polizones (`capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** revisar contigo la auditoría del 12 de octubre (`docs/AUDITORIA.md`) antes de arreglar nada. Luego, el martes (antes, tu revisión de las capturas nuevas de los dos Polizones, `capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
