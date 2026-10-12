@@ -66,6 +66,12 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Modos:** `modes: ['phones']`; en «Pantalla principal» la Mac muestra la vista pública, que nunca trae posiciones.
 - Pruebas: 32 de reglas, 4 de vistas, 2 del bot (partidas completas solo con bots, ganan los dos equipos), la genérica de secretos, `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone) y capturas.
 
+### Cambio de plan del 11 de octubre, tercera vez (decisión tuya)
+
+- Visto bueno a la dirección visual de la parte E, con ajustes: Polizón por cuartos en el celular con el mapa primero y más grande, la tarjeta de rol en un botón «Ver mi rol» que se mantiene presionado, «Estás en» y las salidas sobre el mapa; consola plegada durante la partida y barra de cada juego con íconos y sin títulos repetidos (parte H completa antes que nada).
+- **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
+- Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
+
 ### Punto 5b: cambio de dirección (11 de octubre)
 
 Decisión tuya: la dirección visual es la de `docs/PLAN.md` (vidrio y degradados, limpio y muy cuidado), con dos niveles (interfaz minimalista y escenas con más ilustración) y un mismo hilo. Se descarta la caricatura con contornos gruesos de la primera versión del 5b. Reglas: fondo con ShaderGradient en la pantalla principal y degradado CSS en celulares; vidrio CSS en celulares y liquid-glass-js en 3 a 5 elementos fijos de la pantalla principal; una sola familia sans (Inter) de 400 a 600; texto blanco con opacidades y un solo acento; íconos de línea (Lucide); avatares de animales en círculo de vidrio con aro del color del jugador; movimiento de 200 a 300 ms sin rebotes; celebración con brillo o partículas discretas. Se para en la parte E para que revises las capturas.

@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** tu revisión de las capturas de la parte E del punto 5b. Con tu visto bueno siguen las partes F a I (ver «Punto 5b» abajo).
+**Siguiente paso:** parte H del punto 5b (interfaz completa), con los ajustes de Polizón por cuartos en el celular. Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -19,6 +19,14 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 
 **Orden (cambio del 11 de octubre, segunda vez):** ningún juego debe verse simple. Después del punto 5 (Polizón) va el **5b** (diseño visual), luego el 8, el 9 y el 10, y después el 6 y el 7, que ya usan el kit visual y los paquetes de cartas y tableros. Cada juego que se termine después del punto 10 se agrega en ese momento a «Para el martes» (una prueba corta: cuántas personas y qué anotar) y a su fila del README.
 
+**Orden (cambio del 11 de octubre, tercera vez):** visto bueno a la dirección visual de la parte E, con ajustes. Polizón en tiempo real entra al plan 0.1 como juego aparte («Polizón»), oculto hasta que pase su cierre automático; Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo.
+1. Parte H del 5b (interfaz completa), con los ajustes de Polizón por cuartos en el celular.
+2. Parte F del 5b: los 5 retos con dibujo propio (los usan las dos versiones de Polizón).
+3. Puntos 8, 9 y 10.
+4. Punto 11: Polizón en tiempo real.
+5. Parte G del 5b: escenas de Cuatro en línea e Impostor.
+6. Puntos 6 y 7: después del martes.
+
 | # | Punto | Estado |
 | --- | --- | --- |
 | 1 | Monitor de pruebas y reporte de sesión | **Hecho** (detalle en DECISIONES) |
@@ -31,6 +39,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 8 | Ensayo general de 30 min con 8 bots | Pendiente |
 | 9 | Acabado de la versión 0.1 | Pendiente |
 | 10 | README y «Para el martes» | Pendiente |
+| 11 | Polizón en tiempo real (juego aparte, oculto hasta pasar su cierre automático; detalle abajo) | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
@@ -48,11 +57,22 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | **Hecho**: `kit.css` de vidrio, Inter, Lucide, `Fondo` (CSS; ShaderGradient en diferido solo en pantallas no táctiles de `/host`, a 30 fps y sin internet), `VidrioLiquido`, 32 avatares, `Celebracion` con brillo y 9 partículas; `/kit` y su E2E. Carga inicial: 211 KB (214 con las partes C y D) |
 | C | Estilo aplicado a la entrada, la sala, la pantalla para escoger juegos (tarjetas de vidrio con nombre grande, ícono de línea, jugadores y duración), la consola y el chat (hoja de vidrio, burbujas planas, frases rápidas como etiquetas) | **Hecho**: entrada con vista previa del avatar, sala minimalista con botones de ícono, pantalla para escoger juegos en la pantalla principal (`Catalogo.tsx`, tarjetas que se abren con sus ajustes e «Iniciar»), consola sin juegos y con secciones por espacio, chat en hoja de vidrio. liquid-glass-js **apagado** en la app (ver DECISIONES) |
 | D | Escena de Polizón: escuela de noche desde arriba con los 11 cuartos reconocibles; tu avatar en tu cuarto con quien esté contigo; vecinos resaltados; trayecto de 3 s animado; cuerpos; apagón con siluetas sin nombre; alarma con dos cuartos pulsando en rojo y cuenta grande; candados; reunión con avatares, votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | **Hecho**: `escena/` con `Escuela` (mapa), `Cuarto`, `Reunion` y `AvatarSvg`; muebles de Kenney con luz de luna; en `/kit` › Escenas con datos de ejemplo |
-| E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | **Capturas listas el 11 de octubre; esperando tu revisión.** `pnpm capturas`: 51 de 51 (en `capturas/`, no van al repositorio); las de la guía en `docs/guia-visual/`. Pendientes vistos: árbol cortado en el patio (mosaico de medio árbol), título repetido de Polizón y «Reportar» en texto en la barra del juego (parte H), consola abierta durante la partida (parte H) |
+| E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | **Hecho: visto bueno el 11 de octubre, con ajustes (van en la H).** `pnpm capturas`: 51 de 51 (en `capturas/`, no van al repositorio); las de la guía en `docs/guia-visual/`. Pendientes vistos: árbol cortado en el patio (mosaico de medio árbol), título repetido de Polizón y «Reportar» en texto en la barra del juego (parte H), consola abierta durante la partida (parte H) |
 | F | (Con tu visto bueno) Los 5 retos de Polizón con dibujo propio: cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más; de 10 a 20 s, sin instrucciones | Pendiente |
-| G | (Con tu visto bueno) Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
-| H | (Con tu visto bueno) El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego. Consola plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones y el título repetido de Polizón | Pendiente |
-| I | (Con tu visto bueno) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
+| G | (Después del punto 11) Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
+| H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos. Consola plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones. **Polizón por cuartos en el celular:** el mapa primero y más grande; la tarjeta de rol pasa a un botón chico «Ver mi rol» que se mantiene presionado; «Estás en» y las salidas van sobre el mapa | **Siguiente** |
+| I | (Sin lugar en el orden del 11 de octubre; se pregunta) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
+
+### Punto 11: Polizón en tiempo real (pedido el 11 de octubre)
+
+Juego aparte llamado «Polizón». Entra oculto y solo aparece en el catálogo si pasa su cierre automático.
+- **Motor de tiempo real genérico** en un paquete propio, para reutilizarlo en Arena, Sumo, Asesino y Fuga: el servidor simula a 30 Hz y valida velocidad y paredes; el celular manda su joystick a 30 Hz; el servidor envía a cada jugador instantáneas a 20 Hz solo con lo que cae en su visión; el cliente interpola con 100 ms y predice su propio movimiento. Instantánea en SQLite cada 2 s.
+- **Mapa:** la misma escuela de noche como plano continuo en mosaicos (unos 40 × 30), con pasillos, paredes, ductos y estaciones de tarea en puntos fijos, con el estilo de `docs/GUIA-VISUAL.md`.
+- **Controles:** celular en horizontal; joystick virtual a la izquierda y botones contextuales a la derecha (usar, reportar, eliminar, sabotear, ducto) según lo que tengas cerca. La cámara sigue a tu avatar.
+- **Visión:** radio de 5 mosaicos que las paredes cortan; con el apagón, 2 para la tripulación. Eliminar a 1.5 mosaicos con 25 s de espera; reportar un cuerpo a la vista; botón de emergencia en la cafetería.
+- Reutiliza las reglas de tareas, reuniones, votos, sabotajes, chat y desconexión de Polizón por cuartos. Bots que caminan con búsqueda de caminos sobre la cuadrícula.
+- Dibujo con Canvas 2D, cargado en diferido, con la tasa de cuadros adaptable del plan (tope de 120 fps). Pantalla principal: nunca posiciones; solo la barra de tareas, los sabotajes y las reuniones.
+- **Cierre:** el automático completo, más: prueba de que nadie recibe la posición de quien está fuera de su visión, 200 partidas simuladas con bots caminando, E2E con 5 y 10 celulares moviendo el joystick y medición del ciclo de eventos con 10 jugadores.
 
 Límites: «reducir movimiento», tope de 120 fps y carga inicial del celular de menos de 300 KB (`pnpm build` la mide; el arte y ShaderGradient se cargan en diferido). El cierre automático incluye **la escena sigue `docs/GUIA-VISUAL.md`** y las capturas se revisan contra la guía.
 
