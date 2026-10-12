@@ -1486,28 +1486,68 @@ details.reference[open] summary::before {
   color: var(--text-3);
 }
 
-.pz-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.pz-reto-lienzo {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 52vh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  border-radius: var(--radius);
+  box-shadow: var(--glass-edge), var(--shadow);
 }
 
-.pz-tile {
-  min-height: 56px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--glass);
-  box-shadow: var(--glass-edge);
-  color: var(--text);
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 500;
+.pz-reto-lienzo [role='button'] {
   cursor: pointer;
+  outline: none;
 }
 
-.pz-tile.done {
-  background: rgba(127, 220, 170, 0.18);
-  box-shadow: inset 0 0 0 1px rgba(127, 220, 170, 0.5);
+.pz-reto-lienzo [role='button']:focus-visible > :first-child {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.pz-reto-gota {
+  animation: pz-gota 600ms var(--ease) infinite;
+}
+
+@keyframes pz-gota {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+.pz-reto-hoja {
+  animation: pz-hoja 300ms var(--ease);
+}
+
+@keyframes pz-hoja {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+.pz-reto-pantalla,
+.pz-reto-luz {
+  transition: fill 200ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-reto-gota,
+  .pz-reto-hoja {
+    animation: none;
+  }
 }
 
 .public-players li.pz-dead {

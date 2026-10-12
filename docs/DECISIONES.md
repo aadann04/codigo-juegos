@@ -72,6 +72,15 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Punto 5b, parte F: los 5 retos (hecha, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **El quinto reto es el pizarrón** (frotar), que ya existía; **la credencial reemplaza a «Acomodar libros»** en las reglas: estaciones en la dirección y en la bodega, 12 s. Los demás tiempos siguen igual (copias 15 s, proyector 20 s, plantas 10 s, pizarrón 12 s).
+- **Sin instrucciones escritas:** el dibujo sugiere el gesto (gota tenue sobre la maceta seca, lugares vacíos del montón de hojas, flecha bajo la credencial). La frase de cada reto queda solo para lectores de pantalla. La credencial sí dice «Muy rápido» o «Muy lento» al fallar.
+- **La tarea se termina sola** al completar el reto y cumplir su tiempo; si se completa antes, se ve cuánto falta. Ya no hay botón «Terminar tarea».
+- **Accesibilidad:** cables (dos toques), plantas (Espacio sostenido) y copias (Enter) funcionan con teclado; la credencial y el pizarrón solo con el dedo o el ratón.
+- **Riego por tiempo, no por cuadros:** en WebKit `requestAnimationFrame` corría poco en las pruebas; el llenado se mide con el tiempo que lleva presionada la maceta.
+
 ### Punto 5b, parte H: el resto de la interfaz (hecha, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.

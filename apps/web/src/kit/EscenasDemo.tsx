@@ -1,7 +1,8 @@
 // /kit › Escenas: Polizón con datos de ejemplo (mapa con tu cuarto y vecinos, tu cuarto con gente y un cuerpo, apagón,
 // alarma y una reunión con votos). Se carga en diferido junto con el arte del juego.
 import { t } from '@recreo/ui'
-import { Cuarto, Escuela, Reunion } from '@recreo/games/polizon-cuartos/escena'
+import { Cuarto, Escuela, RETOS, Reunion } from '@recreo/games/polizon-cuartos/escena'
+import { useState } from 'react'
 import type { SeatInfo } from '@recreo/games/ui/players'
 import type { PolizonPublic } from '@recreo/games/polizon-cuartos/views'
 
@@ -30,6 +31,21 @@ const reunion = {
   winner: null,
   roles: null,
 } as unknown as PolizonPublic
+
+/** Un reto de prueba: dice «Listo» al completarlo. Las E2E de los retos lo usan. */
+function RetoDemo({ tipo }: { tipo: keyof typeof RETOS }) {
+  const Reto = RETOS[tipo]
+  const [listo, setListo] = useState(false)
+  return (
+    <section className="card" aria-labelledby={`g-reto-${tipo}`} data-testid={`reto-${tipo}`}>
+      <h3 id={`g-reto-${tipo}`}>{t(`polizon.tarea.${tipo}`)}</h3>
+      <Reto semilla={`${tipo}@demo`} onListo={() => setListo(true)} />
+      <p className="muted small" role="status">
+        {listo ? t('guia.retoListo') : t('guia.retoPendiente')}
+      </p>
+    </section>
+  )
+}
 
 export default function EscenasDemo() {
   return (
@@ -65,6 +81,9 @@ export default function EscenasDemo() {
         <h3 id="g-reunion">{t('guia.escenaReunion')}</h3>
         <Reunion pub={reunion} seats={seats} />
       </section>
+      {(Object.keys(RETOS) as (keyof typeof RETOS)[]).map((tipo) => (
+        <RetoDemo key={tipo} tipo={tipo} />
+      ))}
     </>
   )
 }

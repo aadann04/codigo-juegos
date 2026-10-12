@@ -85,7 +85,7 @@ export const VENT_LINKS = linksOf(VENTS)
 // ---------- Tareas ----------
 
 /** Cinco tipos de reto, con su duración mínima en el celular. */
-export const TASK_TYPES = { copias: 15_000, proyector: 20_000, plantas: 10_000, libros: 15_000, pizarron: 12_000 } as const
+export const TASK_TYPES = { copias: 15_000, proyector: 20_000, plantas: 10_000, credencial: 12_000, pizarron: 12_000 } as const
 export type TaskType = keyof typeof TASK_TYPES
 
 export interface Spot {
@@ -103,8 +103,8 @@ export const SPOTS: readonly Spot[] = [
   spot('plantas', 'patio'),
   spot('plantas', 'enfermeria'),
   spot('plantas', 'cafeteria'),
-  spot('libros', 'biblioteca'),
-  spot('libros', 'bodega'),
+  spot('credencial', 'direccion'),
+  spot('credencial', 'bodega'),
   spot('pizarron', 'arte'),
   spot('pizarron', 'laboratorio'),
   spot('pizarron', 'gimnasio'),
