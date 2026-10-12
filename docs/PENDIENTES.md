@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
+Última actualización: 12 de octubre de 2026, al revisar el estado tras el punto 11 y la parte G del 5b (todo subido a GitHub).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** el orden del 11 de octubre está completo. Falta decidir la parte I del 5b (sonidos), que no tenía lugar en el orden; los puntos 6 y 7 van después del martes. Antes del martes: tu revisión de las capturas nuevas (`pnpm capturas`). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
+**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) jugar con el router portátil sin internet, 3) ajustes de Polizón en tiempo real, 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -40,6 +40,8 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 9 | Acabado de la versión 0.1 | **Hecho** (11 de octubre): ícono propio de la app (plato ámbar sobre el cielo de noche, SVG y PNG) con manifiesto para agregarla a la pantalla de inicio, color de tema igual al fondo, el árbol cortado del patio cambiado por un arbusto completo, «10 a 15 min» sin partirse en las tarjetas de juegos, y revisión de todas las capturas (`pnpm capturas`) contra la guía |
 | 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
 | 11 | Polizón en tiempo real (juego aparte; detalle abajo) | **Hecho** (11 de octubre): pasó su cierre automático y **está en el catálogo** como «Polizón» |
+| 12 | (12 de octubre) Jugar con el router portátil, sin internet | Pendiente |
+| 13 | (12 de octubre) Ajustes de Polizón en tiempo real (avatares distintos, cámara, botones, nombre del cuarto, borde de la visión) | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
@@ -61,7 +63,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | F | Los 5 retos de Polizón con dibujo propio, de 10 a 20 s, sin instrucciones | **Hecho** (11 de octubre): `polizon-cuartos/ui/retos/Retos.tsx`, que también usará Polizón en tiempo real. Cables del proyector (arrastrar cada cable al enchufe de su color y forma, o dos toques), regar plantas (mantener presionada cada maceta), sacar copias (botón verde y tomar 4 hojas), pasar la credencial (deslizar ni muy rápido ni muy lento; reemplaza «Acomodar libros») y borrar el pizarrón (frotar cada garabato). La tarea termina sola al completar el reto y cumplir su tiempo. Se ven en `/kit` y los prueba `e2e/retos.spec.ts` |
 | G | Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | **Hecho** (11 de octubre): tablero de vidrio azul nocturno con base, huecos hundidos y fichas con brillo; caída con gravedad sin rebote; línea ganadora en ámbar y las demás fichas apagadas; tablero accesible (cada columna dice sus fichas). Impostor: 63 lugares con su ícono de línea y tono (`impostor/ui/lugares.ts`), en la tarjeta, en la lista de lugares posibles y en la revelación; la tarjeta secreta se voltea al sostenerla (también en Polizón); al final se voltea la respuesta y al impostor se le quita la máscara. Capturas nuevas: `cuatro-host-gana`, `cuatro-celular-gana`, `cuatro-celular` |
 | H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos; consola plegada durante la partida; Polizón por cuartos con el mapa primero | **Hecho** (11 de octubre): barra con ícono del juego y botones de ícono (chat, bandera para «Reportar un problema», «?»); el nombre del juego ya no se repite debajo; consola que se pliega sola al empezar la partida y se abre al terminar (Esc o botón discreto arriba a la derecha); perfil con flecha de regreso; «Emergencia en 13 s» en un renglón. Polizón por cuartos en el celular: mapa primero, de orilla a orilla y acercado a tu cuarto y sus vecinos, con «Estás en» arriba y las salidas abajo, encima del plano; «Ver mi rol» chico que se mantiene presionado; estado y barra de tareas debajo del mapa. Capturas nuevas: `perfil` y `ayuda` |
-| I | (Sin lugar en el orden del 11 de octubre; se pregunta) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
+| I | Sonidos con Web Audio, sin archivos (aprobado el 12 de octubre): lo de todos solo en la pantalla principal; en el celular solo lo propio y bajito; silencio que se recuerda | Pendiente (va después del punto 13) |
 
 ### Punto 11: Polizón en tiempo real (pedido y hecho el 11 de octubre)
 
