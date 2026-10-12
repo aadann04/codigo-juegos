@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Arranca Plato Offline en la Mac con un solo paso. El repo «codigo-juegos» se clona en ~/codigo-juegos.
 #   1. Carga nvm por su cuenta (sirve desde el Dock, donde no se lee ~/.zshrc) y usa el Node de .nvmrc.
-#   2. Trae cambios con git pull; si hubo, corre pnpm install y pnpm build.
+#   2. Trae cambios con git pull; si hubo, corre pnpm install y pnpm build. Sin internet (router portátil)
+#      salta todo lo que descarga, avisa y sigue con la versión que ya está aquí.
 #   3. Arranca el servidor envuelto en caffeinate -i para que la Mac no se duerma.
-#   4. Imprime la IP local y abre el navegador en /host.
+#   4. Abre el navegador en /host; el servidor imprime la dirección para los celulares.
 # Variables opcionales: PORT (8080), RECREO_NO_BROWSER=1 para no abrir el navegador.
 set -euo pipefail
 
@@ -39,27 +40,43 @@ if ! command -v pnpm >/dev/null 2>&1; then
   exit 1
 fi
 
-# 2. Actualizar solo si hay cambios.
+# 2. Actualizar solo si hay cambios y hay internet. Se prueba con un intento de 3 s para no quedarse esperando
+#    en una red sin salida (el router portátil). Sin internet, corepack y pnpm no intentan descargar nada.
+export npm_config_update_notifier=false
+ONLINE=0
+if curl -s -o /dev/null --max-time 3 https://registry.npmjs.org/ 2>/dev/null; then ONLINE=1; fi
+if [ "$ONLINE" != "1" ]; then
+  export COREPACK_ENABLE_NETWORK=0
+  echo "Aviso: no hay internet. Me salto la actualización y sigo con la versión que ya está aquí."
+fi
 BEFORE="$(git rev-parse HEAD 2>/dev/null || echo ninguno)"
-if git remote get-url origin >/dev/null 2>&1; then
+if [ "$ONLINE" = "1" ] && git remote get-url origin >/dev/null 2>&1; then
   echo "Buscando cambios…"
-  git pull --ff-only || echo "Aviso: no se pudo actualizar; sigo con la versión que ya está aquí."
+  GIT_TERMINAL_PROMPT=0 git pull --ff-only || echo "Aviso: no se pudo actualizar; sigo con la versión que ya está aquí."
 fi
 AFTER="$(git rev-parse HEAD 2>/dev/null || echo ninguno)"
 if [ "$BEFORE" != "$AFTER" ] || [ ! -d "$ROOT/node_modules" ] || [ ! -f "$ROOT/apps/web/dist/index.html" ]; then
-  echo "Instalando y compilando…"
-  pnpm install --frozen-lockfile
-  pnpm build
+  if [ "$ONLINE" = "1" ]; then
+    echo "Instalando y compilando…"
+    pnpm install --frozen-lockfile
+  elif [ ! -d "$ROOT/node_modules" ]; then
+    # Sin internet solo sirve lo que ya está en el almacén de pnpm de esta Mac.
+    echo "Aviso: faltan las dependencias y no hay internet. Intento instalarlas desde el almacén de esta Mac…"
+    if ! pnpm install --frozen-lockfile --offline; then
+      echo "No se pudo instalar sin internet. Conéctate a una red con internet una vez, corre de nuevo este script y regresa al router."
+      exit 1
+    fi
+  fi
+  if [ "$ONLINE" = "1" ] || [ -d "$ROOT/node_modules" ]; then
+    echo "Compilando…"
+    pnpm build
+  fi
 fi
 
-# 3. Dirección local para los celulares.
-IP=""
-if command -v ipconfig >/dev/null 2>&1; then
-  IP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || true)"
-fi
+# 3. La dirección para los celulares la imprime el servidor al arrancar (la de la Wi-Fi primero).
 echo
-echo "Celulares: http://${IP:-<IP de esta Mac>}:${PORT}/play"
 echo "Si macOS pregunta si Node puede recibir conexiones, elige «Permitir»."
+echo "Si la Mac tiene varias redes (Wi-Fi y cable), la pantalla principal deja cambiar la del QR con un toque."
 echo
 
 # 4. Abrir /host en cuanto el servidor responda.

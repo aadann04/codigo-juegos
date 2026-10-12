@@ -178,6 +178,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:kick', hostEvents['host:kick'], (p) => service.kick(p.deviceId, p.block))
       handle('host:mode', hostEvents['host:mode'], (p) => service.setMode(p.mode))
       handle('host:settings', hostEvents['host:settings'], (p) => service.setSettings(p))
+      handle('host:address', hostEvents['host:address'], (p) => service.setAddress(p.address))
       handle('host:newKey', hostEvents['host:newKey'], () => service.newHostKey())
       handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config, { fillWithBots: p.fillWithBots ?? false }))
       handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())

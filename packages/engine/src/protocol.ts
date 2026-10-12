@@ -73,6 +73,8 @@ export const hostEvents = {
   'host:link': z.object({ deviceId: z.string().max(64), same: z.boolean() }),
   'host:kick': z.object({ deviceId: z.string().max(64), block: z.boolean() }),
   'host:mode': z.object({ mode: screenMode }),
+  /** Dirección de la red local que usa el QR (cuando la máquina tiene varias). */
+  'host:address': z.object({ address: z.string().max(64) }),
   'host:settings': z.object({ acceptAnyone: z.boolean().optional(), tunnel: z.boolean().optional(), monitor: z.boolean().optional() }),
   /** Cierra la sesión del monitor (escribe su .md) y, si sigue encendido, abre otra. */
   'host:endSession': z.object({}),
@@ -181,8 +183,18 @@ export interface DeviceRow {
   latencyMs: number | null
 }
 
+/** Una dirección de la red local de la máquina servidor, con el nombre de su adaptador. */
+export interface LanAddress {
+  address: string
+  adapter: string
+  kind: 'wifi' | 'cable' | 'otra'
+}
+
 export interface HostPanel {
   qrSvg: string
+  /** Direcciones de la máquina; la Wi-Fi primero. El QR usa `address`. */
+  addresses: LanAddress[]
+  address: string | null
   pending: PendingCard[]
   devices: DeviceRow[]
   acceptAnyone: boolean

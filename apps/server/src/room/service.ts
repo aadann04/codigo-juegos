@@ -1,5 +1,6 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
+import type { Direcciones } from '../net/direcciones.ts'
 import type { ChatMessage, ChatMode, ChatView, ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, Reaction, ReactionKey, RtFrame, ScreenMode } from '@recreo/engine'
 import { APP_VERSION, cleanMessage, ctxFor, HOST_SENDER, isBotSeat, LOBBY_ACCESS, MATCH_ACCESS, PARTIDA, SALA, sanitizeAccess, SPECTATOR_ACCESS } from '@recreo/engine'
 import { getGame } from '@recreo/games'
@@ -30,8 +31,8 @@ const fail = (reason: string, data?: unknown): Outcome<never> => ({ ok: false, r
 
 export interface ServiceOptions {
   now?: () => number
-  url: string
-  qrSvg: string
+  /** Dirección y QR para los celulares; el anfitrión puede cambiar de adaptador. */
+  direcciones: Direcciones
   /** Pausa antes de cada jugada de un bot, para que se note en pantalla. */
   botDelayMs?: number
   /** Monitor de pruebas. Sin él, no se registra nada. */
@@ -47,8 +48,7 @@ export class RoomService {
   eventLoopDelayMs = 0
   readonly monitor: Monitor
   private readonly now: () => number
-  private readonly url: string
-  private readonly qrSvg: string
+  readonly direcciones: Direcciones
   private readonly online = new Map<string, number>()
   private readonly latency = new Map<string, number>()
   private readonly listeners = new Set<() => void>()
@@ -74,8 +74,8 @@ export class RoomService {
   constructor(store: Store, opts: ServiceOptions) {
     this.store = store
     this.now = opts.now ?? Date.now
-    this.url = opts.url
-    this.qrSvg = opts.qrSvg
+    this.direcciones = opts.direcciones
+    this.direcciones.watch(() => this.changed())
     this.botDelayMs = opts.botDelayMs ?? 700
     this.timeScale = opts.timeScale ?? 1
     this.monitor = opts.monitor ?? new Monitor({ dir: null, enabled: false })
@@ -93,6 +93,7 @@ export class RoomService {
   }
 
   stop(): void {
+    this.direcciones.stop()
     this.stopRealtime()
     if (this.botTimer) clearTimeout(this.botTimer)
     if (this.deadlineTimer) clearTimeout(this.deadlineTimer)
@@ -379,6 +380,13 @@ export class RoomService {
     this.room = this.store.roomById(this.room.id) as Room
     if (s.monitor !== undefined) this.monitor.setEnabled(s.monitor)
     this.changed()
+    return ok(undefined)
+  }
+
+  /** El anfitrión cambia la dirección del QR a otro adaptador (Wi-Fi, cable, otra red). */
+  setAddress(address: string): Outcome {
+    if (!this.direcciones.addresses.some((a) => a.address === address)) return fail('error.direccionNoExiste')
+    void this.direcciones.choose(address).then(() => this.changed())
     return ok(undefined)
   }
 
@@ -857,7 +865,7 @@ export class RoomService {
         code: this.room.code,
         mode: this.room.mode,
         modeVersion: this.room.modeVersion,
-        url: this.url,
+        url: this.direcciones.url,
         players: seated ? shared.players : [],
       },
       me,
@@ -925,7 +933,9 @@ export class RoomService {
       latencyMs: this.latency.get(d.id) ?? null,
     }))
     return {
-      qrSvg: this.qrSvg,
+      qrSvg: this.direcciones.qrSvg,
+      addresses: this.direcciones.addresses,
+      address: this.direcciones.chosen,
       pending,
       devices,
       acceptAnyone: this.room.acceptAnyone,

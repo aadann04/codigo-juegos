@@ -55,13 +55,27 @@ Se puede volver a correr cuando quieras; no rompe nada.
 Cada vez que arranca:
 
 1. Carga nvm por su cuenta y usa el Node de `.nvmrc`.
-2. Trae cambios con `git pull`; si hubo, reinstala y recompila.
+2. Si hay internet, trae cambios con `git pull` y, si hubo, reinstala y recompila. **Sin internet** (por ejemplo, en el router portátil) avisa «no hay internet», se salta este paso y arranca con la versión que ya tiene.
 3. Arranca el servidor con `caffeinate -i`, para que la Mac no se duerma.
 4. Muestra la dirección para los celulares y abre `http://localhost:8080/host`.
 
 Para detenerlo: **Control + C** en la Terminal.
 
 **La primera vez**, macOS pregunta si **node** puede aceptar conexiones entrantes. Elige **Permitir**; si no, los celulares no podrán entrar. Si lo rechazaste por error: Ajustes del Sistema › Red › Firewall › Opciones, y cambia **node** a «Permitir conexiones entrantes».
+
+## Jugar con el router portátil
+
+Para jugar donde la red no sirve (o no deja que los aparatos se vean), la Mac y los celulares se conectan a la Wi-Fi de un router portátil, aunque ese router **no tenga internet**.
+
+- **Instala y actualiza antes, con internet.** `mac-setup.sh` sí necesita internet. Ya instalado, `mac-start.sh` arranca sin internet.
+- **No hace falta abrir puertos.** Todo pasa dentro de la red del router: la computadora y los celulares se hablan directo, en el puerto 8080.
+- **Desactiva el aislamiento de clientes** en el router (se llama «AP isolation», «client isolation», «aislamiento de AP» o parecido; está en los ajustes de Wi-Fi del router, desde su página o su app). Si está activado, los celulares se quedan cargando aunque estén en la misma red.
+- **No uses la red de invitados** del router: casi siempre aísla a los aparatos entre sí.
+- **Android:** al conectarse puede avisar «La red no tiene acceso a internet». Elige **Mantener conexión** (o «Sí», «Conectar de todos modos»). Si aun así la página no carga, **apaga los datos móviles**: algunos Android mandan todo por datos cuando la Wi-Fi no tiene internet.
+- **iPhone:** si la página no carga, **apaga los datos celulares** (Ajustes › Celular) y vuelve a escanear el QR.
+- **Varias redes a la vez:** si la computadora está en la Wi-Fi del router y además conectada por cable a otra red, el QR usa la **Wi-Fi**. Debajo del QR aparece un botón por cada red con el nombre de su adaptador (por ejemplo «Wi-Fi (en0)» o «Ethernet»); un toque cambia el QR a esa red.
+- **Sin internet todo sigue igual:** los juegos, los dibujos y las letras vienen en la propia app; ni la computadora ni los celulares piden nada afuera.
+- **La primera vez, permite las conexiones entrantes** en el firewall de la Mac: cuando macOS pregunte si **node** puede aceptar conexiones entrantes, elige **Permitir** (ver el paso 5). Si ya lo permitiste en otra red, sirve igual en el router.
 
 ## 6. Acceso directo en el Dock
 
@@ -91,5 +105,6 @@ Al hacer clic se abre una ventana de Terminal con el servidor; cerrarla lo detie
 | «No encontré nvm» o «No está instalado el Node que pide .nvmrc» | Corre `~/codigo-juegos/scripts/mac-setup.sh` |
 | «No encontré pnpm» | Corre `~/codigo-juegos/scripts/mac-setup.sh` |
 | «Falta git» | Corre `xcode-select --install` |
-| Los celulares no cargan la página | Revisa el permiso del firewall y que estén en el mismo Wi-Fi |
+| Los celulares no cargan la página | Revisa el permiso del firewall y que estén en el mismo Wi-Fi. Con el router portátil, ver «Jugar con el router portátil» |
+| «Aviso: no hay internet» | Normal en el router portátil: arranca con la versión que ya está en la Mac |
 | «Aviso: no se pudo actualizar» | Hay cambios locales o no hay internet; Plato Offline arranca con la versión que ya tiene |

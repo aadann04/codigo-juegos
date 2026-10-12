@@ -1,6 +1,5 @@
 // Arma el servidor completo. index.ts lo arranca; las pruebas lo arrancan en un puerto libre.
 import Fastify from 'fastify'
-import QRCode from 'qrcode'
 import { Server } from 'socket.io'
 import msgpackParser from 'socket.io-msgpack-parser'
 import { openDb } from './db/sqlite.ts'
@@ -9,7 +8,8 @@ import { registerIdentityRoutes } from './identity/http.ts'
 import { isAllowedIp } from './net/ip.ts'
 import { registerMonitorRoutes } from './monitor/http.ts'
 import { Monitor } from './monitor/monitor.ts'
-import { localIpv4 } from './net/localIp.ts'
+import { Direcciones } from './net/direcciones.ts'
+import { localAddresses } from './net/localIp.ts'
 import { RoomService } from './room/service.ts'
 import { attachSockets } from './room/socket.ts'
 import { registerWeb } from './web.ts'
@@ -39,10 +39,8 @@ export async function buildApp(opts: AppOptions) {
     opts = { ...opts, now: () => origin + (Date.now() - origin) * scale }
   }
   const store = new Store(db)
-  const detectedIp = process.env.RECREO_HOST_IP || localIpv4()
-  const lanIp = detectedIp || 'localhost'
-  const url = `http://${lanIp}:${opts.port}/play`
-  const qrSvg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
+  const direcciones = new Direcciones({ port: opts.port, list: localAddresses, forced: process.env.RECREO_HOST_IP || undefined })
+  await direcciones.refresh()
   // El monitor nace antes que la sala; los nombres a borrar los pide a la sala cuando ya existe.
   let names: () => string[] = () => store.profileNames()
   const monitor = new Monitor({
@@ -50,11 +48,10 @@ export async function buildApp(opts: AppOptions) {
     enabled: store.latestRoom()?.monitor ?? true,
     ...(opts.now ? { now: opts.now } : {}),
     names: () => names(),
-    lanIp: detectedIp,
+    lanIp: direcciones.chosen,
   })
   const service = new RoomService(store, {
-    url,
-    qrSvg,
+    direcciones,
     monitor,
     ...(opts.timeScale ? { timeScale: opts.timeScale } : {}),
     ...(opts.now ? { now: opts.now } : {}),
@@ -91,7 +88,9 @@ export async function buildApp(opts: AppOptions) {
     io,
     service,
     monitor,
-    url,
+    get url() {
+      return direcciones.url
+    },
     async listen() {
       await app.listen({ port: opts.port, host: opts.host ?? '0.0.0.0' })
       const address = app.server.address()

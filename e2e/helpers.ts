@@ -9,7 +9,34 @@ export async function closeContexts({ browser }: { browser: Browser }): Promise<
   contexts.splice(0)
   // Todos los del navegador, también los que las pruebas abren por su cuenta.
   await Promise.all(browser.contexts().map((c) => c.close().catch(() => {})))
+  const salieron = fuera.splice(0)
+  expect(salieron, 'peticiones a otra dirección que no es el servidor').toEqual([])
 }
+
+/** Peticiones que intentaron salir del servidor (se juega con un router sin internet). */
+const fuera: string[] = []
+
+/** true si la dirección es del propio servidor (o no sale a la red: data:, blob:, about:). */
+export function esDelServidor(url: string, base: string): boolean {
+  const u = new URL(url)
+  if (u.protocol === 'data:' || u.protocol === 'blob:' || u.protocol === 'about:') return true
+  return u.host === new URL(base).host
+}
+
+/**
+ * Como en el router portátil: cualquier petición a otra dirección se corta y queda anotada; `closeContexts()`
+ * hace fallar la prueba si hubo alguna. También vigila los WebSocket.
+ */
+export async function sinInternet(ctx: BrowserContext, base: string): Promise<void> {
+  const anota = (url: string) => {
+    if (!esDelServidor(url, base)) fuera.push(url)
+  }
+  ctx.on('request', (r) => anota(r.url()))
+  ctx.on('page', (p) => p.on('websocket', (ws) => anota(ws.url())))
+  await ctx.route((url) => !esDelServidor(url.href, base), (route) => route.abort('internetdisconnected'))
+}
+
+const BASE = 'http://localhost:8091'
 
 /** Abre la consola si está plegada (se pliega sola durante la partida). */
 export async function openConsole(host: Page): Promise<void> {
@@ -22,6 +49,7 @@ export async function openHost(browser: Browser, info?: TestInfo, path = '/host'
   const viewport = info && isCaptureRun(info) ? { width: 1920, height: 1080 } : { width: 1440, height: 900 }
   const ctx = await browser.newContext({ viewport })
   contexts.push(ctx)
+  await sinInternet(ctx, BASE)
   const host = await ctx.newPage()
   await host.goto(path)
   // Si una prueba anterior falló a media partida, la partida sigue abierta: se termina.
@@ -59,6 +87,7 @@ export async function setMode(host: Page, label: 'Pantalla principal' | 'Cada ce
 export async function joinPhone(browser: Browser, host: Page, opts: object, name: string, ready = true): Promise<Page> {
   const ctx = await browser.newContext(opts)
   contexts.push(ctx)
+  await sinInternet(ctx, BASE)
   const page = await ctx.newPage()
   await page.goto('/play')
   await page.getByLabel('Tu nombre').fill(name)

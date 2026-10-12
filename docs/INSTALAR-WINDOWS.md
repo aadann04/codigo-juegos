@@ -86,6 +86,20 @@ En la escuela o en otra red que no es tuya, no marques «Redes públicas». Mejo
 
 **Si tocaste «Cancelar» por error:** Windows guarda una regla que bloquea a Node. Para corregirla: Panel de control › Sistema y seguridad › Firewall de Windows Defender › **Permitir una aplicación o una característica a través del Firewall de Windows Defender** › **Cambiar la configuración** › busca **Node.js JavaScript Runtime** y marca la casilla **Privada**.
 
+## Jugar con el router portátil
+
+Para jugar donde la red no sirve (o no deja que los aparatos se vean), la computadora y los celulares se conectan a la Wi-Fi de un router portátil, aunque ese router **no tenga internet**.
+
+- **Instala antes, con internet.** `windows-setup.cmd` descarga Node y las dependencias. `windows-start.cmd` no descarga nada: arranca igual sin internet.
+- **No hace falta abrir puertos.** Todo pasa dentro de la red del router: la computadora y los celulares se hablan directo, en el puerto 8080.
+- **Desactiva el aislamiento de clientes** en el router (se llama «AP isolation», «client isolation», «aislamiento de AP» o parecido; está en los ajustes de Wi-Fi del router, desde su página o su app). Si está activado, los celulares se quedan cargando aunque estén en la misma red.
+- **No uses la red de invitados** del router: casi siempre aísla a los aparatos entre sí.
+- **Android:** al conectarse puede avisar «La red no tiene acceso a internet». Elige **Mantener conexión** (o «Sí», «Conectar de todos modos»). Si aun así la página no carga, **apaga los datos móviles**: algunos Android mandan todo por datos cuando la Wi-Fi no tiene internet.
+- **iPhone:** si la página no carga, **apaga los datos celulares** (Ajustes › Celular) y vuelve a escanear el QR.
+- **Varias redes a la vez:** si la computadora está en la Wi-Fi del router y además conectada por cable a otra red, el QR usa la **Wi-Fi**. Debajo del QR aparece un botón por cada red con el nombre de su adaptador (por ejemplo «Wi-Fi (en0)» o «Ethernet»); un toque cambia el QR a esa red.
+- **Sin internet todo sigue igual:** los juegos, los dibujos y las letras vienen en la propia app; ni la computadora ni los celulares piden nada afuera.
+- **La primera vez, permite las conexiones entrantes** en el firewall (ver «El aviso del firewall»). Al conectarte por primera vez al router, si Windows pregunta si quieres que la computadora sea detectable en esa red, elige **Sí**, o márcala como **red privada** como dice esa sección: con la red como pública, el permiso no cuenta y los celulares no entran.
+
 ## Acceso directo (opcional)
 
 Clic derecho sobre `windows-start.cmd` › **Mostrar más opciones** (en Windows 11) › **Enviar a › Escritorio (crear acceso directo)**. Ese acceso directo queda fuera de la carpeta. Si un día borras Plato Offline, bórralo también.

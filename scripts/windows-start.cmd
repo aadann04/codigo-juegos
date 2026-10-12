@@ -3,6 +3,7 @@ rem Arranca Plato Offline en Windows con doble clic.
 rem   1. Usa el Node portátil de .portable\node (lo instala windows-setup.cmd).
 rem   2. Evita la suspensión solo mientras corre (SetThreadExecutionState, como caffeinate en la Mac).
 rem   3. Muestra la dirección y el QR, y abre /host en el navegador.
+rem No descarga nada: arranca igual sin internet (por ejemplo, en el router portátil).
 rem Variables opcionales: PORT (8080), RECREO_NO_BROWSER=1 para no abrir el navegador.
 setlocal EnableExtensions
 chcp 65001 >nul

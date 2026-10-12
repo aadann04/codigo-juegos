@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al revisar el estado tras el punto 11 y la parte G del 5b (todo subido a GitHub).
+Última actualización: 12 de octubre de 2026, al cerrar el punto 12 (router portátil sin internet).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) jugar con el router portátil sin internet, 3) ajustes de Polizón en tiempo real, 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) router portátil ✔ (punto 12), 3) ajustes de Polizón en tiempo real, 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -40,7 +40,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 9 | Acabado de la versión 0.1 | **Hecho** (11 de octubre): ícono propio de la app (plato ámbar sobre el cielo de noche, SVG y PNG) con manifiesto para agregarla a la pantalla de inicio, color de tema igual al fondo, el árbol cortado del patio cambiado por un arbusto completo, «10 a 15 min» sin partirse en las tarjetas de juegos, y revisión de todas las capturas (`pnpm capturas`) contra la guía |
 | 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
 | 11 | Polizón en tiempo real (juego aparte; detalle abajo) | **Hecho** (11 de octubre): pasó su cierre automático y **está en el catálogo** como «Polizón» |
-| 12 | (12 de octubre) Jugar con el router portátil, sin internet | Pendiente |
+| 12 | (12 de octubre) Jugar con el router portátil, sin internet | **Hecho** (12 de octubre): `mac-start.sh` revisa internet con un intento de 3 s y sin internet se salta `git pull` y la instalación (corepack sin red); `windows-start.cmd` no descarga nada. El QR usa la Wi-Fi por omisión (`net/localIp.ts` con los nombres de `networksetup` en la Mac) y la pantalla principal muestra un botón por adaptador para cambiarlo (`host:address`); las interfaces se revisan cada 5 s. Todas las E2E cortan y hacen fallar cualquier petición a otra dirección (`sinInternet` en `e2e/helpers.ts`) y `e2e/red-local.spec.ts` recorre la sala y los 4 juegos con bots. Guías con «Jugar con el router portátil»; prueba 2 del martes con dos opciones |
 | 13 | (12 de octubre) Ajustes de Polizón en tiempo real (avatares distintos, cámara, botones, nombre del cuarto, borde de la visión) | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
@@ -94,15 +94,25 @@ Anota:
 - Si apareció el aviso del firewall y qué elegiste.
 - Cuánto tardó la instalación completa, más o menos.
 
-### 2. Red de la escuela
+### 2. La red: escuela o router portátil
 
-Con la Mac y **un** celular conectados a la red de la escuela, arranca Plato Offline con `mac-start.sh` y abre en el celular la dirección que muestra la Mac (o escanea el QR).
+Escoge **una** de las dos opciones (o las dos, si hay tiempo). En las dos, arranca Plato Offline con `mac-start.sh` y abre en **un** celular la dirección que muestra la Mac (o escanea el QR).
+
+**Opción A · Red de la escuela.** La Mac y el celular en la Wi-Fi de la escuela.
 
 Anota:
 - El nombre de la red Wi-Fi.
-- Si la página **cargó** o se quedó girando. Si se quedó girando más de 30 segundos, la red aísla dispositivos: es el riesgo que el plan resuelve con un router de viaje o el hotspot de un celular.
-- Si probaste con el hotspot de un celular como respaldo y si funcionó.
+- Si la página **cargó** o se quedó girando. Si se quedó girando más de 30 segundos, la red aísla dispositivos: pasa a la opción B.
 - La dirección que mostró la Mac (por ejemplo `192.168.1.50:8080`).
+
+**Opción B · Router portátil, sin internet.** Antes, sigue «Jugar con el router portátil» de `docs/INSTALAR-MAC.md` (aislamiento de clientes apagado y sin red de invitados). La Mac y el celular en la Wi-Fi del router.
+
+Anota:
+- Marca y modelo del router, y si tuviste que apagar el aislamiento de clientes.
+- Si `mac-start.sh` dijo «Aviso: no hay internet…» y aun así abrió `/host` con el QR, y cuánto tardó en arrancar.
+- Si el celular avisó que la red no tiene internet, qué elegiste («Mantener conexión») y si tuviste que apagar los datos móviles para que cargara.
+- Si la Mac tenía más de una red (por ejemplo cable): qué botones aparecieron debajo del QR, con qué nombre, y si al tocar otro el QR cambió.
+- La dirección que mostró la Mac.
 
 ### 3. Tu celular
 
