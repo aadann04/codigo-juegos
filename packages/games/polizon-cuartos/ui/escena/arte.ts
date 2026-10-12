@@ -12,7 +12,7 @@ import t134 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_134.png'
 import t156 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_156.png'
 import t157 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_157.png'
 import t159 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_159.png'
-import t181 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_181.png'
+import t182 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_182.png'
 import t183 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_183.png'
 import t186 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_186.png'
 import t213 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_213.png'
@@ -55,7 +55,7 @@ import t532 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_532.png'
 import t536 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_536.png'
 import t537 from '@recreo/ui/assets/kenney/top-down-shooter/tiles/tile_537.png'
 
-const TILE: Record<number, string> = { 103: t103, 105: t105, 107: t107, 129: t129, 130: t130, 134: t134, 156: t156, 157: t157, 159: t159, 181: t181, 183: t183, 186: t186, 213: t213, 235: t235, 238: t238, 289: t289, 296: t296, 297: t297, 316: t316, 317: t317, 318: t318, 321: t321, 322: t322, 323: t323, 324: t324, 343: t343, 344: t344, 345: t345, 359: t359, 400: t400, 401: t401, 402: t402, 474: t474, 475: t475, 476: t476, 477: t477, 480: t480, 482: t482, 501: t501, 502: t502, 503: t503, 506: t506, 507: t507, 508: t508, 509: t509, 511: t511, 528: t528, 529: t529, 532: t532, 536: t536, 537: t537 }
+const TILE: Record<number, string> = { 103: t103, 105: t105, 107: t107, 129: t129, 130: t130, 134: t134, 156: t156, 157: t157, 159: t159, 182: t182, 183: t183, 186: t186, 213: t213, 235: t235, 238: t238, 289: t289, 296: t296, 297: t297, 316: t316, 317: t317, 318: t318, 321: t321, 322: t322, 323: t323, 324: t324, 343: t343, 344: t344, 345: t345, 359: t359, 400: t400, 401: t401, 402: t402, 474: t474, 475: t475, 476: t476, 477: t477, 480: t480, 482: t482, 501: t501, 502: t502, 503: t503, 506: t506, 507: t507, 508: t508, 509: t509, 511: t511, 528: t528, 529: t529, 532: t532, 536: t536, 537: t537 }
 export const tile = (n: number): string => TILE[n] ?? ''
 
 /** Mueble: mosaico, centro (x, y), tamaño y giro en grados. */
@@ -94,7 +94,7 @@ export const ARTE: Record<Room, ArteCuarto> = {
   },
   patio: {
     piso: 1,
-    muebles: [[181, 52, 58, 86], [183, 196, 140, 84], [235, 196, 42, 40], [238, 56, 150, 36], [235, 128, 160, 30], [134, 136, 40, 36]],
+    muebles: [[182, 52, 58, 80], [183, 196, 140, 84], [235, 196, 42, 40], [238, 56, 150, 36], [235, 128, 160, 30], [134, 136, 40, 36]],
   },
   gimnasio: {
     piso: 13,

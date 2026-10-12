@@ -1742,7 +1742,8 @@ details.reference[open] summary::before {
   gap: 8px;
 }
 
-.btn.nowrap {
+.btn.nowrap,
+.nowrap {
   white-space: nowrap;
 }
 

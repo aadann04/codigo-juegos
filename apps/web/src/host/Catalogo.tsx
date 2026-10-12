@@ -46,8 +46,8 @@ export function Catalogo({ view, onError, principal }: { view: ClientView; onErr
                   <Icono className="juego-icono" aria-hidden="true" />
                   <span className="juego-nombre">{nombre}</span>
                   <span className="juego-datos">
-                    {rango(g.meta.minPlayers, g.meta.maxPlayers, 'catalogo.jugadoresFijo', 'catalogo.jugadores', 'min', 'max')} ·{' '}
-                    {rango(g.meta.minutes[0], g.meta.minutes[1], 'catalogo.minutosFijo', 'catalogo.minutos', 'a', 'b')}
+                    <span className="nowrap">{rango(g.meta.minPlayers, g.meta.maxPlayers, 'catalogo.jugadoresFijo', 'catalogo.jugadores', 'min', 'max')}</span> ·{' '}
+                    <span className="nowrap">{rango(g.meta.minutes[0], g.meta.minutes[1], 'catalogo.minutosFijo', 'catalogo.minutos', 'a', 'b')}</span>
                   </span>
                 </button>
                 {open && (
