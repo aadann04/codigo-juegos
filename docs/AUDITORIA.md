@@ -140,3 +140,48 @@ Solo auditoría: no se cambió código. Cada hallazgo se verificó siguiendo el 
 - **Qué pasa:** un tripulante parado en la puerta de la biblioteca (17, 23.5) cuando el polizón cierra las puertas no se puede mover en ninguna dirección durante los 10 s; además ve dentro del cuarto cerrado y lo ven desde dentro.
 - **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-motor/puerta-atrapa.ts`: «¿choca con la puerta cerrada? true», «se movió 0.000 mosaicos» con el joystick en 6 direcciones durante 9 s, «desde el marco ve a quien está dentro del cuarto cerrado: true».
 - **Arreglo sugerido y riesgo:** al cerrar las puertas, empujar a quien toque esos mosaicos hacia el lado donde está su centro; o en `tick`, si ya choca, dejarlo salir. Riesgo bajo.
+
+### A-16 · La pantalla de la Mac se apaga a media partida: `caffeinate -i` no la mantiene encendida
+
+- **Severidad:** Alto
+- **¿Afecta el martes?:** Sí. Pruebas 5, 7, 8, 8b y 10: el tablero, las reuniones y los sonidos están en la Mac, y nadie la toca durante minutos.
+- **Archivo:** `scripts/mac-start.sh:96-98` (`exec caffeinate -i …`), `docs/INSTALAR-MAC.md:59` y `:96`. En Windows, `scripts/windows-run.mjs:11-12` (solo `ES_SYSTEM_REQUIRED`; el comentario lo dice: «la pantalla sí puede apagarse»).
+- **Qué pasa:** `caffeinate -i` impide que el sistema se duerma, pero no que la pantalla se apague (eso es `-d`). Con los valores de fábrica de una MacBook, la pantalla se apaga a los 2 min con batería o a los 10 min con cargador: la pantalla principal (y el proyector conectado a ella) se queda en negro, y si la Mac pide contraseña al apagarse la pantalla, hay que escribirla para volver. La interfaz no usa `navigator.wakeLock` (no aparece en `apps/` ni en `packages/`).
+- **Cómo lo verifiqué:** leyendo el script y el comportamiento documentado de `caffeinate` (`man caffeinate`: `-d` evita que la pantalla duerma, `-i` que el sistema duerma por inactividad). No se puede reproducir en Linux.
+- **Arreglo sugerido y riesgo:** `caffeinate -di` en `mac-start.sh` (una palabra) y, mejor aún, `navigator.wakeLock.request('screen')` en `/host`, que funciona porque `http://localhost` es contexto seguro. En Windows, agregar `ES_DISPLAY_REQUIRED` (ver también A-?? del literal de PowerShell). Para el martes, sin código: en Ajustes del Sistema › Pantallas/Batería, «Apagar la pantalla» en «Nunca» mientras dure la sesión. Riesgo: la pantalla queda encendida mientras corra el servidor.
+
+### A-17 · Si el monitor no puede escribir en `reportes/`, el servidor se cae
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Poco probable: pasa si la carpeta `reportes/` se borra o se mueve con el servidor corriendo, si el disco se llena o, en Windows, si el archivo queda bloqueado.
+- **Archivo:** `apps/server/src/monitor/monitor.ts:212` (`appendFileSync` sin `try`), `apps/server/src/room/socket.ts:134-137` (el `catch` vuelve a llamar al monitor) y `apps/server/src/index.ts:22-29` (los manejadores de errores sin atrapar también llaman al monitor; si este lanza, Node termina).
+- **Qué pasa:** cualquier registro (una desconexión, el registro de rendimiento de cada 5 s) lanza `ENOENT` y el proceso termina con código 7, sacando a todos de la partida. Contradice la decisión del punto 1 («el servidor sigue funcionando»).
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/13-monitor-sin-carpeta.ts` (con el `index.ts` real): «el proceso terminó con código 7», `ENOENT … sesion-2026-10-12-2322.jsonl`. Ninguna prueba lo cubre.
+- **Arreglo sugerido y riesgo:** `try/catch` en las escrituras del monitor; si fallan, apagar el monitor y avisar una vez en la terminal. `try/catch` también dentro de los dos manejadores de `index.ts`. Riesgo bajo.
+
+### A-18 · Arrancar con el puerto 8080 ocupado deja un proceso colgado y ensucia el reporte de la sesión real
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Puede: `mac-start.sh` corrido en dos ventanas, o Control + Z en vez de Control + C en la prueba 4.
+- **Archivo:** `apps/server/src/index.ts:22-25` (el manejador de `uncaughtException` se traga el error de `listen`) y `:30`; `apps/server/src/app.ts:46-52` (el monitor abre o retoma la sesión antes de `listen`). Igual en `scripts/windows-run.mjs:30`.
+- **Qué pasa:** sale «Error sin atrapar: Error: listen EADDRINUSE…» (en inglés) y el proceso no termina (y `caffeinate` o el PowerShell lo mantienen despierto). Como lleva menos de 15 min, el proceso nuevo retoma el `.jsonl` de la sesión viva y le escribe un reinicio «tras una caída» y un error que no existió; el reporte final dice «Reinicios del servidor: 1 (tras una caída)». `mac-start.sh` abre `/host` del servidor viejo, así que nadie lo nota.
+- **Cómo lo verifiqué:** script propio: con un proceso ocupando el puerto 8125, `PORT=8125 timeout 10 node apps/server/src/index.ts` → salida 124 (lo mató el `timeout`, no terminó solo), «Error sin atrapar: Error: listen EADDRINUSE», y ya había creado `reportes/sesion-2026-10-12-2324.jsonl`. La parte del reporte ensuciado la reprodujo el subagente de scripts en `/tmp/auditoria-scripts/puerto/`.
+- **Arreglo sugerido y riesgo:** probar el puerto antes de `buildApp`; con `EADDRINUSE`, imprimir «El puerto 8080 ya está ocupado: ¿Plato Offline ya está abierto en otra ventana?» y salir con código 1. Riesgo bajo.
+
+### A-19 · Polizón en tiempo real: un celular que se congela mientras camina sigue caminando hasta 45 s
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, prueba 8b, con mala señal o con un iPhone que se bloquea con el pulgar en el joystick («si tu avatar regresaba solo»).
+- **Archivo:** `apps/server/src/room/service.ts:196-204` (`rtInputs` guarda la última entrada sin hora) y `:169` (se usa en cada tick); solo se borra al desconectarse (`:801`). `apps/server/src/app.ts:76-82` deja el ping de Socket.IO por omisión (25 s + 20 s). El cliente manda el «quieto» como volátil y solo durante 300 ms (`packages/games/polizon/ui/motor.ts:64-77`).
+- **Qué pasa:** si las entradas dejan de llegar (celular congelado, Wi-Fi que se cae, o se pierden los volátiles de «quieto»), el servidor sigue moviendo al personaje con la última dirección hasta chocar, y el servidor lo muestra «en línea» hasta 45 s. Los demás ven a alguien que camina solo entre cuartos.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/17-joystick-sin-caducidad.ts`: con un solo envío y luego silencio, el personaje fue de y = 17.00 a 19.63 hasta la pared. El subagente del motor congeló el proceso de un celular con `SIGSTOP` (`/tmp/auditoria-motor/medio-abierto/`): siguió de x 18.2 a 29.66 y el servidor lo dio por desconectado a los 45.07 s. El caos del simulador corta limpio y nunca prueba este camino.
+- **Arreglo sugerido y riesgo:** guardar la hora de llegada de cada entrada e ignorar las de más de 300 a 500 ms en `rtStep` (el cliente manda a 30 Hz mientras se mueve). Riesgo: tirones breves con una Wi-Fi muy mala.
+
+### A-20 · Durante «Reconectando…», todo lo fijo se sale de lugar y Polizón en tiempo real desaparece por completo
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, en cada corte o al volver de bloquear el celular.
+- **Archivo:** `apps/web/src/styles.css:222-227` (`.locked { filter: grayscale(0.6) }`), aplicada al contenedor en `apps/web/src/play/PlayApp.tsx:125`; `.pzr-juego` es `position: fixed; inset: 0` (`styles.css:2212`).
+- **Qué pasa:** un `filter` en un ancestro hace que los hijos con `position: fixed` se acomoden respecto a ese contenedor y no a la pantalla. Mientras dura el corte, `.pzr-juego` queda de alto 0: no se ven el plano, el joystick ni los botones, solo el fondo; el lienzo se redimensiona a 0. Las barras fijas de abajo (por ejemplo «Listo») también brincan.
+- **Cómo lo verifiqué:** leyendo el CSS (comportamiento estándar de `filter` como bloque contenedor de `position: fixed`). El subagente de cliente lo midió cortando el WebSocket con Playwright (`/tmp/auditoria-cliente/joystick-corte.aud.ts`): durante el corte, `.pzr-juego` mide `{"width":844,"height":0}`; captura `/tmp/auditoria-cliente/out/rt-durante-corte.png`. Ninguna prueba lo cubre.
+- **Arreglo sugerido y riesgo:** quitar el `filter` de `.locked` y dejar solo `opacity` y `pointer-events`, o atenuar con una capa encima. Riesgo mínimo.
