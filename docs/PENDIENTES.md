@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 5b, parte E: capturas en celular y pantalla principal y **alto** para que las revises (ver «Punto 5b» abajo).
+**Siguiente paso:** tu revisión de las capturas de la parte E del punto 5b. Con tu visto bueno siguen las partes F a I (ver «Punto 5b» abajo).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -48,7 +48,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | B | Kit de vidrio en `packages/ui`: Inter (OFL), íconos Lucide (ISC), vidrio CSS en celulares, fondo con degradado CSS en celulares (en pausa en partida) y ShaderGradient en diferido en la pantalla principal, liquid-glass-js en `packages/ui/vendor` (licencia MIT comprobada) para 3 a 5 elementos fijos con html2canvas de pnpm, avatares de animales en círculo de vidrio con aro del color del jugador (catálogo ampliado), movimiento de 200 a 300 ms sin rebotes, celebración con brillo discreto | **Hecho**: `kit.css` de vidrio, Inter, Lucide, `Fondo` (CSS; ShaderGradient en diferido solo en pantallas no táctiles de `/host`, a 30 fps y sin internet), `VidrioLiquido`, 32 avatares, `Celebracion` con brillo y 9 partículas; `/kit` y su E2E. Carga inicial: 211 KB (214 con las partes C y D) |
 | C | Estilo aplicado a la entrada, la sala, la pantalla para escoger juegos (tarjetas de vidrio con nombre grande, ícono de línea, jugadores y duración), la consola y el chat (hoja de vidrio, burbujas planas, frases rápidas como etiquetas) | **Hecho**: entrada con vista previa del avatar, sala minimalista con botones de ícono, pantalla para escoger juegos en la pantalla principal (`Catalogo.tsx`, tarjetas que se abren con sus ajustes e «Iniciar»), consola sin juegos y con secciones por espacio, chat en hoja de vidrio. liquid-glass-js **apagado** en la app (ver DECISIONES) |
 | D | Escena de Polizón: escuela de noche desde arriba con los 11 cuartos reconocibles; tu avatar en tu cuarto con quien esté contigo; vecinos resaltados; trayecto de 3 s animado; cuerpos; apagón con siluetas sin nombre; alarma con dos cuartos pulsando en rojo y cuenta grande; candados; reunión con avatares, votos como fichas y expulsión animada; pantalla principal con el mapa sin personas, barra, sabotajes y reuniones en grande | **Hecho**: `escena/` con `Escuela` (mapa), `Cuarto`, `Reunion` y `AvatarSvg`; muebles de Kenney con luz de luna; en `/kit` › Escenas con datos de ejemplo |
-| E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | Pendiente |
+| E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | **Capturas listas el 11 de octubre; esperando tu revisión.** `pnpm capturas`: 51 de 51 (en `capturas/`, no van al repositorio); las de la guía en `docs/guia-visual/`. Pendientes vistos: árbol cortado en el patio (mosaico de medio árbol), título repetido de Polizón y «Reportar» en texto en la barra del juego (parte H), consola abierta durante la partida (parte H) |
 | F | (Con tu visto bueno) Los 5 retos de Polizón con dibujo propio: cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más; de 10 a 20 s, sin instrucciones | Pendiente |
 | G | (Con tu visto bueno) Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
 | H | (Con tu visto bueno) El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego. Consola plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones y el título repetido de Polizón | Pendiente |
@@ -260,7 +260,7 @@ Cuatro en línea trae también, para todos los juegos:
 | Comando | Resultado |
 | --- | --- |
 | `pnpm test` | **229 de 229**, el 11 de octubre al cerrar el punto 5 |
-| `pnpm e2e` | **38 de 38** (19 en Android y 19 en iPhone, con la guía visual), al cerrar la parte 1 del punto 5b |
+| `pnpm e2e` | **38 de 38** (19 en Android y 19 en iPhone), con el kit de vidrio y la escena de Polizón (11 de octubre, partes C y D del 5b) |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
