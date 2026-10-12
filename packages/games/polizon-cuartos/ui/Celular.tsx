@@ -14,8 +14,13 @@ import {
   useAct,
   useBuzz,
   useSonido,
-  useSonidoAlSubir,
 } from "../../ui/kit.tsx";
+import {
+  EMERGENCY_DELAY_MS,
+  KILL_COOLDOWN_MS,
+  SABOTAGE_COOLDOWN_MS,
+} from "../nucleo.ts";
+import { Acciones, fraccion } from "./Acciones.tsx";
 import { seatInfo, type SeatInfo } from "../../ui/players.ts";
 import type { GameUiProps } from "../../ui/types.ts";
 import {
@@ -124,6 +129,8 @@ function RoomPanel({
 export function Celular({ view, act, rematch, now }: GameUiProps) {
   const { busy, error, send } = useAct(act);
   const [doorsPick, setDoorsPick] = useState(false);
+  // Hoja abierta de la barra de acciones: sabotajes o ductos (solo el polizón puede abrirlas).
+  const [hoja, setHoja] = useState<null | "sabotaje" | "ducto">(null);
   // Las esperas (eliminar, sabotear, emergencia) se cuentan en pantalla.
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -134,8 +141,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
   const pub = match?.public as PolizonPublic | undefined;
   const priv = match?.private as PolizonPrivate | null | undefined;
   useBuzz(pub?.phase === "discussion");
-  useSonidoAlSubir(priv?.tasks.filter((x) => x.done).length ?? 0, "tareaLista");
-  useSonido(priv ? !priv.alive : false, "eliminado");
+  // Durante la partida el celular no suena (delataría una tarea o una eliminación); solo el voto, en la reunión.
   useSonido(priv?.myVote != null, "voto");
   if (!match || !pub) return null;
   const seats = seatInfo(view);
@@ -262,7 +268,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                       apagado={
                         sabotage?.kind === "luces" && priv.role !== "polizon"
                       }
-                      ductos={priv.role === "polizon" && alive}
+                      ductos
                       enfoque={
                         room
                           ? [
@@ -286,7 +292,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                     role="group"
                     aria-label={t("polizon.irA")}
                   >
-                    {priv.exits.map((e) => (
+                    {priv.exits.filter((e) => !e.vent).map((e) => (
                       <button
                         key={`${e.room}${e.vent ? "-ducto" : ""}`}
                         className="choice"
@@ -316,83 +322,118 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                   : t("polizon.honor.fantasma")}
               </p>
 
-              <div className="choices">
-                {alive && priv.sight.bodyCount > 0 && (
-                  <button
-                    className="btn danger"
-                    disabled={busy}
-                    onClick={() => void send({ type: "report" })}
-                  >
-                    {t("polizon.reportar")}
-                  </button>
-                )}
-                {alive && room === EMERGENCY_ROOM && (
-                  <button
-                    className="btn secondary nowrap"
-                    disabled={
-                      busy ||
-                      priv.emergencyUsed ||
-                      t0 < pub.emergencyReadyAt ||
-                      sabotage !== null
+              {/* La misma barra para todos los roles: ver Acciones.tsx. */}
+              {(() => {
+                const impostor = priv.role === "polizon";
+                const aqui = priv.tasks.find(
+                  (x) => !x.done && x.room === room,
+                );
+                const luces =
+                  alive && sabotage?.kind === "luces" && room === LIGHTS_ROOM;
+                const ventanas = priv.exits.filter((e) => e.vent);
+                const presa = priv.killTargets[0];
+                return (
+                  <Acciones
+                    usar={
+                      luces
+                        ? {
+                            luces: true,
+                            disponible: !busy,
+                            onClick: () => void send({ type: "fixLights" }),
+                          }
+                        : {
+                            disponible: !busy && !!aqui && !priv.active,
+                            onClick: () =>
+                              aqui &&
+                              void send({ type: "startTask", spot: aqui.spot }),
+                          }
                     }
-                    onClick={() => void send({ type: "emergency" })}
-                  >
-                    {priv.emergencyUsed
-                      ? t("polizon.emergenciaUsada")
-                      : t0 < pub.emergencyReadyAt
-                        ? t("polizon.emergenciaEn", {
-                            s: Math.ceil((pub.emergencyReadyAt - t0) / 1000),
-                          })
-                        : t("polizon.emergencia")}
-                  </button>
-                )}
-                {alive &&
-                  sabotage?.kind === "luces" &&
-                  room === LIGHTS_ROOM && (
-                    <button
-                      className="btn primary"
-                      disabled={busy}
-                      onClick={() => void send({ type: "fixLights" })}
-                    >
-                      {t("polizon.arreglarLuces")}
-                    </button>
-                  )}
-              </div>
+                    reportar={{
+                      disponible:
+                        !busy && alive && priv.sight.bodyCount > 0,
+                      onClick: () => void send({ type: "report" }),
+                    }}
+                    reunion={{
+                      usada: priv.emergencyUsed,
+                      disponible:
+                        !busy &&
+                        alive &&
+                        room === EMERGENCY_ROOM &&
+                        !priv.emergencyUsed &&
+                        t0 >= pub.emergencyReadyAt &&
+                        sabotage === null,
+                      espera:
+                        alive && room === EMERGENCY_ROOM && !priv.emergencyUsed
+                          ? fraccion(t0, pub.emergencyReadyAt, EMERGENCY_DELAY_MS)
+                          : null,
+                      onClick: () => void send({ type: "emergency" }),
+                    }}
+                    eliminar={{
+                      disponible:
+                        !busy &&
+                        presa !== undefined &&
+                        priv.killReadyAt !== null &&
+                        t0 >= priv.killReadyAt,
+                      espera:
+                        impostor && alive
+                          ? fraccion(t0, priv.killReadyAt, KILL_COOLDOWN_MS)
+                          : null,
+                      onClick: () =>
+                        presa !== undefined &&
+                        void send({ type: "kill", target: presa }),
+                    }}
+                    sabotear={{
+                      disponible:
+                        !busy &&
+                        priv.sabotageReadyAt !== null &&
+                        sabotage === null &&
+                        t0 >= priv.sabotageReadyAt,
+                      espera:
+                        impostor && !sabotage
+                          ? fraccion(
+                              t0,
+                              priv.sabotageReadyAt,
+                              SABOTAGE_COOLDOWN_MS,
+                            )
+                          : null,
+                      expandido: hoja === "sabotaje",
+                      onClick: () =>
+                        setHoja(hoja === "sabotaje" ? null : "sabotaje"),
+                    }}
+                    ducto={{
+                      disponible: !busy && ventanas.length > 0,
+                      expandido: hoja === "ducto",
+                      onClick: () => setHoja(hoja === "ducto" ? null : "ducto"),
+                    }}
+                  />
+                );
+              })()}
 
-              {priv.killReadyAt !== null && (
-                <section className="panel" data-testid="pz-eliminar">
-                  <h3>{t("polizon.eliminar")}</h3>
-                  {t0 < priv.killReadyAt ? (
-                    <p className="muted">
-                      {t("polizon.eliminarEn", {
-                        s: Math.ceil((priv.killReadyAt - t0) / 1000),
-                      })}
-                    </p>
-                  ) : priv.killTargets.length === 0 ? (
-                    <p className="muted">{t("polizon.eliminarNadie")}</p>
-                  ) : (
-                    <PlayerPicker
-                      seats={seats}
-                      choices={priv.killTargets}
-                      disabled={busy}
-                      onPick={(target) => void send({ type: "kill", target })}
-                    />
-                  )}
+              {hoja === "ducto" && (
+                <section className="panel" data-testid="pz-ductos">
+                  <div className="choices">
+                    {priv.exits
+                      .filter((e) => e.vent)
+                      .map((e) => (
+                        <button
+                          key={e.room}
+                          className="choice"
+                          disabled={busy}
+                          onClick={() => {
+                            setHoja(null);
+                            void send({ type: "vent", to: e.room });
+                          }}
+                        >
+                          {t("polizon.porDucto", { cuarto: roomName(e.room) })}
+                        </button>
+                      ))}
+                  </div>
                 </section>
               )}
 
-              {priv.sabotageReadyAt !== null && (
+              {hoja === "sabotaje" && !sabotage && (
                 <section className="panel" data-testid="pz-sabotear">
-                  <h3>{t("polizon.sabotear")}</h3>
-                  {sabotage ? (
-                    <p className="muted">{t("polizon.sabotajeEnCurso")}</p>
-                  ) : t0 < priv.sabotageReadyAt ? (
-                    <p className="muted">
-                      {t("polizon.sabotearEn", {
-                        s: Math.ceil((priv.sabotageReadyAt - t0) / 1000),
-                      })}
-                    </p>
-                  ) : doorsPick ? (
+                  {doorsPick ? (
                     <div className="choices">
                       {ROOMS.map((r) => (
                         <button
@@ -401,6 +442,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                           disabled={busy}
                           onClick={() => {
                             setDoorsPick(false);
+                            setHoja(null);
                             void send({
                               type: "sabotage",
                               kind: "puertas",
@@ -417,18 +459,20 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                       <button
                         className="choice"
                         disabled={busy}
-                        onClick={() =>
-                          void send({ type: "sabotage", kind: "luces" })
-                        }
+                        onClick={() => {
+                          setHoja(null);
+                          void send({ type: "sabotage", kind: "luces" });
+                        }}
                       >
                         {t("polizon.sabotaje.luces")}
                       </button>
                       <button
                         className="choice"
                         disabled={busy}
-                        onClick={() =>
-                          void send({ type: "sabotage", kind: "alarma" })
-                        }
+                        onClick={() => {
+                          setHoja(null);
+                          void send({ type: "sabotage", kind: "alarma" });
+                        }}
                       >
                         {t("polizon.sabotaje.alarma")}
                       </button>

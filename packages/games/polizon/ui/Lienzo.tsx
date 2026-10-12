@@ -90,7 +90,8 @@ export function Lienzo(props: Props) {
           otros,
           cuerpos,
           tareas: priv.tasks.filter((x) => !x.done),
-          ductos: priv.role === 'polizon' && priv.alive,
+          // Los ductos se ven para todos: dibujarlos solo al polizón lo delataría de reojo.
+          ductos: true,
           cerrado,
           alarma: pub.sabotage?.kind === 'alarma',
           luces: pub.sabotage?.kind === 'luces',

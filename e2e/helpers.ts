@@ -148,3 +148,28 @@ export async function clearRoom(host: Page): Promise<void> {
     await expect(kick).toHaveCount(before - 1)
   }
 }
+
+/** Botones de la barra de acciones de Polizón: cuántos, cuáles, dónde (relativo a la barra), su tamaño y su clase. */
+async function barraDe(p: Page) {
+  const barra = p.getByTestId('pz-acciones')
+  await expect(barra).toBeVisible()
+  const caja = (await barra.boundingBox())!
+  const botones = barra.locator('button')
+  // Redondeo sin -0 (toEqual distingue -0 de 0).
+  const px = (n: number) => Math.round(n) + 0
+  const out: { id: string | null; clase: string | null; x: number; y: number; w: number; h: number }[] = []
+  for (let i = 0; i < (await botones.count()); i++) {
+    const b = botones.nth(i)
+    const c = (await b.boundingBox())!
+    out.push({ id: await b.getAttribute('data-testid'), clase: await b.getAttribute('class'), x: px(c.x - caja.x), y: px(c.y - caja.y), w: px(c.width), h: px(c.height) })
+  }
+  return { ancho: Math.round(caja.width), alto: Math.round(caja.height), botones: out }
+}
+
+/** El rol no se nota de reojo: la barra del tripulante y la del polizón tienen los mismos botones en el mismo lugar. */
+export async function mismaBarra(tripulante: Page, polizon: Page): Promise<void> {
+  const a = await barraDe(tripulante)
+  const b = await barraDe(polizon)
+  expect(a.botones).toHaveLength(6)
+  expect(b, 'la barra del polizón difiere de la del tripulante').toEqual(a)
+}

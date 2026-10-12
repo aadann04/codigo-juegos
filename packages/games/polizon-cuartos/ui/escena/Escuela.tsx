@@ -1,5 +1,5 @@
 // La escuela de noche vista desde arriba: 11 cuartos con sus muebles, los pasillos de cada puerta y, según la pantalla,
-// tu cuarto, los vecinos que puedes tocar, tu trayecto de 3 s, los ductos (polizón) y los sabotajes.
+// tu cuarto, los vecinos que puedes tocar, tu trayecto de 3 s, los ductos y los sabotajes.
 // En la pantalla principal nunca lleva personas: solo el plano, los sabotajes y las puertas cerradas.
 import { t } from '@recreo/ui'
 import { useEffect, useRef } from 'react'

@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al cerrar la parte I del 5b (sonidos).
+Última actualización: 12 de octubre de 2026, al cerrar el punto 14 (el rol de Polizón no se nota de reojo ni por el sonido).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** el orden del 12 de octubre está completo (estado, router portátil, ajustes de Polizón y sonidos). Antes del martes: tu revisión de las capturas nuevas de Polizón (`capturas/*/polizon-rt-*.png`). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** el martes. Antes: tu revisión de las capturas nuevas de los dos Polizones (`capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -42,6 +42,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 11 | Polizón en tiempo real (juego aparte; detalle abajo) | **Hecho** (11 de octubre): pasó su cierre automático y **está en el catálogo** como «Polizón» |
 | 12 | (12 de octubre) Jugar con el router portátil, sin internet | **Hecho** (12 de octubre): `mac-start.sh` revisa internet con un intento de 3 s y sin internet se salta `git pull` y la instalación (corepack sin red); `windows-start.cmd` no descarga nada. El QR usa la Wi-Fi por omisión (`net/localIp.ts` con los nombres de `networksetup` en la Mac) y la pantalla principal muestra un botón por adaptador para cambiarlo (`host:address`); las interfaces se revisan cada 5 s. Todas las E2E cortan y hacen fallar cualquier petición a otra dirección (`sinInternet` en `e2e/helpers.ts`) y `e2e/red-local.spec.ts` recorre la sala y los 4 juegos con bots. Guías con «Jugar con el router portátil»; prueba 2 del martes con dos opciones |
 | 13 | (12 de octubre) Ajustes de Polizón en tiempo real | **Hecho** (12 de octubre): al entrar, cada quien recibe por omisión un animal y un color que nadie más tiene (`packages/engine/src/avatares.ts`, `/api/sugerencia`); si alguien escoge un color ocupado, el servidor le da uno libre y en la entrada los ocupados salen atenuados. Cámara más cerca (8 mosaicos en el lado corto: el círculo de visión llena casi el alto). Botones redondos de vidrio con ícono de Lucide y etiqueta corta, fijos según tu rol y atenuados cuando no aplican, con la espera en una pastilla. El nombre del cuarto ya no se dibuja en el plano. Borde de la visión suave (360 rayos con búsqueda binaria y sombra a un cuarto de resolución). Verificado con `pnpm test`, la E2E de polizon-rt (4 de 4), `pnpm build` (226.8 KB) y capturas `capturas/*/polizon-rt-*.png` |
+| 14 | (12 de octubre) Que el rol no se note de reojo ni por el sonido, en las dos versiones de Polizón | **Hecho** (12 de octubre): barra compartida `polizon-cuartos/ui/Acciones.tsx` con los mismos 6 botones en el mismo lugar para todos (Usar o Luces, Reportar, Reunión, Eliminar, Sabotear, Ducto); al tripulante, Eliminar, Sabotear y Ducto siempre atenuados; sin colores por tipo de botón; la espera es un anillo tenue que se llena, sin números. En Polizón por cuartos, los paneles de Eliminar y Sabotear y las salidas «por ducto» pasaron a esa barra (debajo del cuarto), con hojas que solo abre el polizón. Los ductos del mapa se ven para todos en las dos versiones. En las dos versiones, el celular ya no suena durante la partida: solo «voto registrado» en las reuniones. E2E: `mismaBarra()` falla si la barra de un tripulante y la del polizón difieren en número, orden, posición, tamaño o clase; la captura `polizon-rt-celular` es siempre de un tripulante |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
@@ -212,6 +213,7 @@ Anota:
 - Si moverse entre cuartos y los 3 s del trayecto se entendieron, y si el mapa (arriba, con «Estás en» y las salidas encima) se leía bien en cada celular.
 - Si los 5 retos (cables, plantas, copias, credencial y pizarrón) se entendieron **sin explicar**, cuál costó más y si alguno se sintió largo o injusto (la credencial pide ni muy rápido ni muy lento).
 - Si los sabotajes se notaron en los celulares y en la pantalla principal, y si se pudo apagar la alarma a tiempo.
+- Si se entendió la barra de 6 botones debajo del cuarto (la misma para todos; Eliminar, Sabotear y Ducto abren su opción solo al polizón) y si alguien adivinó quién era polizón **mirando su celular de reojo**. **Esto es importante.**
 - Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
 - Cuánto duró la partida.
 
@@ -226,7 +228,8 @@ Igual que la prueba 8, con **Polizón** en lugar de Polizón por cuartos. Todos 
 Anota:
 - Si el movimiento se sintió fluido o a tirones, y si tu avatar «regresaba» solo (señal de mala red). Modelo de celular de quien lo sintió así.
 - Si el joystick se entendió sin explicar y si el pulgar tapaba algo importante.
-- Si se entendió qué hacía cada botón de la derecha y cuándo aparecía.
+- Si se entendió qué hacía cada botón de la derecha (son 6 para todos; los que no aplican salen atenuados) y si el anillo que se llena se entendió como espera.
+- Si alguien adivinó quién era polizón **mirando su celular de reojo** (botones, colores, mapa). **Esto es importante.**
 - Si la pantalla principal mostró en algún momento dónde estaba alguien. **Esto es importante.**
 - Si algún celular se calentó o bajó mucho la batería, y cuánto duró la partida.
 - Cuál prefirieron: Polizón por cuartos o Polizón en tiempo real.
@@ -251,13 +254,13 @@ Anota:
 2. En un celular, revisa la barra del juego: ícono y nombre del juego, chat, bandera y **?**. Toca **?** en distintas fases.
 3. Abre tu **Perfil** (fuera de partida) y regresa con la flecha.
 4. Agrega Plato Offline a la pantalla de inicio del celular (Safari: Compartir › Agregar a inicio; Chrome: menú › Agregar a la pantalla principal) y ábrelo desde ahí.
-5. **Sonidos.** Con la computadora con bocinas y en una partida de Polizón (o Cuatro en línea): toca una vez la pantalla principal (nada suena antes del primer toque). En la pantalla principal deben sonar la alarma, el apagón, la reunión y la victoria; en cada celular, bajito, solo lo propio (tarea lista, te eliminaron, voto registrado, tu turno). Prueba el botón de bocina de la barra del juego (y el de arriba a la derecha en la pantalla principal), recarga y revisa que siga en silencio. Pon un iPhone con el interruptor de silencio y revisa que no suene.
+5. **Sonidos.** Con la computadora con bocinas y en una partida de Polizón (o Cuatro en línea): toca una vez la pantalla principal (nada suena antes del primer toque). En la pantalla principal deben sonar la alarma, el apagón, la reunión y la victoria. En cada celular, bajito y solo lo propio: en Cuatro en línea e Impostor, «tu turno» y «voto registrado»; en las dos versiones de Polizón el celular **no suena mientras se juega** (ni tarea lista ni te eliminaron), solo «voto registrado» en las reuniones. Prueba el botón de bocina de la barra del juego (y el de arriba a la derecha en la pantalla principal), recarga y revisa que siga en silencio. Pon un iPhone con el interruptor de silencio y revisa que no suene.
 
 Anota:
 - Si la consola plegada estorbó o hizo falta algo de ella a media partida.
 - Si los íconos de la barra se entendieron sin texto.
 - Si el ícono de la app (un plato ámbar) se vio bien en la pantalla de inicio.
-- Sonidos: si se oyeron en la pantalla principal desde todo el salón y si alguno molestó o asustó; si en los celulares se oían bajito y solo lo propio (si un celular delató algo, por ejemplo que te eliminaron, anótalo: **esto es importante**); si el silencio se recordó al recargar; si el iPhone con el interruptor de silencio se quedó callado y si algún Android sonó estando en modo silencio o vibración (modelo).
+- Sonidos: si se oyeron en la pantalla principal desde todo el salón y si alguno molestó o asustó; si en los celulares se oían bajito y solo lo propio, y si en Polizón algún celular sonó mientras se jugaba (si delató algo, anótalo: **esto es importante**); si el silencio se recordó al recargar; si el iPhone con el interruptor de silencio se quedó callado y si algún Android sonó estando en modo silencio o vibración (modelo).
 
 ### Cómo reportarme lo que falle
 

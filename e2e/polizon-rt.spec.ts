@@ -2,7 +2,7 @@
 // (caminar, eliminar de cerca, reportar, votar y ganar) y 10 celulares (todos caminan a la vez y reunión de
 // emergencia). La pantalla principal nunca muestra posiciones.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openConsole, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, mismaBarra, openConsole, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const VOTING = 'A votar: ¿quién es el polizón?'
@@ -79,11 +79,14 @@ test('5 celulares: caminar, eliminar de cerca, reportar, votar y ganar', async (
   const imp = impostors[0]!
   await todosCaminan(phones)
   await sinPosiciones(host)
-  await shot(phones[0]!, 'polizon-rt-celular', info)
+  // Misma barra para todos; la captura del celular es siempre de un tripulante.
+  const crew = (imp + 1) % phones.length
+  await mismaBarra(phones[crew]!, phones[imp]!)
+  await shot(phones[crew]!, 'polizon-rt-celular', info)
   await shot(host, 'polizon-rt-host', info)
 
   // A los 25 s el polizón puede eliminar a quien tiene junto, en la mesa de la cafetería.
-  const kill = phones[imp]!.getByTestId('pzr-eliminar')
+  const kill = phones[imp]!.getByTestId('pz-eliminar')
   await expect(kill).toBeEnabled({ timeout: 40_000 })
   await shot(phones[imp]!, 'polizon-rt-polizon', info)
   await kill.click()
@@ -121,6 +124,7 @@ test('10 celulares: todos caminan a la vez y reunión de emergencia', async ({ b
   await sinPosiciones(host)
   // Botón de emergencia: en la mesa de la cafetería, a los 15 s.
   const crew = phones.findIndex((_, i) => !impostors.includes(i))
+  await mismaBarra(phones[crew]!, phones[impostors[0]!]!)
   const emergencia = phones[crew]!.getByRole('button', { name: 'Reunión de emergencia' })
   await expect(emergencia).toBeEnabled({ timeout: 30_000 })
   await emergencia.click()

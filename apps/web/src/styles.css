@@ -2363,6 +2363,18 @@ details.reference[open] summary::before {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
+/* Barra de acciones de Polizón (las dos versiones): 6 botones fijos, iguales para todos los roles. */
+.pz-acciones {
+  display: grid;
+  grid-template-columns: repeat(3, 76px);
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.pz-phone .pz-acciones {
+  margin: 4px 0;
+}
+
 .pzr-botones {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
@@ -2406,16 +2418,6 @@ details.reference[open] summary::before {
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.pzr-redondo.primario .pzr-redondo-circulo {
-  background: rgba(242, 196, 109, 0.32);
-  border-color: rgba(242, 196, 109, 0.6);
-}
-
-.pzr-redondo.alerta .pzr-redondo-circulo {
-  background: rgba(255, 122, 122, 0.3);
-  border-color: rgba(255, 122, 122, 0.6);
-}
-
 .pzr-redondo-texto {
   font-size: 0.78rem;
   font-weight: 600;
@@ -2423,19 +2425,21 @@ details.reference[open] summary::before {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
-.pzr-redondo-espera {
+/* Espera: un anillo tenue que se llena alrededor del círculo, sin números (no se lee de reojo). */
+.pzr-redondo-anillo {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 6px;
-  border-radius: 12px;
-  background: rgba(8, 10, 24, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 22px;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.pzr-redondo-anillo circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .pzr-redondo:not(:disabled):active {

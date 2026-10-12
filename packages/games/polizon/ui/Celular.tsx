@@ -3,16 +3,17 @@
 // sabotear, ducto). Se juega mejor en horizontal. En las reuniones y al final, lo mismo que Polizón por cuartos.
 import { t } from '@recreo/ui'
 import { distancia } from '@recreo/realtime'
-import { BellRing, Fan, Hand, Lightbulb, Megaphone, Skull, Zap, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ROOMS } from '../../polizon-cuartos/rules.ts'
 import { name, RolesSummary, roomName, SabotageAlert, statusText, TaskBar, VoteTally } from '../../polizon-cuartos/ui/Comun.tsx'
 import { Reunion } from '../../polizon-cuartos/ui/escena/Reunion.tsx'
+import { Acciones, fraccion } from '../../polizon-cuartos/ui/Acciones.tsx'
 import { TaskChallenge } from '../../polizon-cuartos/ui/Tarea.tsx'
-import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, useAct, useBuzz, useSonido, useSonidoAlSubir } from '../../ui/kit.tsx'
+import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { BOTON_EMERGENCIA, cuartoEn, PANEL_LUCES } from '../mapa.ts'
+import { EMERGENCY_DELAY_MS, KILL_COOLDOWN_MS, SABOTAGE_COOLDOWN_MS } from '../../polizon-cuartos/nucleo.ts'
 import { ALCANCE_ELIMINAR, ALCANCE_USAR, ductoCerca } from '../rules.ts'
 import type { PolizonPublic, PolizonRtPrivate } from '../views.ts'
 import { Joystick } from './Joystick.tsx'
@@ -43,44 +44,6 @@ function RoleCard({ priv, seats }: { priv: PolizonRtPrivate; seats: SeatInfo[] }
         </>
       )}
     </HoldToReveal>
-  )
-}
-
-interface RedondoProps {
-  icono: LucideIcon
-  /** Etiqueta corta, debajo del círculo. */
-  corto: string
-  /** Lo que lee el lector de pantalla. */
-  largo: string
-  tono?: 'primario' | 'alerta'
-  disabled: boolean
-  /** Segundos de espera, en una pastilla sobre el círculo. */
-  espera?: number | null
-  expandido?: boolean
-  onClick: () => void
-  testId?: string
-}
-
-/** Botón redondo de vidrio con ícono y etiqueta corta, cómodo para el pulgar. */
-function Redondo({ icono: Icono, corto, largo, tono, disabled, espera, expandido, onClick, testId }: RedondoProps) {
-  return (
-    <button
-      type="button"
-      className={`pzr-redondo${tono ? ` ${tono}` : ''}`}
-      disabled={disabled}
-      aria-label={espera ? `${largo} · ${espera}` : largo}
-      {...(expandido !== undefined ? { 'aria-expanded': expandido } : {})}
-      {...(testId ? { 'data-testid': testId } : {})}
-      onClick={onClick}
-    >
-      <span className="pzr-redondo-circulo" aria-hidden="true">
-        <Icono size={28} strokeWidth={1.75} />
-        {espera ? <span className="pzr-redondo-espera num">{espera}</span> : null}
-      </span>
-      <span className="pzr-redondo-texto" aria-hidden="true">
-        {corto}
-      </span>
-    </button>
   )
 }
 
@@ -145,49 +108,34 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
 
       <Joystick onMover={onMover} />
 
-      {/* Botones fijos según tu rol; el que no aplica ahora se ve atenuado. */}
-      <div className={impostor && alive ? 'pzr-botones seis' : 'pzr-botones'} data-testid="pzr-botones">
-        {luces ? (
-          <Redondo icono={Lightbulb} corto={t('polizonRt.corto.luces')} largo={t('polizon.arreglarLuces')} tono="primario" disabled={busy} onClick={() => void send({ type: 'fixLights' })} />
-        ) : (
-          <Redondo icono={Hand} corto={t('polizonRt.usar')} largo={t('polizonRt.usar')} tono="primario" disabled={busy || !tarea || !!priv.active} onClick={() => tarea && void send({ type: 'startTask', spot: tarea.spot })} />
-        )}
-        {alive && <Redondo icono={Megaphone} corto={t('polizonRt.corto.reportar')} largo={t('polizon.reportar')} tono="alerta" disabled={busy || !cuerpo} onClick={() => void send({ type: 'report' })} />}
-        {alive && (
-          <Redondo
-            icono={BellRing}
-            corto={t('polizonRt.corto.reunion')}
-            largo={priv.emergencyUsed ? t('polizon.emergenciaUsada') : t('polizon.emergencia')}
-            disabled={busy || !boton || priv.emergencyUsed || t0 < pub.emergencyReadyAt || sabotage !== null}
-            espera={boton && !priv.emergencyUsed && t0 < pub.emergencyReadyAt ? Math.ceil((pub.emergencyReadyAt - t0) / 1000) : null}
-            onClick={() => void send({ type: 'emergency' })}
-          />
-        )}
-        {impostor && alive && priv.killReadyAt !== null && (
-          <Redondo
-            icono={Skull}
-            corto={t('polizon.eliminar')}
-            largo={t('polizon.eliminar')}
-            tono="alerta"
-            disabled={busy || !presa || t0 < priv.killReadyAt}
-            espera={t0 < priv.killReadyAt ? Math.ceil((priv.killReadyAt - t0) / 1000) : null}
-            onClick={() => presa && void send({ type: 'kill', target: presa.seat })}
-            testId="pzr-eliminar"
-          />
-        )}
-        {impostor && alive && <Redondo icono={Fan} corto={t('polizonRt.ducto')} largo={t('polizonRt.ducto')} disabled={busy || !ducto} onClick={() => void send({ type: 'vent' })} />}
-        {impostor && priv.sabotageReadyAt !== null && (
-          <Redondo
-            icono={Zap}
-            corto={t('polizon.sabotear')}
-            largo={t('polizon.sabotear')}
-            disabled={busy || sabotage !== null || t0 < priv.sabotageReadyAt}
-            espera={t0 < priv.sabotageReadyAt && !sabotage ? Math.ceil((priv.sabotageReadyAt - t0) / 1000) : null}
-            expandido={menu === 'sabotaje' || menu === 'puertas'}
-            onClick={() => setMenu(menu === 'sabotaje' || menu === 'puertas' ? null : 'sabotaje')}
-          />
-        )}
-      </div>
+      {/* La misma barra para todos los roles: ver Acciones.tsx. */}
+      <Acciones
+        className="pzr-botones"
+        usar={
+          luces
+            ? { luces: true, disponible: !busy, onClick: () => void send({ type: 'fixLights' }) }
+            : { disponible: !busy && !!tarea && !priv.active, onClick: () => tarea && void send({ type: 'startTask', spot: tarea.spot }) }
+        }
+        reportar={{ disponible: !busy && cuerpo, onClick: () => void send({ type: 'report' }) }}
+        reunion={{
+          usada: priv.emergencyUsed,
+          disponible: !busy && !!boton && !priv.emergencyUsed && t0 >= pub.emergencyReadyAt && sabotage === null,
+          espera: boton && !priv.emergencyUsed ? fraccion(t0, pub.emergencyReadyAt, EMERGENCY_DELAY_MS) : null,
+          onClick: () => void send({ type: 'emergency' }),
+        }}
+        eliminar={{
+          disponible: !busy && !!presa && priv.killReadyAt !== null && t0 >= priv.killReadyAt,
+          espera: impostor && alive ? fraccion(t0, priv.killReadyAt, KILL_COOLDOWN_MS) : null,
+          onClick: () => presa && void send({ type: 'kill', target: presa.seat }),
+        }}
+        sabotear={{
+          disponible: !busy && impostor && priv.sabotageReadyAt !== null && sabotage === null && t0 >= priv.sabotageReadyAt,
+          espera: impostor && !sabotage ? fraccion(t0, priv.sabotageReadyAt, SABOTAGE_COOLDOWN_MS) : null,
+          expandido: menu === 'sabotaje' || menu === 'puertas',
+          onClick: () => setMenu(menu === 'sabotaje' || menu === 'puertas' ? null : 'sabotaje'),
+        }}
+        ducto={{ disponible: !busy && !!ducto, onClick: () => void send({ type: 'vent' }) }}
+      />
 
       {(menu === 'sabotaje' || menu === 'puertas') && (
         <section className="pzr-hoja derecha" data-testid="pz-sabotear">
@@ -242,8 +190,7 @@ export function Celular(props: GameUiProps) {
   const pub = match?.public as PolizonPublic | undefined
   const priv = match?.private as PolizonRtPrivate | null | undefined
   useBuzz(pub?.phase === 'discussion')
-  useSonidoAlSubir(priv?.tasks.filter((x) => x.done).length ?? 0, 'tareaLista')
-  useSonido(priv ? !priv.alive : false, 'eliminado')
+  // Durante la partida el celular no suena (delataría una tarea o una eliminación); solo el voto, en la reunión.
   useSonido(priv?.myVote != null, 'voto')
   const matchId = match?.matchId
   useEffect(() => {

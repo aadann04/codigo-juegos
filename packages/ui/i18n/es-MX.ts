@@ -303,6 +303,7 @@ export const esMX = {
   'polizonRt.joystick': 'Joystick: toca y arrastra en la mitad izquierda para caminar (o usa las flechas)',
   'polizonRt.usar': 'Usar',
   'polizonRt.ducto': 'Ducto',
+  'polizon.acciones': 'Acciones',
   'polizonRt.corto.luces': 'Luces',
   'polizonRt.corto.reportar': 'Reportar',
   'polizonRt.corto.reunion': 'Reunión',

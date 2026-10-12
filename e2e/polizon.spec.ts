@@ -1,6 +1,6 @@
 // Polizón por cuartos de punta a punta: una partida completa con el mínimo (5) y el máximo (10) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, mismaBarra, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const PLAYING = 'Haz tus tareas en silencio'
@@ -60,6 +60,7 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   const reporter = (imp + 2) % 5
   expect(roles[victim]).toContain('Eres tripulante')
   await shot(host, 'polizon-host-juego', info)
+  await mismaBarra(phones[victim]!, phones[imp]!)
   await shot(phones[victim]!, 'polizon-celular', info)
 
   // Silencio: mientras se juega no hay chat ni reacciones.
@@ -75,7 +76,9 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   await goTo(phones[victim]!, 'Patio')
   await expect(phones[victim]!.getByTestId('pz-cuarto')).toContainText(names[imp]!)
   await expect(phones[reporter]!.getByTestId('pz-cuarto')).not.toContainText(names[imp]!)
-  await expect(phones[victim]!.getByTestId('pz-eliminar')).toHaveCount(0)
+  // El tripulante tiene el botón Eliminar en el mismo lugar, siempre atenuado.
+  await expect(phones[victim]!.getByTestId('pz-eliminar')).toBeDisabled()
+  await mismaBarra(phones[victim]!, phones[imp]!)
   // La pantalla principal muestra el mapa, pero nunca a nadie en él.
   const mapa = host.getByTestId('pz-mapa')
   await expect(mapa).toBeVisible()
@@ -84,8 +87,8 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   await shot(phones[imp]!, 'polizon-polizon', info)
 
   // A los 25 s puede eliminar; la pantalla principal no se entera hasta la reunión.
-  const kill = phones[imp]!.getByTestId('pz-eliminar').getByRole('button', { name: names[victim] })
-  await expect(kill).toBeVisible({ timeout: 40_000 })
+  const kill = phones[imp]!.getByTestId('pz-eliminar')
+  await expect(kill).toBeEnabled({ timeout: 40_000 })
   await kill.click()
   await expect(phones[victim]!.getByText('Eres fantasma', { exact: true })).toBeVisible()
   await expect(host.locator('.pz-dead')).toHaveCount(0)
