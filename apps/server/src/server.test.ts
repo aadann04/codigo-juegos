@@ -945,3 +945,57 @@ describe('chat', () => {
     await hc.until(() => !hc.texts().includes('me voy'))
   })
 })
+
+describe('tiempo real (Polizón)', () => {
+  const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms))
+  type Frame = { matchId: string; t: number; f: { yo: { x: number; y: number }; otros: unknown[] } }
+
+  it('el joystick mueve, cada celular recibe su cuadro, la pantalla principal no, y la instantánea sobrevive un reinicio', async () => {
+    const host = client({ host: true })
+    const ps = []
+    for (const n of ['Ana', 'Beto', 'Caro', 'Dani', 'Eli']) ps.push(await seated(host, n))
+    expect((await host.emit('host:startMatch', { gameId: 'polizon-rt' })).ok).toBe(true)
+    const a = ps[0]!
+    await a.player.waitFor((x) => x.match !== null)
+    const frames: Frame[] = []
+    a.player.socket.on('rt', (f: Frame) => frames.push(f))
+    let hostFrames = 0
+    host.socket.on('rt', () => hostFrames++)
+    // El reloj de la prueba avanza con el real.
+    const reloj = setInterval(() => (clock += 10), 10)
+    try {
+      for (let i = 0; i < 50 && frames.length < 4; i++) await pausa(20)
+      expect(frames.length).toBeGreaterThanOrEqual(4)
+      const antes = frames.at(-1)!.f.yo
+      // Basura: se ignora sin tirar nada.
+      a.player.socket.emit('input', { x: 'mucho' })
+      a.player.socket.emit('input', { x: 5, y: 0, n: 1 })
+      a.player.socket.emit('input', { x: 1, y: 0, n: 2 })
+      await pausa(400)
+      a.player.socket.emit('input', { x: 0, y: 0, n: 3 })
+      await pausa(100)
+      const despues = frames.at(-1)!.f.yo
+      expect(despues.x).toBeGreaterThan(antes.x + 0.3)
+      expect(hostFrames).toBe(0)
+      // Cuadros a unos 20 Hz: en 500 ms, de 6 a 14.
+      const n0 = frames.length
+      await pausa(500)
+      expect(frames.length - n0).toBeGreaterThanOrEqual(6)
+      expect(frames.length - n0).toBeLessThanOrEqual(14)
+      clock += 2500 // pasa una instantánea
+      await pausa(100)
+      clearInterval(reloj)
+      const guardada = frames.at(-1)!.f.yo
+      await stop()
+      await start()
+      const a2 = client({ cookie: a.cookie })
+      const otra: Frame[] = []
+      a2.socket.on('rt', (f: Frame) => otra.push(f))
+      await a2.waitFor((x) => x.match?.gameId === 'polizon-rt')
+      for (let i = 0; i < 50 && otra.length === 0; i++) await pausa(20)
+      expect(otra[0]!.f.yo.x).toBeCloseTo(guardada.x, 1)
+    } finally {
+      clearInterval(reloj)
+    }
+  })
+})

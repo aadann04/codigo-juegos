@@ -37,7 +37,8 @@ describe.each(games.map((g) => [g.id, g] as const))('%s: pruebas genéricas', (_
     })
   }
 
-  it('apply no modifica el estado y repetir la bitácora da el mismo estado', () => {
+  // Los juegos de tiempo real no se repiten desde la bitácora: se guardan como instantáneas (ver RealtimeSpec).
+  it.skipIf(!!mod.realtime)('apply no modifica el estado y repetir la bitácora da el mismo estado', () => {
     fc.assert(
       fc.property(fc.string({ minLength: 1 }), seatCounts, (seed, seats) => {
         const { initial, final, log } = playout(mod, { seed, seats, steps: 60 })

@@ -1,6 +1,7 @@
 // Socket.IO: autenticación, validación con Zod de cada mensaje y difusión de vistas.
 import { monitorEventLoopDelay } from 'node:perf_hooks'
-import { chatEvents, hostChatEvents, hostEvents, playerEvents, type Ack, type ChatServerEvents, type ClientView } from '@recreo/engine'
+import { chatEvents, hostChatEvents, hostEvents, playerEvents, type Ack, type ChatServerEvents, type ClientView, type RtFrame } from '@recreo/engine'
+import { z } from 'zod'
 import type { Server, Socket } from 'socket.io'
 import type { ZodType } from 'zod'
 import { hashSecret, parseCookies, TOKEN_COOKIE } from '../identity/tokens.ts'
@@ -16,7 +17,10 @@ export interface SocketData {
   chatSync?: string
 }
 
-type AppSocket = Socket<Record<string, never>, { view: (v: ClientView) => void; ping: (cb: () => void) => void } & ChatServerEvents, Record<string, never>, SocketData>
+type AppSocket = Socket<Record<string, never>, { view: (v: ClientView) => void; rt: (f: RtFrame) => void; ping: (cb: () => void) => void } & ChatServerEvents, Record<string, never>, SocketData>
+
+/** Entrada de tiempo real: el juego la valida con su propio esquema; aquí solo se acota el tamaño. */
+const inputEvent = z.record(z.string().max(16), z.union([z.number(), z.boolean(), z.string().max(32)])).refine((o) => Object.keys(o).length <= 8)
 
 /** Intentos fallidos de clave de anfitrión por IP. */
 class KeyAttempts {
@@ -94,6 +98,15 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
   }
   const off = service.onChange(broadcast)
 
+  // Tiempo real: 20 veces por segundo, cada celular con asiento recibe su cuadro (volátil: si se pierde uno, llega el siguiente).
+  const offFrame = service.onFrame(() => {
+    for (const raw of io.sockets.sockets.values()) {
+      const s = raw as AppSocket
+      const f = service.frameFor({ role: s.data.role, deviceId: s.data.deviceId })
+      if (f) s.volatile.emit('rt', f)
+    }
+  })
+
   // Chat: cada mensaje llega solo a quien puede leer su canal en este momento; las reacciones, a todos los que tienen chat.
   const offChat = service.onChat((e) => {
     for (const raw of io.sockets.sockets.values()) {
@@ -137,6 +150,12 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('retry', playerEvents.retry, needDevice((id) => service.retry(id)))
       handle('action', playerEvents.action, needDevice((id, p) => service.action(id, p.matchId, p.seq, p.action)))
       handle('rematch', playerEvents.rematch, needDevice((id) => service.requestRematch(id)))
+      // Joystick a 30 Hz: sin respuesta, para no gastar red; lo que no pasa Zod se ignora.
+      socket.on('input' as never, ((payload: unknown) => {
+        const id = deviceId()
+        const parsed = inputEvent.safeParse(payload)
+        if (id && parsed.success) service.input(id, parsed.data)
+      }) as never)
       handle('chat:send', chatEvents['chat:send'], needDevice((id, p) => service.sendChat({ role: 'player', deviceId: id }, p.channel, p.text)))
       handle('chat:react', chatEvents['chat:react'], needDevice((id, p) => service.react({ role: 'player', deviceId: id }, p.key)))
       handle('profile:update', playerEvents['profile:update'], needDevice((id, p) => service.updateProfile(id, p.name, p.avatar)))
@@ -211,6 +230,7 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
     stop() {
       off()
       offChat()
+      offFrame()
       clearInterval(pingTimer)
       clearInterval(loopTimer)
       clearInterval(sweepTimer)

@@ -10,37 +10,18 @@ import {
   perturbPosition,
   sight,
   spotById,
-  taskProgress,
-  type Ejection,
-  type Phase,
+  publicView as publicViewBase,
+  type PolizonPublic as PolizonPublicBase,
   type PolizonState,
   type Role,
   type Room,
-  type Sabotage,
   type Sight,
   type TaskType,
 } from './rules.ts'
 
-export interface PolizonPublic {
-  phase: Phase
-  deadline: number | null
-  seats: number
-  impostorCount: 1 | 2
-  progress: { done: number; total: number }
-  sabotage: Sabotage | null
-  emergencyReadyAt: number
-  /** Muertes anunciadas (en reuniones y expulsiones), no las que todavía nadie reporta. */
-  dead: boolean[]
-  meeting: { caller: Seat; body: Seat | null } | null
-  /** En la votación, quién ya votó (no por quién). */
-  voted: boolean[]
-  /** Al mostrar el resultado, cómo votó cada quien. */
-  votes: (Seat | 'skip' | null)[] | null
-  lastEjection: Ejection | null
-  winner: PolizonState['winner']
-  /** Los roles de todos, solo al terminar. */
-  roles: Role[] | null
-}
+/** La vista pública es la del núcleo, la misma de Polizón en tiempo real. */
+export type PolizonPublic = PolizonPublicBase<Room>
+export const publicView = (s: PolizonState): PolizonPublic => publicViewBase(s)
 
 export interface PolizonTask {
   spot: string
@@ -75,25 +56,6 @@ export interface PolizonPrivate {
   sabotageReadyAt: number | null
   emergencyUsed: boolean
   myVote: Seat | 'skip' | null
-}
-
-export function publicView(s: PolizonState): PolizonPublic {
-  return {
-    phase: s.phase,
-    deadline: s.deadline,
-    seats: s.seats,
-    impostorCount: s.players.filter((p) => p.role === 'polizon').length === 2 ? 2 : 1,
-    progress: taskProgress(s),
-    sabotage: s.sabotage,
-    emergencyReadyAt: s.emergencyReadyAt,
-    dead: s.players.map((_, i) => s.known.includes(i)),
-    meeting: s.meeting,
-    voted: s.phase === 'voting' ? s.votes.map((v) => v !== null) : s.votes.map(() => false),
-    votes: s.phase === 'result' ? s.votes.slice() : null,
-    lastEjection: s.lastEjection,
-    winner: s.winner,
-    roles: s.phase === 'over' ? s.players.map((p) => p.role) : null,
-  }
 }
 
 const doorsLocked = (s: PolizonState, r: Room) => s.sabotage?.kind === 'puertas' && s.sabotage.room === r

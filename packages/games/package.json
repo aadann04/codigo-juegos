@@ -11,11 +11,14 @@
     "./ui/types": "./ui/types.ts",
     "./polizon-cuartos/escena": "./polizon-cuartos/ui/escena/index.ts",
     "./ui/players": "./ui/players.ts",
-    "./polizon-cuartos/views": "./polizon-cuartos/views.ts"
+    "./polizon-cuartos/views": "./polizon-cuartos/views.ts",
+    "./polizon/ui": "./polizon/ui/index.ts",
+    "./polizon/bots": "./polizon/bots.ts"
   },
   "dependencies": {
     "@recreo/content": "workspace:*",
     "@recreo/engine": "workspace:*",
+    "@recreo/realtime": "workspace:*",
     "@recreo/ui": "workspace:*",
     "lucide-react": "1.48.0",
     "zod": "4.6.5"

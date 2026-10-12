@@ -5,6 +5,8 @@
 //   … --reporte ruta.md                           guarda el reporte .md del monitor
 //   pnpm sim --game impostor --players 8 --matches 200 --chaos --restart
 //                                                 juega 200 partidas completas (reloj acelerado, reinicio a la mitad)
+//   pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 90 --chaos --restart
+//                                                 tiempo real: reloj ×20 para que los bots caminen con pasos cortos
 //   pnpm sim --ensayo                             ensayo general: 30 min con 8 bots y reloj real, turnando los juegos
 //                                                 del catálogo, con chat, reacciones, cambios de modo, cortes y un reinicio
 // Sin --url levanta su propio servidor con una base temporal, para no tocar tus datos.
@@ -13,7 +15,7 @@ import { copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { createRng, type Ack, type ClientView } from '@recreo/engine'
+import { createRng, type Ack, type ClientView, type RtFrame } from '@recreo/engine'
 import { io, type Socket } from 'socket.io-client'
 import msgpackParser from 'socket.io-msgpack-parser'
 import { simGames } from './games.ts'
@@ -35,6 +37,8 @@ const { values: args } = parseArgs({
     seed: { type: 'string', default: String(Date.now()) },
     /** Copia aquí el reporte .md del monitor del servidor propio. */
     reporte: { type: 'string' },
+    /** Tope de tiempo real del modo de partidas, en minutos (30 si no se dice). */
+    limite: { type: 'string' },
     /** Ensayo general: 8 bots, 30 min de reloj real, juegos del catálogo turnándose, chat, cortes y un reinicio. */
     ensayo: { type: 'boolean', default: false },
   },
@@ -62,7 +66,7 @@ const matchGoal = args.matches ? Number(args.matches) : 0
 const timeScale = Number(args.scale ?? (matchGoal ? 60 : 1))
 const timeOrigin = Date.now()
 /** En modo de partidas, tope de tiempo real por si algo se atora. */
-const MATCHES_LIMIT_MS = 30 * 60_000
+const MATCHES_LIMIT_MS = Number(args.limite ?? 30) * 60_000
 const seconds = Number(args.seconds)
 const rng = createRng(args.seed)
 const sim = args.game ? simGames[args.game] : undefined
@@ -120,6 +124,8 @@ interface Client {
   name: string
   socket: Socket
   view: ClientView | null
+  /** Último cuadro de tiempo real. */
+  frame: RtFrame | null
   waitFor(pred: (v: ClientView) => boolean, ms?: number): Promise<ClientView>
   emit(event: string, payload?: unknown): Promise<Ack>
 }
@@ -139,6 +145,7 @@ function makeClient(name: string, opts: { cookie?: string; host?: boolean }): Cl
     name,
     socket,
     view: null,
+    frame: null,
     waitFor(pred, ms = 5000) {
       if (c.view && pred(c.view)) return Promise.resolve(c.view)
       return new Promise((resolve, reject) => {
@@ -162,6 +169,7 @@ function makeClient(name: string, opts: { cookie?: string; host?: boolean }): Cl
     c.view = v
     for (const w of [...waiters]) if (w.pred(v)) (waiters.delete(w), w.done(v))
   })
+  socket.on('rt', (f: RtFrame) => (c.frame = f))
   socket.on('ping', (cb: () => void) => cb())
   socket.on('connect_error', (err) => {
     if (err.message.startsWith('error.')) problems.push(`${name}: ${err.message}`)
@@ -232,7 +240,12 @@ async function main(): Promise<void> {
       if (away.has(b) || !b.socket.connected || !b.view?.match) continue
       const juego = args.ensayo ? simGames[b.view.match.gameId] : sim
       if (!juego || b.view.match.seat === null || b.view.match.result !== null) continue
-      const action = juego.pick(b.view, rng)
+      // Tiempo real: el joystick sale en cada vuelta, como el celular a 30 Hz.
+      if (juego.input) {
+        const j = juego.input(b.view, b.frame, rng)
+        if (j) b.socket.emit('input', j)
+      }
+      const action = juego.pick(b.view, rng, b.frame)
       if (action === null) continue
       const r = await b.emit('action', { matchId: b.view.match.matchId, seq: b.view.match.seq, action })
       if (r.ok) stats.accepted++

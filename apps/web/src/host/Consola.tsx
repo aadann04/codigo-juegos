@@ -1,6 +1,7 @@
 // Consola del anfitrión: modo de pantalla, chat, dispositivos, ajustes, registro, clave, pruebas y datos.
 // Los juegos se escogen en la pantalla de inicio (Catalogo).
 import type { ClientView } from '@recreo/engine'
+import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { PanelRightClose } from 'lucide-react'
 import { useState } from 'react'
@@ -10,6 +11,8 @@ import { ReportarBoton } from '../components/Reportar.tsx'
 import { useChat } from '../net/chat.ts'
 import { useRoom } from '../net/room.ts'
 import { HOST_KEY, load } from '../net/storage.ts'
+
+const PRUEBAS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pruebas')
 
 /** Baja el reporte .md con fetch (así lleva la clave de anfitrión si la consola está en un celular). */
 async function downloadReport(): Promise<string | null> {
@@ -171,6 +174,15 @@ export function Consola({ view, onClose }: { view: ClientView; onClose: () => vo
           <button className="btn secondary" onClick={() => void run('host:startMatch', { gameId: 'eco' })}>
             {t('host.iniciarEco')}
           </button>
+          {/* Juegos ocultos que todavía no pasan su cierre automático: solo con /host?pruebas. */}
+          {PRUEBAS &&
+            games
+              .filter((g) => g.meta.hidden && g.id !== 'eco')
+              .map((g) => (
+                <button key={g.id} className="btn secondary" onClick={() => void run('host:startMatch', { gameId: g.id, fillWithBots: true })}>
+                  {t('host.iniciarOculto', { juego: t(g.meta.nameKey) })}
+                </button>
+              ))}
           {view.match && (
             <button className="btn secondary" onClick={() => void run('host:endMatch')}>
               {t('host.terminarPartida')}

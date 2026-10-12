@@ -4,11 +4,12 @@ import { cuatro } from './cuatro/index.ts'
 import { eco } from './eco/index.ts'
 import { impostor } from './impostor/index.ts'
 import { polizon } from './polizon-cuartos/index.ts'
+import { polizonRt } from './polizon/index.ts'
 
-export const games: readonly AnyGameModule[] = [eco, cuatro, impostor, polizon]
+export const games: readonly AnyGameModule[] = [eco, cuatro, impostor, polizon, polizonRt]
 
 export function getGame(id: string): AnyGameModule | undefined {
   return games.find((g) => g.id === id)
 }
 
-export { cuatro, eco, impostor, polizon }
+export { cuatro, eco, impostor, polizon, polizonRt }

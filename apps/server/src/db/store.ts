@@ -429,6 +429,11 @@ export class Store {
     })
   }
 
+  /** Instantánea suelta (juegos de tiempo real): reemplaza la de esa misma secuencia. */
+  saveSnapshot(matchId: string, seq: number, state: unknown, at: number): void {
+    this.insertSnapshot(matchId, seq, state, at)
+  }
+
   private insertSnapshot(matchId: string, seq: number, state: unknown, at: number): void {
     this.db
       .prepare('INSERT OR REPLACE INTO match_snapshots (match_id, seq, state, at) VALUES (?, ?, ?, ?)')

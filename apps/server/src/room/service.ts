@@ -1,8 +1,9 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
-import type { ChatMessage, ChatMode, ChatView, ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, Reaction, ReactionKey, ScreenMode } from '@recreo/engine'
+import type { ChatMessage, ChatMode, ChatView, ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, Reaction, ReactionKey, RtFrame, ScreenMode } from '@recreo/engine'
 import { APP_VERSION, cleanMessage, ctxFor, HOST_SENDER, isBotSeat, LOBBY_ACCESS, MATCH_ACCESS, PARTIDA, SALA, sanitizeAccess, SPECTATOR_ACCESS } from '@recreo/engine'
 import { getGame } from '@recreo/games'
+import { HZ_ENVIO, HZ_SIMULACION, INSTANTANEA_MS } from '@recreo/realtime'
 import type { Device, Room, Store } from '../db/store.ts'
 import { hashSecret, newHostKey, newToken, normalizeHostKey, sameHash } from '../identity/tokens.ts'
 import { Monitor } from '../monitor/monitor.ts'
@@ -61,6 +62,14 @@ export class RoomService {
   private rematchVotes = new Set<string>()
   readonly chat = new ChatHub()
   private readonly chatListeners = new Set<(e: ChatEvent) => void>()
+  // Tiempo real: el bucle de 30 Hz, la última entrada de cada asiento y cuándo se mandó y guardó lo último.
+  private rtTimer: ReturnType<typeof setInterval> | null = null
+  private rtInputs = new Map<number, unknown>()
+  private rtLast = 0
+  private rtSentAt = 0
+  private rtSavedAt = 0
+  private rtKey = ''
+  private readonly frameListeners = new Set<() => void>()
 
   constructor(store: Store, opts: ServiceOptions) {
     this.store = store
@@ -84,6 +93,7 @@ export class RoomService {
   }
 
   stop(): void {
+    this.stopRealtime()
     if (this.botTimer) clearTimeout(this.botTimer)
     if (this.deadlineTimer) clearTimeout(this.deadlineTimer)
     for (const t of this.lostTimers.values()) clearTimeout(t)
@@ -117,7 +127,87 @@ export class RoomService {
   private changed(): void {
     this.cache = null
     this.names = null
+    this.syncRealtime()
     for (const fn of this.listeners) fn()
+  }
+
+  // ---------- Tiempo real ----------
+
+  /** Avisa cuando toca mandar los cuadros de tiempo real (20 veces por segundo). */
+  onFrame(fn: () => void): () => void {
+    this.frameListeners.add(fn)
+    return () => this.frameListeners.delete(fn)
+  }
+
+  /** Enciende el bucle si la partida es de tiempo real y sigue en juego; si no, lo apaga. */
+  private syncRealtime(): void {
+    const m = this.match
+    const on = !!m?.mod.realtime && m.result() === null
+    if (on && !this.rtTimer) {
+      this.rtLast = this.now()
+      this.rtSavedAt = this.rtLast
+      this.rtKey = m!.mod.realtime!.viewKey(m!.state)
+      // Con el reloj acelerado del simulador, el bucle va más rápido (hasta un tick cada 8 ms).
+      this.rtTimer = setInterval(() => this.rtStep(), Math.max(8, 1000 / HZ_SIMULACION / this.timeScale))
+    } else if (!on) this.stopRealtime()
+  }
+
+  private stopRealtime(): void {
+    if (this.rtTimer) clearInterval(this.rtTimer)
+    this.rtTimer = null
+    this.rtInputs = new Map()
+  }
+
+  private rtStep(): void {
+    const m = this.match
+    const rt = m?.mod.realtime
+    if (!m || !rt || m.result() !== null) return this.stopRealtime()
+    try {
+      const now = this.now()
+      const inputs = new Map(this.rtInputs)
+      for (const seat of this.botSeats(m)) inputs.set(seat, rt.botInput(m.state, seat, ctxFor(`${m.info.seed}:mov:${seat}`, m.seq, now)))
+      m.tick(Math.max(0, now - this.rtLast), inputs, now)
+      this.rtLast = now
+      const key = rt.viewKey(m.state)
+      if (key !== this.rtKey) {
+        this.rtKey = key
+        this.afterAction(m)
+        this.changed()
+        this.scheduleDeadline()
+      }
+      if (now - this.rtSavedAt >= INSTANTANEA_MS) {
+        this.rtSavedAt = now
+        m.snapshot(now)
+      }
+      const real = performance.now()
+      if (real - this.rtSentAt >= 1000 / HZ_ENVIO - 2) {
+        this.rtSentAt = real
+        for (const fn of this.frameListeners) fn()
+      }
+    } catch (err) {
+      console.error('Error en el bucle de tiempo real:', err)
+      this.monitor.serverError(err, 'temporizador', { evento: 'tick', juego: m.info.gameId, ...(m.phase() ? { fase: m.phase() } : {}) })
+    }
+  }
+
+  /** Joystick de un celular (ya pasó por Zod en la capa de sockets; aquí se valida con el esquema del juego). */
+  input(deviceId: string, raw: unknown): void {
+    const m = this.match
+    const rt = m?.mod.realtime
+    if (!m || !rt || !this.isSeated(deviceId)) return
+    const seat = m.seatOf(deviceId)
+    if (seat === null || this.covered.has(seat)) return
+    const parsed = rt.inputSchema.safeParse(raw)
+    if (parsed.success) this.rtInputs.set(seat, parsed.data)
+  }
+
+  /** El cuadro de tiempo real de una pantalla, o null si no le toca (la pantalla principal nunca recibe posiciones). */
+  frameFor(viewer: Viewer): RtFrame | null {
+    const m = this.match
+    if (!m?.mod.realtime || viewer.role !== 'player' || !viewer.deviceId) return null
+    const seat = m.seatOf(viewer.deviceId)
+    if (seat === null) return null
+    return { matchId: m.info.id, t: this.now(), f: m.mod.realtime.frame(m.state, seat) }
   }
 
   /** Sube el número de revisión de la sala. Se llama una vez por difusión. */
@@ -409,6 +499,7 @@ export class RoomService {
     for (const s of this.store.seats(this.room.id)) this.store.setReady(this.room.id, s.deviceId, false)
     this.rematchVotes = new Set()
     this.covered = new Set()
+    this.stopRealtime()
     for (const id of seats) if (!isBotSeat(id) && !this.online.has(id)) this.watchSeat(id)
     this.changed()
     this.scheduleBots()
@@ -683,6 +774,9 @@ export class RoomService {
     if (n <= 0) {
       if (this.online.has(deviceId)) this.monitor.offline(deviceId, reason)
       this.online.delete(deviceId)
+      // En tiempo real, su personaje se queda quieto (no sigue caminando con la última entrada).
+      const seat = this.match?.seatOf(deviceId)
+      if (seat !== undefined && seat !== null) this.rtInputs.delete(seat)
       this.watchSeat(deviceId)
       this.latency.delete(deviceId)
     } else this.online.set(deviceId, n)

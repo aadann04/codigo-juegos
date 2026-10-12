@@ -9,7 +9,12 @@ import { RolesSummary, SabotageAlert, statusText, TaskBar, VoteTally } from './C
 import { Escuela } from './escena/Escuela.tsx'
 import { Reunion } from './escena/Reunion.tsx'
 
-export function Publica({ view, now }: PublicUiProps) {
+export function Publica(props: PublicUiProps) {
+  return <PublicaPolizon {...props} titulo={t('polizon.nombre')} />
+}
+
+/** La comparten las dos versiones de Polizón: misma vista pública, distinto título. */
+export function PublicaPolizon({ view, now, titulo }: PublicUiProps & { titulo: string }) {
   const match = view.match
   if (!match) return null
   const pub = match.public as PolizonPublic
@@ -17,7 +22,7 @@ export function Publica({ view, now }: PublicUiProps) {
   return (
     <section className="public-game pz-public">
       <div className="row spread">
-        <h2>{t('polizon.nombre')}</h2>
+        <h2>{titulo}</h2>
         <Countdown deadline={pub.deadline} now={now} size="lg" />
       </div>
       {pub.phase === 'over' ? (

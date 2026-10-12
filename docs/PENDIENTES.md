@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 11 (Polizón en tiempo real). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
+**Siguiente paso:** parte G del punto 5b (escenas de Cuatro en línea e Impostor). Después, lo que decidas: la parte I (sonidos) no tiene lugar en el orden; los puntos 6 y 7 van después del martes. Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -11,7 +11,7 @@ El martes 13 se prueba la versión 0.1 como si fuera el producto final. Hasta el
 - **Sí se construyen interfaces.**
 - **Un juego a la vez**, pero la sesión real de cada juego se sustituye por el **cierre automático**; la sesión real de todos es el martes.
 - Meta: los 14 juegos por turnos, en el orden de la tabla. Un juego entra al catálogo solo si pasa su cierre automático; lo que no llegue queda oculto y anotado aquí.
-- Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Polizón completo, Asesino, Fuga), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
+- Quedan para después del martes: los de tiempo real (Arena, Bombas, Sumo, Asesino, Fuga; Polizón en tiempo real se adelantó y ya está), los 3D (Bolos, Minigolf, Billar, Torre, Ciudad), Pasarela y Fiesta de tablero.
 
 **Cierre automático de cada juego:** `rules.ts` con pruebas · `views.ts` con la prueba de secretos · `bots.ts` · registro · interfaz y ayuda «?» por fase · `pnpm sim --game <id> --players <n> --matches 200 --chaos --restart` (200 partidas completas, cortes y un reinicio, sin errores en el monitor) · E2E de una partida completa con el mínimo y el máximo de celulares (iPhone y Android) · capturas revisadas (iPhone SE, iPhone grande, Pixel y pantalla principal a 1920 × 1080; `pnpm capturas`) · la escena sigue `docs/GUIA-VISUAL.md` (capturas revisadas contra la guía; desde el punto 5b) · axe sin problemas graves (lo revisa `shot()` en cada pantalla de las E2E) · fila del README y PENDIENTES · commit y push.
 
@@ -39,7 +39,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 8 | Ensayo general de 30 min con 8 bots | **Hecho** (11 de octubre): `pnpm sim --ensayo`. 30 min de reloj real con 8 bots turnando Impostor (tres variantes), Polizón por cuartos y Cuatro en línea (2 listos, 6 miran), con chat y reacciones entre partidas, cambios de modo, 317 cortes y un reinicio a la mitad: 13 partidas completas, reinicio superado, memoria del servidor de 128 a 140 MB (máximo 153), ciclo de eventos máximo 1.1 ms, latencia p99 5.2 ms, 0 errores en el monitor |
 | 9 | Acabado de la versión 0.1 | **Hecho** (11 de octubre): ícono propio de la app (plato ámbar sobre el cielo de noche, SVG y PNG) con manifiesto para agregarla a la pantalla de inicio, color de tema igual al fondo, el árbol cortado del patio cambiado por un arbusto completo, «10 a 15 min» sin partirse en las tarjetas de juegos, y revisión de todas las capturas (`pnpm capturas`) contra la guía |
 | 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
-| 11 | Polizón en tiempo real (juego aparte, oculto hasta pasar su cierre automático; detalle abajo) | Pendiente |
+| 11 | Polizón en tiempo real (juego aparte; detalle abajo) | **Hecho** (11 de octubre): pasó su cierre automático y **está en el catálogo** como «Polizón» |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 
@@ -63,9 +63,9 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos; consola plegada durante la partida; Polizón por cuartos con el mapa primero | **Hecho** (11 de octubre): barra con ícono del juego y botones de ícono (chat, bandera para «Reportar un problema», «?»); el nombre del juego ya no se repite debajo; consola que se pliega sola al empezar la partida y se abre al terminar (Esc o botón discreto arriba a la derecha); perfil con flecha de regreso; «Emergencia en 13 s» en un renglón. Polizón por cuartos en el celular: mapa primero, de orilla a orilla y acercado a tu cuarto y sus vecinos, con «Estás en» arriba y las salidas abajo, encima del plano; «Ver mi rol» chico que se mantiene presionado; estado y barra de tareas debajo del mapa. Capturas nuevas: `perfil` y `ayuda` |
 | I | (Sin lugar en el orden del 11 de octubre; se pregunta) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
 
-### Punto 11: Polizón en tiempo real (pedido el 11 de octubre)
+### Punto 11: Polizón en tiempo real (pedido y hecho el 11 de octubre)
 
-Juego aparte llamado «Polizón». Entra oculto y solo aparece en el catálogo si pasa su cierre automático.
+Juego aparte llamado «Polizón» (`polizon-rt`). Entró oculto y pasó al catálogo al pasar su cierre automático: reglas con 18 pruebas (movimiento, distancias, visión, alarma, ductos y partidas solo con bots en las que ganan los dos equipos), la prueba genérica de secretos, la prueba propia de visión (nadie recibe a quien no ve), integración en el servidor (joystick, cuadros a 20 Hz, la pantalla principal sin posiciones, instantánea tras un reinicio), `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` (200 partidas en 2970 s, 870 reconexiones, reinicio superado, 0 errores, ciclo de eventos p99 0.9 ms), E2E con 5 y 10 celulares en horizontal moviendo el joystick (Android e iPhone) y ciclo de eventos con 10 celulares caminando (0.5 ms en Android, 0.8 ms en iPhone; 0.9 ms p99 en el simulador con 10 bots). Lo pedido:
 - **Motor de tiempo real genérico** en un paquete propio, para reutilizarlo en Arena, Sumo, Asesino y Fuga: el servidor simula a 30 Hz y valida velocidad y paredes; el celular manda su joystick a 30 Hz; el servidor envía a cada jugador instantáneas a 20 Hz solo con lo que cae en su visión; el cliente interpola con 100 ms y predice su propio movimiento. Instantánea en SQLite cada 2 s.
 - **Mapa:** la misma escuela de noche como plano continuo en mosaicos (unos 40 × 30), con pasillos, paredes, ductos y estaciones de tarea en puntos fijos, con el estilo de `docs/GUIA-VISUAL.md`.
 - **Controles:** celular en horizontal; joystick virtual a la izquierda y botones contextuales a la derecha (usar, reportar, eliminar, sabotear, ducto) según lo que tengas cerca. La cámara sigue a tu avatar.
@@ -203,6 +203,22 @@ Anota:
 - Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
 - Cuánto duró la partida.
 
+### 8b. Polizón en tiempo real (5 a 10 personas; mejor 8)
+
+Igual que la prueba 8, con **Polizón** en lugar de Polizón por cuartos. Todos en horizontal y en silencio fuera de las reuniones.
+
+1. Todos tocan **Listo**. En la pantalla de juegos, abre **Polizón** e inicia.
+2. Caminen con el joystick (mitad izquierda de la pantalla). Hagan tareas con **Usar** junto a los aros ámbar. El polizón elimina de cerca, usa ductos y sabotea.
+3. Que haya al menos un reporte, una reunión de emergencia, un apagón y una alarma.
+
+Anota:
+- Si el movimiento se sintió fluido o a tirones, y si tu avatar «regresaba» solo (señal de mala red). Modelo de celular de quien lo sintió así.
+- Si el joystick se entendió sin explicar y si el pulgar tapaba algo importante.
+- Si se entendió qué hacía cada botón de la derecha y cuándo aparecía.
+- Si la pantalla principal mostró en algún momento dónde estaba alguien. **Esto es importante.**
+- Si algún celular se calentó o bajó mucho la batería, y cuánto duró la partida.
+- Cuál prefirieron: Polizón por cuartos o Polizón en tiempo real.
+
 ### 9. «Reportar un problema» y el reporte de la sesión
 
 Con cualquier juego en curso:
@@ -293,6 +309,7 @@ Lista de cierre del plan: sesión real de 30 minutos sin reiniciar nada, y la pr
 | Cuatro en línea | Sí: `rules.ts` (12 pruebas) y `bots.ts` (5 pruebas, minimax a 6 jugadas) | Sí: `views.ts` (3 pruebas; sin secretos, `secrets: none`) | Sí: `cuatro/ui/` (celular y vista pública, en los dos modos) | Sí: `e2e/cuatro.spec.ts` (Android e iPhone) | Sí | **Completo; falta la prueba 5 del martes** |
 | Impostor | Sí: `rules.ts` (28 pruebas, tres variantes) y `bots.ts`; banco en `packages/content` | Sí: `views.ts` (5 pruebas y la prueba genérica de secretos) | Sí: `impostor/ui/` (celular y pantalla principal, ayuda por fase) | Sí: `e2e/impostor.spec.ts` (3 y 12 celulares, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
 | Polizón por cuartos | Sí: `rules.ts` (32 pruebas, con la prueba propia de posición) y `bots.ts` (2 pruebas); diseño en `docs/juegos/polizon-cuartos.md` | Sí: `views.ts` (4 pruebas, la prueba genérica de secretos y la propia de roles) | Sí: `polizon-cuartos/ui/` (celular y pantalla principal, ayuda por fase) | Sí: `e2e/polizon.spec.ts` (5 y 10 celulares, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
+| Polizón (tiempo real; de la Fase 4, adelantado el 11 de octubre) | Sí: `polizon/rules.ts` (18 pruebas, con la de visión) sobre el núcleo compartido `polizon-cuartos/nucleo.ts`, y `bots.ts` (caminan con A*) | Sí: `views.ts` (vista privada sin posiciones; cuadro de visión a 20 Hz) | Sí: `polizon/ui/` (Canvas 2D, joystick propio, botones contextuales; la pantalla principal es la de Polizón por cuartos) | Sí: `e2e/polizon-rt.spec.ts` (5 y 10 celulares en horizontal, Android e iPhone); 200 partidas en `pnpm sim` | Sí, en el catálogo | **Completo (cierre automático); falta la sesión real del martes** |
 | Basta | No | No | No | No | No | Pendiente |
 | Trivia | No | No | No | No | No | Pendiente |
 
@@ -305,14 +322,15 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **229 de 229**, el 11 de octubre al cerrar el punto 5 |
-| `pnpm e2e` | **40 de 40** (20 en Android y 20 en iPhone), al cerrar la parte F del 5b (11 de octubre) |
+| `pnpm test` | **260 de 260** (más 1 que se salta a propósito: repetir la bitácora no aplica a tiempo real), el 11 de octubre al cerrar el punto 11 |
+| `pnpm e2e` | **44 de 44** (22 en Android y 22 en iPhone), al cerrar el punto 11 (11 de octubre); ciclo de eventos con 10 celulares caminando: 0.5 y 0.9 ms |
+| `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` | Al cerrar el punto 11 (11 de octubre): 200 partidas en 2970 s; 870 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.7 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --ensayo` | Ensayo general (punto 8), 11 de octubre: 30 min, 13 partidas, 317 reconexiones, reinicio superado, memoria estable (128 → 140 MB), ciclo de eventos máximo 1.1 ms, 0 errores |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Al cerrar la parte H: **215 KB** (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
+| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Al cerrar el punto 11: **224.5 KB** (el registro de juegos con Polizón en tiempo real y su motor va en la carga inicial porque lo usa la consola) (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
 
 ## Lo que te toca a ti
 

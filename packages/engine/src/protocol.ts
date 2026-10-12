@@ -206,3 +206,12 @@ export interface ClientView {
   /** Canales y permisos de chat de esta pantalla; null si todavía no tiene lugar en la sala. */
   chat: ChatView | null
 }
+
+/** Cuadro de tiempo real que el servidor manda a un celular 20 veces por segundo (evento volátil «rt»). */
+export interface RtFrame {
+  matchId: string
+  /** Hora del servidor del cuadro, para interpolar. */
+  t: number
+  /** Lo que devuelve `realtime.frame` del juego para ese asiento. */
+  f: unknown
+}

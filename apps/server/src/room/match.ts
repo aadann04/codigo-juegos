@@ -104,10 +104,25 @@ export class ActiveMatch {
 
   private commit(seat: number, action: unknown, state: unknown, now: number): void {
     const seq = this.seq + 1
-    this.store.appendEvent(this.info.id, { seq, seat, action, at: now }, state)
+    // Tiempo real: instantánea en cada acción, porque los ticks no se repiten desde la bitácora.
+    this.store.appendEvent(this.info.id, { seq, seat, action, at: now }, state, this.mod.realtime ? 1 : undefined)
     this.state = state
     this.seq = seq
     this.rememberSync()
+  }
+
+  private ticks = 0
+
+  /** Un paso de tiempo real con la última entrada de cada asiento. No va a la bitácora. */
+  tick(dtMs: number, inputs: ReadonlyMap<number, unknown>, now: number): void {
+    if (!this.mod.tick) return
+    this.ticks++
+    this.state = this.mod.tick(this.state, dtMs, inputs, ctxFor(`${this.info.seed}:tick:${this.ticks}`, this.seq, now))
+  }
+
+  /** Guarda el estado actual como instantánea (tiempo real, cada 2 s). */
+  snapshot(now: number): void {
+    this.store.saveSnapshot(this.info.id, this.seq, this.state, now)
   }
 
   /** Hora en que vence el reloj de la fase, o null. */

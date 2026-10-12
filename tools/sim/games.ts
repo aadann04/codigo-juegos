@@ -1,9 +1,12 @@
 // Cómo juega el simulador cada juego, a partir de lo que ve (no del estado completo).
-import type { ClientView, Rng } from '@recreo/engine'
+import type { ClientView, Rng, RtFrame } from '@recreo/engine'
+import { decidir } from '@recreo/games/polizon/bots'
 
 export interface SimGame {
-  /** Acción a mandar, o null si no hay nada que hacer. */
-  pick(view: ClientView, rng: Rng): unknown | null
+  /** Acción a mandar, o null si no hay nada que hacer. `frame` es el último cuadro de tiempo real. */
+  pick(view: ClientView, rng: Rng, frame?: RtFrame | null): unknown | null
+  /** Tiempo real: joystick a mandar ahora (se manda en cada vuelta, como el celular a 30 Hz). */
+  input?(view: ClientView, frame: RtFrame | null, rng: Rng): unknown | null
   /** true si la vista privada de un asiento solo cambia con sus propias acciones. */
   privateStableWhileAway: boolean
   /** Configuraciones que se van turnando, una por partida, para cubrir variantes. */
@@ -62,6 +65,20 @@ export const simGames: Record<string, SimGame> = {
     },
     privateStableWhileAway: false,
     configs: [{ variant: 'lugar' }, { variant: 'palabra' }, { variant: 'encubierto', rounds: 3 }, { variant: 'lugar', impostors: 2, rounds: 3 }],
+  },
+  'polizon-rt': {
+    pick(view, rng, frame) {
+      const m = view.match
+      if (!m?.private || !frame || frame.matchId !== m.matchId) return null
+      return decidir(m.private as never, m.public as never, frame.f as never, view.serverNow, rng).accion
+    },
+    input(view, frame, rng) {
+      const m = view.match
+      if (!m?.private || !frame || frame.matchId !== m.matchId) return null
+      return { ...decidir(m.private as never, m.public as never, frame.f as never, view.serverNow, rng).joystick, n: 0 }
+    },
+    privateStableWhileAway: false,
+    configs: [{}, { revealRole: false, discussMs: 60_000 }],
   },
   polizon: {
     pick(view, rng) {

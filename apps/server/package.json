@@ -8,6 +8,7 @@
     "@fastify/static": "10.1.5",
     "@recreo/engine": "workspace:*",
     "@recreo/games": "workspace:*",
+    "@recreo/realtime": "workspace:*",
     "@recreo/ui": "workspace:*",
     "fastify": "5.12.5",
     "qrcode": "1.5.4",

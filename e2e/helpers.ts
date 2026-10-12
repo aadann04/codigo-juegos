@@ -18,12 +18,12 @@ export async function openConsole(host: Page): Promise<void> {
   await expect(host.getByRole('heading', { name: 'Consola' })).toBeVisible()
 }
 
-export async function openHost(browser: Browser, info?: TestInfo): Promise<Page> {
+export async function openHost(browser: Browser, info?: TestInfo, path = '/host'): Promise<Page> {
   const viewport = info && isCaptureRun(info) ? { width: 1920, height: 1080 } : { width: 1440, height: 900 }
   const ctx = await browser.newContext({ viewport })
   contexts.push(ctx)
   const host = await ctx.newPage()
-  await host.goto('/host')
+  await host.goto(path)
   // Si una prueba anterior falló a media partida, la partida sigue abierta: se termina.
   const end = host.getByRole('button', { name: 'Terminar partida' })
   await expect(host.getByRole('heading', { name: 'Consola' }).or(host.getByRole('button', { name: 'Abrir la consola (Esc)' }))).toBeVisible()
@@ -35,7 +35,8 @@ export async function openHost(browser: Browser, info?: TestInfo): Promise<Page>
 
 /** Abre la tarjeta de un juego en la pantalla para escoger juegos y la devuelve (con sus ajustes e «Iniciar»). */
 export async function openGame(host: Page, nombre: string) {
-  const card = host.locator('.game-list li', { hasText: nombre })
+  // Por el nombre exacto: «Polizón» no debe tomar la tarjeta de «Polizón por cuartos».
+  const card = host.locator('.game-list li').filter({ has: host.locator('.juego-nombre').getByText(nombre, { exact: true }) })
   const abrir = card.locator('.juego-tarjeta')
   if ((await abrir.getAttribute('aria-expanded')) !== 'true') await abrir.click()
   return card

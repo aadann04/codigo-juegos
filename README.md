@@ -71,6 +71,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🧪 Cuatro en línea | 2 (o 1 contra el bot) | 5 min | Suelta fichas en un tablero vertical y alinea cuatro |
 | 🧪 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
 | 🧪 Polizón por cuartos | 5 a 10 | 10 a 15 min | En una escuela de noche, haz tareas cuarto por cuarto y descubre al polizón |
+| 🧪 Polizón | 5 a 10 | 10 a 15 min | La misma escuela en tiempo real: caminas con joystick y solo ves lo que alcanza tu luz |
 | 🗓️ Basta | 2 a 10 | 5 a 10 min | Sale una letra, llenas las categorías y el primero grita ¡Basta! |
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
@@ -84,7 +85,6 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Arena | 2 a 15 | rondas de 3 min | Crece comiendo puntos y jugadores más chicos |
 | 🗓️ Bombas | 2 a 6 | rondas de 3 min | Pon bombas, rompe bloques y sé el último en pie |
 | 🗓️ Sumo | 2 a 8 | rondas de 1 min | Empuja a los demás fuera de una plataforma que se encoge |
-| 🗓️ Polizón | 5 a 10 | 10 a 15 min | La versión completa en tiempo real, con mapa y linterna |
 | 🗓️ Asesino | 4 a 12 | rondas de 3 min | Hay un asesino y un sheriff; los demás sobreviven y juntan monedas |
 | 🗓️ Palabras clave | 4 a 10 | 15 min | Dos equipos; un jefe da pistas de una palabra para encontrar las suyas |
 | 🗓️ Onda | 4 a 12 | 10 a 15 min | Una pista para atinarle a un punto escondido entre dos extremos |
@@ -133,6 +133,18 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - **Reunión:** al reportar un cuerpo o con el botón de la cafetería. Se discute en persona y se vota en el celular; se puede saltar el voto.
 - **Gana la tripulación** si termina las tareas o expulsa a los polizones. **Ganan los polizones** si igualan en número a la tripulación o si vence la alarma.
 - Los eliminados son fantasmas: siguen con sus tareas y no hablan.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Polizón (tiempo real)</strong></summary>
+
+- Solo en celulares, de preferencia en horizontal. Las mismas reglas que Polizón por cuartos: tareas, reuniones, votos, sabotajes y fantasmas.
+- **Caminar:** toca y arrastra en la mitad izquierda (aparece el joystick donde pones el dedo). La cámara te sigue y solo ves a 5 mosaicos; las paredes cortan la vista. Con el apagón, la tripulación ve 2.
+- **Botones a la derecha** según lo que tengas cerca: **Usar** (tus tareas son los aros ámbar), **Reportar cuerpo** si ves uno, **Reunión de emergencia** en la mesa de la cafetería, **Arreglar las luces** en su panel.
+- **Polizón:** **Eliminar** a 1.5 mosaicos o menos (cada 25 s), **Sabotear** (luces, alarma o puertas) y **Ducto** junto a una rejilla.
+- **Alarma:** una persona en el panel rojo de la cabina de radio y otra en el del laboratorio, antes de 30 s.
+- La pantalla principal nunca muestra dónde está nadie: solo la barra de tareas, los sabotajes y las reuniones.
 
 </details>
 

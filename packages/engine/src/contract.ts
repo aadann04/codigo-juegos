@@ -52,8 +52,24 @@ export interface MicroConfig {
   seconds: number
 }
 
-/** Entradas de tiempo real por asiento; se define en la Fase 4. */
+/** Entradas de tiempo real por asiento (la última que mandó cada celular, ya validada con `inputSchema`). */
 export type Inputs = ReadonlyMap<Seat, unknown>
+
+/**
+ * Juegos de tiempo real (motor en @recreo/realtime). El servidor llama a `tick` 30 veces por segundo con la
+ * última entrada de cada asiento y manda a cada celular su `frame` 20 veces por segundo. Las acciones (votar,
+ * eliminar…) siguen pasando por validate y apply. La partida se guarda como instantánea cada 2 s y en cada
+ * acción, no como bitácora: los ticks no se repiten al restaurar.
+ */
+export interface RealtimeSpec<S> {
+  inputSchema: ZodType<unknown>
+  /** Entrada de un bot (o de un asiento cubierto) en este tick. */
+  botInput(s: S, seat: Seat, ctx: Ctx): unknown
+  /** Lo que recibe un asiento en cada envío. Nunca trae a quien está fuera de su visión. */
+  frame(s: S, seat: Seat): unknown
+  /** Cambia cuando un tick cambió algo más que posiciones y hay que mandar las vistas completas otra vez. */
+  viewKey(s: S): string
+}
 
 export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown> {
   id: string
@@ -71,6 +87,8 @@ export interface GameModule<S, A, C, PublicView = unknown, PrivateView = unknown
   /** Pura: nunca modifica s. */
   apply(s: S, a: A, seat: Seat, ctx: Ctx): S
   tick?(s: S, dtMs: number, inputs: Inputs, ctx: Ctx): S
+  /** Solo en juegos de tiempo real; con esto, `tick` es obligatorio. */
+  realtime?: RealtimeSpec<S>
   publicView(s: S): PublicView
   privateView(s: S, seat: Seat): PrivateView
   /**

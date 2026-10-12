@@ -34,6 +34,16 @@ export function playout(mod: AnyGameModule, opts: PlayoutOptions): { initial: un
   let clock = 0
   let seq = 0
   for (let step = 1; step <= opts.steps && mod.result(state) === null; step++) {
+    // Tiempo real: un segundo de movimiento (5 ticks de 200 ms) con lo que deciden los bots. Los ticks no van a
+    // la bitácora: estas partidas no se repiten.
+    if (mod.realtime && mod.tick) {
+      for (let k = 0; k < 5; k++) {
+        const now = clock + k * 200
+        const inputs = new Map(Array.from({ length: opts.seats }, (_, seat) => [seat, mod.realtime!.botInput(state, seat, ctxFor(`${opts.seed}:mov:${seat}`, seq, now))] as const))
+        state = deepFreeze(mod.tick(state, 200, inputs, ctxFor(opts.seed, seq, now)))
+      }
+      opts.onState?.(state)
+    }
     clock += 1000
     // A veces se deja correr el reloj hasta que vence la fase, como haría el servidor.
     const due = mod.deadline?.(state) ?? null

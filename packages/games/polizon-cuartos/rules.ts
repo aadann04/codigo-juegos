@@ -2,23 +2,31 @@
 // eliminan y sabotean sin que los descubran. Te mueves tocando un cuarto vecino y solo ves tu cuarto.
 // El diseño completo está en docs/juegos/polizon-cuartos.md.
 import { z } from 'zod'
-import { MATCH_ACCESS, PARTIDA, SALA, type ChatAccess, type Ctx, type Result, type Rng, type Seat, type SetupCtx } from '@recreo/engine'
+import type { Ctx, Rng, Seat, SetupCtx } from '@recreo/engine'
+import {
+  ALARM_MS,
+  advancePhase,
+  applyVote,
+  checkWin,
+  DOORS_MS,
+  EMERGENCY_DELAY_MS,
+  impostorCountFor,
+  KILL_COOLDOWN_MS,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  SABOTAGE_COOLDOWN_MS,
+  setPlayer,
+  startMeeting as startMeetingBase,
+  TASKS_PER_PLAYER,
+  validateVote,
+  type BaseState,
+  type Sabotage as SabotageBase,
+} from './nucleo.ts'
 
-export const MIN_PLAYERS = 5
-export const MAX_PLAYERS = 10
-/** Dos polizones a partir de 8 jugadores. */
-export const TWO_IMPOSTORS_FROM = 8
-export const TASKS_PER_PLAYER = 5
+// Lo que no depende del mapa vive en nucleo.ts y lo comparte Polizón en tiempo real.
+export * from './nucleo.ts'
+
 export const MOVE_MS = 3_000
-export const KILL_COOLDOWN_MS = 25_000
-export const SABOTAGE_COOLDOWN_MS = 30_000
-/** El botón de emergencia se habilita 15 s después de empezar y de cada reunión. */
-export const EMERGENCY_DELAY_MS = 15_000
-export const ALARM_MS = 30_000
-export const DOORS_MS = 10_000
-export const VOTE_MS = 30_000
-/** Lo que dura en pantalla el resultado de la votación antes de seguir jugando. */
-export const RESULT_MS = 8_000
 
 // ---------- Mapa: una escuela de noche ----------
 
@@ -137,11 +145,8 @@ export type PolizonAction = z.infer<typeof polizonAction>
 
 // ---------- Estado ----------
 
-export type Role = 'tripulante' | 'polizon'
-export type Phase = 'play' | 'discussion' | 'voting' | 'result' | 'over'
-
 export interface Player {
-  role: Role
+  role: 'tripulante' | 'polizon'
   alive: boolean
   room: Room
   /** Trayecto en curso; mientras dura, no está en ningún cuarto. */
@@ -153,51 +158,16 @@ export interface Player {
   killReadyAt: number
 }
 
-export type Sabotage = { kind: 'luces' } | { kind: 'alarma'; endsAt: number } | { kind: 'puertas'; room: Room; endsAt: number }
+export type Sabotage = SabotageBase<Room>
 
-export interface Ejection {
-  seat: Seat | null
-  /** Si era polizón; null si no se revela o no salió nadie. */
-  wasImpostor: boolean | null
-}
-
-export interface PolizonState {
-  seats: number
-  discussMs: number
-  revealRole: boolean
-  phase: Phase
-  /** Vencimiento de la fase de reunión, votación o resultado. */
-  deadline: number | null
-  players: Player[]
+export interface PolizonState extends BaseState<Player, Room> {
   bodies: { seat: Seat; room: Room }[]
-  sabotage: Sabotage | null
-  sabotageReadyAt: number
-  emergencyReadyAt: number
-  meeting: { caller: Seat; body: Seat | null } | null
-  votes: (Seat | 'skip' | null)[]
-  lastEjection: Ejection | null
-  /**
-   * Muertes que ya se anunciaron: las de antes de cada reunión y los expulsados. Una eliminación no se
-   * anuncia en el momento, para que la pantalla principal no delate cuándo ni dónde pasó.
-   */
-  known: Seat[]
-  winner: { team: Role; reason: 'tareas' | 'expulsados' | 'igualados' | 'alarma' } | null
 }
 
 // ---------- Utilidades ----------
 
-const isImpostor = (s: PolizonState, seat: Seat) => s.players[seat]?.role === 'polizon'
-const living = (s: PolizonState) => s.players.flatMap((p, i) => (p.alive ? [i] : []))
 /** Quién está quieto dentro de un cuarto (no en camino). */
 const inRoom = (p: Player, r: Room) => p.moving === null && p.room === r
-const setPlayer = (s: PolizonState, seat: Seat, patch: Partial<Player>): PolizonState => ({
-  ...s,
-  players: s.players.map((p, i) => (i === seat ? { ...p, ...patch } : p)),
-})
-
-export function impostorCountFor(seats: number): 1 | 2 {
-  return seats >= TWO_IMPOSTORS_FROM ? 2 : 1
-}
 
 export function setup(ctx: SetupCtx<PolizonConfig>): PolizonState {
   if (ctx.seats < MIN_PLAYERS || ctx.seats > MAX_PLAYERS) throw new Error(`Polizón por cuartos es de ${MIN_PLAYERS} a ${MAX_PLAYERS} jugadores`)
@@ -234,31 +204,6 @@ export function setup(ctx: SetupCtx<PolizonConfig>): PolizonState {
   }
 }
 
-/** Avance de la barra común: tareas hechas y tareas que hacen falta. */
-export function taskProgress(s: PolizonState): { done: number; total: number } {
-  let done = 0
-  let total = 0
-  for (const p of s.players) {
-    if (p.role !== 'tripulante') continue
-    done += p.tasks.filter((t) => t.done).length
-    total += p.tasks.length
-  }
-  return { done, total }
-}
-
-/** Revisa si alguien ya ganó. */
-function checkWin(s: PolizonState): PolizonState {
-  if (s.winner) return s
-  const crew = s.players.filter((p) => p.alive && p.role === 'tripulante').length
-  const imps = s.players.filter((p) => p.alive && p.role === 'polizon').length
-  const { done, total } = taskProgress(s)
-  let winner: PolizonState['winner'] = null
-  if (imps === 0) winner = { team: 'tripulante', reason: 'expulsados' }
-  else if (total > 0 && done >= total) winner = { team: 'tripulante', reason: 'tareas' }
-  else if (imps >= crew) winner = { team: 'polizon', reason: 'igualados' }
-  return winner ? { ...s, winner, phase: 'over', deadline: null, sabotage: null } : s
-}
-
 /** La alarma se apaga en cuanto hay una persona viva quieta en cada uno de sus dos cuartos. */
 function checkAlarm(s: PolizonState, at: number): PolizonState {
   if (s.sabotage?.kind !== 'alarma') return s
@@ -276,14 +221,7 @@ export function validate(s: PolizonState, a: PolizonAction, seat: Seat, now: num
   const p = s.players[seat]
   if (!p) return 'error.asientoInvalido'
   if (s.phase === 'over') return 'polizon.error.fase'
-  if (a.type === 'vote') {
-    if (s.phase !== 'voting') return 'polizon.error.fase'
-    if (!p.alive) return 'polizon.error.fantasma'
-    if (s.votes[seat] !== null) return 'polizon.error.yaVotaste'
-    if (a.target === 'skip') return null
-    if (a.target === seat || !s.players[a.target]?.alive) return 'polizon.error.votoInvalido'
-    return null
-  }
+  if (a.type === 'vote') return validateVote(s, a.target, seat)
   if (s.phase !== 'play') return 'polizon.error.fase'
   if (p.moving) return 'polizon.error.enCamino'
   const t = now
@@ -349,43 +287,7 @@ export function validate(s: PolizonState, a: PolizonAction, seat: Seat, now: num
 
 /** Todos a la cafetería; se cancelan trayectos, tareas y sabotajes, y se retiran los cuerpos. */
 function startMeeting(s: PolizonState, caller: Seat, body: Seat | null, now: number): PolizonState {
-  return {
-    ...s,
-    phase: 'discussion',
-    deadline: now + s.discussMs,
-    players: s.players.map((p) => ({ ...p, room: START_ROOM, moving: null, active: null })),
-    bodies: [],
-    sabotage: null,
-    meeting: { caller, body },
-    votes: s.players.map(() => null),
-    // Al empezar la reunión se anuncian todas las muertes que había.
-    known: s.players.flatMap((p, i) => (p.alive ? [] : [i])),
-  }
-}
-
-/** Cuenta los votos. Sale el más votado; si hay empate o gana «saltar», no sale nadie. */
-function resolveVote(s: PolizonState, now: number): PolizonState {
-  const counts = new Map<Seat | 'skip', number>()
-  for (const v of s.votes) if (v !== null) counts.set(v, (counts.get(v) ?? 0) + 1)
-  const max = Math.max(0, ...counts.values())
-  const top = [...counts].filter(([, n]) => n === max && max > 0).map(([k]) => k)
-  const out = top.length === 1 && top[0] !== 'skip' ? (top[0] as Seat) : null
-  let next: PolizonState = { ...s, phase: 'result', deadline: now + RESULT_MS, meeting: null }
-  if (out !== null) next = { ...setPlayer(next, out, { alive: false, active: null }), known: [...next.known, out] }
-  next = { ...next, lastEjection: { seat: out, wasImpostor: out !== null && s.revealRole ? isImpostor(s, out) : null } }
-  return checkWin(next)
-}
-
-/** Termina la reunión: de vuelta al juego, con las esperas reiniciadas. */
-function resume(s: PolizonState, now: number): PolizonState {
-  return {
-    ...s,
-    phase: 'play',
-    deadline: null,
-    sabotageReadyAt: now + SABOTAGE_COOLDOWN_MS,
-    emergencyReadyAt: now + EMERGENCY_DELAY_MS,
-    players: s.players.map((p) => (p.role === 'polizon' ? { ...p, killReadyAt: now + KILL_COOLDOWN_MS } : p)),
-  }
+  return startMeetingBase(s, caller, body, now, (x) => ({ ...x, bodies: [], players: x.players.map((p) => ({ ...p, room: START_ROOM, moving: null })) }))
 }
 
 export function apply(s: PolizonState, a: PolizonAction, seat: Seat, ctx: Ctx): PolizonState {
@@ -421,10 +323,8 @@ export function apply(s: PolizonState, a: PolizonAction, seat: Seat, ctx: Ctx): 
     }
     case 'fixLights':
       return { ...s, sabotage: null, sabotageReadyAt: ctx.now + SABOTAGE_COOLDOWN_MS }
-    case 'vote': {
-      const next = { ...s, votes: s.votes.map((v, i) => (i === seat ? a.target : v)) }
-      return living(next).every((i) => next.votes[i] !== null) ? resolveVote(next, ctx.now) : next
-    }
+    case 'vote':
+      return applyVote(s, a.target, seat, ctx.now)
   }
 }
 
@@ -454,14 +354,10 @@ export function onDeadline(s: PolizonState, ctx: Ctx): PolizonState {
       cur = { ...cur, sabotage: null, winner: { team: 'polizon', reason: 'alarma' }, phase: 'over', deadline: null }
     } else if (cur.sabotage?.kind === 'puertas' && cur.sabotage.endsAt === at) {
       cur = { ...cur, sabotage: null, sabotageReadyAt: at + SABOTAGE_COOLDOWN_MS }
-    } else if (cur.phase === 'discussion') {
-      cur = { ...cur, phase: 'voting', deadline: at + VOTE_MS }
-    } else if (cur.phase === 'voting') {
-      cur = resolveVote(cur, at)
-    } else if (cur.phase === 'result') {
-      cur = resume(cur, at)
     } else {
-      return cur
+      const next = advancePhase(cur, at)
+      if (!next) return cur
+      cur = next
     }
   }
   return cur
@@ -471,35 +367,6 @@ export function onDeadline(s: PolizonState, ctx: Ctx): PolizonState {
 
 // Sin onSeatLost (decisión 6, cambiada el 11 de octubre): si alguien se desconecta, su personaje se queda
 // quieto y a los 60 s un bot juega por él, sea tripulante o polizón. Así una desconexión nunca revela el rol.
-
-export function result(s: PolizonState): Result | null {
-  if (!s.winner) return null
-  const team = s.winner.team
-  return { winners: s.players.flatMap((p, i) => (p.role === team ? [i] : [])) }
-}
-
-/**
- * Todos se mueven a la vez: una acción hecha sobre una vista vieja vale mientras no cambie la fase.
- * `emergencyReadyAt` cambia solo al empezar y al terminar cada reunión, así que distingue una de otra.
- */
-export function syncKey(s: PolizonState): string {
-  return `${s.phase}:${s.emergencyReadyAt}`
-}
-
-/** Canal de los fantasmas: solo lo leen y escriben ellos, y nunca llega a la pantalla principal. */
-export const GHOSTS = 'fantasmas'
-
-/**
- * Chat (regla de honor «silencio fuera de las reuniones»). Mientras se juega, los vivos no escriben ni
- * reaccionan, porque las reacciones salen en la pantalla principal con su nombre. En las reuniones
- * escriben y reaccionan en Partida. Los fantasmas no hablan con los vivos: leen todo y escriben solo en
- * «fantasmas». Depende solo de si ese asiento está vivo, que nadie más ve hasta la reunión.
- */
-export function chat(s: PolizonState, seat: Seat): ChatAccess {
-  if (s.phase === 'over') return MATCH_ACCESS
-  if (!s.players[seat]?.alive) return { read: [SALA, PARTIDA, GHOSTS], write: GHOSTS, react: false }
-  return s.phase === 'play' ? { read: [SALA, PARTIDA], write: null, react: false } : { read: [SALA, PARTIDA], write: PARTIDA, react: true }
-}
 
 // ---------- Lo que ve cada quien ----------
 

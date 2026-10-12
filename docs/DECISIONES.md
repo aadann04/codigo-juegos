@@ -72,6 +72,21 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Punto 11: Polizón en tiempo real (hecho, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **Motor genérico en `packages/realtime`:** rejilla con choque de un círculo contra muros (resbala por las paredes y nunca salta un muro), línea de vista, visión, A*, joystick (Zod), interpolación de 100 ms, corrección suave de la posición propia y la tasa de cuadros adaptable del plan (`Ritmo`). Sin dependencias más que Zod; lo reutilizan Arena, Sumo, Asesino y Fuga.
+- **Contrato:** `GameModule.realtime` (`inputSchema`, `botInput`, `frame`, `viewKey`) más `tick`. El servidor corre `tick` a 30 Hz con la última entrada de cada asiento, manda a cada celular su `frame` a 20 Hz (evento volátil `rt`; la pantalla principal nunca lo recibe) y solo difunde las vistas completas cuando cambia `viewKey` o hay una acción. El joystick llega por `input` (volátil, sin respuesta; Zod en el socket y en el juego).
+- **Guardado:** los ticks no van a la bitácora. Instantánea cada 2 s y en cada acción; al restaurar se sigue desde la última. La prueba genérica de «repetir la bitácora» se salta en juegos de tiempo real.
+- **Reglas compartidas:** `polizon-cuartos/nucleo.ts` (tareas, reuniones, votos, victoria, chat y vista pública) lo usan las dos versiones; Polizón por cuartos pasó sus 32 pruebas sin cambios.
+- **Mapa de 44 × 34** (no 40 × 30 exactos): los 11 cuartos de 8 × 8 en la cuadrícula de 4 × 3 de la escena, con pasillos de 2 mosaicos alrededor y puertas de 2 mosaicos donde el diseño pone puertas. Estaciones en las esquinas de cada cuarto; la credencial y el pizarrón usan los retos de la parte F.
+- **Reglas que cambian con la posición:** eliminar a 1.5 mosaicos con línea de vista (sin la regla de «a solas» de la versión por cuartos); reportar cualquier cuerpo a la vista; ducto instantáneo junto a la rejilla; la alarma se apaga con alguien vivo junto a cada panel; los fantasmas atraviesan paredes y ven a 7 mosaicos; moverse cancela la tarea. Al empezar y en cada reunión, todos alrededor de la mesa de la cafetería (radio 1.2), junto al botón.
+- **Bots:** deciden solo con lo que ve su asiento (vista privada, pública y su cuadro), así la misma función juega en el servidor y en el simulador. El polizón bot elimina solo sin testigos a la vista.
+- **Joystick propio** (no nipplejs): aparece donde pones el dedo en la mitad izquierda; cada dedo es independiente; también flechas y WASD.
+- **Celular en horizontal** sugerido con un aviso en vertical; se puede jugar en las dos posiciones.
+- **Simulador:** `--scale 20` (con ×60 los pasos serían largos y los bots se pasarían de sus metas) y `--limite` en minutos para el tope de tiempo real.
+- **Consola:** `/host?pruebas` muestra un botón para iniciar los juegos ocultos (con bots para completar); así se probó Polizón antes de entrar al catálogo.
+
 ### Puntos 9 y 10: acabado, README y «Para el martes» (hechos, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.
