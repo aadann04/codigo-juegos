@@ -25,6 +25,9 @@ async function setup(browser: Browser, info: TestInfo, n: number, prefix: string
   await game.getByLabel('Tiempo de discusión').selectOption({ label: '60 segundos' })
   await startGame(host, 'Polizón por cuartos')
   for (const p of [...phones, host]) await expect(status(p)).toHaveText(PLAYING)
+  await phones[0]!.getByRole('button', { name: 'Ayuda de esta fase' }).click()
+  await shot(phones[0]!, 'ayuda', info)
+  await phones[0]!.getByRole('button', { name: 'Entendido' }).click()
   const roles = await Promise.all(phones.map(readRole))
   const impostors = roles.flatMap((r, i) => (r.includes('¡Eres polizón!') ? [i] : []))
   return { host, phones, names, roles, impostors }

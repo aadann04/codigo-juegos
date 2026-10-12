@@ -11,6 +11,13 @@ export async function closeContexts({ browser }: { browser: Browser }): Promise<
   await Promise.all(browser.contexts().map((c) => c.close().catch(() => {})))
 }
 
+/** Abre la consola si está plegada (se pliega sola durante la partida). */
+export async function openConsole(host: Page): Promise<void> {
+  const abrir = host.getByRole('button', { name: 'Abrir la consola (Esc)' })
+  if (await abrir.isVisible()) await abrir.click()
+  await expect(host.getByRole('heading', { name: 'Consola' })).toBeVisible()
+}
+
 export async function openHost(browser: Browser, info?: TestInfo): Promise<Page> {
   const viewport = info && isCaptureRun(info) ? { width: 1920, height: 1080 } : { width: 1440, height: 900 }
   const ctx = await browser.newContext({ viewport })
@@ -19,7 +26,8 @@ export async function openHost(browser: Browser, info?: TestInfo): Promise<Page>
   await host.goto('/host')
   // Si una prueba anterior falló a media partida, la partida sigue abierta: se termina.
   const end = host.getByRole('button', { name: 'Terminar partida' })
-  await expect(host.getByRole('heading', { name: 'Consola' })).toBeVisible()
+  await expect(host.getByRole('heading', { name: 'Consola' }).or(host.getByRole('button', { name: 'Abrir la consola (Esc)' }))).toBeVisible()
+  await openConsole(host)
   if (await end.isVisible()) await end.click()
   await expect(host.getByTestId('codigo-sala')).toHaveText(/^[A-Z]{4}$/)
   return host
@@ -40,6 +48,7 @@ export async function startGame(host: Page, nombre: string): Promise<void> {
 }
 
 export async function setMode(host: Page, label: 'Pantalla principal' | 'Cada celular') {
+  await openConsole(host)
   const radio = host.getByRole('radio', { name: label })
   await radio.click()
   await expect(radio).toHaveAttribute('aria-checked', 'true')
@@ -98,6 +107,7 @@ export function playerName(base: string, info: TestInfo): string {
 
 /** Saca de la sala a todos los jugadores (las pruebas comparten sala; los muchos celulares estorban a las siguientes). */
 export async function clearRoom(host: Page): Promise<void> {
+  await openConsole(host)
   const end = host.getByRole('button', { name: 'Terminar partida' })
   if (await end.isVisible()) await end.click()
   // Bloquear y no expulsar: un expulsado vuelve a pedir permiso y su tarjeta se queda en la pantalla.

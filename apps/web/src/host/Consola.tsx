@@ -2,6 +2,7 @@
 // Los juegos se escogen en la pantalla de inicio (Catalogo).
 import type { ClientView } from '@recreo/engine'
 import { t } from '@recreo/ui'
+import { PanelRightClose } from 'lucide-react'
 import { useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
 import { channelName, sender } from '../components/Chat.tsx'
@@ -25,7 +26,7 @@ async function downloadReport(): Promise<string | null> {
   return null
 }
 
-export function Consola({ view }: { view: ClientView }) {
+export function Consola({ view, onClose }: { view: ClientView; onClose: () => void }) {
   const emit = useRoom((s) => s.emit)
   const [key, setKey] = useState<string | null>(null)
   const [confirmWipe, setConfirmWipe] = useState(false)
@@ -41,7 +42,12 @@ export function Consola({ view }: { view: ClientView }) {
 
   return (
     <aside className="console glass" aria-label={t('host.consola')}>
-      <h2>{t('host.consola')}</h2>
+      <div className="console-head">
+        <h2>{t('host.consola')}</h2>
+        <button className="btn icon" aria-label={t('host.plegarConsola')} title={t('host.plegarConsola')} onClick={onClose}>
+          <PanelRightClose aria-hidden="true" />
+        </button>
+      </div>
 
       <section>
         <h3>{t('host.modo')}</h3>

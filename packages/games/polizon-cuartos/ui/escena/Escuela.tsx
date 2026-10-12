@@ -33,7 +33,34 @@ interface Props {
   /** La tripulación durante el apagón: el plano se oscurece. */
   apagado?: boolean
   ductos?: boolean
+  /** En el celular: cuartos que deben verse; el plano se acerca a ellos en lugar de mostrar la escuela entera. */
+  enfoque?: Room[]
   testId?: string
+}
+
+/** Recorte del plano que muestra los cuartos de `enfoque` con aire alrededor, sin quedar más angosto que 5:4. */
+function recorte(enfoque: Room[] | undefined): string {
+  if (!enfoque?.length) return `0 0 ${ANCHO} ${ALTO}`
+  const rs = enfoque.map(rect)
+  let x0 = Math.min(...rs.map((r) => r.x)) - G
+  let y0 = Math.min(...rs.map((r) => r.y)) - G
+  let x1 = Math.max(...rs.map((r) => r.x + r.w)) + G
+  let y1 = Math.max(...rs.map((r) => r.y + r.h)) + G
+  const minW = (y1 - y0) * 1.25
+  if (x1 - x0 < minW) {
+    const c = (x0 + x1) / 2
+    x0 = c - minW / 2
+    x1 = c + minW / 2
+  }
+  // Dentro del plano.
+  const w = Math.min(ANCHO, x1 - x0)
+  const h = Math.min(ALTO, y1 - y0)
+  x0 = Math.max(0, Math.min(ANCHO - w, x0))
+  y0 = Math.max(0, Math.min(ALTO - h, y0))
+  // Franja libre arriba y abajo, fuera del plano: ahí van «Estás en» y las salidas, sin tapar cuartos.
+  const arriba = 64
+  const abajo = 84
+  return `${Math.round(x0)} ${Math.round(y0 - arriba)} ${Math.round(w)} ${Math.round(h + arriba + abajo)}`
 }
 
 const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -73,7 +100,7 @@ function Muebles({ room }: { room: Room }) {
   )
 }
 
-export function Escuela({ principal = false, actual = null, salidas = [], onIr, yo, sabotaje = null, apagado = false, ductos = false, testId }: Props) {
+export function Escuela({ principal = false, actual = null, salidas = [], onIr, yo, sabotaje = null, apagado = false, ductos = false, enfoque, testId }: Props) {
   const vecinos = new Map(salidas.filter((s) => !s.vent).map((s) => [s.room, s]))
   const cerrado = sabotaje?.kind === 'puertas' ? sabotaje.room : null
   const alarma = sabotaje?.kind === 'alarma'
@@ -85,7 +112,7 @@ export function Escuela({ principal = false, actual = null, salidas = [], onIr, 
   return (
     <svg
       className={`pz-escuela${principal ? ' principal' : ''}${apagado ? ' apagado' : ''}`}
-      viewBox={`0 0 ${ANCHO} ${ALTO}`}
+      viewBox={recorte(enfoque)}
       role="img"
       aria-label={principal ? t('polizon.mapaSinPersonas') : t('polizon.mapa')}
       data-testid={testId}

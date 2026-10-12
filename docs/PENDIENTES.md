@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** parte H del punto 5b (interfaz completa), con los ajustes de Polizón por cuartos en el celular. Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
+**Siguiente paso:** parte F del punto 5b (los 5 retos con dibujo propio). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -60,7 +60,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | E | Capturas en celular y pantalla principal. **Alto: las revisas tú antes de seguir** | **Hecho: visto bueno el 11 de octubre, con ajustes (van en la H).** `pnpm capturas`: 51 de 51 (en `capturas/`, no van al repositorio); las de la guía en `docs/guia-visual/`. Pendientes vistos: árbol cortado en el patio (mosaico de medio árbol), título repetido de Polizón y «Reportar» en texto en la barra del juego (parte H), consola abierta durante la partida (parte H) |
 | F | (Con tu visto bueno) Los 5 retos de Polizón con dibujo propio: cables del proyector, regar plantas, sacar copias, deslizar una credencial y uno más; de 10 a 20 s, sin instrucciones | Pendiente |
 | G | (Después del punto 11) Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | Pendiente |
-| H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos. Consola plegada durante la partida en la pantalla principal (Esc o botón discreto). Arreglar «Emergencia en 13 s» partido en dos renglones. **Polizón por cuartos en el celular:** el mapa primero y más grande; la tarjeta de rol pasa a un botón chico «Ver mi rol» que se mantiene presionado; «Estás en» y las salidas van sobre el mapa | **Siguiente** |
+| H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos; consola plegada durante la partida; Polizón por cuartos con el mapa primero | **Hecho** (11 de octubre): barra con ícono del juego y botones de ícono (chat, bandera para «Reportar un problema», «?»); el nombre del juego ya no se repite debajo; consola que se pliega sola al empezar la partida y se abre al terminar (Esc o botón discreto arriba a la derecha); perfil con flecha de regreso; «Emergencia en 13 s» en un renglón. Polizón por cuartos en el celular: mapa primero, de orilla a orilla y acercado a tu cuarto y sus vecinos, con «Estás en» arriba y las salidas abajo, encima del plano; «Ver mi rol» chico que se mantiene presionado; estado y barra de tareas debajo del mapa. Capturas nuevas: `perfil` y `ayuda` |
 | I | (Sin lugar en el orden del 11 de octubre; se pregunta) Sonidos cortos y discretos (pasos, tarea lista, alarma, reunión, victoria) con botón para silenciar | Pendiente |
 
 ### Punto 11: Polizón en tiempo real (pedido el 11 de octubre)
@@ -280,12 +280,12 @@ Cuatro en línea trae también, para todos los juegos:
 | Comando | Resultado |
 | --- | --- |
 | `pnpm test` | **229 de 229**, el 11 de octubre al cerrar el punto 5 |
-| `pnpm e2e` | **38 de 38** (19 en Android y 19 en iPhone), con el kit de vidrio y la escena de Polizón (11 de octubre, partes C y D del 5b) |
+| `pnpm e2e` | **38 de 38** (19 en Android y 19 en iPhone), al cerrar la parte H del 5b (11 de octubre) |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Con el kit de vidrio: **211 KB** (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
+| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Al cerrar la parte H: **215 KB** (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
 
 ## Lo que te toca a ti
 

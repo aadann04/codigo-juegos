@@ -1,5 +1,5 @@
 // Fase 0 de punta a punta: entrada por la dirección, aprobación, sala, cambio de modo, «eco» y reconexión.
-import { closeContexts } from './helpers.ts'
+import { closeContexts, openConsole } from './helpers.ts'
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -75,11 +75,13 @@ test('dos celulares entran, el anfitrión los acepta, cambia el modo y juegan «
   // Beto cierra la página (como cuando iOS mata la pestaña) y vuelve: mismo asiento, mismo número.
   const numberB = await b.page.getByTestId('eco-numero').textContent()
   await b.page.close()
+  await openConsole(host)
   await expect(host.locator('.console')).toContainText('Desconectado')
   const back = await b.ctx.newPage()
   await back.goto('/play')
   await expect(back.getByTestId('eco-numero')).toHaveText(numberB!)
 
+  await openConsole(host)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
   await expect(a.page.getByRole('button', { name: 'Listo' })).toBeVisible()
 })

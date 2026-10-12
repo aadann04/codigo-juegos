@@ -1,8 +1,11 @@
-// Marco de cada juego en el celular: barra con el nombre del juego, el chat, «Reportar» y la ayuda «?» de la fase actual.
+// Marco de cada juego en el celular: barra con el ícono y el nombre del juego (la única vez que aparece), y botones de
+// ícono para el chat, «Reportar un problema» y la ayuda de la fase actual.
 import type { ClientView } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import { esMX, t } from '@recreo/ui'
+import { CircleHelp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { iconoDe } from '../iconos.ts'
 import { ChatBoton } from './Chat.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { ReportarBoton } from './Reportar.tsx'
@@ -19,14 +22,16 @@ export function GameFrame({ view, children }: { view: ClientView; children: Reac
   const mod = getGame(match.gameId)
   const phase = (match.public as { phase?: unknown } | null)?.phase
   const key = helpKey(match.gameId, typeof phase === 'string' ? phase : undefined)
+  const Icono = iconoDe(match.gameId)
   return (
     <div className="game-frame">
       <header className="game-bar">
+        <Icono className="game-bar-icono" aria-hidden="true" />
         <strong>{mod ? t(mod.meta.nameKey) : match.gameId}</strong>
         <ChatBoton view={view} />
-        <ReportarBoton short />
-        <button className="btn secondary" aria-label={t('ayuda.abrir')} onClick={() => setHelp(true)}>
-          ?
+        <ReportarBoton icon />
+        <button className="btn icon" aria-label={t('ayuda.abrir')} title={t('ayuda.abrir')} onClick={() => setHelp(true)}>
+          <CircleHelp aria-hidden="true" />
         </button>
       </header>
       <ErrorBoundary key={match.matchId}>{children}</ErrorBoundary>

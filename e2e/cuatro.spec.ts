@@ -1,5 +1,5 @@
 // Cuatro en línea de punta a punta: dos personas con revancha, y una persona contra el bot.
-import { closeContexts, startGame } from './helpers.ts'
+import { closeContexts, startGame, openConsole } from './helpers.ts'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -67,6 +67,7 @@ test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   await expect(status(a)).toHaveText(`Turno de ${beto}`)
   await expect(host.locator('.c4-cell.c4-p0, .c4-cell.c4-p1')).toHaveCount(0)
 
+  await openConsole(host)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
   await expect(a.getByRole('button', { name: 'Listo', exact: true })).toBeVisible()
 })
@@ -87,6 +88,7 @@ test('una persona contra el bot, tocando el tablero en modo Cada celular', async
   await expect(a.locator('.c4-cell.c4-p0, .c4-cell.c4-p1')).toHaveCount(2)
   await expect(status(a)).toHaveText('¡Te toca!')
 
+  await openConsole(host)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
   await setMode(host, 'Pantalla principal')
 })

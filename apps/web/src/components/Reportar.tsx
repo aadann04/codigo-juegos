@@ -1,16 +1,23 @@
 // «Reportar un problema»: una nota corta que se guarda con la hora, el juego, la fase y los últimos eventos de este dispositivo.
 import { t } from '@recreo/ui'
+import { Flag } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { reportProblem } from '../net/monitor.ts'
 
-/** Botón con el texto completo, o corto («Reportar») para la barra de juego. */
-export function ReportarBoton({ short = false }: { short?: boolean }) {
+/** Botón con el texto completo, o solo el ícono de bandera para la barra de juego. */
+export function ReportarBoton({ icon = false }: { icon?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className="btn ghost reportar-btn" aria-label={t('reporte.abrir')} onClick={() => setOpen(true)}>
-        {t(short ? 'reporte.corto' : 'reporte.abrir')}
-      </button>
+      {icon ? (
+        <button type="button" className="btn icon" aria-label={t('reporte.abrir')} title={t('reporte.abrir')} onClick={() => setOpen(true)}>
+          <Flag aria-hidden="true" />
+        </button>
+      ) : (
+        <button type="button" className="btn ghost reportar-btn" onClick={() => setOpen(true)}>
+          {t('reporte.abrir')}
+        </button>
+      )}
       {open && <ReportarDialogo onClose={() => setOpen(false)} />}
     </>
   )

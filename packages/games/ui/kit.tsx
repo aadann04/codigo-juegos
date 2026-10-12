@@ -91,15 +91,18 @@ export function PlayerPicker({ seats, choices, onPick, disabled, selected, testI
   )
 }
 
-/** Tarjeta secreta: se ve solo mientras se mantiene presionada, para que el vecino no la lea. */
-export function HoldToReveal({ children, testId }: { children: ReactNode; testId?: string }) {
+/**
+ * Tarjeta secreta: se ve solo mientras se mantiene presionada, para que el vecino no la lea. `compacta` la vuelve
+ * un botón chico (con el texto `aviso`) que muestra la tarjeta flotando debajo, sin mover lo demás de la pantalla.
+ */
+export function HoldToReveal({ children, testId, compacta = false, aviso }: { children: ReactNode; testId?: string; compacta?: boolean; aviso?: string }) {
   const [shown, setShown] = useState(false)
   const show = () => setShown(true)
   const hide = () => setShown(false)
   return (
     <button
       type="button"
-      className={`hold-card${shown ? ' shown' : ''}`}
+      className={`hold-card${compacta ? ' compacta' : ''}${shown ? ' shown' : ''}`}
       data-testid={testId}
       onPointerDown={show}
       onPointerUp={hide}
@@ -111,7 +114,16 @@ export function HoldToReveal({ children, testId }: { children: ReactNode; testId
       onContextMenu={(e) => e.preventDefault()}
       aria-live="polite"
     >
-      {shown ? <span className="hold-content">{children}</span> : <span className="hold-hint">{t('tarjeta.mantener')}</span>}
+      {compacta ? (
+        <>
+          <span className="hold-hint">{aviso ?? t('tarjeta.mantener')}</span>
+          {shown && <span className="hold-content hold-flotante">{children}</span>}
+        </>
+      ) : shown ? (
+        <span className="hold-content">{children}</span>
+      ) : (
+        <span className="hold-hint">{t('tarjeta.mantener')}</span>
+      )}
     </button>
   )
 }

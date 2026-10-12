@@ -1,5 +1,5 @@
 // Identidad de la Fase 0 de punta a punta: perfil, borrar mis datos, pasar asiento y borrar todo.
-import { closeContexts } from './helpers.ts'
+import { closeContexts, openConsole, shot } from './helpers.ts'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 
 async function openHost(browser: Browser): Promise<Page> {
@@ -31,6 +31,7 @@ test('perfil: cambiar nombre y avatar, y borrar mis datos', async ({ browser }, 
   const a = await joinAccepted(browser, host, info.project.use, `Hugo ${tag}`)
 
   await a.page.getByRole('button', { name: 'Perfil' }).click()
+  await shot(a.page, 'perfil', info)
   await a.page.getByLabel('Tu nombre').fill(`Hugolino ${tag}`)
   await a.page.getByRole('button', { name: 'ajolote' }).click()
   await a.page.getByRole('button', { name: 'Guardar' }).click()
@@ -74,6 +75,7 @@ test('pasar asiento: el celular original lo autoriza y el nuevo sigue con su nú
   await expect(n.page.getByTestId('eco-numero')).toHaveText(number!)
   await expect(a.page.getByText('Este celular ya no tiene lugar en la sala.')).toBeVisible()
   await expect(hostCard).toHaveCount(0)
+  await openConsole(host)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
   await expect(n.page.locator('.player-list')).toContainText(ana)
 })
@@ -90,6 +92,7 @@ test('pasar asiento: si el original se quedó sin batería, lo autoriza la Mac',
   const n = await claimSeat(browser, info.project.use, ana)
   await host.locator('.request', { hasText: `Otro celular pide seguir como ${ana}` }).getByRole('button', { name: 'Sí, pasarle el asiento' }).click()
   await expect(n.page.getByTestId('eco-numero')).toHaveText(number!)
+  await openConsole(host)
   await host.getByRole('button', { name: 'Terminar partida' }).click()
   await expect(n.page.locator('.player-list')).toContainText(ana)
 })

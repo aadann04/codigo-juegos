@@ -1,6 +1,6 @@
 // Chat de punta a punta: Sala y Partida, enlaces rechazados, reacciones en la pantalla principal y moderación.
 import { expect, test, type Page } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, openHost, playerName, setMode, shot, startGame, openConsole } from './helpers.ts'
 
 test.afterEach(closeContexts)
 
@@ -61,6 +61,7 @@ test('Sala y Partida, reacciones en la pantalla principal y moderación del anfi
   await chatButton(a).click()
   await expect(sheet(a).getByRole('tab', { name: 'Partida' })).toHaveAttribute('aria-selected', 'true')
   await say(a, `buena suerte ${tag}`)
+  await openConsole(host)
   await expect(host.locator('.console-chat')).toContainText(`Partida · ${na} buena suerte ${tag}`)
   await shot(a, 'chat-partida', info)
   await sheet(a).getByRole('tab', { name: 'Sala' }).click()

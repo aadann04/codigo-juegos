@@ -2,6 +2,7 @@
 import type { ClientView } from '@recreo/engine'
 import { NAME_MAX, NAME_MIN } from '@recreo/engine'
 import { t } from '@recreo/ui'
+import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { AvatarPicker } from '../components/AvatarPicker.tsx'
 import { useRoom } from '../net/room.ts'
@@ -51,11 +52,11 @@ export function Perfil({ view, onClose }: { view: ClientView; onClose: () => voi
         if (valid && !busy && !inMatch) void save()
       }}
     >
-      <header className="top-bar">
-        <strong>{t('perfil.titulo')}</strong>
-        <button type="button" className="btn secondary" onClick={onClose}>
-          {t('perfil.volver')}
+      <header className="top-bar perfil-bar">
+        <button type="button" className="btn icon" aria-label={t('perfil.volver')} title={t('perfil.volver')} onClick={onClose}>
+          <ArrowLeft aria-hidden="true" />
         </button>
+        <h1>{t('perfil.titulo')}</h1>
       </header>
 
       {inMatch && <p className="muted">{t('perfil.enPartida')}</p>}

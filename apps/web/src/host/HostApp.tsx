@@ -1,6 +1,7 @@
 // /host: la Mac. En la propia Mac no pide nada; desde otro dispositivo pide la clave de anfitrión.
 import { t } from '@recreo/ui'
 import { usePartida } from '@recreo/ui/kit'
+import { PanelRightOpen } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
@@ -19,7 +20,10 @@ export function HostApp() {
   const connectError = useRoom((s) => s.connectError)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [keyInput, setKeyInput] = useState('')
-  usePartida(!!view?.match && view.match.result == null)
+  const enJuego = !!view?.match && view.match.result == null
+  usePartida(enJuego)
+  // La consola se pliega al empezar cada partida y se vuelve a abrir al terminar; Esc o el botón la abren a mano.
+  useEffect(() => setConsoleOpen(!enJuego), [enJuego])
 
   useEffect(() => {
     connect('host', load(HOST_KEY, true) ?? undefined)
@@ -82,7 +86,13 @@ export function HostApp() {
         {main}
       </main>
       <Reacciones view={view} big />
-      {consoleOpen && <Consola view={view} />}
+      {consoleOpen ? (
+        <Consola view={view} onClose={() => setConsoleOpen(false)} />
+      ) : (
+        <button className="btn icon console-abrir" aria-label={t('host.abrirConsola')} title={t('host.abrirConsola')} onClick={() => setConsoleOpen(true)}>
+          <PanelRightOpen aria-hidden="true" />
+        </button>
+      )}
       <Solicitudes pending={view.host.pending} />
     </div>
   )

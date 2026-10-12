@@ -72,6 +72,13 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Punto 5b, parte H: el resto de la interfaz (hecha, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **Barra de juego:** ícono de línea del juego (el mismo de la pantalla para escoger juegos) y su nombre, una sola vez; chat, «Reportar un problema» (bandera) y ayuda («?» en círculo) como botones de solo ícono, con su nombre completo para lectores de pantalla.
+- **Consola plegada:** se pliega sola al empezar cada partida y se vuelve a abrir al terminar (también con resultado, para «Revancha»). Se abre con Esc o con el botón discreto arriba a la derecha y se pliega con el botón junto a «Consola». Las E2E la abren con `openConsole()`.
+- **Polizón por cuartos en el celular:** el mapa se acerca a tu cuarto y a los cuartos vecinos (recorte de la vista, no proporción fija), con una franja libre arriba y abajo para «Estás en» y las salidas, que se deslizan de lado si no caben. La escena del cuarto (quién está contigo y los cuerpos) va debajo del mapa. «Ver mi rol» muestra la tarjeta flotando debajo del botón, sin mover lo demás.
+
 ### Punto 5b: cambio de dirección (11 de octubre)
 
 Decisión tuya: la dirección visual es la de `docs/PLAN.md` (vidrio y degradados, limpio y muy cuidado), con dos niveles (interfaz minimalista y escenas con más ilustración) y un mismo hilo. Se descarta la caricatura con contornos gruesos de la primera versión del 5b. Reglas: fondo con ShaderGradient en la pantalla principal y degradado CSS en celulares; vidrio CSS en celulares y liquid-glass-js en 3 a 5 elementos fijos de la pantalla principal; una sola familia sans (Inter) de 400 a 600; texto blanco con opacidades y un solo acento; íconos de línea (Lucide); avatares de animales en círculo de vidrio con aro del color del jugador; movimiento de 200 a 300 ms sin rebotes; celebración con brillo o partículas discretas. Se para en la parte E para que revises las capturas.
