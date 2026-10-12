@@ -3,7 +3,7 @@
 Última actualización: 11 de octubre de 2026, al cerrar la parte 2 del punto 5b (arte CC0) del plan «Plato Offline 0.1».
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** punto 9 (acabado de la versión 0.1). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
+**Siguiente paso:** punto 11 (Polizón en tiempo real). Orden vigente en «Orden (cambio del 11 de octubre, tercera vez)».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -37,8 +37,8 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
 | 5b | Diseño visual: vidrio y degradados en la interfaz y escenas ilustradas en los juegos (Polizón con escena y retos propios, Cuatro en línea e Impostor), consola plegable y sonidos | En curso, con la dirección nueva del 11 de octubre (detalle abajo) |
 | 8 | Ensayo general de 30 min con 8 bots | **Hecho** (11 de octubre): `pnpm sim --ensayo`. 30 min de reloj real con 8 bots turnando Impostor (tres variantes), Polizón por cuartos y Cuatro en línea (2 listos, 6 miran), con chat y reacciones entre partidas, cambios de modo, 317 cortes y un reinicio a la mitad: 13 partidas completas, reinicio superado, memoria del servidor de 128 a 140 MB (máximo 153), ciclo de eventos máximo 1.1 ms, latencia p99 5.2 ms, 0 errores en el monitor |
-| 9 | Acabado de la versión 0.1 | Pendiente |
-| 10 | README y «Para el martes» | Pendiente |
+| 9 | Acabado de la versión 0.1 | **Hecho** (11 de octubre): ícono propio de la app (plato ámbar sobre el cielo de noche, SVG y PNG) con manifiesto para agregarla a la pantalla de inicio, color de tema igual al fondo, el árbol cortado del patio cambiado por un arbusto completo, «10 a 15 min» sin partirse en las tarjetas de juegos, y revisión de todas las capturas (`pnpm capturas`) contra la guía |
+| 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
 | 11 | Polizón en tiempo real (juego aparte, oculto hasta pasar su cierre automático; detalle abajo) | Pendiente |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
@@ -78,7 +78,7 @@ Límites: «reducir movimiento», tope de 120 fps y carga inicial del celular de
 
 ## Para el martes 13 de octubre
 
-Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. Las pruebas 7 y 8 (Impostor y Polizón por cuartos) ya están; el punto 10 del plan 0.1 completa esta sección con una prueba corta por cada juego que se agregue, el chat, «Reportar un problema» y la descarga del reporte .md.
+Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. Completa desde el punto 10 del plan 0.1 (11 de octubre): juegos del catálogo (5, 7 y 8), chat (6), «Reportar un problema» y la descarga del reporte .md (9) y la interfaz nueva (10). Cada juego que se termine después se agrega aquí.
 
 ### 1. Instalar en la Mac desde cero
 
@@ -142,7 +142,7 @@ Anota:
 ### 5. Cuatro en línea con dos personas
 
 1. Dos personas en la sala tocan **Listo**.
-2. En la consola, sección Juegos, toca **Iniciar** junto a Cuatro en línea.
+2. En la pantalla de juegos de la computadora, toca la tarjeta de Cuatro en línea y luego **Iniciar**.
 3. Jueguen una partida completa en modo **Pantalla principal** (botones de columna en el celular, tablero en la Mac).
 4. Al terminar, los dos tocan **Revancha**: debe empezar la otra persona.
 5. Jueguen otra en modo **Cada celular** (tocando el tablero en el celular).
@@ -160,7 +160,7 @@ Anota:
 2. Alguien escribe un enlace (por ejemplo `www.algo.com`): no debe mandarse. Cualquier otro mensaje llega tal como se escribió.
 3. Toquen reacciones y frases rápidas: deben verse abajo a la izquierda de la pantalla principal, con el nombre de quien reaccionó.
 4. Inicien una partida de Cuatro en línea: los jugadores escriben en **Partida**; quien no juega, en **Sala**. Luego una de Impostor: mientras se juega solo hay reacciones (ni en Sala ni en Partida se puede escribir) y al terminar la partida se puede escribir otra vez.
-5. Desde la consola: **Silenciar** a alguien y quitarle el silencio, **Borrar** un mensaje, y cambiar a **Solo reacciones**, a **Apagado** y de vuelta a **Activado**.
+5. Desde la consola (si está plegada, ábrela con **Esc**): **Silenciar** a alguien y quitarle el silencio, **Borrar** un mensaje, y cambiar a **Solo reacciones**, a **Apagado** y de vuelta a **Activado**.
 
 Anota:
 - Si el teclado del celular tapó el campo de escribir o los botones.
@@ -171,7 +171,7 @@ Anota:
 
 ### 7. Impostor (3 a 12 personas; mejor 6 u 8)
 
-1. Todos en la sala tocan **Listo**. En la consola, sección Juegos, inicia **Impostor** en modo **Pantalla principal** con la variante **Lugar**.
+1. Todos en la sala tocan **Listo**. En la pantalla de juegos, abre la tarjeta de **Impostor**, escoge la variante **Lugar** e inicia en modo **Pantalla principal**.
 2. Cada quien mira su tarjeta en secreto. Jueguen la ronda de preguntas, voten y vean el resultado y los puntos.
 3. Otra partida con la variante **Palabra** (pistas en voz alta, en orden).
 4. Otra con **Encubierto**, ahora en modo **Cada celular**.
@@ -189,19 +189,45 @@ Anota:
 
 Todos en el mismo salón, **en silencio fuera de las reuniones** y sin ver el celular de los demás.
 
-1. Todos tocan **Listo**. Inicia **Polizón por cuartos** desde la consola (es solo para celulares: la pantalla principal muestra la barra, los sabotajes y las reuniones).
-2. Cada quien mira su tarjeta. Los tripulantes hacen tareas; los polizones fingen, usan ductos, eliminan y sabotean (luces, alarma, puertas).
+1. Todos tocan **Listo**. Inicia **Polizón por cuartos** en la pantalla de juegos (es solo para celulares: la pantalla principal muestra la barra, los sabotajes y las reuniones).
+2. Cada quien mantiene presionado **Ver mi rol**. Los tripulantes hacen tareas; los polizones fingen, usan ductos, eliminan y sabotean (luces, alarma, puertas).
 3. Alguien reporta un cuerpo y alguien más usa el botón de emergencia en la cafetería. Discutan, voten (alguien que salte el voto) y vean el resultado.
 4. Jueguen hasta que alguien gane. Si sobra tiempo, otra partida con 5 o 6 personas.
 
 Anota:
 - Cuántas personas jugaron, cuántos polizones hubo y quién ganó.
 - Si la pantalla principal mostró en algún momento dónde estaba alguien, o una eliminación antes de la reunión. **Esto es importante**: si pasa, se detiene el trabajo para revisarlo.
-- Si moverse entre cuartos y los 3 s del trayecto se entendieron.
-- Si los retos de las tareas se entendieron sin explicar y cuánto tardaba cada uno.
+- Si moverse entre cuartos y los 3 s del trayecto se entendieron, y si el mapa (arriba, con «Estás en» y las salidas encima) se leía bien en cada celular.
+- Si los 5 retos (cables, plantas, copias, credencial y pizarrón) se entendieron **sin explicar**, cuál costó más y si alguno se sintió largo o injusto (la credencial pide ni muy rápido ni muy lento).
 - Si los sabotajes se notaron en los celulares y en la pantalla principal, y si se pudo apagar la alarma a tiempo.
 - Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
 - Cuánto duró la partida.
+
+### 9. «Reportar un problema» y el reporte de la sesión
+
+Con cualquier juego en curso:
+
+1. En un celular, toca la **bandera** de la barra del juego, escribe una nota corta (por ejemplo «prueba 9») y toca **Enviar**.
+2. En la computadora, abre la consola (**Esc** o el botón de arriba a la derecha) y en «Registro de errores» toca **Terminar sesión** y luego **Descargar el último reporte**.
+3. Abre el archivo `.md` que se bajó.
+
+Anota:
+- Si el celular dijo «Gracias. Quedó guardado…».
+- Si el reporte trae tu nota con la hora, el juego y la fase, y si **no** trae tu nombre.
+- Cuántos errores dice el reporte. Si hay alguno, copia su línea (sin nombres).
+- **No me mandes** el archivo completo si tiene datos de alguien; con lo que anotes basta.
+
+### 10. La interfaz nueva (con las personas de cualquier prueba)
+
+1. Inicia una partida y revisa la computadora: la consola debe **plegarse sola** y volver a abrirse al terminar. Ábrela y ciérrala con **Esc** y con el botón de arriba a la derecha.
+2. En un celular, revisa la barra del juego: ícono y nombre del juego, chat, bandera y **?**. Toca **?** en distintas fases.
+3. Abre tu **Perfil** (fuera de partida) y regresa con la flecha.
+4. Agrega Plato Offline a la pantalla de inicio del celular (Safari: Compartir › Agregar a inicio; Chrome: menú › Agregar a la pantalla principal) y ábrelo desde ahí.
+
+Anota:
+- Si la consola plegada estorbó o hizo falta algo de ella a media partida.
+- Si los íconos de la barra se entendieron sin texto.
+- Si el ícono de la app (un plato ámbar) se vio bien en la pantalla de inicio.
 
 ### Cómo reportarme lo que falle
 

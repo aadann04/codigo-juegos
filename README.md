@@ -126,8 +126,9 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 <summary><strong>Cómo se juega Polizón por cuartos</strong></summary>
 
 - Solo en celulares. Uno o dos polizones, según cuántos jueguen; los demás son tripulantes.
-- **Moverse:** toca un cuarto vecino; llegas en 3 s. Solo ves a quien está en tu cuarto.
-- **Tripulantes:** completen sus 5 tareas, que son retos cortos en el celular. La barra de avance es de todos.
+- **Tu rol:** mantén presionado «Ver mi rol»; se ve solo mientras lo sostienes.
+- **Moverse:** el mapa de la escuela va arriba, acercado a tu cuarto. Toca un cuarto vecino (o su nombre, sobre el mapa) y llegas en 3 s. Solo ves a quien está en tu cuarto.
+- **Tripulantes:** completen sus 5 tareas, que son retos dibujados de 10 a 20 s: conectar los cables del proyector, regar plantas, sacar copias, pasar la credencial y borrar el pizarrón. La barra de avance es de todos.
 - **Polizón:** finge tareas, usa ductos y elimina a quien esté a solas con él. Puede apagar las luces, activar la alarma o cerrar puertas.
 - **Reunión:** al reportar un cuerpo o con el botón de la cafetería. Se discute en persona y se vota en el celular; se puede saltar el voto.
 - **Gana la tripulación** si termina las tareas o expulsa a los polizones. **Ganan los polizones** si igualan en número a la tripulación o si vence la alarma.
@@ -173,9 +174,11 @@ No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [do
 1. **Arranca Plato Offline.** En Mac, `~/codigo-juegos/scripts/mac-start.sh`. En Windows, doble clic en `scripts\windows-start.cmd`. Se abre la consola del anfitrión en el navegador.
 2. **Entra desde el celular.** Escanea el QR o escribe la dirección que aparece, por ejemplo `http://192.168.1.50:8080/play`.
 3. **Acepta a cada jugador** en la tarjeta que aparece en la computadora: **Aceptar**, **Aceptar siempre** o **Rechazar**.
-4. **Elige un juego** en la consola y toca **Iniciar**. La tecla **M** cambia de modo.
+4. **Elige un juego** en la pantalla de juegos y toca **Iniciar**. Durante la partida la consola se pliega; se abre con **Esc** o con el botón de arriba a la derecha. La tecla **M** cambia de modo.
 
 La computadora y los celulares deben estar en el mismo Wi-Fi. La primera vez, permite las conexiones en el aviso del firewall.
+
+**En el celular,** la barra de cada juego tiene tres botones: el chat, la bandera para **Reportar un problema** y **?** para la ayuda de la fase en que van.
 
 **Chat:** cada celular tiene un botón **Chat** con dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Los mensajes llegan tal como se escriben; solo los enlaces no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
 
@@ -191,11 +194,14 @@ pnpm dev                   # servidor y app con recarga, en el puerto 8080
 pnpm test                  # pruebas unitarias y de integración
 pnpm e2e                   # pruebas de punta a punta (Android e iPhone emulados)
 pnpm sim --game eco --players 8   # jugadores simulados
+pnpm sim --ensayo          # ensayo general: 30 min con 8 bots turnando los juegos
+pnpm capturas              # capturas de cada pantalla en tres celulares y la pantalla principal
 pnpm build                 # revisión de tipos y compilación
 ```
 
 - [docs/PLAN.md](docs/PLAN.md): el plan completo, con fases, juegos y arquitectura.
-- [docs/PENDIENTES.md](docs/PENDIENTES.md): en qué va el trabajo y qué sigue.
+- [docs/PENDIENTES.md](docs/PENDIENTES.md): en qué va el trabajo, qué sigue y las pruebas del martes.
+- [docs/GUIA-VISUAL.md](docs/GUIA-VISUAL.md): la guía visual (vidrio y degradados); en vivo en `/kit`.
 - [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md) y [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md): instalación en el servidor.
 - [CLAUDE.md](CLAUDE.md): reglas de trabajo del proyecto.
 

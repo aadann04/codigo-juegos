@@ -72,6 +72,12 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Puntos 9 y 10: acabado, README y «Para el martes» (hechos, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **Ícono propio:** un plato ámbar (dos aros) sobre el degradado del cielo de noche, en `apps/web/public/` (SVG, y PNG de 180 y 512 para iPhone y Android), con `manifest.webmanifest` que abre `/play`. Se puede agregar a la pantalla de inicio; no es una app instalada ni funciona sin el servidor.
+- **«Para el martes»** suma la prueba 9 («Reportar un problema» y el reporte .md) y la 10 (consola plegada, barra de íconos, perfil e ícono en la pantalla de inicio). El chat ya era la prueba 6.
+
 ### Punto 8: ensayo general (hecho, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.
