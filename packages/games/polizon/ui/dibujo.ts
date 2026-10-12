@@ -48,8 +48,8 @@ let plano: HTMLCanvasElement | null = null
 /** Se vuelve a dibujar el plano cuando termina de cargar algún mueble. */
 let sucio = true
 
-/** Dibuja el plano fijo (pisos, muros, muebles y nombres) una vez; se repite cuando cargan los muebles. */
-function planoFijo(nombre: (r: Room) => string): HTMLCanvasElement {
+/** Dibuja el plano fijo (pisos, muros y muebles) una vez; se repite cuando cargan los muebles. */
+function planoFijo(): HTMLCanvasElement {
   if (plano && !sucio) return plano
   sucio = false
   const c = plano ?? document.createElement('canvas')
@@ -100,13 +100,7 @@ function planoFijo(nombre: (r: Room) => string): HTMLCanvasElement {
       g.fillRect(x * T, y * T, T, 2)
     }
   }
-  // Nombres de los cuartos, discretos, arriba a la izquierda.
-  g.font = `600 ${Math.round(T * 0.42)}px Inter, system-ui, sans-serif`
-  g.fillStyle = 'rgba(255,255,255,0.55)'
-  for (const r of ROOMS) {
-    const b = cajaDe(r)
-    g.fillText(nombre(r), (b.x + 1.2) * T, (b.y + 1.6) * T)
-  }
+  // El nombre del cuarto no va en el plano: ya sale arriba, en la barra del celular.
   plano = c
   return c
 }
@@ -123,28 +117,42 @@ function imagen(src: string): HTMLImageElement {
   return img
 }
 
-/** Polígono de lo que ves: rayos desde ti que se detienen en el primer muro. */
+/** Polígono de lo que ves: rayos desde ti que se detienen en el primer muro, con el punto de choque afinado. */
 function poligonoVision(yo: Punto, radio: number, muros: Solido): Punto[] {
-  const n = 120
+  const n = 360
   const out: Punto[] = []
+  const choca = (dx: number, dy: number, d: number) => muros(Math.floor(yo.x + dx * d), Math.floor(yo.y + dy * d))
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2
     const dx = Math.cos(a)
     const dy = Math.sin(a)
     let d = 0
+    let hit = false
     while (d < radio) {
-      d = Math.min(radio, d + 0.08)
-      const x = yo.x + dx * d
-      const y = yo.y + dy * d
-      if (muros(Math.floor(x), Math.floor(y))) {
-        d += 0.25 // deja ver un poco del muro
+      d = Math.min(radio, d + 0.1)
+      if (choca(dx, dy, d)) {
+        hit = true
         break
       }
     }
-    out.push({ x: yo.x + dx * Math.min(d, radio), y: yo.y + dy * Math.min(d, radio) })
+    if (hit) {
+      // Búsqueda binaria del borde del muro: sin escalones entre rayos vecinos.
+      let lo = Math.max(0, d - 0.1)
+      let hi = d
+      for (let k = 0; k < 6; k++) {
+        const mid = (lo + hi) / 2
+        if (choca(dx, dy, mid)) hi = mid
+        else lo = mid
+      }
+      d = Math.min(radio, hi + 0.2) // deja ver un poco del muro
+    }
+    out.push({ x: yo.x + dx * d, y: yo.y + dy * d })
   }
   return out
 }
+
+/** La sombra se dibuja a un cuarto de resolución y se estira con suavizado: el borde queda difuminado. */
+const ESCALA_SOMBRA = 4
 
 let sombra: HTMLCanvasElement | null = null
 
@@ -194,16 +202,16 @@ function avatar(g: CanvasRenderingContext2D, f: Figura, S: number, cuerpo = fals
 }
 
 /** Dibuja un cuadro completo en `g` (tamaño en píxeles CSS `w × h`, con `dpr`). */
-export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: number, e: Escena, nombre: (r: Room) => string): void {
-  // Unos 11 mosaicos en el lado corto: tu visión (radio 5) cabe completa.
-  const S = Math.max(24, Math.min(w, h) / 11)
+export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: number, e: Escena): void {
+  // 8 mosaicos en el lado corto: el círculo de visión normal (radio 5, con su borde difuminado) llena casi el alto.
+  const S = Math.max(24, Math.min(w, h) / 8)
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.fillStyle = '#05070f'
   g.fillRect(0, 0, w, h)
   g.save()
   g.translate(Math.round(w / 2 - e.yo.x * S), Math.round(h / 2 - e.yo.y * S))
   g.imageSmoothingEnabled = true
-  g.drawImage(planoFijo(nombre), 0, 0, ANCHO * S, ALTO * S)
+  g.drawImage(planoFijo(), 0, 0, ANCHO * S, ALTO * S)
 
   const pulso = e.quieto ? 0.7 : 0.55 + 0.45 * Math.sin(e.t / 300)
   // Puertas cerradas por sabotaje.
@@ -253,12 +261,14 @@ export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: 
 
   // Oscuridad fuera de tu visión, con borde suave.
   sombra ??= document.createElement('canvas')
-  if (sombra.width !== Math.round(w * dpr) || sombra.height !== Math.round(h * dpr)) {
-    sombra.width = Math.round(w * dpr)
-    sombra.height = Math.round(h * dpr)
+  const sw = Math.ceil(w / ESCALA_SOMBRA)
+  const sh = Math.ceil(h / ESCALA_SOMBRA)
+  if (sombra.width !== sw || sombra.height !== sh) {
+    sombra.width = sw
+    sombra.height = sh
   }
   const m = sombra.getContext('2d')!
-  m.setTransform(dpr, 0, 0, dpr, 0, 0)
+  m.setTransform(1 / ESCALA_SOMBRA, 0, 0, 1 / ESCALA_SOMBRA, 0, 0)
   m.globalCompositeOperation = 'source-over'
   m.clearRect(0, 0, w, h)
   m.fillStyle = e.luces ? 'rgba(2,3,10,0.95)' : 'rgba(3,4,12,0.88)'
@@ -266,7 +276,7 @@ export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: 
   m.globalCompositeOperation = 'destination-out'
   const cx = w / 2
   const cy = h / 2
-  const luz = m.createRadialGradient(cx, cy, e.radio * S * 0.55, cx, cy, e.radio * S)
+  const luz = m.createRadialGradient(cx, cy, e.radio * S * 0.72, cx, cy, e.radio * S)
   luz.addColorStop(0, 'rgba(0,0,0,1)')
   luz.addColorStop(1, 'rgba(0,0,0,0)')
   m.fillStyle = luz
@@ -276,7 +286,9 @@ export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: 
   m.closePath()
   m.fill()
   g.setTransform(1, 0, 0, 1, 0, 0)
-  g.drawImage(sombra, 0, 0)
+  g.imageSmoothingEnabled = true
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(sombra, 0, 0, sw, sh, 0, 0, w * dpr, h * dpr)
 
   // Tú, siempre encima y en el centro.
   g.setTransform(dpr, 0, 0, dpr, 0, 0)

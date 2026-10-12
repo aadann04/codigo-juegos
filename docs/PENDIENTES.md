@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al cerrar el punto 12 (router portátil sin internet).
+Última actualización: 12 de octubre de 2026, al cerrar el punto 13 (ajustes de Polizón en tiempo real).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) router portátil ✔ (punto 12), 3) ajustes de Polizón en tiempo real, 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) router portátil ✔ (punto 12), 3) ajustes de Polizón en tiempo real ✔ (punto 13), 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -41,7 +41,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
 | 11 | Polizón en tiempo real (juego aparte; detalle abajo) | **Hecho** (11 de octubre): pasó su cierre automático y **está en el catálogo** como «Polizón» |
 | 12 | (12 de octubre) Jugar con el router portátil, sin internet | **Hecho** (12 de octubre): `mac-start.sh` revisa internet con un intento de 3 s y sin internet se salta `git pull` y la instalación (corepack sin red); `windows-start.cmd` no descarga nada. El QR usa la Wi-Fi por omisión (`net/localIp.ts` con los nombres de `networksetup` en la Mac) y la pantalla principal muestra un botón por adaptador para cambiarlo (`host:address`); las interfaces se revisan cada 5 s. Todas las E2E cortan y hacen fallar cualquier petición a otra dirección (`sinInternet` en `e2e/helpers.ts`) y `e2e/red-local.spec.ts` recorre la sala y los 4 juegos con bots. Guías con «Jugar con el router portátil»; prueba 2 del martes con dos opciones |
-| 13 | (12 de octubre) Ajustes de Polizón en tiempo real (avatares distintos, cámara, botones, nombre del cuarto, borde de la visión) | Pendiente |
+| 13 | (12 de octubre) Ajustes de Polizón en tiempo real | **Hecho** (12 de octubre): al entrar, cada quien recibe por omisión un animal y un color que nadie más tiene (`packages/engine/src/avatares.ts`, `/api/sugerencia`); si alguien escoge un color ocupado, el servidor le da uno libre y en la entrada los ocupados salen atenuados. Cámara más cerca (8 mosaicos en el lado corto: el círculo de visión llena casi el alto). Botones redondos de vidrio con ícono de Lucide y etiqueta corta, fijos según tu rol y atenuados cuando no aplican, con la espera en una pastilla. El nombre del cuarto ya no se dibuja en el plano. Borde de la visión suave (360 rayos con búsqueda binaria y sombra a un cuarto de resolución). Verificado con `pnpm test`, la E2E de polizon-rt (4 de 4), `pnpm build` (226.8 KB) y capturas `capturas/*/polizon-rt-*.png` |
 | 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
 | 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
 

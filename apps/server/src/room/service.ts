@@ -1,5 +1,6 @@
 // Servicio de sala: entrada, aprobación, asientos, modos, partida y vistas.
 // No sabe de sockets: el módulo de sockets le pasa datos ya validados y difunde cuando hay cambios.
+import { colorLibre, sugerirApariencia, type Apariencia } from '@recreo/engine'
 import type { Direcciones } from '../net/direcciones.ts'
 import type { ChatMessage, ChatMode, ChatView, ClientView, DeviceRow, HostPanel, JoinBody, MatchView, MeView, PendingCard, PlayerPublic, Reaction, ReactionKey, RtFrame, ScreenMode } from '@recreo/engine'
 import { APP_VERSION, cleanMessage, ctxFor, HOST_SENDER, isBotSeat, LOBBY_ACCESS, MATCH_ACCESS, PARTIDA, SALA, sanitizeAccess, SPECTATOR_ACCESS } from '@recreo/engine'
@@ -245,7 +246,8 @@ export class RoomService {
     const device = this.store.createDevice({
       name: body.name,
       avatar: body.avatar,
-      color: body.color,
+      // El color del aro distingue a quien escogió el mismo animal: si ya lo tiene alguien, se usa uno libre.
+      color: colorLibre(this.apariencias(), body.avatar, body.color),
       tokenHash: hashSecret(token),
       uaLabel,
       ip,
@@ -256,6 +258,18 @@ export class RoomService {
     if (auto) this.store.addSeat(this.room.id, device.id, now)
     this.changed()
     return ok({ device, token })
+  }
+
+  /** Animales y colores de quien está en la sala o esperando que lo acepten. */
+  private apariencias(): Apariencia[] {
+    const enSala = this.shared().players.map((p) => ({ avatar: p.avatar, color: p.color }))
+    const esperando = this.store.devicesByStatus('pending').filter((d) => !d.claimsDeviceId).map((d) => ({ avatar: d.avatar, color: d.color }))
+    return [...enSala, ...esperando]
+  }
+
+  /** Lo que la entrada propone por omisión: un animal y un color que nadie más tenga. */
+  sugerencia() {
+    return sugerirApariencia(this.apariencias())
   }
 
   /** Celular sin cookie pero con la pista pública de un dispositivo conocido («¿Es el mismo celular?»). */

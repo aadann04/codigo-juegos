@@ -19,8 +19,19 @@ export function Entrada({ onJoined, notice }: Props) {
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [monitorOn, setMonitorOn] = useState(false)
+  const [ocupados, setOcupados] = useState<string[]>([])
   useEffect(() => {
     void serverInfo().then((info) => setMonitorOn(info?.monitor ?? false))
+    // Por omisión, un animal y un color que nadie más tenga en la sala.
+    void fetch('/api/sugerencia')
+      .then((r) => (r.ok ? (r.json() as Promise<{ avatar: string; color: string; coloresUsados: string[] }>) : null))
+      .then((s) => {
+        if (!s) return
+        setAvatar(s.avatar)
+        setColor(s.color)
+        setOcupados(s.coloresUsados)
+      })
+      .catch(() => {})
   }, [])
   const trimmed = name.replace(/\s+/g, ' ').trim()
   const valid = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX
@@ -90,7 +101,8 @@ export function Entrada({ onJoined, notice }: Props) {
                 key={c}
                 className={`pick swatch${c === color ? ' picked' : ''}`}
                 aria-pressed={c === color}
-                aria-label={c}
+                aria-label={ocupados.includes(c) && c !== color ? t('entrada.colorOcupado', { color: c }) : c}
+                disabled={ocupados.includes(c) && c !== color}
                 style={{ background: playerColors[c] }}
                 onClick={() => setColor(c)}
               />

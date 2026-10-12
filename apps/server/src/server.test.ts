@@ -123,6 +123,22 @@ async function seated(host: Client, name: string, decision: 'accept' | 'acceptAl
 }
 
 describe('entrada y aprobación', () => {
+  it('cada quien entra con un color que nadie más tiene, aunque escoja el mismo animal', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Uno')
+    const sug = (await (await fetch(`${base()}/api/sugerencia`)).json()) as { avatar: string; color: string; coloresUsados: string[] }
+    expect(sug.coloresUsados).toEqual(['azul'])
+    expect(sug.avatar).not.toBe('zorro')
+    expect(sug.color).not.toBe('azul')
+    // Pide zorro azul como el primero: entra con otro color.
+    const b = await enter('Dos')
+    expect(b.status).toBe(200)
+    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === b.body.deviceId))
+    const pend = host.last().host!.pending.find((p) => p.deviceId === b.body.deviceId)!
+    expect(pend.avatar).toBe('zorro')
+    expect(pend.color).not.toBe(a.player.last().me!.color)
+  })
+
   it('un celular nuevo espera, el anfitrión lo acepta y queda en la sala', async () => {
     const host = client({ host: true })
     const j = await enter('Ana')

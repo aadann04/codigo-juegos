@@ -88,9 +88,11 @@ test('5 celulares: caminar, eliminar de cerca, reportar, votar y ganar', async (
   await shot(phones[imp]!, 'polizon-rt-polizon', info)
   await kill.click()
   // Alguien de la tripulación ve el cuerpo y lo reporta.
+  // «Reportar» siempre está; se activa solo a quien tiene un cuerpo a la vista.
   const reportar = phones.map((p) => p.getByRole('button', { name: 'Reportar cuerpo' }))
-  await expect.poll(async () => (await Promise.all(reportar.map((b) => b.isVisible()))).some(Boolean), { timeout: 10_000 }).toBe(true)
-  const quien = (await Promise.all(reportar.map((b) => b.isVisible()))).findIndex(Boolean)
+  const puede = async () => Promise.all(reportar.map(async (b) => (await b.isVisible()) && (await b.isEnabled())))
+  await expect.poll(async () => (await puede()).some(Boolean), { timeout: 10_000 }).toBe(true)
+  const quien = (await puede()).findIndex(Boolean)
   await reportar[quien]!.click()
   await expect(status(host)).toContainText('encontró el cuerpo', { timeout: 10_000 })
   await expect(host.locator('.pz-dead')).toHaveCount(1)

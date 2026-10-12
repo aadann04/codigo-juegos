@@ -3,6 +3,7 @@
 // sabotear, ducto). Se juega mejor en horizontal. En las reuniones y al final, lo mismo que Polizón por cuartos.
 import { t } from '@recreo/ui'
 import { distancia } from '@recreo/realtime'
+import { BellRing, Fan, Hand, Lightbulb, Megaphone, Skull, Zap, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ROOMS } from '../../polizon-cuartos/rules.ts'
 import { name, RolesSummary, roomName, SabotageAlert, statusText, TaskBar, VoteTally } from '../../polizon-cuartos/ui/Comun.tsx'
@@ -42,6 +43,44 @@ function RoleCard({ priv, seats }: { priv: PolizonRtPrivate; seats: SeatInfo[] }
         </>
       )}
     </HoldToReveal>
+  )
+}
+
+interface RedondoProps {
+  icono: LucideIcon
+  /** Etiqueta corta, debajo del círculo. */
+  corto: string
+  /** Lo que lee el lector de pantalla. */
+  largo: string
+  tono?: 'primario' | 'alerta'
+  disabled: boolean
+  /** Segundos de espera, en una pastilla sobre el círculo. */
+  espera?: number | null
+  expandido?: boolean
+  onClick: () => void
+  testId?: string
+}
+
+/** Botón redondo de vidrio con ícono y etiqueta corta, cómodo para el pulgar. */
+function Redondo({ icono: Icono, corto, largo, tono, disabled, espera, expandido, onClick, testId }: RedondoProps) {
+  return (
+    <button
+      type="button"
+      className={`pzr-redondo${tono ? ` ${tono}` : ''}`}
+      disabled={disabled}
+      aria-label={espera ? `${largo} · ${espera}` : largo}
+      {...(expandido !== undefined ? { 'aria-expanded': expandido } : {})}
+      {...(testId ? { 'data-testid': testId } : {})}
+      onClick={onClick}
+    >
+      <span className="pzr-redondo-circulo" aria-hidden="true">
+        <Icono size={28} strokeWidth={1.75} />
+        {espera ? <span className="pzr-redondo-espera num">{espera}</span> : null}
+      </span>
+      <span className="pzr-redondo-texto" aria-hidden="true">
+        {corto}
+      </span>
+    </button>
   )
 }
 
@@ -106,46 +145,47 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
 
       <Joystick onMover={onMover} />
 
-      <div className="pzr-botones" data-testid="pzr-botones">
-        {tarea && !priv.active && (
-          <button className="btn primary pzr-boton" disabled={busy} onClick={() => void send({ type: 'startTask', spot: tarea.spot })}>
-            {t('polizonRt.usar')}
-          </button>
+      {/* Botones fijos según tu rol; el que no aplica ahora se ve atenuado. */}
+      <div className={impostor && alive ? 'pzr-botones seis' : 'pzr-botones'} data-testid="pzr-botones">
+        {luces ? (
+          <Redondo icono={Lightbulb} corto={t('polizonRt.corto.luces')} largo={t('polizon.arreglarLuces')} tono="primario" disabled={busy} onClick={() => void send({ type: 'fixLights' })} />
+        ) : (
+          <Redondo icono={Hand} corto={t('polizonRt.usar')} largo={t('polizonRt.usar')} tono="primario" disabled={busy || !tarea || !!priv.active} onClick={() => tarea && void send({ type: 'startTask', spot: tarea.spot })} />
         )}
-        {cuerpo && (
-          <button className="btn danger pzr-boton" disabled={busy} onClick={() => void send({ type: 'report' })}>
-            {t('polizon.reportar')}
-          </button>
-        )}
-        {luces && (
-          <button className="btn primary pzr-boton" disabled={busy} onClick={() => void send({ type: 'fixLights' })}>
-            {t('polizon.arreglarLuces')}
-          </button>
-        )}
-        {boton && (
-          <button className="btn secondary pzr-boton nowrap" disabled={busy || priv.emergencyUsed || t0 < pub.emergencyReadyAt || sabotage !== null} onClick={() => void send({ type: 'emergency' })}>
-            {priv.emergencyUsed ? t('polizon.emergenciaUsada') : t0 < pub.emergencyReadyAt ? t('polizon.emergenciaEn', { s: Math.ceil((pub.emergencyReadyAt - t0) / 1000) }) : t('polizon.emergencia')}
-          </button>
+        {alive && <Redondo icono={Megaphone} corto={t('polizonRt.corto.reportar')} largo={t('polizon.reportar')} tono="alerta" disabled={busy || !cuerpo} onClick={() => void send({ type: 'report' })} />}
+        {alive && (
+          <Redondo
+            icono={BellRing}
+            corto={t('polizonRt.corto.reunion')}
+            largo={priv.emergencyUsed ? t('polizon.emergenciaUsada') : t('polizon.emergencia')}
+            disabled={busy || !boton || priv.emergencyUsed || t0 < pub.emergencyReadyAt || sabotage !== null}
+            espera={boton && !priv.emergencyUsed && t0 < pub.emergencyReadyAt ? Math.ceil((pub.emergencyReadyAt - t0) / 1000) : null}
+            onClick={() => void send({ type: 'emergency' })}
+          />
         )}
         {impostor && alive && priv.killReadyAt !== null && (
-          <button className="btn danger pzr-boton" disabled={busy || !presa || t0 < priv.killReadyAt} onClick={() => presa && void send({ type: 'kill', target: presa.seat })} data-testid="pzr-eliminar">
-            {t0 < priv.killReadyAt ? `${t('polizon.eliminar')} · ${Math.ceil((priv.killReadyAt - t0) / 1000)}` : t('polizon.eliminar')}
-          </button>
+          <Redondo
+            icono={Skull}
+            corto={t('polizon.eliminar')}
+            largo={t('polizon.eliminar')}
+            tono="alerta"
+            disabled={busy || !presa || t0 < priv.killReadyAt}
+            espera={t0 < priv.killReadyAt ? Math.ceil((priv.killReadyAt - t0) / 1000) : null}
+            onClick={() => presa && void send({ type: 'kill', target: presa.seat })}
+            testId="pzr-eliminar"
+          />
         )}
-        {ducto && (
-          <button className="btn secondary pzr-boton" disabled={busy} onClick={() => void send({ type: 'vent' })}>
-            {t('polizonRt.ducto')}
-          </button>
-        )}
+        {impostor && alive && <Redondo icono={Fan} corto={t('polizonRt.ducto')} largo={t('polizonRt.ducto')} disabled={busy || !ducto} onClick={() => void send({ type: 'vent' })} />}
         {impostor && priv.sabotageReadyAt !== null && (
-          <button
-            className="btn secondary pzr-boton"
+          <Redondo
+            icono={Zap}
+            corto={t('polizon.sabotear')}
+            largo={t('polizon.sabotear')}
             disabled={busy || sabotage !== null || t0 < priv.sabotageReadyAt}
-            aria-expanded={menu === 'sabotaje' || menu === 'puertas'}
+            espera={t0 < priv.sabotageReadyAt && !sabotage ? Math.ceil((priv.sabotageReadyAt - t0) / 1000) : null}
+            expandido={menu === 'sabotaje' || menu === 'puertas'}
             onClick={() => setMenu(menu === 'sabotaje' || menu === 'puertas' ? null : 'sabotaje')}
-          >
-            {t0 < priv.sabotageReadyAt && !sabotage ? `${t('polizon.sabotear')} · ${Math.ceil((priv.sabotageReadyAt - t0) / 1000)}` : t('polizon.sabotear')}
-          </button>
+          />
         )}
       </div>
 

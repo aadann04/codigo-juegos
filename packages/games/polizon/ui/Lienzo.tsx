@@ -98,7 +98,6 @@ export function Lienzo(props: Props) {
           t: ahora,
           quieto: quieto(),
         },
-        (r) => t(`polizon.corto.${r}`),
       )
       ritmo.costo(ahora, performance.now() - t0)
       // Posición y cuadros por segundo a la vista de las pruebas (y de quien depure), unas 4 veces por segundo.

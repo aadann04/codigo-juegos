@@ -47,6 +47,9 @@ export async function registerIdentityRoutes(app: FastifyInstance, service: Room
     return meBody(device)
   })
 
+  /** Animal y color libres para la entrada, y los colores que ya tiene alguien. */
+  app.get('/api/sugerencia', async () => service.sugerencia())
+
   app.post('/api/join', limited, async (req, reply) => {
     const existing = service.authenticate(tokenOf(req), clientIp(req))
     if (existing) return meBody(existing)
