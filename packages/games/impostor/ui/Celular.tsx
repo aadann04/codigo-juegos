@@ -1,7 +1,7 @@
 // Impostor en el celular: tu tarjeta secreta, el turno, «Votar ya», la votación, la adivinanza y el resultado.
 // Se ve igual en los dos modos: la plática es en persona y el celular lleva el reloj y los turnos.
 import { t } from '@recreo/ui'
-import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, Scoreboard, useAct, useBuzz } from '../../ui/kit.tsx'
+import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, Scoreboard, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import type { ImpostorCard, ImpostorPrivate, ImpostorPublic } from '../views.ts'
@@ -45,6 +45,8 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
   const me = priv?.seat ?? null
   const myTurn = pub?.phase === 'discussion' && pub.speaker === me
   useBuzz(myTurn || (pub?.phase === 'guess' && pub.guesser?.seat === me))
+  useSonido(myTurn || (pub?.phase === 'guess' && pub.guesser?.seat === me), 'turno')
+  useSonido(priv?.myVote != null, 'voto')
   if (!match || !pub) return null
   const seats = seatInfo(view)
   const all = seats.map((_, i) => i)

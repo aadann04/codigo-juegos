@@ -1,7 +1,7 @@
 // Piezas de interfaz que comparten los juegos: reloj, elegir jugador, tarjeta secreta, marcador y revancha.
 import type { Ack, ClientView } from '@recreo/engine'
 import { avatarEmoji, playerColors, t } from '@recreo/ui'
-import { Celebracion, type Tono } from '@recreo/ui/kit'
+import { Celebracion, tocar, type Sonido, type Tono } from '@recreo/ui/kit'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SeatInfo } from './players.ts'
 
@@ -26,6 +26,27 @@ export function useBuzz(on: boolean): void {
     if (on && !was.current) navigator.vibrate?.(120)
     was.current = on
   }, [on])
+}
+
+/**
+ * Toca un sonido cuando `on` pasa de falso a cierto (no al montar: quien recarga no oye lo que ya pasó). El kit
+ * decide si suena aquí: lo de todos solo en la pantalla principal y lo propio solo en el celular.
+ */
+export function useSonido(on: boolean, sonido: Sonido): void {
+  const was = useRef(on)
+  useEffect(() => {
+    if (on && !was.current) tocar(sonido)
+    was.current = on
+  }, [on, sonido])
+}
+
+/** Toca un sonido cada vez que `n` sube (por ejemplo, tareas hechas). */
+export function useSonidoAlSubir(n: number, sonido: Sonido): void {
+  const prev = useRef(n)
+  useEffect(() => {
+    if (n > prev.current) tocar(sonido)
+    prev.current = n
+  }, [n, sonido])
 }
 
 /** Se vuelve a dibujar cada `ms` mientras `active`; sirve a los relojes. */

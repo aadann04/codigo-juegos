@@ -63,6 +63,8 @@ export const esMX = {
   'host.inicio.direccion': 'O escribe esta dirección',
   'host.inicio.codigo': 'Código de sala',
   'host.inicio.redes': 'Red que usa el QR',
+  'sonido.silenciar': 'Silenciar los sonidos',
+  'sonido.activar': 'Activar los sonidos',
   'host.consola': 'Consola',
   'host.abrirConsola': 'Abrir la consola (Esc)',
   'host.plegarConsola': 'Plegar la consola (Esc)',

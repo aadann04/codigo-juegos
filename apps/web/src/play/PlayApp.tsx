@@ -1,7 +1,7 @@
 // /play: el celular. Entrada → espera de aprobación → sala → juego.
 import { getGameUi } from '../games.tsx'
 import { t } from '@recreo/ui'
-import { usePartida } from '@recreo/ui/kit'
+import { configurarSonido, usePartida } from '@recreo/ui/kit'
 import { useEffect, useState } from 'react'
 import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
@@ -15,6 +15,7 @@ import { Sala } from './Sala.tsx'
 type Phase = 'checking' | 'entrada' | 'connected'
 
 export function PlayApp() {
+  useEffect(() => configurarSonido('celular'), [])
   const [phase, setPhase] = useState<Phase>('checking')
   const [claimsName, setClaimsName] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)

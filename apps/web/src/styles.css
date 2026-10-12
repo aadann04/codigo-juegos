@@ -261,6 +261,21 @@
   transition: opacity 200ms var(--ease);
 }
 
+.silencio-principal {
+  position: fixed;
+  top: 16px;
+  right: 72px;
+  z-index: 20;
+  opacity: 0.55;
+  transition: opacity 200ms var(--ease);
+}
+
+.silencio-principal.con-consola {
+  display: none;
+}
+
+.silencio-principal:hover,
+.silencio-principal:focus-visible,
 .console-abrir:hover,
 .console-abrir:focus-visible {
   opacity: 1;

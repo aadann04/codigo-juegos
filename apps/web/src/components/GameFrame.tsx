@@ -1,5 +1,5 @@
 // Marco de cada juego en el celular: barra con el ícono y el nombre del juego (la única vez que aparece), y botones de
-// ícono para el chat, «Reportar un problema» y la ayuda de la fase actual.
+// ícono para el silencio, el chat, «Reportar un problema» y la ayuda de la fase actual.
 import type { ClientView } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import { esMX, t } from '@recreo/ui'
@@ -9,6 +9,7 @@ import { iconoDe } from '../iconos.ts'
 import { ChatBoton } from './Chat.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { ReportarBoton } from './Reportar.tsx'
+import { SilencioBoton } from './Silencio.tsx'
 
 /** Llave de ayuda de la fase: «<juego>.ayuda.<fase>», o «<juego>.ayuda.juego» si la fase no tiene la suya. */
 export function helpKey(gameId: string, phase: string | undefined): string {
@@ -28,6 +29,7 @@ export function GameFrame({ view, children }: { view: ClientView; children: Reac
       <header className="game-bar">
         <Icono className="game-bar-icono" aria-hidden="true" />
         <strong>{mod ? t(mod.meta.nameKey) : match.gameId}</strong>
+        <SilencioBoton />
         <ChatBoton view={view} />
         <ReportarBoton icon />
         <button className="btn icon" aria-label={t('ayuda.abrir')} title={t('ayuda.abrir')} onClick={() => setHelp(true)}>

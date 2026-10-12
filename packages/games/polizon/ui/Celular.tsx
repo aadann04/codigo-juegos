@@ -9,7 +9,7 @@ import { ROOMS } from '../../polizon-cuartos/rules.ts'
 import { name, RolesSummary, roomName, SabotageAlert, statusText, TaskBar, VoteTally } from '../../polizon-cuartos/ui/Comun.tsx'
 import { Reunion } from '../../polizon-cuartos/ui/escena/Reunion.tsx'
 import { TaskChallenge } from '../../polizon-cuartos/ui/Tarea.tsx'
-import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, useAct, useBuzz } from '../../ui/kit.tsx'
+import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, useAct, useBuzz, useSonido, useSonidoAlSubir } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { BOTON_EMERGENCIA, cuartoEn, PANEL_LUCES } from '../mapa.ts'
@@ -242,6 +242,9 @@ export function Celular(props: GameUiProps) {
   const pub = match?.public as PolizonPublic | undefined
   const priv = match?.private as PolizonRtPrivate | null | undefined
   useBuzz(pub?.phase === 'discussion')
+  useSonidoAlSubir(priv?.tasks.filter((x) => x.done).length ?? 0, 'tareaLista')
+  useSonido(priv ? !priv.alive : false, 'eliminado')
+  useSonido(priv?.myVote != null, 'voto')
   const matchId = match?.matchId
   useEffect(() => {
     if (!matchId) return

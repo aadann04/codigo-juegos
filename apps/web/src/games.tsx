@@ -82,10 +82,23 @@ function PublicaDe({ view, gameId }: { view: ClientView; gameId: string }) {
   )
 }
 
+type Envoltura = ComponentType<{ view: ClientView }>
+const envolturas = new Map<string, { Celular: Envoltura; Publica: Envoltura }>()
+
+/**
+ * Componentes de la interfaz de un juego. Son siempre los mismos para cada juego: si se crearan en cada render,
+ * React desmontaría la interfaz con cada vista nueva del servidor y se perdería su estado (menús abiertos, avisos
+ * de «tu turno», sonidos).
+ */
 export function getGameUi(gameId: string) {
   if (!loaders[gameId]) return undefined
-  return {
-    Celular: ({ view }: { view: ClientView }) => <CelularDe view={view} gameId={gameId} />,
-    Publica: ({ view }: { view: ClientView }) => <PublicaDe view={view} gameId={gameId} />,
+  let e = envolturas.get(gameId)
+  if (!e) {
+    e = {
+      Celular: ({ view }) => <CelularDe view={view} gameId={gameId} />,
+      Publica: ({ view }) => <PublicaDe view={view} gameId={gameId} />,
+    }
+    envolturas.set(gameId, e)
   }
+  return e
 }

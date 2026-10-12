@@ -13,6 +13,8 @@ import {
   SeatName,
   useAct,
   useBuzz,
+  useSonido,
+  useSonidoAlSubir,
 } from "../../ui/kit.tsx";
 import { seatInfo, type SeatInfo } from "../../ui/players.ts";
 import type { GameUiProps } from "../../ui/types.ts";
@@ -132,6 +134,9 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
   const pub = match?.public as PolizonPublic | undefined;
   const priv = match?.private as PolizonPrivate | null | undefined;
   useBuzz(pub?.phase === "discussion");
+  useSonidoAlSubir(priv?.tasks.filter((x) => x.done).length ?? 0, "tareaLista");
+  useSonido(priv ? !priv.alive : false, "eliminado");
+  useSonido(priv?.myVote != null, "voto");
   if (!match || !pub) return null;
   const seats = seatInfo(view);
   const room = priv?.sight.room ?? null;

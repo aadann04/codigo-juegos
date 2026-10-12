@@ -1,7 +1,7 @@
 // Polizón por cuartos en la pantalla principal: la barra de tareas, el aviso de sabotaje, las reuniones, la
 // votación y el resultado. Nunca muestra dónde está cada quien ni quién es polizón antes del final.
 import { t } from '@recreo/ui'
-import { Countdown, EstadoFinal, SeatName } from '../../ui/kit.tsx'
+import { Countdown, EstadoFinal, SeatName, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { PublicUiProps } from '../../ui/types.ts'
 import type { PolizonPublic } from '../views.ts'
@@ -16,6 +16,11 @@ export function Publica(props: PublicUiProps) {
 /** La comparten las dos versiones de Polizón: misma vista pública, distinto título. */
 export function PublicaPolizon({ view, now, titulo }: PublicUiProps & { titulo: string }) {
   const match = view.match
+  const p = match?.public as PolizonPublic | undefined
+  // Lo que es de todos suena aquí, en la pantalla principal; los celulares no lo repiten.
+  useSonido(p?.sabotage?.kind === 'alarma', 'alarma')
+  useSonido(p?.sabotage?.kind === 'luces', 'apagon')
+  useSonido(p?.phase === 'discussion', 'reunion')
   if (!match) return null
   const pub = match.public as PolizonPublic
   const seats = seatInfo(view)

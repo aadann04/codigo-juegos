@@ -1,10 +1,11 @@
 // /host: la Mac. En la propia Mac no pide nada; desde otro dispositivo pide la clave de anfitrión.
 import { t } from '@recreo/ui'
-import { usePartida } from '@recreo/ui/kit'
+import { configurarSonido, tocar, usePartida } from '@recreo/ui/kit'
 import { PanelRightOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Reacciones } from '../components/Chat.tsx'
 import { ConnectionBar } from '../components/ConnectionBar.tsx'
+import { SilencioBoton } from '../components/Silencio.tsx'
 import { getGameUi } from '../games.tsx'
 import { useRoom } from '../net/room.ts'
 import { HOST_KEY, load, save } from '../net/storage.ts'
@@ -24,6 +25,14 @@ export function HostApp() {
   usePartida(enJuego)
   // La consola se pliega al empezar cada partida y se vuelve a abrir al terminar; Esc o el botón la abren a mano.
   useEffect(() => setConsoleOpen(!enJuego), [enJuego])
+  useEffect(() => configurarSonido('principal'), [])
+  // Victoria: cuando una partida termina con resultado, en todos los juegos.
+  const conResultado = view?.match?.result != null
+  const habiaResultado = useRef(conResultado)
+  useEffect(() => {
+    if (conResultado && !habiaResultado.current) tocar('victoria')
+    habiaResultado.current = conResultado
+  }, [conResultado])
 
   useEffect(() => {
     connect('host', load(HOST_KEY, true) ?? undefined)
@@ -86,6 +95,7 @@ export function HostApp() {
         {main}
       </main>
       <Reacciones view={view} big />
+      {view.match && <SilencioBoton className={`btn icon silencio-principal${consoleOpen ? ' con-consola' : ''}`} />}
       {consoleOpen ? (
         <Consola view={view} onClose={() => setConsoleOpen(false)} />
       ) : (

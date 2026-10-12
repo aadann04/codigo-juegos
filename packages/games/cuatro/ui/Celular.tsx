@@ -1,7 +1,7 @@
 // El celular: «¡Te toca!», controles y revancha. En modo Pantalla principal, botones de columna; en Cada celular, el tablero.
 import { t } from '@recreo/ui'
 import { useEffect, useRef, useState } from 'react'
-import { EstadoFinal } from '../../ui/kit.tsx'
+import { EstadoFinal, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { COLS } from '../rules.ts'
@@ -22,6 +22,7 @@ export function Celular({ view, act, rematch }: GameUiProps) {
     if (myTurn && !wasMyTurn.current) navigator.vibrate?.(120)
     wasMyTurn.current = myTurn
   }, [myTurn])
+  useSonido(myTurn, 'turno')
 
   if (!match) return null
   const pub = match.public as CuatroPublic

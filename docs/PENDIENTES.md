@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al cerrar el punto 13 (ajustes de Polizón en tiempo real).
+Última actualización: 12 de octubre de 2026, al cerrar la parte I del 5b (sonidos).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** orden del 12 de octubre (abajo): 1) estado ✔, 2) router portátil ✔ (punto 12), 3) ajustes de Polizón en tiempo real ✔ (punto 13), 4) sonidos (parte I del 5b). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** el orden del 12 de octubre está completo (estado, router portátil, ajustes de Polizón y sonidos). Antes del martes: tu revisión de las capturas nuevas de Polizón (`capturas/*/polizon-rt-*.png`). Los puntos 6 y 7 van después del martes.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -35,7 +35,7 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 4 | Impostor | **Hecho** (cierre automático completo; en el catálogo) |
 | 4b | Chat de toda la app (canales Sala y Partida, reglas por juego, reacciones, moderación, solo en memoria) | **Hecho** (sin filtro de groserías; Impostor solo con reacciones mientras se juega; detalle en DECISIONES; prueba 6 del martes) |
 | 5 | Polizón por cuartos | **Hecho** (cierre automático completo; en el catálogo; decisiones nuevas en DECISIONES › «Punto 5») |
-| 5b | Diseño visual: vidrio y degradados en la interfaz y escenas ilustradas en los juegos (Polizón con escena y retos propios, Cuatro en línea e Impostor), consola plegable y sonidos | **Hecho salvo la parte I (sonidos)**, que espera tu decisión (detalle abajo) |
+| 5b | Diseño visual: vidrio y degradados en la interfaz y escenas ilustradas en los juegos (Polizón con escena y retos propios, Cuatro en línea e Impostor), consola plegable y sonidos | **Hecho** (la parte I, sonidos, el 12 de octubre; detalle abajo) |
 | 8 | Ensayo general de 30 min con 8 bots | **Hecho** (11 de octubre): `pnpm sim --ensayo`. 30 min de reloj real con 8 bots turnando Impostor (tres variantes), Polizón por cuartos y Cuatro en línea (2 listos, 6 miran), con chat y reacciones entre partidas, cambios de modo, 317 cortes y un reinicio a la mitad: 13 partidas completas, reinicio superado, memoria del servidor de 128 a 140 MB (máximo 153), ciclo de eventos máximo 1.1 ms, latencia p99 5.2 ms, 0 errores en el monitor |
 | 9 | Acabado de la versión 0.1 | **Hecho** (11 de octubre): ícono propio de la app (plato ámbar sobre el cielo de noche, SVG y PNG) con manifiesto para agregarla a la pantalla de inicio, color de tema igual al fondo, el árbol cortado del patio cambiado por un arbusto completo, «10 a 15 min» sin partirse en las tarjetas de juegos, y revisión de todas las capturas (`pnpm capturas`) contra la guía |
 | 10 | README y «Para el martes» | **Hecho** (11 de octubre): README con la barra de íconos, la consola plegada, los retos dibujados, `pnpm sim --ensayo` y `pnpm capturas`. «Para el martes» con las pruebas 9 («Reportar un problema» y el reporte .md) y 10 (la interfaz nueva), y las pruebas 5, 7 y 8 al día con la pantalla de juegos y «Ver mi rol» |
@@ -63,7 +63,7 @@ En este orden; al terminar cada parte: commit, push y esta lista al día.
 | F | Los 5 retos de Polizón con dibujo propio, de 10 a 20 s, sin instrucciones | **Hecho** (11 de octubre): `polizon-cuartos/ui/retos/Retos.tsx`, que también usará Polizón en tiempo real. Cables del proyector (arrastrar cada cable al enchufe de su color y forma, o dos toques), regar plantas (mantener presionada cada maceta), sacar copias (botón verde y tomar 4 hojas), pasar la credencial (deslizar ni muy rápido ni muy lento; reemplaza «Acomodar libros») y borrar el pizarrón (frotar cada garabato). La tarea termina sola al completar el reto y cumplir su tiempo. Se ven en `/kit` y los prueba `e2e/retos.spec.ts` |
 | G | Cuatro en línea: tablero ilustrado, fichas que caen y línea ganadora iluminada. Impostor: tarjetas de lugar ilustradas, tarjeta que se voltea y revelación animada | **Hecho** (11 de octubre): tablero de vidrio azul nocturno con base, huecos hundidos y fichas con brillo; caída con gravedad sin rebote; línea ganadora en ámbar y las demás fichas apagadas; tablero accesible (cada columna dice sus fichas). Impostor: 63 lugares con su ícono de línea y tono (`impostor/ui/lugares.ts`), en la tarjeta, en la lista de lugares posibles y en la revelación; la tarjeta secreta se voltea al sostenerla (también en Polizón); al final se voltea la respuesta y al impostor se le quita la máscara. Capturas nuevas: `cuatro-host-gana`, `cuatro-celular-gana`, `cuatro-celular` |
 | H | El resto de la interfaz: perfil, ajustes, ayuda «?», «Reportar», resultados y barra de cada juego con íconos y sin títulos repetidos; consola plegada durante la partida; Polizón por cuartos con el mapa primero | **Hecho** (11 de octubre): barra con ícono del juego y botones de ícono (chat, bandera para «Reportar un problema», «?»); el nombre del juego ya no se repite debajo; consola que se pliega sola al empezar la partida y se abre al terminar (Esc o botón discreto arriba a la derecha); perfil con flecha de regreso; «Emergencia en 13 s» en un renglón. Polizón por cuartos en el celular: mapa primero, de orilla a orilla y acercado a tu cuarto y sus vecinos, con «Estás en» arriba y las salidas abajo, encima del plano; «Ver mi rol» chico que se mantiene presionado; estado y barra de tareas debajo del mapa. Capturas nuevas: `perfil` y `ayuda` |
-| I | Sonidos con Web Audio, sin archivos (aprobado el 12 de octubre): lo de todos solo en la pantalla principal; en el celular solo lo propio y bajito; silencio que se recuerda | Pendiente (va después del punto 13) |
+| I | Sonidos con Web Audio, sin archivos (aprobado el 12 de octubre) | **Hecho** (12 de octubre): `packages/ui/kit/sonido.ts` genera 8 sonidos con osciladores. Alarma, apagón, reunión y victoria suenan solo en la pantalla principal; tarea lista, te eliminaron, voto registrado y tu turno solo en el celular, a un cuarto del volumen. Nada suena antes del primer toque o tecla; botón de bocina en la barra del juego y arriba a la derecha en la pantalla principal, que se recuerda en cada aparato; en el iPhone el audio es «ambient» y respeta el interruptor de silencio. **Android no deja a una página saber si el celular está en silencio o vibración**: ahí suena con el volumen multimedia (por eso es bajito y tiene botón). Arreglo de paso: la interfaz de cada juego se desmontaba con cada vista nueva del servidor (`getGameUi` creaba componentes nuevos), lo que también impedía la vibración de «tu turno» y borraba menús abiertos. E2E: `e2e/sonido.spec.ts`; prueba 10 del martes con qué anotar |
 
 ### Punto 11: Polizón en tiempo real (pedido y hecho el 11 de octubre)
 
@@ -251,11 +251,13 @@ Anota:
 2. En un celular, revisa la barra del juego: ícono y nombre del juego, chat, bandera y **?**. Toca **?** en distintas fases.
 3. Abre tu **Perfil** (fuera de partida) y regresa con la flecha.
 4. Agrega Plato Offline a la pantalla de inicio del celular (Safari: Compartir › Agregar a inicio; Chrome: menú › Agregar a la pantalla principal) y ábrelo desde ahí.
+5. **Sonidos.** Con la computadora con bocinas y en una partida de Polizón (o Cuatro en línea): toca una vez la pantalla principal (nada suena antes del primer toque). En la pantalla principal deben sonar la alarma, el apagón, la reunión y la victoria; en cada celular, bajito, solo lo propio (tarea lista, te eliminaron, voto registrado, tu turno). Prueba el botón de bocina de la barra del juego (y el de arriba a la derecha en la pantalla principal), recarga y revisa que siga en silencio. Pon un iPhone con el interruptor de silencio y revisa que no suene.
 
 Anota:
 - Si la consola plegada estorbó o hizo falta algo de ella a media partida.
 - Si los íconos de la barra se entendieron sin texto.
 - Si el ícono de la app (un plato ámbar) se vio bien en la pantalla de inicio.
+- Sonidos: si se oyeron en la pantalla principal desde todo el salón y si alguno molestó o asustó; si en los celulares se oían bajito y solo lo propio (si un celular delató algo, por ejemplo que te eliminaron, anótalo: **esto es importante**); si el silencio se recordó al recargar; si el iPhone con el interruptor de silencio se quedó callado y si algún Android sonó estando en modo silencio o vibración (modelo).
 
 ### Cómo reportarme lo que falle
 
@@ -334,15 +336,15 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **260 de 260** (más 1 que se salta a propósito: repetir la bitácora no aplica a tiempo real), el 11 de octubre al cerrar el punto 11 |
-| `pnpm e2e` | **44 de 44** (22 en Android y 22 en iPhone), al cerrar el punto 11 (11 de octubre); ciclo de eventos con 10 celulares caminando: 0.5 y 0.9 ms |
+| `pnpm test` | **272 de 272** (más 1 que se salta a propósito: repetir la bitácora no aplica a tiempo real), el 12 de octubre al cerrar la parte I del 5b |
+| `pnpm e2e` | **50 de 50** (25 en Android y 25 en iPhone), el 12 de octubre al cerrar la parte I del 5b; incluye `red-local` (nada sale del servidor) y `sonido` |
 | `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` | Al cerrar el punto 11 (11 de octubre): 200 partidas en 2970 s; 870 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.7 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --ensayo` | Ensayo general (punto 8), 11 de octubre: 30 min, 13 partidas, 317 reconexiones, reinicio superado, memoria estable (128 → 140 MB), ciclo de eventos máximo 1.1 ms, 0 errores |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. Al cerrar el punto 11: **224.5 KB** (el registro de juegos con Polizón en tiempo real y su motor va en la carga inicial porque lo usa la consola) (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
+| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre: **226.8 KB**; al cerrar el punto 11: 224.5 KB (el registro de juegos con Polizón en tiempo real y su motor va en la carga inicial porque lo usa la consola) (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
 
 ## Lo que te toca a ti
 
