@@ -50,3 +50,48 @@ Solo auditoría: no se cambió código. Cada hallazgo se verificó siguiendo el 
 - **Qué pasa:** primera corrida: `git pull` trae cambios y `pnpm install` falla; el script muere con el error de pnpm en inglés. Segunda corrida: `BEFORE == AFTER`, y como `node_modules` y `apps/web/dist/index.html` ya existen, se salta instalar y compilar: arranca el servidor nuevo con la interfaz y las dependencias viejas. Igual si falla `tsc` o `tools/peso.ts`, o si se interrumpe con Control + C.
 - **Cómo lo verifiqué:** leyendo las líneas 52-74, y el subagente de scripts lo reprodujo con un origen local y un `pnpm` falso que falla (`/tmp/auditoria-scripts/sim-pull`): corrida 2 dijo «Already up to date» y `/play` servía el `<title>` viejo.
 - **Arreglo sugerido y riesgo:** guardar el commit del último compilado exitoso (por ejemplo en `node_modules/.recreo-build`) y compilar cuando sea distinto de `HEAD`; si falla, avisar en español y no arrancar. Riesgo bajo.
+
+### A-06 · Polizón (las dos versiones): de reojo se ve qué celular es del polizón, porque Sabotear, Eliminar y Ducto se encienden solo en el suyo
+
+- **Severidad:** Crítico
+- **¿Afecta el martes?:** Sí, pruebas 8 y 8b («si alguien adivinó quién era polizón mirando su celular de reojo. Esto es importante»).
+- **Archivo:** `packages/games/polizon-cuartos/ui/Acciones.tsx:35` y `:43-47`; `packages/games/polizon-cuartos/ui/Celular.tsx:371-407`; `packages/games/polizon/ui/Celular.tsx:126-136`; `apps/web/src/styles.css:2449-2452` (`.pzr-redondo:disabled { opacity: 0.38 }`); `packages/games/polizon-cuartos/views.ts:90-92` (`sabotageReadyAt` y `killReadyAt` son `null` para la tripulación).
+- **Qué pasa:** la barra tiene los mismos 6 botones para todos, pero su estado delata el rol. A los 30 s de empezar, el botón Sabotear del polizón queda con opacidad 1 durante casi toda la partida (siempre que no haya sabotaje en curso); el de cada tripulante queda siempre en 0.38. Eliminar se enciende cuando el polizón está con alguien a su alcance y Ducto junto a un ducto. En los primeros 25 a 30 s, solo el polizón tiene el anillo de espera en Eliminar y Sabotear. A un metro, el único celular con un botón más brillante (o con anillos) es el del polizón.
+- **Cómo lo verifiqué:** leyendo el código (las condiciones `disponible` y `espera` dependen de `impostor`/`priv.sabotageReadyAt`, que es `null` para la tripulación). El subagente de cliente lo midió con Playwright y 5 celulares (`/tmp/auditoria-cliente/reojo-cuartos.aud.ts` y `reojo-rt.aud.ts`): a los 30 s, polizón `pz-sabotear-boton {disabled:false, opacidad:"1"}` y tripulante `{disabled:true, opacidad:"0.38"}`; capturas en `/tmp/auditoria-cliente/out/`. `mismaBarra()` (`e2e/helpers.ts:150-175`) solo compara número, orden, posición, tamaño y clase (no `disabled`, opacidad ni anillo), y las E2E la llaman antes de los 25 s.
+- **Arreglo sugerido y riesgo:** que Eliminar, Sabotear y Ducto se vean iguales en todos los celulares en todo momento (misma opacidad, sin anillo visible), y que lo disponible se sepa solo al tocar, en una hoja del mismo tamaño para todos (al tripulante, una respuesta neutra). Ampliar `mismaBarra()` para comparar `disabled`, opacidad y anillo, y llamarla después de los 30 s. Riesgo: el tripulante toca botones que no le sirven; es decisión de diseño tuya.
+
+### A-07 · Impostor: el botón rojo «Detener y adivinar» solo aparece en el celular del impostor
+
+- **Severidad:** Crítico
+- **¿Afecta el martes?:** Sí, prueba 7, en las variantes Lugar y Palabra (en Encubierto no aparece).
+- **Archivo:** `packages/games/impostor/views.ts:89-90` (`canStop = impostor && …`) y `packages/games/impostor/ui/Celular.tsx:94-98` y `:121-125`.
+- **Qué pasa:** durante toda la plática y la votación, el celular del impostor tiene un botón rojo (`btn danger`) junto a «Votar ya»; los inocentes tienen un botón menos. Sentados juntos, basta mirar de reojo el celular del vecino. Es lo que la prueba 7 marca como importante.
+- **Cómo lo verifiqué:** leyendo el código (el botón se dibuja solo con `priv.canStop`). El subagente de cliente lo midió con 4 celulares (`/tmp/auditoria-cliente/reojo-impostor.aud.ts`): inocente `["hold-card…","btn secondary|Votar ya (0 de 3)"]`; impostor, lo mismo más `"btn danger|Detener y adivinar"`. `impostor.spec.ts` usa el botón pero no compara pantallas entre roles.
+- **Arreglo sugerido y riesgo:** el mismo botón, con estilo neutro, para todos; al inocente le respondería «Solo el impostor puede detener el reloj». Riesgo: un inocente puede tocarlo por curiosidad; decisión de diseño tuya.
+
+### A-08 · Impostor: si el impostor lleva 60 s desconectado, la ronda se reparte de nuevo y todos saben quién era; si es un inocente, queda confirmado como inocente
+
+- **Severidad:** Crítico
+- **¿Afecta el martes?:** Sí, y es probable: un iPhone se bloquea solo a los 30 s; el servidor lo da por desconectado en hasta 45 s (ping de Socket.IO por omisión) y 60 s después llama a `onSeatLost`. En una ronda de 6 min en modo «Pantalla principal», casi nadie toca el celular.
+- **Archivo:** `packages/games/impostor/rules.ts:397-403` (`onSeatLost` reparte solo si el perdido es impostor) y `:161` (`lost` lo excluye para siempre); el asiento cubierto se ve como «(juega un bot)» (`match.covered`).
+- **Qué pasa:** se pierde el impostor → a los 7 conectados les cambia la tarjeta, cambia el impostor y cambia la lista de «Lugares posibles» en la pantalla principal, sin ningún aviso (no hay texto en `es-MX.ts`); como el asiento cubierto se ve, todos saben quién era el impostor de la ronda anulada. Se pierde un inocente → no cambia nada, y como su asiento aparece cubierto, eso lo confirma como inocente. Además, `syncKey` (`ronda:fase`) no cambia al repartir, así que una acción en vuelo de la ronda vieja se aplica a la nueva.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/impostor-impostor-bloqueado.ts` (servidor real): «Tarjetas de los 7 conectados que cambiaron: 7 de 7 · Nuevo impostor en asiento 6 · Lista de lugares cambió en la pantalla principal: true», y `impostor-asiento-perdido.ts`: en Palabra y Encubierto la vista pública cambia en 0 de 50 casos si se pierde un inocente y en 50 de 50 si se pierde el impostor. `rules.test.ts` prueba la mecánica del reparto, no la fuga.
+- **Arreglo sugerido y riesgo:** tratar igual a cualquier asiento perdido (no repartir de nuevo, o repartir siempre), con un aviso público «Se repartió de nuevo» y un contador de reparto dentro de `syncKey`. Riesgo: cambia `rules.test.ts:335`; si se reparte siempre, habrá más repartos.
+
+### A-09 · «eco» con 8 celulares: entre 8 % y 48 % de los toques salen como «Tu pantalla iba atrasada»
+
+- **Severidad:** Alto
+- **¿Afecta el martes?:** Sí, prueba 4 (cierre de la Fase 0): «que todos suban y bajen su número un rato».
+- **Archivo:** `packages/games/eco/index.ts:6-29` (sin `syncKey`, así que la revisión es estricta: `apps/server/src/room/match.ts:43-48`) y `packages/games/eco/ui/Celular.tsx:30-40` (no reintenta).
+- **Qué pasa:** cada toque de alguien deja «atrasada» la vista de los otros siete; el toque siguiente de cualquiera que no haya recibido aún la vista nueva se rechaza y queda el error en rojo. Con latencia real de Wi-Fi, casi la mitad de los toques se pierden.
+- **Cómo lo verifiqué:** script propio `/tmp/auditoria-propia/eco-ocho.ts` (servidor real, 8 celulares que tocan cada 250 a 700 ms durante 12 s con la secuencia de su última vista): sin latencia, 184 aceptados y 16 rechazados (8 %); con 30 ms de latencia de ida, 96 aceptados y 88 rechazados (48 %). `fase0.spec.ts` toca una sola vez y `pnpm sim` usa `actAs`, que no revisa la secuencia.
+- **Arreglo sugerido y riesgo:** `syncKey: () => 'eco'` (cada asiento solo cambia lo suyo). Riesgo bajo.
+
+### A-10 · Impostor: el bot que cubre un celular bloqueado vota al azar, pide «Votar ya» y pasa el turno en menos de 1 s
+
+- **Severidad:** Alto · **Decisión discutible** (un bot por quien lleva 60 s desconectado, decidido por ti)
+- **¿Afecta el martes?:** Sí, por la misma razón que A-08: en Impostor los celulares se bloquean solos mientras la gente habla.
+- **Archivo:** `packages/games/impostor/bots.ts:6-33`, `apps/server/src/room/service.ts:572-598` (los bots juegan cada 700 ms) y `:641`.
+- **Qué pasa:** al abrir la votación, el bot del asiento cubierto vota en el acto por alguien al azar; cuando el humano desbloquea, recibe «Ya votaste» por un voto que no eligió (y puede quedarse con los +2 de «primer acusador»). Durante la plática, el bot pide «Votar ya» con 20 % por jugada: con varios cubiertos, la votación empieza antes de tiempo. Si al cubierto le toca preguntar o dar pista, el bot lo hace en 700 ms (pregunta a alguien al azar), aunque la persona esté hablando en voz alta.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/impostor-celular-bloqueado.ts` (servidor real): «El bot votó por el asiento 0 a los 20 ms de abrir la votación · al volver, myVote = 2 (no lo eligió él) · su voto al volver: {"ok":false,"reason":"impostor.error.yaVotaste"}». La prueba «asiento perdido» solo usa Cuatro en línea y los cortes de `pnpm sim --chaos` duran de 1 a 6 s.
+- **Arreglo sugerido y riesgo:** para el martes, sin código: pedir a todos que pongan el bloqueo automático en «Nunca» o 5 min durante Impostor y Polizón (en los celulares no hay `navigator.wakeLock` porque la página es `http://` en la red local). En código: el bot de un asiento humano perdido (no `bot:N`) no vota ni pide votar, y en su turno espera unos 20 s antes de pasarlo. Riesgo bajo: «Completar con bots» no cambia.
