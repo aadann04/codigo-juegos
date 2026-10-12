@@ -95,6 +95,11 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
 - Lo que se toca en la escena (relojes, botones, barra de tareas, paneles de reunión, fichas de voto) es el mismo vidrio de la interfaz.
 - Arte CC0 solo si, recoloreado, encaja en esta guía; si no, se dibuja en SVG. Nada de arte, personajes ni mapas de juegos comerciales. Los paquetes van en `CREDITOS.md`.
 - La pantalla principal se lee desde 3 metros: las escenas y sus textos al doble de tamaño que en el celular.
+- **Por juego (11 de octubre):**
+  - *Cuatro en línea:* tablero de vidrio azul nocturno con luz de lámpara arriba y una base; huecos hundidos; fichas coral (●) y ámbar (★) con brillo; la ficha cae más tiempo cuanto más alto, sin rebote; la línea ganadora brilla en ámbar y las demás fichas se apagan.
+  - *Impostor:* cada lugar tiene un ícono de línea sobre un círculo de luz de su tono (`impostor/ui/lugares.ts`); la tarjeta se voltea al sostenerla; al final, la respuesta se voltea y luego al impostor se le quita la máscara (desenfoque que se aclara).
+  - *Polizón por cuartos:* retos dibujados (cables, plantas, copias, credencial y pizarrón) sin instrucciones escritas.
+  - *Polizón en tiempo real:* Canvas 2D con la misma escuela en mosaicos, muebles con luz de luna, oscuridad fuera de tu visión con borde suave, tus tareas como aros ámbar y avatares con halo del color del jugador.
 - **Carga:** la carga inicial del celular no pasa de 300 KB comprimidos (`pnpm build` la mide con `tools/peso.ts`). El arte de cada juego y ShaderGradient se cargan en diferido.
 
 ## Accesibilidad

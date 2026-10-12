@@ -72,6 +72,14 @@ Decisiones mías que el diseño no fijaba; se pueden cambiar.
 - **Polizón en tiempo real** se adelanta de la Fase 4 al plan 0.1 como juego aparte («Polizón»), oculto hasta pasar su cierre automático. Polizón por cuartos se queda en el catálogo como versión sencilla y de respaldo. Su motor de tiempo real va en un paquete propio para reutilizarlo en Arena, Sumo, Asesino y Fuga. Esto cambia la regla «No pases a la Fase 2» solo para este juego.
 - Orden: H, F, puntos 8 a 10, Polizón en tiempo real (punto 11), G; los puntos 6 y 7 después del martes.
 
+### Punto 5b, parte G: escenas de Cuatro en línea e Impostor (hecha, 11 de octubre)
+
+Decisiones mías; se pueden cambiar.
+- **Fichas de Cuatro en línea:** coral (●) y ámbar (★), los tonos rojo y amarillo de la paleta de jugadores, con brillo; ya no el rojo y amarillo saturados. La forma sigue distinguiéndolas sin depender del color.
+- **Ilustraciones de Impostor con íconos de Lucide**, no dibujos propios: 63 lugares, cada uno con un ícono de línea y un tono suave. Los lugares sin ícono propio (si se agregan al banco) usan un marcador de mapa ámbar.
+- **La tarjeta que se voltea vive en el kit** (`HoldToReveal`): la usan Impostor y, en su versión grande, cualquier juego nuevo. El secreto solo está en la página mientras se sostiene.
+- **Accesibilidad:** al revisar las capturas, axe marcó que el tablero de Cuatro en línea usaba roles de cuadrícula mal anidados (antes no tenía capturas); ahora es un grupo y cada columna dice sus fichas.
+
 ### Punto 11: Polizón en tiempo real (hecho, 11 de octubre)
 
 Decisiones mías; se pueden cambiar.

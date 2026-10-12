@@ -119,10 +119,14 @@ export function HoldToReveal({ children, testId, compacta = false, aviso }: { ch
           <span className="hold-hint">{aviso ?? t('tarjeta.mantener')}</span>
           {shown && <span className="hold-content hold-flotante">{children}</span>}
         </>
-      ) : shown ? (
-        <span className="hold-content">{children}</span>
       ) : (
-        <span className="hold-hint">{t('tarjeta.mantener')}</span>
+        // La tarjeta se voltea; el secreto solo existe en la página mientras se sostiene.
+        <span className="hold-giro">
+          <span className="hold-cara frente">
+            <span className="hold-hint">{t('tarjeta.mantener')}</span>
+          </span>
+          <span className="hold-cara reverso">{shown && <span className="hold-content">{children}</span>}</span>
+        </span>
       )}
     </button>
   )

@@ -1,6 +1,9 @@
 // Textos y piezas que comparten el celular y la pantalla principal en Impostor.
 import { t } from '@recreo/ui'
+import { MessageSquareQuote, VenetianMask } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import type { SeatInfo } from '../../ui/players.ts'
+import { ilustracion } from './lugares.ts'
 import { SeatName } from '../../ui/kit.tsx'
 import type { ImpostorPublic } from '../views.ts'
 
@@ -28,14 +31,29 @@ export function statusText(pub: ImpostorPublic, seats: SeatInfo[], me: number | 
   }
 }
 
+/** Dibujo de la tarjeta: el lugar con su ícono y tono, la máscara del impostor o la palabra. */
+export function Ilustracion({ tipo, lugar, grande = false }: { tipo: 'lugar' | 'impostor' | 'palabra'; lugar?: string; grande?: boolean }) {
+  const { Icono, tono } = tipo === 'lugar' ? ilustracion(lugar ?? '') : tipo === 'impostor' ? { Icono: VenetianMask, tono: '#ff7a7a' } : { Icono: MessageSquareQuote, tono: '#f2c46d' }
+  return (
+    <span className={`imp-ilus${grande ? ' grande' : ''}`} style={{ '--tono': tono } as CSSProperties} aria-hidden="true">
+      <Icono />
+    </span>
+  )
+}
+
 /** Resultado de la ronda: quién era impostor, la respuesta y los puntos. */
 export function RoundSummary({ pub, seats }: { pub: ImpostorPublic; seats: SeatInfo[] }) {
   const last = pub.last
   if (!last) return null
   return (
-    <section className="panel" data-testid="imp-resultado">
+    <section className="panel imp-revelacion" data-testid="imp-resultado">
       <h3>{t('impostor.resultado.titulo', { ronda: pub.round })}</h3>
-      <p>
+      {/* Revelación: primero la respuesta, que se voltea; luego se quita la máscara al impostor. */}
+      <div className="imp-revela-carta">
+        <Ilustracion tipo={pub.variant === 'lugar' ? 'lugar' : 'palabra'} lugar={last.answer} grande />
+        <strong>{last.answer}</strong>
+      </div>
+      <p className="imp-revela-quien">
         {t(last.impostors.length === 2 ? 'impostor.resultado.eranImpostores' : 'impostor.resultado.eraImpostor')}{' '}
         {last.impostors.map((i) => (
           <SeatName key={i} seat={seats[i] ?? { name: '—', avatar: null, color: null, isBot: false, covered: false }} />
@@ -64,10 +82,16 @@ export function PlaceList({ places, open = false }: { places: string[] | null; o
   return (
     <details className="reference" open={open}>
       <summary>{t('impostor.lugaresPosibles', { n: places.length })}</summary>
-      <ul className="tag-list">
-        {places.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
+      <ul className="imp-lugares">
+        {places.map((p) => {
+          const { Icono, tono } = ilustracion(p)
+          return (
+            <li key={p} style={{ '--tono': tono } as CSSProperties}>
+              <Icono aria-hidden="true" />
+              <span>{p}</span>
+            </li>
+          )
+        })}
       </ul>
     </details>
   )

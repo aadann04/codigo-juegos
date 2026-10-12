@@ -5,12 +5,13 @@ import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBa
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import type { ImpostorCard, ImpostorPrivate, ImpostorPublic } from '../views.ts'
-import { PlaceList, RoundSummary, statusText } from './Comun.tsx'
+import { Ilustracion, PlaceList, RoundSummary, statusText } from './Comun.tsx'
 
 function Card({ card }: { card: ImpostorCard }) {
   if (card.kind === 'impostor') {
     return (
       <>
+        <Ilustracion tipo="impostor" />
         <strong>{t('impostor.tarjeta.eresImpostor')}</strong>
         {card.category ? <span>{t('impostor.tarjeta.categoria', { categoria: card.category })}</span> : <span>{t('impostor.tarjeta.descubreLugar')}</span>}
       </>
@@ -19,6 +20,7 @@ function Card({ card }: { card: ImpostorCard }) {
   if (card.kind === 'lugar') {
     return (
       <>
+        <Ilustracion tipo="lugar" lugar={card.place} />
         <span>{t('impostor.tarjeta.lugar')}</span>
         <strong>{card.place}</strong>
         <span>{t('impostor.tarjeta.rol', { rol: card.role })}</span>
@@ -27,6 +29,7 @@ function Card({ card }: { card: ImpostorCard }) {
   }
   return (
     <>
+      <Ilustracion tipo="palabra" />
       <span>{t('impostor.tarjeta.palabra')}</span>
       <strong>{card.word}</strong>
       {card.category && <span>{t('impostor.tarjeta.categoria', { categoria: card.category })}</span>}
