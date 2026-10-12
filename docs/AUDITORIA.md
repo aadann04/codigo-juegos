@@ -230,3 +230,138 @@ Solo auditoría: no se cambió código. Cada hallazgo se verificó siguiendo el 
 - **Qué pasa:** el servidor acepta `startTask`; 33 ms después todavía tiene el joystick hacia adelante, mueve al jugador y cancela la tarea. El reto aparece y desaparece, sin explicación.
 - **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/polizon-rt-usar-caminando.ts`: «startTask aceptada: true · distancia 1.25 · tick 1 (33 ms): tarea activa = false». La E2E suelta el joystick antes de actuar (`e2e/polizon-rt.spec.ts:26-34`).
 - **Arreglo sugerido y riesgo:** en el cliente, al tocar «Usar», poner el joystick en cero y mandar esa entrada antes de la acción (van por el mismo socket, en orden); o en las reglas, no mover a quien empezó una tarea hace menos de 300 ms. Riesgo bajo.
+
+### A-26 · Polizón (las dos versiones): el bot que cubre a un desconectado delata su rol con lo que hace en público
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Poco probable en Polizón (ahí se usa el celular todo el tiempo), pero posible si un celular se queda sin batería o se bloquea más de 1 min.
+- **Archivo:** `packages/games/polizon-cuartos/bots.ts:35-52` y `packages/games/polizon/bots.ts:44-56`; `meeting.caller` es público y el asiento cubierto se ve como «(juega un bot)».
+- **Qué pasa:** solo el bot tripulante reporta cuerpos, corre a arreglar luces o alarma y camina directo a sus tareas; el bot polizón nunca reporta ni convoca. Así, «un asiento cubierto convocó la reunión» quiere decir «era tripulante». Va contra la meta de tu decisión 6 («una desconexión nunca revela quién era el polizón»).
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/bot-cubierto-delata.ts`: por cuartos y en tiempo real, el bot tripulante con un cuerpo a la vista reporta 200 de 200 veces; el bot polizón, 0 de 200.
+- **Arreglo sugerido y riesgo:** que el bot de un asiento humano cubierto (no `bot:N`) no reporte, no convoque ni arregle sabotajes, sea cual sea su rol (o que el bot polizón también reporte a veces). Riesgo bajo: revisar `bots.test.ts` («ganan los dos equipos»).
+
+### A-27 · Pantalla principal de Polizón con 8 jugadores: no cabe en 1920 × 1080 y lo de abajo queda cortado
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, pruebas 8 y 8b con 8 personas (nadie va a desplazar la pantalla principal).
+- **Archivo:** `packages/games/polizon-cuartos/ui/Publica.tsx` (lista de jugadores debajo del mapa o de la mesa de reunión; la usan las dos versiones).
+- **Qué pasa:** con 8 jugadores el contenido mide 1176 px de alto durante el juego y 1187 px en la reunión y la votación. Durante el juego, la lista de jugadores (con «Eliminado») queda fuera de la pantalla; en la votación, la segunda fila (el jugador 8 y su «Ya votó») sale cortada.
+- **Cómo lo verifiqué:** captura del subagente de cliente con 8 celulares, `/tmp/auditoria-cliente/out/principal-8-votacion.png` (la revisé: la fila de abajo queda cortada en el borde), y su medición `principal-8.aud.ts`. Las capturas del repositorio usan 5 jugadores.
+- **Arreglo sugerido y riesgo:** con más de 6 jugadores, achicar la mesa o pasar la lista a una columna lateral; probar con 10. Riesgo bajo.
+
+### A-28 · Guía de la Mac, paso 2: después de instalar Homebrew, `brew install gh` falla en la misma ventana
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** Sí, prueba 1 (instalación desde cero siguiendo la guía al pie de la letra), en una Mac con chip Apple sin Homebrew.
+- **Archivo:** `docs/INSTALAR-MAC.md:19-26`.
+- **Qué pasa:** el instalador de Homebrew pone `brew` en `/opt/homebrew/bin` y lo agrega con `/etc/paths.d/homebrew`, que solo vale en ventanas nuevas, y pide correr unos «Next steps» (`eval "$(/opt/homebrew/bin/brew shellenv)"`). Si en la misma ventana se escribe «Luego: `brew install gh`», sale `zsh: command not found: brew`. Además, Homebrew aborta si la cuenta de la Mac no es de administrador («Need sudo access»), y la guía no lo avisa.
+- **Cómo lo verifiqué:** leyendo la guía y el instalador vigente de Homebrew que bajó el subagente de scripts (`/tmp/auditoria-scripts/descargas/homebrew-install.sh`, líneas 599, 1085-1090 y 1137-1181).
+- **Arreglo sugerido y riesgo:** en la guía, «cierra la Terminal y abre otra antes de `brew install gh`» y «necesitas una cuenta de administrador». Sin riesgo.
+
+### A-29 · Windows: el pedido para que la computadora no se suspenda nunca se aplica, y no avisa
+
+- **Severidad:** Alto
+- **¿Afecta el martes?:** No (prueba W, paso 5). Con Windows, la computadora se suspendería a media sesión y sacaría a todos.
+- **Archivo:** `scripts/windows-run.mjs:15`.
+- **Qué pasa:** en PowerShell, el literal `0x80000001` es un Int32 negativo (−2147483647); al pasarlo al parámetro `uint` de `SetThreadExecutionState` lanza `MethodException`. El `-Command` sigue con la siguiente instrucción, se queda leyendo la entrada y sale con código 0, así que nunca aparece «Windows no aceptó evitar la suspensión».
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-scripts/pwsh/prueba-hex.mjs` con PowerShell 7.4 portátil y la misma línea (con un método falso de firma `uint`): «literal: Int32 -2147483647», luego `MethodException … Cannot convert value "-2147483647" to type "System.UInt32"`, «siguió a la siguiente instrucción» y «código de salida del hijo: 0». Windows PowerShell 5.1 trata igual los literales hexadecimales.
+- **Arreglo sugerido y riesgo:** usar `[uint32]'0x80000001'` (o `0x80000001L`) y `$ErrorActionPreference='Stop'` al principio, para que falle con código 1 y salga el aviso; de paso, `0x80000003` para que tampoco se apague la pantalla (ver A-16). Riesgo bajo.
+
+### A-30 · Chat: un celular que se reconecta en menos de 2 min pierde lo que se escribió mientras estaba fuera
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Sí, prueba 6, si alguien bloquea el celular un momento.
+- **Archivo:** `apps/server/src/room/socket.ts:92-97` (`chatSync` vuelve con la sesión recuperada, así que no se manda `chat:sync`) y `:116` (los `chat:msg` se mandan con `socket.emit` directo, que la recuperación no repite).
+- **Qué pasa:** Ana se desconecta 3 s, Beto escribe, Ana vuelve: su chat no tiene el mensaje de Beto (a veces dice «Todavía no hay mensajes»). El mensaje siguiente sí le llega.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/11-chat-tras-recuperar.ts`: «Ana reconectada: true · recuperada: true · mensajes que tiene el celular de Ana: ["antes del corte","después del corte"]» (falta el de en medio).
+- **Arreglo sugerido y riesgo:** el mismo de A-02 (quitar la recuperación), o reiniciar `socket.data.chatSync` en cada conexión. Riesgo bajo: un paquete más por reconexión.
+
+### A-31 · «Aceptar» caducado: jugadores de días anteriores salen como solicitudes en el proyector y apartan su nombre y color
+
+- **Severidad:** Medio
+- **¿Afecta el martes?:** No (la base de la Mac será nueva); sí en las sesiones siguientes.
+- **Archivo:** `apps/server/src/db/store.ts:289-301` (al caducar, pasa a `pending`), `apps/server/src/room/service.ts:925-937` (`hostPanel` lista todos los pendientes), `store.ts:304-310` (`nameTaken` cuenta los pendientes) y `service.ts:264-268` (colores ocupados).
+- **Qué pasa:** 12 h después, Ana aparece en la pantalla principal como solicitud sin que nadie haya pedido nada (con 8 de la semana pasada, 8 tarjetas); una persona nueva que quiere llamarse «Ana» recibe «nombre ocupado, Ana 2», y su color sale como ocupado.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/19-aceptar-caducado.ts`: «solicitudes en la pantalla principal (sin que nadie haya pedido nada): ["Ana"]», «409 nombreOcupado, Ana 2», `coloresUsados:["azul"]`.
+- **Arreglo sugerido y riesgo:** un estado aparte (por ejemplo `caducado`) que no se muestre ni aparte nombre o color hasta que ese celular vuelva. Riesgo medio: cambia el significado de los estados.
+
+### A-32 · Expulsar o bloquear a alguien a media partida congela su turno, y en Polizón sigue recibiendo posiciones
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Solo si el anfitrión expulsa a alguien a media partida.
+- **Archivo:** `apps/server/src/room/service.ts:375-382` (`kick` no toca la partida; el reloj de 60 s solo arranca al desconectarse) y `:207-213` (`frameFor` no revisa que siga sentado).
+- **Qué pasa:** expulsar a quien tiene el turno en Cuatro en línea deja la partida congelada (ningún bot lo cubre mientras siga conectado). En Polizón en tiempo real, la persona bloqueada sigue recibiendo 15 cuadros por segundo con lo que ve su asiento, aunque su vista ya no tiene partida.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/12-expulsar-a-media-partida.ts` («5 min de reloj: seq=0, cubiertos=[], sigue conectado=true») y `18-cuadros-tras-expulsar.ts` («en 2 s tras bloquearla: cuadros recibidos=30; su vista: estado=blocked, sentada=false, partida=no»).
+- **Arreglo sugerido y riesgo:** en `kick`, si tiene asiento en la partida, cubrirlo con bot en el acto; y que `frameFor` exija que siga sentado. Riesgo bajo.
+
+### A-33 · El monitor borra «nombres» dentro de palabras fijas y no reconoce el mismo nombre con otro acento
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Sí en la prueba 9 («si no trae tu nombre»), con nombres cortos como «Ro», «Lu» o «Er», o si alguien escribe su nombre con otro acento en la nota.
+- **Archivo:** `apps/server/src/monitor/monitor.ts:206` (aplica `scrub` a todos los textos, también al tipo de evento) y `:225-236` (solo ignora mayúsculas).
+- **Qué pasa:** con una jugadora «Ro», el `.md` dice «Errores: 0» aunque hubo un error (el tipo «error» quedó como «er[nombre]r»); con «Lu», «ce[nombre]lar»; con «Jose» y la nota «soy José», el nombre queda en el reporte.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/08-monitor-nombres.ts`: «Ro» → «el .md dice Errores: 0»; «Lu» → «ce[nombre]lar»; «Jose» → «¿el .md trae el nombre? true · > se trabó, soy José».
+- **Arreglo sugerido y riesgo:** borrar nombres solo en los campos de texto libre (mensaje, pila, nota, ruta) y comparar sin acentos, como ya hace `nameKey`. Riesgo bajo.
+
+### A-34 · Cada reinicio con `mac-start.sh` abre otra pestaña de `/host` y la vieja se reconecta: dos pantallas principales y sonidos dobles
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Sí: la prueba 4, paso 5 (Control + C y volver a correr `mac-start.sh`), deja dos pestañas para las pruebas 5 a 10.
+- **Archivo:** `scripts/mac-start.sh:83-93` (siempre abre `/host`), `apps/web/src/net/room.ts:31-36` (la pestaña vieja se reconecta sola), `packages/ui/kit/sonido.ts` (no revisa `document.hidden`).
+- **Qué pasa:** la pestaña vieja ya tenía el audio desbloqueado y sigue conectada en segundo plano: la alarma, el apagón, la reunión y la victoria pueden sonar desde las dos, con eco, lo que confunde la prueba 10. Con cada reinicio se suma otra.
+- **Cómo lo verifiqué:** leyendo el script y `sonido.ts`; el subagente de scripts comprobó con Chromium (`/tmp/auditoria-scripts/host-reconecta.mjs`) que la pestaña vieja abre un segundo WebSocket tras reiniciar y muestra la sala. Que suene en segundo plano depende del navegador: pendiente de comprobar en la Mac.
+- **Arreglo sugerido y riesgo:** no sonar con `document.hidden` (una línea) y, en la guía, «cierra la pestaña vieja». Riesgo bajo.
+
+### A-35 · Una acción enviada justo antes de un corte entra, pero el celular queda con «Sin conexión» en rojo y los controles bloqueados hasta 5 s
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Sí, con celulares que se bloquean o con mala señal.
+- **Archivo:** `apps/web/src/net/room.ts:61-69` (espera la confirmación 5 s), `packages/games/cuatro/ui/Celular.tsx:34-41` (`playable = busy ? [] : …`) y `packages/games/ui/kit.tsx:9-20` (`useAct`, igual en Impostor y Polizón).
+- **Qué pasa:** en Cuatro en línea contra el bot, el celular tira y la confirmación se pierde en el corte. Al volver, el tablero ya tiene su ficha y la del bot y dice «¡Te toca!», pero sigue el error «Sin conexión con el servidor» y las columnas no responden hasta que vencen los 5 s. La acción no se duplica.
+- **Cómo lo verifiqué:** leyendo `useAct` y `drop` (el error solo se borra con la siguiente acción y `busy` dura lo que dure la espera). El subagente de cliente lo reprodujo (`/tmp/auditoria-cliente/accion-en-vuelo.aud.ts`): «fichas en el tablero: 2 · estado: ¡Te toca! · error visible: "Sin conexión con el servidor"».
+- **Arreglo sugerido y riesgo:** borrar el error y el estado de envío cuando llega una vista con `match.seq` nuevo o al reconectar. Riesgo bajo.
+
+### A-36 · Se aceptan nombres invisibles o idénticos a otro a la vista
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Puede: el «nombre invisible» es un truco conocido de los juegos de impostor.
+- **Archivo:** `packages/engine/src/protocol.ts:11-15`.
+- **Qué pasa:** se aceptan como nombre el relleno hangul (U+3164), espacios de ancho cero, braille en blanco, caracteres de control, «Ana» + U+200B, «Аna» con «А» cirílica y U+202E (invierte el texto que sigue). En votaciones y en la pantalla principal se ven en blanco o idénticos a otro jugador.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/21-nombres-invisibles.ts`: los 7 casos devuelven 200.
+- **Arreglo sugerido y riesgo:** quitar caracteres de control y de formato antes de medir, exigir al menos una letra, número o emoji, y comparar con `nameKey` sin esos caracteres. Riesgo: cuidar el ZWJ de los emoji compuestos.
+
+### A-37 · Sin revisión de `Origin`: cualquier página abierta en el navegador de la Mac puede actuar como anfitrión
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** No, salvo que en la Mac se abra una página maliciosa mientras corre el servidor.
+- **Archivo:** `apps/server/src/app.ts:82` (`allowRequest` solo mira la IP) y `apps/server/src/room/socket.ts:56-57` (loopback = anfitrión).
+- **Qué pasa:** una página de otro sitio, abierta en la Mac, puede abrir un WebSocket a `localhost:8080` con `role: 'host'` y queda como anfitrión: puede cambiar el modo, expulsar, «Borrar todo» o leer el panel con nombres e IPs.
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-servidor/09-anfitrion-red-local.ts`, caso (i): «desde localhost con Origin ajeno, role host: es anfitrión».
+- **Arreglo sugerido y riesgo:** en `allowRequest`, rechazar un `Origin` que no sea `localhost` ni la dirección de la sala, y revisar `Host` (contra DNS rebinding). Riesgo: no romper el QR ni la recarga en caliente de Vite.
+
+### A-38 · El azar de los bots no cambia entre una vuelta y otra: deciden lo mismo hasta que alguien juega
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Solo si un bot cubre a alguien o se completa con bots.
+- **Archivo:** `apps/server/src/room/service.ts:582` (`ctxFor(seed:bot:seat, seq + 1, now)`) y `:170` (`ctxFor(seed:mov:seat, m.seq, now)`, el mismo azar en cada tick).
+- **Qué pasa:** cada 700 ms el bot repite la misma decisión mientras no cambie la secuencia, así que los «8 %» o «20 %» de `bots.ts` son por jugada y no por vuelta. Con 4 bots en el resultado de Impostor, en 157 de 200 secuencias ningún bot pasa de ronda aunque esperen 35 s; en tiempo real, el bot polizón se queda inmóvil toda la secuencia en 10 de 2000 casos (le toca «sabotear» en el movimiento, pero la acción usa otra semilla y no sabotea).
+- **Cómo lo verifiqué:** volví a correr `/tmp/auditoria-juegos/bot-azar-congelado.ts` (las dos cifras de arriba); el subagente del motor lo midió aparte (`/tmp/auditoria-motor/bot-quieto-rng.ts`: 20 s y 0.00 mosaicos).
+- **Arreglo sugerido y riesgo:** meter el número de vuelta o de tick en la semilla. La repetición no cambia, porque la bitácora guarda la acción del bot. Riesgo nulo.
+
+### A-39 · `windows-setup.cmd` se aborta si la carpeta tiene «)» en la ruta
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** No.
+- **Archivo:** `scripts/windows-setup.cmd:103-106` (`echo No encontré Node en %PORTABLE%\node.` sin comillas dentro de un bloque `if (…)`).
+- **Qué pasa:** cmd expande `%…%` de todo el bloque antes de evaluarlo; con una ruta como `…\codigo-juegos-main (1)\…` (la que propone Windows al extraer una segunda vez), el «)» cierra el bloque y sale «…no se esperaba en este momento.» en cada corrida, aunque `node.exe` exista; con doble clic, la ventana se cierra sin `pause`.
+- **Cómo lo verifiqué:** leyendo el script (es el caso clásico de «Program Files (x86)» dentro de un bloque); no se puede correr aquí.
+- **Arreglo sugerido y riesgo:** `echo No encontré Node en "%PORTABLE%\node".` Riesgo nulo.
+
+### A-40 · `pnpm build` mide la carga inicial comprimida, pero el servidor no comprime: el celular baja 636 KB, no 227
+
+- **Severidad:** Bajo
+- **¿Afecta el martes?:** Poco (en la red local es rápido), pero el límite de 300 KB da un verde falso.
+- **Archivo:** `tools/peso.ts:26` (`gzipSync`) y `apps/server/src/web.ts:33` (`@fastify/static` sin `preCompressed` ni compresión).
+- **Qué pasa:** `pnpm build` dice «226.8 KB comprimidos (límite 300 KB)», pero al abrir `/play` el celular baja 636 KB sin comprimir.
+- **Cómo lo verifiqué:** leyendo los dos archivos; el subagente de scripts lo midió con Chromium y CDP (`/tmp/auditoria-scripts/peso-real.mjs`): todas las respuestas llegan sin compresión.
+- **Arreglo sugerido y riesgo:** generar `.br`/`.gz` al compilar y servirlos con `preCompressed: true` (sin dependencias nativas), o que `peso.ts` mida lo que de verdad se sirve. Riesgo bajo.
