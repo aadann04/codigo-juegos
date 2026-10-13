@@ -314,7 +314,8 @@ async function main(): Promise<void> {
     if (!v) return void problems.push('Tras el reinicio, el anfitrión no volvió a la misma sala')
     if (v.room.players.map((p) => p.deviceId).join() !== playersBefore) problems.push('Tras el reinicio cambiaron los asientos de la sala')
     if ((args.game || args.ensayo) && seqBefore && (v.match?.seq ?? -1) < seqBefore) problems.push(`Tras el reinicio la partida perdió acciones (${seqBefore} → ${v.match?.seq})`)
-    await Promise.all(bots.map((b) => b.waitFor((x) => x.me?.seated === true, 10_000))).catch((e) => problems.push(String(e)))
+    // Los que están en un corte a propósito no pueden volver todavía: el caos los revisa cuando regresan (A-43).
+    await Promise.all(bots.filter((b) => !away.has(b)).map((b) => b.waitFor((x) => x.me?.seated === true, 10_000))).catch((e) => problems.push(String(e)))
     restarted = true
     restarting = false
     console.log(`  ✓ el servidor reinició y la sala ${code} sigue ahí${args.game ? ` (partida en la acción ${v.match?.seq})` : ''}`)
@@ -359,9 +360,18 @@ async function main(): Promise<void> {
     let turno = 0
     while (running()) {
       const paso = ROTACION[turno++ % ROTACION.length]!
-      // Solo los primeros `listos` bots marcan «Listo»; el resto mira (Cuatro en línea es de 2).
+      // Solo los primeros `listos` bots marcan «Listo»; el resto mira (Cuatro en línea es de 2). Un bot en un corte
+      // largo no puede cambiar su «Listo» (socket.io tira el envío a los 5 s): se espera a que todos estén y se
+      // revisa en la vista del anfitrión que el servidor lo registró (A-43).
       const n = paso.listos ?? bots.length
-      await Promise.all(bots.map((b, i) => b.emit('ready', { ready: i < n })))
+      const listo = (b: Client & { deviceId: string }) => bots.indexOf(b) < n
+      const registrado = () => bots.every((b) => host.view?.room.players.find((p) => p.deviceId === b.deviceId)?.ready === listo(b))
+      for (let intento = 0; intento < 5 && running() && !registrado(); intento++) {
+        while ((away.size > 0 || restarting) && running()) await sleep(200)
+        await Promise.all(bots.map((b) => b.emit('ready', { ready: listo(b) })))
+        await host.waitFor(registrado, 3000).catch(() => null)
+      }
+      if (!running()) break
       if (turno % 2 === 0) await host.emit('host:mode', { mode: host.view?.room.mode === 'mac' ? 'phones' : 'mac' })
       const r = await host.emit('host:startMatch', { gameId: paso.game, config: paso.config })
       if (!r.ok) {
