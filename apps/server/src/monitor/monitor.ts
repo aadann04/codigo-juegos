@@ -21,6 +21,8 @@ export interface MonitorEvent {
   [field: string]: unknown
 }
 
+/** Campos de texto libre de un evento: los únicos donde puede haber nombres o tokens. */
+const TEXTO_LIBRE = new Set(['mensaje', 'pila', 'componentes', 'nota', 'ruta'])
 /** Si el servidor vuelve a arrancar antes de esto, sigue la misma sesión y lo anota como reinicio. */
 export const CONTINUE_WINDOW_MS = 15 * 60_000
 const MAX_BYTES = 20 * 1024 * 1024
@@ -239,8 +241,9 @@ export class Monitor {
   private record(fields: Omit<MonitorEvent, 't'>, force = false): void {
     if (!this.file) return
     const e = { t: this.now(), ...fields } as MonitorEvent
-    // La sal y las llaves de alias son nuestras y no identifican a nadie: no se tocan.
-    const line = `${JSON.stringify(e, (k, v: unknown) => (typeof v === 'string' && k !== 'salt' && k !== 'key' ? this.scrub(v) : v))}\n`
+    // Los nombres y tokens solo pueden venir en el texto libre; lo demás son palabras fijas («error», «celular»…)
+    // que un nombre corto como «Ro» o «Lu» rompía (A-31).
+    const line = `${JSON.stringify(e, (k, v: unknown) => (typeof v === 'string' && TEXTO_LIBRE.has(k) ? this.scrub(v) : v))}\n`
     const size = Buffer.byteLength(line)
     if (!force && this.bytes + size > this.maxBytes) {
       this.dropped++
@@ -266,10 +269,14 @@ export class Monitor {
   /** Quita nombres de jugadores, tokens e identificadores internos de cualquier texto. */
   scrub(text: string): string {
     let out = text.replace(/recreo_token=[^;\s"]*/g, 'recreo_token=[oculto]')
+    // Sin distinguir mayúsculas ni acentos: «Jose» también borra «José» (A-31).
+    out = out.normalize('NFD')
     for (const name of this.names()) {
-      if (name.length < 2) continue
-      out = out.replace(new RegExp(escapeRegExp(name), 'giu'), '[nombre]')
+      const base = name.normalize('NFD').replace(/\p{M}/gu, '')
+      if (base.length < 2) continue
+      out = out.replace(new RegExp([...base].map((c) => `${escapeRegExp(c)}\\p{M}*`).join(''), 'giu'), '[nombre]')
     }
+    out = out.normalize('NFC')
     // Tokens de dispositivo: 22 caracteres base64url. Los nombres largos de funciones casi nunca traen dígitos, - o _.
     out = out.replace(/(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])/g, (m) => (/[\d_-]/.test(m) && /[a-z]/.test(m) && /[A-Z]/.test(m) ? '[oculto]' : m))
     out = out.replace(/\b[0-9a-f]{32,}\b/g, '[oculto]')

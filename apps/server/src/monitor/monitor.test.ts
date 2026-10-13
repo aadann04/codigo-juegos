@@ -306,6 +306,20 @@ describe('monitor de pruebas', () => {
     expect(avisos.filter((a) => a.includes('No pude escribir el reporte de la sesión'))).toHaveLength(1)
   })
 
+  it('borra nombres solo del texto libre, también con otro acento, sin romper las palabras fijas (A-31)', () => {
+    const m = new Monitor({ dir: join(dir, 'nombres'), enabled: true, now: () => clock, names: () => ['Ro', 'Lu', 'Jose'] })
+    m.serverError(new Error('falló la regla'), 'excepcion')
+    m.online('d1', { uaLabel: 'Android · Chrome', ip: '127.0.0.1' })
+    m.manualReport(m.aliasFor('d1'), { nota: 'soy José y vi a Lu en la biblioteca', juego: 'impostor', fase: 'voting' })
+    const md = readFileSync(m.close('boton')!, 'utf8')
+    // «error», «celular» y los demás textos fijos siguen enteros: el reporte cuenta el error.
+    expect(md).toContain('**Errores:** 1')
+    expect(md).not.toMatch(/er\[nombre\]r|ce\[nombre\]lar/)
+    // En la nota no queda ningún nombre, aunque esté escrito con acento.
+    expect(md).not.toMatch(/José|Jose|Lu\b/)
+    expect(md).toContain('soy [nombre]')
+  })
+
   it('respeta el tope de tamaño y lo avisa en el reporte', () => {
     const m = new Monitor({ dir: join(dir, 'tope'), enabled: true, now: () => clock, maxBytes: 2000 })
     for (let i = 0; i < 100; i++) m.rejection(`d${i}`, 'error.noEsTuTurno', 'cuatro')
