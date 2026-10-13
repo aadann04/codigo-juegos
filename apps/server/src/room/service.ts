@@ -70,6 +70,9 @@ export class RoomService {
   private readonly chatListeners = new Set<(e: ChatEvent) => void>()
   // Tiempo real: el bucle de 30 Hz, la última entrada de cada asiento y cuándo se mandó y guardó lo último.
   private rtTimer: ReturnType<typeof setInterval> | null = null
+  /** Vueltas de los bots y ticks de tiempo real: entran en la semilla de su azar (A-36). */
+  private botRound = 0
+  private rtTicks = 0
   private rtInputs = new Map<number, { input: unknown; at: number }>()
   private rtLast = 0
   private rtSentAt = 0
@@ -181,7 +184,9 @@ export class RoomService {
       const real = performance.now()
       const inputs = new Map<number, unknown>()
       for (const [seat, e] of this.rtInputs) if (real - e.at <= ENTRADA_VALIDA_MS) inputs.set(seat, e.input)
-      for (const seat of this.botSeats(m)) inputs.set(seat, rt.botInput(m.state, seat, ctxFor(`${m.info.seed}:mov:${seat}`, m.seq, now)))
+      // El número de tick en la semilla, por lo mismo que en runBots (A-36).
+      this.rtTicks++
+      for (const seat of this.botSeats(m)) inputs.set(seat, rt.botInput(m.state, seat, ctxFor(`${m.info.seed}:mov:${seat}:${this.rtTicks}`, m.seq, now)))
       m.tick(Math.max(0, now - this.rtLast), inputs, now)
       this.rtLast = now
       const key = rt.viewKey(m.state)
@@ -591,12 +596,15 @@ export class RoomService {
     if (!m || m.result() !== null) return
     const now = this.now()
     const simultaneous = !!m.mod.syncKey
+    this.botRound++
     let acted = false
     try {
       for (const seat of this.botSeats(m)) {
         if (acted && !simultaneous) break
         if (m.result() !== null) break
-        const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot:${seat}`, m.seq + 1, now))
+        // El número de vuelta en la semilla: si no, mientras nadie juega el bot decide lo mismo en cada vuelta y sus
+        // probabilidades («8 % de pasar») son por jugada y no por vuelta (A-36). La bitácora guarda la acción.
+        const action = m.mod.bot(m.state, seat, ctxFor(`${m.info.seed}:bot:${seat}:${this.botRound}`, m.seq + 1, now))
         if (action !== null && m.actAs(seat, action, now).ok) acted = true
       }
     } catch (err) {

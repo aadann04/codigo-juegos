@@ -412,6 +412,32 @@ describe('sala, modos y reconexión', () => {
   })
 })
 
+describe('azar de los bots', () => {
+  it('el azar de cada bot cambia de una vuelta a otra aunque nadie juegue (A-36)', async () => {
+    // Impostor con 1 persona y 2 bots; los bots no hacen nada y solo se anota el primer número de su azar.
+    const mod = getGame('impostor')!
+    const original = mod.bot
+    const vistos = new Map<number, Set<number>>()
+    mod.bot = (_s: unknown, seat: number, ctx: { rng: { next(): number } }) => {
+      const set = vistos.get(seat) ?? new Set<number>()
+      set.add(ctx.rng.next())
+      vistos.set(seat, set)
+      return null
+    }
+    try {
+      const host = client({ host: true })
+      await seated(host, 'Wen')
+      expect((await host.emit('host:startMatch', { gameId: 'impostor', fillWithBots: true })).ok).toBe(true)
+      // Con 5 ms entre vueltas y la secuencia quieta (nadie juega ni vence el reloj): muchas vueltas.
+      await new Promise((r) => setTimeout(r, 300))
+      expect(vistos.size).toBe(2)
+      for (const set of vistos.values()) expect(set.size).toBeGreaterThan(5)
+    } finally {
+      mod.bot = original
+    }
+  })
+})
+
 describe('acciones simultáneas', () => {
   /**
    * Ráfaga como la de un salón: `n` celulares tocan cada 250 a 700 ms, cada uno con la secuencia de la última
