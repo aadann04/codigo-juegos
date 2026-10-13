@@ -16,7 +16,9 @@ Instala git y otras herramientas de Apple. Si dice que ya están instaladas, sig
 
 ## 2. Homebrew y gh (para clonar el repo privado)
 
-Instala Homebrew siguiendo las instrucciones de [brew.sh](https://brew.sh); pide la contraseña de la Mac. Luego:
+Instala Homebrew siguiendo las instrucciones de [brew.sh](https://brew.sh); pide la contraseña de la Mac. **Necesitas una cuenta de administrador** (Ajustes del Sistema › Usuarios y grupos): con una cuenta estándar, Homebrew se detiene con «Need sudo access».
+
+Al terminar, Homebrew muestra unos «Next steps». **Cierra la ventana de Terminal y abre otra**: en la misma ventana, `brew` todavía no existe y sale `zsh: command not found: brew`. En la ventana nueva:
 
 ```sh
 brew install gh
