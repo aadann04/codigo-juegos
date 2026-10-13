@@ -18,7 +18,8 @@ Base: `pnpm test` pasa aquí con 268 de 268 y 5 saltadas (las 4 de seguridad des
 **Afectan el martes con seguridad o con mucha probabilidad (21):** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-14, A-15, A-16, A-17, A-18, A-19, A-20, A-21, A-22, A-32, A-33, A-34.
 **Pueden afectarlo según lo que pase (13):** A-10, A-23, A-24, A-25, A-26, A-27, A-28, A-29, A-31, A-35, A-36, A-37, A-39.
 **No lo afectan (6):** A-11, A-12, A-13, A-30, A-38, A-40.
-**Encontrados al corregir (12 de octubre):** A-41 y A-42 (Bajo; no afectan el martes).
+**Encontrados al corregir (12 de octubre):** A-41, A-42 y A-43 (Bajo; no afectan el martes).
+**Estado al cerrar las correcciones (12 de octubre):** 42 de 43 arreglados; A-41 se quedó anotado (es de una prueba que no se puede aflojar). Cada uno, con su commit, en la columna «Estado» del índice.
 
 Lo más grave para el martes: los tres críticos que delatan al polizón o al impostor (A-01 y A-02 de reojo; A-03 cuando el celular del impostor se bloquea), «Pasar asiento» que deja al celular viejo como el jugador (A-04), la pantalla de la Mac que se apaga sola (A-05) y «eco» que rechaza casi la mitad de los toques con 8 celulares en la prueba 4 (A-06).
 
@@ -41,15 +42,15 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-02 | Crítico | Sí | Impostor: el botón rojo «Detener y adivinar» solo lo tiene el impostor | Arreglado (7a3cb29) |
 | A-03 | Crítico | Sí | Impostor: si se desconecta el impostor se reparte de nuevo y todos saben quién era | Arreglado (c3224f9) |
 | A-04 | Crítico | Sí | «Pasar asiento» desde la Mac: el celular viejo vuelve como el jugador | Arreglado (c880fb9) |
-| A-05 | Alto | Sí | La pantalla de la Mac se apaga a media partida (`caffeinate -i`) | Arreglado (e1ee58d); caffeinate no se puede probar en Linux: se revisa el script y el pedido de pantalla encendida con una E2E |
+| A-05 | Alto | Sí | La pantalla de la Mac se apaga a media partida (`caffeinate -i`) | Arreglado (e1ee58d); no se pudo probar en una Mac: se revisa el script y el pedido de pantalla encendida con una E2E, y en la prueba 1 del martes |
 | A-06 | Alto | Sí | «eco» con 8 celulares: 8 % a 48 % de toques rechazados | Arreglado (69c7e82) |
 | A-07 | Alto · Decisión discutible | Sí | Impostor: el bot de un celular bloqueado vota al azar y pasa turnos | Arreglado (368efa3) |
 | A-08 | Alto · Decisión discutible | Sí | Apagón: solo el celular del polizón se queda iluminado | Arreglado (e97ea60) |
 | A-09 | Alto | Sí | Prueba 9: «Terminar sesión» y luego descargar baja un reporte vacío | Arreglado (45a4124) |
-| A-10 | Alto | Posible | Si la partida guardada no se puede restaurar, el servidor no arranca | Pendiente |
-| A-11 | Alto | No | El simulador revisa reconexiones y reinicio contra la vista vieja | Pendiente |
-| A-12 | Alto | No | La prueba genérica de secretos deja pasar fugas reales | Pendiente |
-| A-13 | Alto | No | Windows: el pedido contra la suspensión nunca se aplica | Pendiente |
+| A-10 | Alto | Posible | Si la partida guardada no se puede restaurar, el servidor no arranca | Arreglado (747e887) |
+| A-11 | Alto | No | El simulador revisa reconexiones y reinicio contra la vista vieja | Arreglado (beee8e5) |
+| A-12 | Alto | No | La prueba genérica de secretos deja pasar fugas reales | Arreglado (68420e3) |
+| A-13 | Alto | No | Windows: el pedido contra la suspensión nunca se aplica | Arreglado (4446671); sin Windows: probado con PowerShell 7.4 portátil y una SetThreadExecutionState de mentira |
 | A-14 | Medio | Sí | Polizón por cuartos: la barra de botones queda fuera de la pantalla | Arreglado (032dd65) |
 | A-15 | Medio | Sí | Pantalla principal de Polizón con 8 jugadores: lo de abajo queda cortado | Arreglado (7138d9d) |
 | A-16 | Medio | Sí | Polizón en tiempo real: tras una reunión el personaje camina solo | Arreglado (e56fbc6) |
@@ -59,26 +60,27 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-20 | Medio | Sí | El reloj de 60 s de la partida anterior impide cubrir con bot en la nueva | Arreglado (a50dd0d) |
 | A-21 | Medio | Sí | Una «m» escrita en «Reportar un problema» cambia el modo para todos | Arreglado (431fed7) |
 | A-22 | Medio | Sí | Guía de la Mac: `brew` no existe en la misma ventana tras instalar Homebrew | Arreglado (63698ec) |
-| A-23 | Medio | Posible | Con el puerto ocupado, el proceso se cuelga y ensucia el reporte | Pendiente |
-| A-24 | Medio | Posible | `mac-start.sh` arranca con el compilado viejo tras una instalación fallida | Pendiente |
-| A-25 | Medio | Posible | Polizón en tiempo real: el sabotaje de puertas atrapa a quien está en el marco | Pendiente |
-| A-26 | Medio | Posible | El bot que cubre a un desconectado delata su rol | Pendiente |
-| A-27 | Medio | Posible | Red con IP pública o 100.64/10: nadie entra y el QR dice `localhost` | Pendiente |
+| A-23 | Medio | Posible | Con el puerto ocupado, el proceso se cuelga y ensucia el reporte | Arreglado (2895d5d) |
+| A-24 | Medio | Posible | `mac-start.sh` arranca con el compilado viejo tras una instalación fallida | Arreglado (3b7f117) |
+| A-25 | Medio | Posible | Polizón en tiempo real: el sabotaje de puertas atrapa a quien está en el marco | Arreglado (8e4e27a) |
+| A-26 | Medio | Posible | El bot que cubre a un desconectado delata su rol | Arreglado (eed8ce8) |
+| A-27 | Medio | Posible | Red con IP pública o 100.64/10: nadie entra y el QR dice `localhost` | Arreglado (ee52a61) |
 | A-28 | Medio | Posible | La clave de anfitrión no se revoca en celulares ya conectados | Arreglado (c880fb9) |
-| A-29 | Medio | Posible | Si el monitor no puede escribir, el servidor se cae | Pendiente |
-| A-30 | Medio | No | «Aceptar» caducado: jugadores viejos salen como solicitudes | Pendiente |
-| A-31 | Bajo | Posible | El monitor oculta un error con un jugador «Ro» y deja pasar «José» | Pendiente |
+| A-29 | Medio | Posible | Si el monitor no puede escribir, el servidor se cae | Arreglado (dc7ebae) |
+| A-30 | Medio | No | «Aceptar» caducado: jugadores viejos salen como solicitudes | Arreglado (a7cda4f) |
+| A-31 | Bajo | Posible | El monitor oculta un error con un jugador «Ro» y deja pasar «José» | Arreglado (8d8724d) |
 | A-32 | Bajo | Sí | Chat: lo escrito durante un corte corto no llega | Arreglado (c880fb9) |
 | A-33 | Bajo | Sí | Acción antes de un corte: «Sin conexión» y controles bloqueados 5 s | Arreglado (1a22c3e) |
 | A-34 | Bajo | Sí | Cada reinicio abre otra pestaña de `/host`: sonidos dobles | Arreglado (99bf6a3) |
-| A-35 | Bajo | Posible | Se aceptan nombres invisibles o idénticos a otro | Pendiente |
-| A-36 | Bajo | Posible | El azar de los bots no cambia entre vueltas | Pendiente |
-| A-37 | Bajo | Posible | Expulsar a media partida congela el turno | Pendiente |
-| A-38 | Bajo | No | Sin revisión de `Origin` en la Mac | Pendiente |
-| A-39 | Bajo | Posible | `pnpm build` mide comprimido, pero el servidor no comprime | Pendiente |
-| A-40 | Bajo | No | `windows-setup.cmd` falla con «)» en la ruta | Pendiente |
+| A-35 | Bajo | Posible | Se aceptan nombres invisibles o idénticos a otro | Arreglado (16db8ec) |
+| A-36 | Bajo | Posible | El azar de los bots no cambia entre vueltas | Arreglado (47e51ec) |
+| A-37 | Bajo | Posible | Expulsar a media partida congela el turno | Arreglado (36e8a85) |
+| A-38 | Bajo | No | Sin revisión de `Origin` en la Mac | Arreglado (3c72076) |
+| A-39 | Bajo | Posible | `pnpm build` mide comprimido, pero el servidor no comprime | Arreglado (00bdf36) |
+| A-40 | Bajo | No | `windows-setup.cmd` falla con «)» en la ruta | Arreglado (ebe7b21); sin cmd.exe para reproducirlo: una prueba revisa los .cmd |
 | A-41 | Bajo | No | La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la nube | No se arregló: es de la prueba y no se puede aflojar (ver el hallazgo) |
 | A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
+| A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
 
 ## Errores
 
@@ -460,7 +462,18 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - **Cómo lo verifiqué:** encontrado al cerrar el bloque 2 de las correcciones: falló en dos corridas seguidas de `pnpm test`; sola tardó 20.0, 21.7 y 19.0 s, y con el código de la línea base (`c33d100`) 19.2 s. No la causa ninguna corrección.
 - **Arreglo sugerido y riesgo:** esa prueba tiene ahora hasta 60 s, sin cambiar lo que revisa (mismas 30 corridas de 60 pasos). Riesgo nulo.
 
+### A-43 · Con los cortes largos del simulador arreglado (A-11), el ensayo general daba dos problemas falsos
+
+- **Severidad:** Bajo (herramienta de pruebas; la app no cambia)
+- **¿Afecta el martes?:** No.
+- **Archivo:** `tools/sim/index.ts` (el ensayo y el reinicio a la mitad).
+- **Qué pasa:** desde A-11, uno de cada 8 cortes del simulador dura más de 60 s. En el ensayo (`pnpm sim --ensayo`, 30 min) eso dio dos problemas que no son de la app: (1) «No se pudo iniciar «cuatro»: error.jugadores»: un bot que estaba en un corte largo no pudo quitarse el «Listo» de la partida anterior (socket.io tira el envío que vence a los 5 s sin conexión), así que había 3 listos para un juego de 2; y (2) «Bot 6: la vista esperada no llegó»: tras el reinicio, el simulador esperaba 10 s a todos los bots, también al que seguía cortado a propósito.
+- **Cómo lo verifiqué:** el ensayo completo del 12 de octubre en la noche (después de los bloques 1 a 5) dio esos dos problemas con 0 errores en el monitor; en el registro se ve que los dos casos coinciden con un corte largo.
+- **Arreglo y riesgo:** el ensayo espera a que no haya bots cortados antes de marcar «Listo» y revisa en la vista del anfitrión que el servidor lo registró (reintenta hasta 5 veces); tras el reinicio solo se espera a los bots que no están cortados (a los cortados los revisa el caos cuando regresan). Se volvió a correr el ensayo completo. Riesgo nulo.
+
 ## Mejoras
+
+> **Al corregir (12 de octubre):** hechas M-09 (`7a3cb29`), M-13 (`6d018fd`, solo el `push` y el tope por minuto) y M-14 (`11425f2`). Las demás esperan: M-02 a M-08 se deciden con lo que se vea el martes; M-01, M-10, M-11 y M-12, después.
 
 ### M-01 · Pantalla principal: los textos clave del resultado y de la votación miden 13 y 14 px
 

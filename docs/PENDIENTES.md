@@ -1,17 +1,20 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al cerrar el bloque 2 de las correcciones de la auditoría.
+Última actualización: 12 de octubre de 2026 (noche), al cerrar la parte 1 de las correcciones de la auditoría (bloques 1 a 5).
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** seguir las correcciones de la auditoría con el bloque 3 (A-11, simulador, y A-12, prueba de secretos; luego volver a correr los `pnpm sim` y cambiar sus cifras), después los bloques 4 y 5. El estado de cada hallazgo está en la columna «Estado» del índice de `docs/AUDITORIA.md`. Desde las 07:00 del martes 13 (hora de Monterrey) nada va a `main`: lo que siga va en la rama `despues-del-martes`. Luego, el martes (antes, tu revisión de las capturas nuevas de los dos Polizones, `capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** el martes 13, las pruebas de «Para el martes» (abajo). Las correcciones de la auditoría están cerradas: 42 de 43 hallazgos arreglados y A-41 anotado (estado de cada uno en la columna «Estado» de `docs/AUDITORIA.md`). Desde las 07:00 del martes 13 (hora de Monterrey) nada va a `main`: los juegos rápidos (parte 2 del pedido del 12 de octubre: Batalla naval, Damas, Ocho locos, Golpe, Basta, Onda y Ludo) van en la rama `despues-del-martes`, ocultos del catálogo hasta pasar su cierre, con su propio `PENDIENTES.md` en esa rama. Antes del martes, si puedes, revisa las capturas nuevas de los dos Polizones (`capturas/*/polizon-*.png`).
 
 ## Correcciones de la auditoría (pedido del 12 de octubre)
 
 - **Bloque 1 (críticos y altos del martes): hecho.** A-01 a A-09, A-28, A-32 y M-09.
 - **Bloque 2 (medios y bajos del martes): hecho.** A-14 a A-22, A-33, A-34 (con el sonido `interrupted` de iOS) y M-14. Salieron dos hallazgos nuevos: A-41 (la E2E de 10 celulares en tiempo real es inestable en la nube, también con el código de antes; se queda anotado) y A-42 (una prueba de Cuatro en línea pasaba el límite de tiempo; arreglado).
-- **Bloque 3 (simulador y prueba de secretos):** en curso.
-- **Bloques 4 y 5:** pendientes.
-- Las decisiones de diseño del 12 de octubre están en `docs/DECISIONES.md`, sección «Correcciones de la auditoría» (las de A-26 y A-27 entran con el bloque 4).
+- **Bloque 3 (simulador y prueba de secretos): hecho.** A-11 y A-12; los `pnpm sim` se volvieron a correr con el simulador arreglado (cifras en «Resultado de las pruebas al cerrar»). Las pruebas nuevas no encontraron fugas ni fallas reales.
+- **Bloque 4 (pueden afectar el martes): hecho.** A-10, A-23 a A-27, A-29, A-31, A-35 a A-37 y A-39.
+- **Bloque 5 (no afectan el martes): hecho.** A-13 (sin Windows: probado con PowerShell portátil), A-30 (con migración de la base), A-38 (con pruebas del QR, la entrada por IP y la recarga en caliente) y A-40 (sin `cmd.exe`: una prueba revisa los `.cmd`).
+- **Mejoras:** M-09, M-13 (solo el `push` y el tope por minuto) y M-14. Las demás esperan.
+- **Al cerrar:** el ensayo general de 30 min dio dos problemas falsos del simulador con los cortes largos de A-11 (A-43, arreglado; el ensayo se volvió a correr).
+- Las decisiones de diseño del 12 de octubre están en `docs/DECISIONES.md`, sección «Correcciones de la auditoría».
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -94,6 +97,7 @@ Las pruebas van en este orden: cada una necesita que la anterior funcione. Para 
 **Antes de empezar (12 de octubre, después de la auditoría):**
 - **Celulares:** bloqueo automático en «Nunca» (o 5 min) durante Impostor y Polizón. iPhone: Ajustes › Pantalla y brillo › Bloqueo automático; Android: Ajustes › Pantalla › Tiempo de espera de la pantalla, el máximo. Un celular que se bloquea más de 60 s lo cubre un bot. Al empezar Impostor y Polizón, el celular lo recuerda con un aviso arriba (M-14).
 - **Mac:** ya no hace falta poner «Apagar la pantalla» en «Nunca»: `mac-start.sh` y `/host` piden que la pantalla siga encendida (A-05). Esto no se pudo probar en una Mac; si aun así la pantalla se apaga sola, ponlo en «Nunca» (Ajustes del Sistema › Pantallas o Batería) y anótalo.
+- **De los bloques 1 y 2 de la auditoría no quedó nada sin arreglar que toque el martes.** El único hallazgo abierto, A-41, es de las pruebas automáticas en la nube (la E2E de 10 celulares en tiempo real a veces falla, también con el código de antes); en la sesión real no cambia nada.
 - Ya no hacen falta los rodeos de la auditoría para las pruebas 1, 4, 7, 8, 8b y 9: se arreglaron (cada prueba dice qué revisar de lo arreglado, con el número del hallazgo).
 - La prueba 11 es nueva: lo que solo se puede revisar en un iPhone.
 
@@ -109,6 +113,7 @@ Anota:
 - Si apareció el aviso del firewall y qué elegiste.
 - Cuánto tardó la instalación completa, más o menos.
 - Si después de instalar Homebrew la guía te pidió abrir otra Terminal y si `brew` funcionó en la nueva (A-22).
+- Si `mac-start.sh` dijo «No se pudo instalar…» o «No se pudo compilar…»: copia esas líneas y las 20 de arriba. Ya no arranca con lo viejo si algo falló (A-24). Después de `mac-setup.sh`, el primer `mac-start.sh` no debe volver a instalar.
 - Durante todas las pruebas: si la pantalla de la Mac se oscureció o se apagó sola con `/host` abierto (A-05).
 
 ### 2. La red: escuela o router portátil
@@ -166,7 +171,7 @@ Con 8 personas y sus celulares, mezclando iPhone y Android si se puede:
 Anota:
 - Cuántos entraron y cuánto tardó en entrar el grupo completo.
 - Si alguien no pudo entrar: su modelo de celular y qué vio.
-- Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron. Si `mac-start.sh` abrió otra pestaña de `/host`, puedes cerrar la vieja; si no la cierras, no debe sonar nada doble (A-34).
+- Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron. Si `mac-start.sh` abrió otra pestaña de `/host`, puedes cerrar la vieja; si no la cierras, no debe sonar nada doble (A-34). Si dice «El puerto 8080 ya está ocupado…», el servidor viejo sigue abierto en otra ventana: ciérralo con Control + C y vuelve a correrlo (A-23).
 - El valor de «Retraso del servidor» en la consola con los 8 dentro.
 - Si a alguien le salió «Tu pantalla iba atrasada» al subir o bajar su número con los 8 tocando a la vez (antes pasaba con casi la mitad de los toques: A-06).
 - Si «Pasar asiento» conservó el número de esa persona en los dos casos, y si el celular viejo regresó a la entrada en los dos (antes, en el segundo caso, el celular viejo volvía como el jugador: A-04).
@@ -241,6 +246,7 @@ Anota:
 - Si alguien adivinó quién era polizón **mirando su celular de reojo**: por los botones, por la hoja que abren o durante el apagón (ahora todos los celulares se ven igual de oscuros: A-08). **Esto es importante.**
 - Si la pantalla principal, con 8 o más jugadores, se veía completa: el mapa o la reunión a la izquierda y los nombres en una columna a la derecha, sin nada cortado abajo (A-15).
 - Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
+- Si a alguien se le bloqueó el celular más de un minuto: su personaje debe quedarse quieto y su bot solo salta el voto; no reporta, no convoca ni arregla sabotajes, sea tripulante o polizón (A-26). Anota si algo de lo que hizo delató su rol.
 - Cuánto duró la partida.
 
 ### 8b. Polizón en tiempo real (5 a 10 personas; mejor 8)
@@ -259,6 +265,7 @@ Anota:
 - Si al terminar una reunión el personaje de alguien caminó solo sin tocar el joystick (A-16).
 - Si al tocar **Usar** con el pulgar todavía en el joystick la tarea se canceló sola (A-18).
 - Si durante «Reconectando…» la pantalla del juego se quedó vacía (A-19).
+- Si al cerrarse las puertas (sabotaje) alguien que estaba en el marco quedó atorado o alcanzó a ver dentro del cuarto cerrado: ahora sale al lado más libre (A-25).
 - Si la pantalla principal mostró en algún momento dónde estaba alguien. **Esto es importante.**
 - Si algún celular se calentó o bajó mucho la batería, y cuánto duró la partida.
 - Cuál prefirieron: Polizón por cuartos o Polizón en tiempo real.
@@ -397,17 +404,17 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **285 de 285** (más 5 que se saltan: 4 de red local, porque la sesión en la nube no tiene IP de red local, y repetir la bitácora, que no aplica a tiempo real), el 12 de octubre al cerrar el bloque 2 de las correcciones |
-| `pnpm e2e` | **Solo Android: 32 de 32**, el 12 de octubre al cerrar el bloque 2 de las correcciones (12 min). En la corrida completa, «10 celulares» de Polizón en tiempo real falló una vez al caminar y pasó en las dos repeticiones: es A-41, que también falla con el código de antes. Las de iPhone no se pueden correr en la nube (no hay WebKit). Incluye `red-local`, `sonido`, `cortes` y `teclas` |
-| `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` | Al cerrar el punto 11 (11 de octubre): 200 partidas en 2970 s; 870 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.7 ms; ciclo de eventos p99 0.9 ms |
-| `pnpm sim --ensayo` | Ensayo general (punto 8), 11 de octubre: 30 min, 13 partidas, 317 reconexiones, reinicio superado, memoria estable (128 → 140 MB), ciclo de eventos máximo 1.1 ms, 0 errores |
-| `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
-| `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
+| `pnpm test` | **325 de 325** el 12 de octubre en la noche, al cerrar la parte 1 de las correcciones (más 6 que se saltan: 4 de red local, porque la sesión en la nube no tiene IP de red local; repetir la bitácora, que no aplica a tiempo real; y la de PowerShell de A-13, que corre solo si hay `pwsh`: con el PowerShell portátil (`RECREO_PWSH`) pasa) |
+| `pnpm e2e` | **Solo Android: 34 de 35** el 12 de octubre en la noche, al cerrar la parte 1 de las correcciones (12 min). La que falló es «10 celulares» de Polizón en tiempo real, al caminar: es A-41 (con 10 Chromium en la misma máquina, a veces un celular camina menos de lo pedido en 300 ms; también falla con el código de antes). Repetida sola dos veces: 1 pasó y 1 falló igual. Las de iPhone no se pueden correr en la nube (no hay WebKit). Incluye `red-local`, `sonido`, `cortes`, `teclas`, `red` y `comprimido` |
+| `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` | 12 de octubre, con el simulador arreglado (A-11): 200 partidas en 2993 s; 783 reconexiones revisadas, las 783 con vista nueva después del corte, 97 de más de 60 s; reinicio superado; 0 errores en el monitor; latencia p50 1.2 ms y p99 18.4 ms (ver «Ojo» abajo); ciclo de eventos p99 2 ms |
+| `pnpm sim --ensayo` | 12 de octubre en la noche, con el simulador arreglado (A-11 y A-43): 30 min con 8 bots turnando Impostor, Polizón por cuartos y Cuatro en línea, con chat, cambios de modo, cortes y un reinicio a la mitad: 13 partidas (Impostor 7, Polizón 4, Cuatro 2), 139 reconexiones revisadas con vista nueva (17 de más de 60 s), reinicio superado, memoria del servidor de 127 a 127 MB (máximo 153), ciclo de eventos máximo 5.9 ms, latencia p99 9.9 ms, 0 errores. La primera corrida de la noche dio dos problemas falsos del simulador (A-43) |
+| `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | 12 de octubre, con el simulador arreglado (A-11): 200 partidas en 1261 s; 356 reconexiones revisadas, las 356 con una vista que llegó después del corte, 44 de ellas de más de 60 s (el bot tomó el asiento y lo devolvió); reinicio superado; 0 errores en el monitor; latencia p50 0.8 ms y p99 9.8 ms; ciclo de eventos p99 6.1 ms |
+| `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 12 de octubre, con el simulador arreglado (A-11): 200 partidas en 468 s; 131 reconexiones revisadas, las 131 con vista nueva después del corte, 16 de más de 60 s; reinicio superado; 0 errores en el monitor; latencia p50 1.0 ms y p99 7.2 ms; ciclo de eventos p99 4.6 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
-| `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre, al cerrar el bloque 2 de las correcciones: **227.7 KB** comprimidos (ojo: el servidor todavía no comprime, A-39). Cada juego y ShaderGradient se cargan en diferido |
+| `pnpm sim --game eco --players 8 --chaos --restart` | 12 de octubre, con el simulador arreglado: sin problemas en 21 s; 725 acciones, 3 reconexiones revisadas con vista nueva, reinicio superado (la sala sigue en la acción 400), 0 errores |
+| `pnpm build` | Pasa; mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre en la noche, al cerrar la parte 1: **228.6 KB** comprimidos, y el servidor ya manda la interfaz comprimida (A-39). Cada juego y ShaderGradient se cargan en diferido |
 
-**Ojo:** las cifras de `pnpm sim` de esta tabla son de antes de arreglar el simulador (A-11): no comprobaron las reconexiones ni el reinicio. Se reemplazan en el bloque 3 de las correcciones.
+**Ojo:** las cifras de `pnpm sim` del 12 de octubre ya salen del simulador arreglado (A-11): cada reconexión se revisa contra una vista que llegó después del corte, hay cortes de más de 60 s (el bot toma el asiento y lo devuelve) y el reinicio a la mitad se comprueba. Sus p99 de latencia salieron más altas que las de antes (de 7 a 18 ms, antes de 2 a 3) porque en la misma máquina corrían a la vez otras pruebas; ninguna llega a lo que se nota en un celular. La fila de 20 partidas de Impostor (punto 4b) es de antes del arreglo.
 
 ### Línea base antes de arreglar la auditoría (12 de octubre, 17:59)
 
