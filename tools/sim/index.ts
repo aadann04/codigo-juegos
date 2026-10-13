@@ -74,7 +74,11 @@ if (args.game && !sim) fail(`No sé jugar «${args.game}». Juegos del simulador
 if (args.restart && args.url) fail('--restart solo funciona cuando el simulador levanta su propio servidor (sin --url)')
 
 const problems: string[] = []
-const stats = { accepted: 0, rejected: 0, reconnects: 0, latencies: [] as number[] }
+/** El servidor se está reiniciando a propósito (`--restart`). */
+let restarting = false
+const stats = { accepted: 0, rejected: 0, reconnects: 0, frescas: 0, largos: 0, sinRespuesta: 0, latencies: [] as number[] }
+/** Corte que pasa los 60 s del reloj de la sala: el servidor tiene que cubrir el asiento con un bot y devolverlo. */
+const CORTE_LARGO_MS = Math.ceil(60_000 / Number(args.scale ?? (args.matches ? 60 : 1))) + 1500
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function fail(msg: string): never {
@@ -124,6 +128,10 @@ interface Client {
   name: string
   socket: Socket
   view: ClientView | null
+  /** La vista llegó después de la última reconexión (al cortarse, la guardada ya no cuenta como respuesta). */
+  fresh: boolean
+  /** Está fuera a propósito (corte del simulador): lo que no le respondan no es problema. */
+  away?: boolean
   /** Último cuadro de tiempo real. */
   frame: RtFrame | null
   waitFor(pred: (v: ClientView) => boolean, ms?: number): Promise<ClientView>
@@ -145,9 +153,11 @@ function makeClient(name: string, opts: { cookie?: string; host?: boolean }): Cl
     name,
     socket,
     view: null,
+    fresh: false,
     frame: null,
     waitFor(pred, ms = 5000) {
-      if (c.view && pred(c.view)) return Promise.resolve(c.view)
+      // Solo una vista que llegó después de reconectarse: si no, tras un corte se comparaba la vista de antes.
+      if (c.fresh && c.view && pred(c.view)) return Promise.resolve(c.view)
       return new Promise((resolve, reject) => {
         const w = { pred, done: (v: ClientView) => (clearTimeout(timer), resolve(v)) }
         const timer = setTimeout(() => (waiters.delete(w), reject(new Error(`${name}: la vista esperada no llegó`))), ms)
@@ -161,14 +171,18 @@ function makeClient(name: string, opts: { cookie?: string; host?: boolean }): Cl
         stats.latencies.push(performance.now() - t0)
         return ack
       } catch {
+        // Sin respuesta en 5 s: es un problema, salvo durante un corte a propósito o el reinicio del servidor.
+        if (!c.away && !restarting) stats.sinRespuesta++
         return { ok: false, reason: 'sin respuesta' }
       }
     },
   }
   socket.on('view', (v: ClientView) => {
     c.view = v
+    c.fresh = true
     for (const w of [...waiters]) if (w.pred(v)) (waiters.delete(w), w.done(v))
   })
+  socket.on('disconnect', () => (c.fresh = false))
   socket.on('rt', (f: RtFrame) => (c.frame = f))
   socket.on('ping', (cb: () => void) => cb())
   socket.on('connect_error', (err) => {
@@ -231,7 +245,6 @@ async function main(): Promise<void> {
   const running = () => Date.now() < deadline && (!matchGoal || completed < matchGoal)
   const away = new Set<Client>()
   let restarted = false
-  let restarting = false
 
   // Cada bot juega a su ritmo mientras está conectado (en modo de partidas, rápido).
   const playing = bots.map(async (b) => {
@@ -262,12 +275,17 @@ async function main(): Promise<void> {
       const b = rng.pick(bots.filter((x) => !away.has(x)))
       const before = b.view!
       away.add(b)
+      b.away = true
       b.socket.disconnect()
-      await sleep(matchGoal ? 300 + rng.int(0, 1700) : 1000 + rng.int(0, 5000))
+      // Uno de cada 8 cortes pasa los 60 s del reloj de la sala: un bot del servidor cubre el asiento y lo devuelve.
+      const largo = (stats.reconnects + 1) % 8 === 0
+      await sleep(largo ? CORTE_LARGO_MS : matchGoal ? 300 + rng.int(0, 1700) : 1000 + rng.int(0, 5000))
       b.socket.connect()
       try {
-        const v = await b.waitFor((x) => x.me?.seated === true && (!args.game || x.match !== null))
+        const v = await b.waitFor((x) => x.me?.seated === true && (!args.game || x.match !== null), largo ? 10_000 : 5000)
         stats.reconnects++
+        if (largo) stats.largos++
+        if (v !== before) stats.frescas++
         const seatBefore = before.room.players.find((p) => p.deviceId === b.deviceId)?.order
         const seatAfter = v.room.players.find((p) => p.deviceId === b.deviceId)?.order
         if (seatBefore !== seatAfter) problems.push(`${b.name} volvió a otro asiento de sala (${seatBefore} → ${seatAfter})`)
@@ -279,6 +297,7 @@ async function main(): Promise<void> {
         problems.push(String(err))
       }
       away.delete(b)
+      b.away = false
     }
   })()
 
@@ -333,7 +352,7 @@ async function main(): Promise<void> {
 
   // Ensayo: el anfitrión turna los juegos; entre partidas cambia de modo y la sala platica y reacciona.
   const jugadas: Record<string, number> = {}
-  const memoria: number[] = []
+  const memoria: { pid: number; mb: number }[] = []
   const ciclo: number[] = []
   const ensayo = (async () => {
     if (!args.ensayo) return
@@ -377,7 +396,7 @@ async function main(): Promise<void> {
   const medir = async () => {
     try {
       const { execFileSync } = await import('node:child_process')
-      if (server?.pid) memoria.push(Number(execFileSync('ps', ['-o', 'rss=', '-p', String(server.pid)]).toString().trim()) / 1024)
+      if (server?.pid) memoria.push({ pid: server.pid, mb: Number(execFileSync('ps', ['-o', 'rss=', '-p', String(server.pid)]).toString().trim()) / 1024 })
     } catch {}
   }
   const memLoop = (async () => {
@@ -393,9 +412,11 @@ async function main(): Promise<void> {
   if (args.ensayo) {
     console.log(`  Partidas completas: ${completed} (${Object.entries(jugadas).map(([g, n]) => `${g} ${n}`).join(' · ')})`)
     if (memoria.length > 1) {
-      // Se compara la primera medición después del reinicio con la última, para no mezclar procesos.
-      console.log(`  Memoria del servidor: ${memoria[0]!.toFixed(0)} MB al empezar · máximo ${Math.max(...memoria).toFixed(0)} MB · ${memoria.at(-1)!.toFixed(0)} MB al final`)
-      if (Math.max(...memoria) > 400) problems.push(`La memoria del servidor llegó a ${Math.max(...memoria).toFixed(0)} MB`)
+      // Se compara la primera medición del último proceso (el de después del reinicio) con la última, para no mezclar procesos.
+      const ultimo = memoria.filter((m) => m.pid === memoria.at(-1)!.pid).map((m) => m.mb)
+      const todas = memoria.map((m) => m.mb)
+      console.log(`  Memoria del servidor tras el reinicio: ${ultimo[0]!.toFixed(0)} MB al empezar · ${ultimo.at(-1)!.toFixed(0)} MB al final (${ultimo.length} mediciones) · máximo de la prueba ${Math.max(...todas).toFixed(0)} MB`)
+      if (Math.max(...todas) > 400) problems.push(`La memoria del servidor llegó a ${Math.max(...todas).toFixed(0)} MB`)
     }
     if (ciclo.length) console.log(`  Retraso del ciclo de eventos: máximo ${Math.max(...ciclo)} ms en ${ciclo.length} mediciones`)
     if (completed < 3) problems.push(`Solo se completaron ${completed} partidas en el ensayo`)
@@ -405,7 +426,8 @@ async function main(): Promise<void> {
   const lat = stats.latencies.sort((a, b) => a - b)
   const p = (q: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.floor(q * lat.length))]!.toFixed(1) : '—')
   console.log(`  Acciones aceptadas: ${stats.accepted} · rechazadas: ${stats.rejected}`)
-  if (args.chaos) console.log(`  Reconexiones revisadas: ${stats.reconnects}`)
+  if (args.chaos) console.log(`  Reconexiones revisadas: ${stats.reconnects} · con una vista que llegó después del corte: ${stats.frescas} · cortes de más de 60 s: ${stats.largos}`)
+  if (stats.sinRespuesta) problems.push(`${stats.sinRespuesta} acciones sin respuesta en 5 s (sin contar cortes ni el reinicio)`)
   if (args.restart) console.log(`  Reinicio: ${restarted ? 'superado' : 'falló'}`)
   console.log(`  Latencia de respuesta: p50 ${p(0.5)} ms · p99 ${p(0.99)} ms`)
   console.log(`  Retraso del ciclo de eventos (p99): ${host.view?.host?.eventLoopDelayMs ?? '—'} ms`)
