@@ -2892,6 +2892,12 @@ details.reference[open] summary::before {
   stroke-width: 0.06;
 }
 
+/* Al colocar, el dedo arrastra barcos: el tablero no se desplaza ni hace zoom. */
+.naval-colocar {
+  width: 100%;
+  touch-action: none;
+}
+
 .naval-tableros {
   display: flex;
   flex-wrap: nowrap;

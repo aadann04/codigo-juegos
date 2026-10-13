@@ -1,8 +1,8 @@
-// El celular de Batalla naval. Al colocar: tu flota en el tablero (tocar un barco lo escoge, tocar una casilla lo
-// lleva ahí, tocarlo otra vez lo gira), «Al azar» y «Listo». Al disparar: el mar del rival con tus tiros, y tu flota
+// El celular de Batalla naval. Al colocar: tu flota en el tablero (arrastrar un barco lo lleva a otro lado; o tocarlo
+// lo escoge, tocar una casilla lo lleva ahí y tocarlo otra vez lo gira), «Al azar» y «Listo». Al disparar: el mar del rival con tus tiros, y tu flota
 // solo mientras sostienes «Ver mi flota» (de reojo, los dos celulares se ven igual). Al final, las dos flotas.
 import { t } from '@recreo/ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ActError, EstadoFinal, HoldToReveal, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
@@ -36,6 +36,35 @@ function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPri
     const m = moverBarco(ships, elegido, c)
     return m ? setBorrador(m) : setAviso(t('naval.noCabe'))
   }
+  // Arrastrar: el barco sigue al dedo desde la casilla donde se agarró. Solo si el dedo cambia de casilla cuenta como
+  // arrastre (y el toque no escoge ni gira); si no, es un toque normal.
+  const arrastre = useRef<{ i: number; dx: number; dy: number; desde: Casilla; movio: boolean } | null>(null)
+  const casillaDe = (e: PointerEvent<HTMLDivElement>): Casilla | null => {
+    const m = e.currentTarget.querySelector('svg')?.getScreenCTM()
+    if (!m) return null
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+    return { x: Math.floor(p.x), y: Math.floor(p.y) }
+  }
+  const agarrar = (e: PointerEvent<HTMLDivElement>) => {
+    const c = busy ? null : casillaDe(e)
+    const i = c ? barcoEn(ships, c) : -1
+    arrastre.current = c && i >= 0 ? { i, dx: c.x - ships[i]!.x, dy: c.y - ships[i]!.y, desde: c, movio: false } : null
+  }
+  const arrastrar = (e: PointerEvent<HTMLDivElement>) => {
+    const a = arrastre.current
+    const c = a && casillaDe(e)
+    if (!a || !c || (!a.movio && c.x === a.desde.x && c.y === a.desde.y)) return
+    if (!a.movio) {
+      a.movio = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setElegido(a.i)
+      setAviso(null)
+    }
+    setBorrador((b) => moverBarco(b ?? priv.ships, a.i, { x: c.x - a.dx, y: c.y - a.dy }) ?? b)
+  }
+  const soltar = () => {
+    arrastre.current = null
+  }
   const listo = async () => {
     if (borrador && !(await send({ type: 'place', ships: sinPos(borrador) }))) return
     await send({ type: 'ready' })
@@ -51,7 +80,9 @@ function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPri
   }
   return (
     <>
-      <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} tocable={() => !busy} onCasilla={tocar} />
+      <div className="naval-colocar" onPointerDown={agarrar} onPointerMove={arrastrar} onPointerUp={soltar} onPointerCancel={soltar}>
+        <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} tocable={() => !busy} onCasilla={tocar} />
+      </div>
       <p className="muted center-text" role="status">
         {aviso ?? t('naval.comoColocar')}
       </p>

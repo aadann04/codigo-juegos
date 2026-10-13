@@ -1,5 +1,5 @@
 // Batalla naval de punta a punta (oculto del catálogo: se inicia desde /host?pruebas). Dos celulares colocan (uno
-// mueve y gira un barco, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
+// mueve un barco tocando y luego arrastrándolo, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
 // ningún celular muestra su flota mientras no se sostiene «Ver tu flota». Y un celular chico contra el bot.
 import { expect, test, type Page } from '@playwright/test'
 import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
@@ -50,6 +50,25 @@ test('2 celulares: colocar, disparar hasta hundir toda la flota y revancha; de r
     if ((await destructor.getAttribute('data-barco')) !== antes) break
   }
   await expect(destructor).not.toHaveAttribute('data-barco', antes)
+  // Y luego lo arrastra a otra parte, sin que se gire (el plan: «Arrastrar, tocar para girar o “Al azar”»).
+  const tras = (await destructor.getAttribute('data-barco'))!
+  const [tx, ty, orientacion] = tras.split(',')
+  const centro = async (c: string) => {
+    const caja = (await a.getByTestId('naval-flota').locator(`[data-casilla="${c}"]`).boundingBox())!
+    return [caja.x + caja.width / 2, caja.y + caja.height / 2] as const
+  }
+  const ocupadas2 = new Set(await flota(a))
+  for (const c of Array.from({ length: 100 }, (_, i) => nombre(i % 10, Math.floor(i / 10))).filter((x) => !ocupadas2.has(x))) {
+    const [x0, y0] = await centro(nombre(Number(tx), Number(ty)))
+    const [x1, y1] = await centro(c)
+    await a.mouse.move(x0, y0)
+    await a.mouse.down()
+    await a.mouse.move(x1, y1, { steps: 6 })
+    await a.mouse.up()
+    if ((await destructor.getAttribute('data-barco')) !== tras) break
+  }
+  await expect(destructor).not.toHaveAttribute('data-barco', tras)
+  expect((await destructor.getAttribute('data-barco'))!.split(',')[2]).toBe(orientacion)
   const flotaB0 = await flota(b)
   await b.getByRole('button', { name: 'Al azar' }).click()
   await expect.poll(() => flota(b)).not.toEqual(flotaB0)
