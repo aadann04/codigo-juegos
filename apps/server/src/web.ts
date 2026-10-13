@@ -29,8 +29,9 @@ export async function registerWeb(app: FastifyInstance, dev: boolean): Promise<(
     return async () => {}
   }
   const { default: fastifyStatic } = await import('@fastify/static')
-  // Los source maps se quedan en el disco para traducir las pilas de errores; no se sirven.
-  await app.register(fastifyStatic, { root: dist, wildcard: false, allowedPath: (path) => !path.endsWith('.map') })
+  // Los source maps se quedan en el disco para traducir las pilas de errores; no se sirven. Lo de texto va comprimido
+  // (`tools/comprimir.ts` deja el .br y el .gz al compilar), como lo mide `pnpm build` (A-39).
+  await app.register(fastifyStatic, { root: dist, wildcard: false, preCompressed: true, allowedPath: (path) => !path.endsWith('.map') })
   // /host, /play y cualquier ruta de la app devuelven index.html; React Router decide qué mostrar.
   app.setNotFoundHandler((req, reply) => {
     // Las rutas de la app no tienen extensión; un archivo que no existe (o un .map) es 404, no la app.
