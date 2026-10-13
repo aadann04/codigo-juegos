@@ -90,3 +90,25 @@ if [ "$1" = "build" ]; then mkdir -p apps/web/dist && touch apps/web/dist/index.
     }
   }, 60_000)
 })
+
+// En Windows, el pedido para no suspenderse va en un PowerShell hijo. Aquí no hay Windows: si hay PowerShell (pwsh,
+// o el que diga RECREO_PWSH), se corre el mismo comando con una SetThreadExecutionState de mentira.
+const pwsh = process.env.RECREO_PWSH ?? (spawnSync('sh', ['-c', 'command -v pwsh'], { encoding: 'utf8' }).stdout ?? '').trim()
+
+describe.skipIf(!pwsh)('windows-run.mjs con PowerShell', () => {
+  const comando = (devuelve: number) => {
+    const cuerpo = /const KEEP_AWAKE = \[([\s\S]*?)\]\.join\('; '\)/.exec(script('windows-run.mjs'))![1]!
+    const partes = new Function(`return [${cuerpo}]`)() as string[]
+    const falsa = `Add-Type -Namespace Recreo -Name Energia -MemberDefinition 'public static uint SetThreadExecutionState(uint f) { System.Console.Out.WriteLine("llamado con " + f); return ${devuelve}; }'`
+    return partes.map((p) => (p.includes('DllImport') ? falsa : p)).join('; ')
+  }
+  const correr = (devuelve: number) => spawnSync(pwsh, ['-NoProfile', '-NonInteractive', '-Command', comando(devuelve)], { input: '', encoding: 'utf8', timeout: 60_000 })
+
+  it('pide que no se suspenda ni se apague la pantalla (0x80000003) y, si Windows no acepta, termina con código 1 (A-13)', () => {
+    const acepta = correr(1)
+    expect(acepta.stdout, acepta.stderr).toContain('llamado con 2147483651')
+    expect(acepta.status).toBe(0)
+    const rechaza = correr(0)
+    expect(rechaza.status).toBe(1)
+  }, 120_000)
+})

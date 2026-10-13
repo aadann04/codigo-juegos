@@ -64,7 +64,7 @@ Doble clic en `plato-offline\scripts\windows-start.cmd`. Cada vez que arranca:
 1. Usa el Node de `.portable\node`.
 2. Muestra la dirección para los celulares y el QR, en la ventana y en el navegador.
 3. Abre `http://localhost:8080/host` en tu navegador.
-4. Evita que Windows se suspenda **solo mientras está abierta**: le avisa a Windows que el sistema está en uso, como `caffeinate` en la Mac. La pantalla sí se puede apagar. Al cerrar la ventana, Windows vuelve a lo normal.
+4. Evita que Windows se suspenda o apague la pantalla **solo mientras está abierta**: le avisa a Windows que el sistema y la pantalla están en uso, como `caffeinate` en la Mac (la pantalla es la pantalla principal del juego). Al cerrar la ventana, Windows vuelve a lo normal. Si Windows no lo acepta, la ventana dice «Aviso: Windows no aceptó evitar la suspensión».
 
 Para detenerlo: **Control + C** y luego **S** cuando pregunte «¿Desea terminar el trabajo por lotes?». También puedes cerrar la ventana.
 

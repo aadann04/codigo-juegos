@@ -1,5 +1,5 @@
 // Arranque en Windows; lo llama scripts\windows-start.cmd con el Node portátil.
-//   1. Evita que Windows se duerma solo mientras corre (como caffeinate -i en la Mac).
+//   1. Evita que Windows se duerma solo o apague la pantalla mientras corre (como caffeinate -di en la Mac).
 //   2. Arranca el servidor con el QR también en la terminal.
 //   3. Abre /host en el navegador predeterminado.
 // No toca la configuración de energía: pide «sistema en uso» con SetThreadExecutionState desde un
@@ -9,10 +9,14 @@ import { spawn } from 'node:child_process'
 
 const PORT = process.env.PORT ?? '8080'
 
-// ES_CONTINUOUS | ES_SYSTEM_REQUIRED: no se suspende por inactividad; la pantalla sí puede apagarse.
+// ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED: no se suspende ni se apaga la pantalla (la pantalla
+// principal), como caffeinate -di en la Mac. El número va como [uint32]: escrito solo, PowerShell lo lee como un
+// Int32 negativo, la llamada fallaba y el hijo seguía sin avisar; con 'Stop', cualquier error termina con código 1
+// y sale el aviso (A-13).
 const KEEP_AWAKE = [
+  "$ErrorActionPreference = 'Stop'",
   "Add-Type -Namespace Recreo -Name Energia -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern uint SetThreadExecutionState(uint f);'",
-  'if ([Recreo.Energia]::SetThreadExecutionState(0x80000001) -eq 0) { exit 1 }',
+  "if ([Recreo.Energia]::SetThreadExecutionState([uint32]'0x80000003') -eq 0) { exit 1 }",
   '[Console]::In.ReadToEnd() | Out-Null',
 ].join('; ')
 
