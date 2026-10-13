@@ -6,7 +6,8 @@ import msgpackParser from 'socket.io-msgpack-parser'
 import { openDb } from './db/sqlite.ts'
 import { Store } from './db/store.ts'
 import { registerIdentityRoutes } from './identity/http.ts'
-import { isAllowedIp } from './net/ip.ts'
+import { networkInterfaces } from 'node:os'
+import { isAllowedIp, isLoopback, normalizeIp } from './net/ip.ts'
 import { registerMonitorRoutes } from './monitor/http.ts'
 import { Monitor } from './monitor/monitor.ts'
 import { Direcciones } from './net/direcciones.ts'
@@ -30,6 +31,23 @@ export interface AppOptions {
   timeScale?: number
   /** Origen del reloj acelerado; el simulador lo fija para que el reloj siga igual tras un reinicio. */
   timeOrigin?: number
+}
+
+/** Si un nombre de host es esta misma máquina: localhost o una de sus direcciones (o la de RECREO_HOST_IP). */
+function esEstaMaquina(hostname: string): boolean {
+  const h = hostname.replace(/^\[(.*)\]$/, '$1').toLowerCase()
+  if (h === 'localhost' || isLoopback(h) || h === process.env.RECREO_HOST_IP) return true
+  return Object.values(networkInterfaces()).some((lista) => lista?.some((i) => normalizeIp(i.address) === normalizeIp(h)))
+}
+
+/** Si un `Origin` es una página de este mismo servidor: esta máquina y el mismo puerto (A-38). */
+function origenPropio(origin: string, puerto: number): boolean {
+  try {
+    const u = new URL(origin)
+    return u.protocol === 'http:' && Number(u.port || 80) === puerto && esEstaMaquina(u.hostname)
+  } catch {
+    return false
+  }
 }
 
 /** La página que ve un celular que entra desde una red que no es la local (A-27). */
@@ -71,6 +89,10 @@ export async function buildApp(opts: AppOptions) {
 
   // trustProxy apagado: request.ip es siempre la dirección real del socket.
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: false })
+  const puerto = () => {
+    const a = app.server.address()
+    return typeof a === 'object' && a ? a.port : opts.port
+  }
 
   // Solo red local. El modo túnel abre además 100.64.0.0/10. A una página se le responde con una página en español
   // (antes el celular veía el texto `{"error":…}`, A-27); a la API y a Socket.IO, con su código.
@@ -79,6 +101,10 @@ export async function buildApp(opts: AppOptions) {
       if (req.url.startsWith('/api/') || req.url.startsWith('/socket.io')) return reply.code(403).send({ error: 'error.redNoPermitida' })
       return reply.code(403).type('text/html; charset=utf-8').send(paginaRedNoPermitida)
     }
+    // Contra DNS rebinding: solo se atiende a quien llama a esta máquina por su nombre (localhost) o una de sus
+    // direcciones, no a una página de otro sitio que apunte a 127.0.0.1 (A-38).
+    const host = req.headers.host
+    if (host && !esEstaMaquina(URL.canParse(`http://${host}`) ? new URL(`http://${host}`).hostname : '')) return reply.code(403).send({ error: 'error.redNoPermitida' })
   })
 
   await registerIdentityRoutes(app, service)
@@ -92,7 +118,12 @@ export async function buildApp(opts: AppOptions) {
     destroyUpgrade: false,
     // Sin recuperación de sesión: cada reconexión pasa otra vez por la cookie (y la clave de anfitrión) y recibe la
     // vista completa y el historial del chat. Con ella, un celular cuyo asiento ya se pasó a otro volvía como el jugador.
-    allowRequest: (req, cb) => cb(null, isAllowedIp(req.socket.remoteAddress, service.tunnel)),
+    // Solo desde la red local y, si es un navegador (trae `Origin`), solo una página de este mismo servidor: si no,
+    // cualquier página abierta en la Mac podía conectarse como anfitrión (A-38). Sin `Origin` no es un navegador.
+    allowRequest: (req, cb) => {
+      const origin = req.headers.origin
+      cb(null, isAllowedIp(req.socket.remoteAddress, service.tunnel) && (!origin || origenPropio(origin, puerto())))
+    },
   })
   const sockets = attachSockets(io, service)
 

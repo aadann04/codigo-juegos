@@ -1,6 +1,7 @@
 // Pruebas de integración: servidor real en un puerto libre, base temporal y clientes Socket.IO.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { request } from 'node:http'
 import { join } from 'node:path'
 import type { Ack, ChatMessage, ClientView, Reaction } from '@recreo/engine'
 import { getGame } from '@recreo/games'
@@ -524,6 +525,28 @@ describe('acciones simultáneas', () => {
 
 describe('permisos de anfitrión', () => {
   const lan = localIpv4()
+
+  it('una página de otro sitio abierta en la Mac no puede conectarse como anfitrión ni usar la API (A-38)', async () => {
+    // Otro sitio, otro puerto de esta máquina, o un nombre que apunta a 127.0.0.1 (DNS rebinding): se rechaza.
+    for (const origin of ['http://malo.example', `http://malo.example:${port}`, 'http://localhost:3000', `http://192.0.2.7:${port}`]) {
+      await connectError(client({ host: true, headers: { origin } }))
+    }
+    // Las páginas de este mismo servidor sí: localhost, 127.0.0.1 y la dirección de red local.
+    for (const origin of [`http://localhost:${port}`, `http://127.0.0.1:${port}`, ...(lan ? [`http://${lan}:${port}`] : [])]) {
+      const c = client({ host: true, headers: { origin } })
+      expect((await c.waitFor(() => true)).role, origin).toBe('host')
+    }
+    // La API con un Host que no es esta máquina (una página de otro sitio que apunta a 127.0.0.1).
+    const conHost = (host: string) =>
+      new Promise<number>((resolve, reject) => {
+        const req = request({ host: '127.0.0.1', port, path: '/api/info', headers: { host } }, (res) => (res.resume(), resolve(res.statusCode ?? 0)))
+        req.on('error', reject)
+        req.end()
+      })
+    expect(await conHost(`malo.example:${port}`)).toBe(403)
+    expect(await conHost(`localhost:${port}`)).toBe(200)
+    expect(await conHost(`127.0.0.1:${port}`)).toBe(200)
+  })
 
   it('un jugador no puede mandar órdenes de anfitrión', async () => {
     const host = client({ host: true })
