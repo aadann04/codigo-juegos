@@ -66,7 +66,7 @@ function HojaDetener({ puede, busy, onDetener, onCerrar }: { puede: boolean; bus
 }
 
 export function Celular({ view, act, rematch, now }: GameUiProps) {
-  const { busy, error, send } = useAct(act)
+  const { busy, error, send } = useAct(act, view.match?.seq)
   const [detener, setDetener] = useState(false)
   const match = view.match
   const pub = match?.public as ImpostorPublic | undefined

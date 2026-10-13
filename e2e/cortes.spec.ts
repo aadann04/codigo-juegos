@@ -32,6 +32,38 @@ async function conCortes(p: Page) {
 
 test.afterEach(closeContexts)
 
+test('una jugada que entra justo antes de un corte no deja «Sin conexión» ni los controles bloqueados (A-33)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Sin capturas')
+  test.setTimeout(90_000)
+  const host = await openHost(browser, info)
+  await setMode(host, 'Cada celular')
+  const p = await joinPhone(browser, host, info.project.use, playerName('Corte', info))
+  const corte = await conCortes(p)
+  await expect(p.getByRole('button', { name: 'Ya no estoy listo' })).toBeVisible()
+  const card = await openGame(host, 'Cuatro en línea')
+  await host.getByLabel('Completar con bots').check()
+  await card.getByRole('button', { name: 'Iniciar Cuatro en línea' }).click()
+  await expect(p.getByTestId('c4-estado')).toHaveText('¡Te toca!', { timeout: 15_000 })
+  // Tira y se pierde la confirmación; luego se corta la conexión y regresa.
+  corte.red.mudo = true
+  await p.getByTestId('c4-col-3').click()
+  await p.waitForTimeout(300)
+  await corte.cortar()
+  await expect(p.locator('.conn-bar')).toBeVisible()
+  await p.waitForTimeout(1000)
+  corte.regresar()
+  await expect(p.locator('.conn-bar')).toHaveCount(0, { timeout: 10_000 })
+  // Su ficha y la del bot ya están, le toca otra vez: sin error y con las columnas libres en el acto.
+  await expect(p.getByTestId('c4-estado')).toHaveText('¡Te toca!')
+  await expect(p.locator('.c4-cell.c4-p0, .c4-cell.c4-p1')).toHaveCount(2)
+  // (En «Cada celular», una columna jugable es un botón; mientras el celular espera, no.)
+  await expect(p.locator('button[data-testid="c4-col-2"]')).toBeVisible({ timeout: 1500 })
+  // Pasa el tiempo de espera de la confirmación (5 s): no aparece «Sin conexión».
+  await p.waitForTimeout(5500)
+  await expect(p.locator('.c4-phone .error')).toHaveCount(0)
+  await clearRoom(host)
+})
+
 test('durante «Reconectando…» lo fijo en la pantalla se queda en su lugar (A-19)', async ({ browser }, info) => {
   test.skip(info.project.name.startsWith('cap-'), 'Sin capturas')
   const host = await openHost(browser, info)

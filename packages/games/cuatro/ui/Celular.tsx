@@ -1,7 +1,7 @@
 // El celular: «¡Te toca!», controles y revancha. En modo Pantalla principal, botones de columna; en Cada celular, el tablero.
 import { t } from '@recreo/ui'
-import { useEffect, useRef, useState } from 'react'
-import { EstadoFinal, useSonido } from '../../ui/kit.tsx'
+import { useEffect, useRef } from 'react'
+import { EstadoFinal, useAct, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { COLS } from '../rules.ts'
@@ -10,8 +10,7 @@ import { Jugadores, estadoTexto } from './Estado.tsx'
 import { PIECE_MARK, Tablero } from './Tablero.tsx'
 
 export function Celular({ view, act, rematch }: GameUiProps) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const { busy, error, send } = useAct(act, view.match?.seq)
   const match = view.match
   const priv = match?.private as CuatroPrivate | null
   const myTurn = priv?.myTurn ?? false
@@ -31,12 +30,7 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const mySeat = priv?.seat ?? null
   const asked = view.me ? match.rematch.includes(view.me.deviceId) : false
 
-  async function drop(col: number) {
-    setBusy(true)
-    const r = await act({ type: 'drop', col })
-    setError(r.ok ? null : (r.reason ?? 'error.desconocido'))
-    setBusy(false)
-  }
+  const drop = (col: number) => send({ type: 'drop', col })
 
   const playable = busy ? [] : (priv?.playable ?? [])
   return (

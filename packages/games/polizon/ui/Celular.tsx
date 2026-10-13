@@ -49,7 +49,7 @@ function RoleCard({ priv, seats }: { priv: PolizonRtPrivate; seats: SeatInfo[] }
 
 /** La partida en movimiento. */
 function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: PolizonRtPrivate; pub: PolizonPublic; motor: MotorCelular }) {
-  const { busy, error, send } = useAct(act)
+  const { busy, error, send } = useAct(act, view.match?.seq)
   const [menu, setMenu] = useState<null | 'sabotaje' | 'puertas' | 'tareas' | 'eliminar' | 'ducto'>(null)
   useTick(150)
   const seats = seatInfo(view)
@@ -209,7 +209,7 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
 
 export function Celular(props: GameUiProps) {
   const { view, act, rematch, now, tiempoReal } = props
-  const { busy, error, send } = useAct(act)
+  const { busy, error, send } = useAct(act, view.match?.seq)
   const motor = useRef<MotorCelular>(null)
   motor.current ??= new MotorCelular()
   const match = view.match

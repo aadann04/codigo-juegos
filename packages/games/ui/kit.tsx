@@ -5,13 +5,31 @@ import { Celebracion, tocar, type Sonido, type Tono } from '@recreo/ui/kit'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { SeatInfo } from './players.ts'
 
-/** Manda acciones con un solo envío a la vez y guarda el último motivo de rechazo. */
-export function useAct(act: (action: unknown) => Promise<Ack>) {
+/**
+ * Manda acciones con un solo envío a la vez y guarda el último motivo de rechazo. `seq` es la secuencia de la
+ * partida que muestra la vista: si cambia (por ejemplo, la jugada entró y la confirmación se perdió en un corte),
+ * la espera ya no importa y los controles se liberan en el acto, sin el «Sin conexión» que llegaría a los 5 s; y
+ * si el corte ya había puesto «Sin conexión», se quita: la partida siguió (A-33).
+ */
+export function useAct(act: (action: unknown) => Promise<Ack>, seq?: number) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const envio = useRef(0)
+  const pendiente = useRef(false)
+  useEffect(() => {
+    setError((e) => (e === 'conexion.sinConexion' ? null : e))
+    if (!pendiente.current) return
+    envio.current++
+    pendiente.current = false
+    setBusy(false)
+  }, [seq])
   async function send(action: unknown): Promise<boolean> {
+    const mio = ++envio.current
+    pendiente.current = true
     setBusy(true)
     const r = await act(action)
+    if (mio !== envio.current) return r.ok
+    pendiente.current = false
     setError(r.ok ? null : (r.reason ?? 'error.desconocido'))
     setBusy(false)
     return r.ok

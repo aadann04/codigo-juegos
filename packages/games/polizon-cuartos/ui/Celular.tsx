@@ -129,7 +129,7 @@ function RoomPanel({
 }
 
 export function Celular({ view, act, rematch, now }: GameUiProps) {
-  const { busy, error, send } = useAct(act);
+  const { busy, error, send } = useAct(act, view.match?.seq);
   const [doorsPick, setDoorsPick] = useState(false);
   // Respuesta abierta de la barra de acciones (Eliminar, Sabotear o Ducto): la misma hoja para todos los roles.
   const [hoja, setHoja] = useState<null | "eliminar" | "sabotaje" | "ducto">(
