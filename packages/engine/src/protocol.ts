@@ -9,10 +9,28 @@ export const COLORS = ['naranja', 'azul', 'verde', 'morado', 'rosa', 'amarillo',
 export const NAME_MIN = 2
 export const NAME_MAX = 16
 
+/**
+ * Lo que no se ve en un nombre (A-35): caracteres de control y de formato (espacios de ancho cero, el que invierte el
+ * texto…) y los rellenos que pasan por letras o símbolos en blanco (hangul, braille).
+ */
+const INVISIBLES = /[\p{Cc}\p{Cf}\u115F\u1160\u3164\uFFA0\u2800]/gu
+
+/** El nombre como se guarda: sin lo que no se ve (menos el ZWJ entre dos emoji, que arma uno compuesto) ni espacios de más. */
+export function cleanName(s: string): string {
+  return s
+    .normalize('NFC')
+    .replace(INVISIBLES, (c: string, i: number, todo: string) =>
+      c === '\u200D' && /[\p{Extended_Pictographic}\uFE0F\u{1F3FB}-\u{1F3FF}]$/u.test(todo.slice(0, i)) && /^\p{Extended_Pictographic}/u.test(todo.slice(i + 1)) ? c : '',
+    )
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export const nameSchema = z
   .string()
-  .transform((s) => s.normalize('NFC').replace(/\s+/g, ' ').trim())
-  .pipe(z.string().min(NAME_MIN).max(NAME_MAX))
+  .transform(cleanName)
+  // Que se vea algo: al menos una letra, un número o un emoji.
+  .pipe(z.string().min(NAME_MIN).max(NAME_MAX).regex(/[\p{L}\p{N}\p{Extended_Pictographic}]/u))
 
 export const joinBody = z.object({
   name: nameSchema,

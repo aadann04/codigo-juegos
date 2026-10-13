@@ -1,4 +1,4 @@
-import { AVATARS, COLORS, NAME_MAX, NAME_MIN } from '@recreo/engine'
+import { AVATARS, cleanName, COLORS, NAME_MAX, nameSchema } from '@recreo/engine'
 import { avatarEmoji, playerColors, t } from '@recreo/ui'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { AvatarPicker } from '../components/AvatarPicker.tsx'
@@ -33,8 +33,9 @@ export function Entrada({ onJoined, notice }: Props) {
       })
       .catch(() => {})
   }, [])
-  const trimmed = name.replace(/\s+/g, ' ').trim()
-  const valid = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX
+  // La misma regla que el servidor: sin lo que no se ve y con algo visible (A-35).
+  const trimmed = cleanName(name)
+  const valid = nameSchema.safeParse(name).success
 
   async function submit(chosen = trimmed) {
     setBusy(true)

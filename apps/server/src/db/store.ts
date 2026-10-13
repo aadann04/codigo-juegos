@@ -130,9 +130,18 @@ export interface NewDevice {
   profileId?: string
 }
 
-/** Para comparar nombres: sin acentos, sin mayúsculas, sin espacios dobles. */
+/** Letras cirílicas y griegas que se ven igual que una latina (en minúsculas): «Аna» con «А» cirílica es «Ana» (A-35). */
+const PARECIDAS: Record<string, string> = { а: 'a', в: 'b', е: 'e', к: 'k', м: 'm', н: 'h', о: 'o', р: 'p', с: 'c', т: 't', у: 'y', х: 'x', і: 'i', ј: 'j', ѕ: 's', ԁ: 'd', α: 'a', β: 'b', ε: 'e', ι: 'i', κ: 'k', ν: 'v', ο: 'o', ρ: 'p', τ: 't', υ: 'u', χ: 'x' }
+
+/** Para comparar nombres: sin acentos, sin mayúsculas, sin espacios dobles, sin lo que no se ve y sin letras parecidas. */
 export function nameKey(name: string): string {
-  return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim()
+  return name
+    .normalize('NFD')
+    .replace(/[\p{M}\p{Cc}\p{Cf}\u115F\u1160\u3164\uFFA0\u2800]/gu, '')
+    .toLowerCase()
+    .replace(/./gu, (c) => PARECIDAS[c] ?? c)
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export class Store {

@@ -1,6 +1,6 @@
 // Perfil: cambiar nombre y avatar fuera de partida, y borrar mis datos.
 import type { ClientView } from '@recreo/engine'
-import { NAME_MAX, NAME_MIN } from '@recreo/engine'
+import { cleanName, NAME_MAX, nameSchema } from '@recreo/engine'
 import { t } from '@recreo/ui'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
@@ -18,8 +18,9 @@ export function Perfil({ view, onClose }: { view: ClientView; onClose: () => voi
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
   const inMatch = view.match !== null && view.match.seat !== null
-  const trimmed = name.replace(/\s+/g, ' ').trim()
-  const valid = trimmed.length >= NAME_MIN && trimmed.length <= NAME_MAX
+  // La misma regla que el servidor: sin lo que no se ve y con algo visible (A-35).
+  const trimmed = cleanName(name)
+  const valid = nameSchema.safeParse(name).success
 
   async function save(chosen = trimmed) {
     setBusy(true)

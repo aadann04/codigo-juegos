@@ -186,6 +186,22 @@ describe('entrada y aprobación', () => {
     expect(again.body).toMatchObject({ error: 'error.nombreOcupado', suggestion: 'ána 2' })
   })
 
+  it('rechaza nombres que no se ven y toma como repetidos los que se ven igual a otro (A-35)', async () => {
+    // Relleno hangul, espacios de ancho cero, braille en blanco y caracteres de control: no se ven.
+    for (const invisible of ['\u3164\u3164', '\u200B\u200B\u200B', '\u2800\u2800', '\u0007\u0007', '\u115F\u1160', '\uFEFF\uFEFF']) {
+      expect((await enter(invisible)).status, JSON.stringify(invisible)).toBe(400)
+    }
+    await enter('Ana')
+    // Iguales a la vista: con un espacio de ancho cero, con «А» cirílica, con un carácter que invierte el texto.
+    for (const igual of ['Ana\u200B', '\u0410na', 'An\u0430', 'Ana\u202E']) {
+      const r = await enter(igual)
+      expect(r.status, JSON.stringify(igual)).toBe(409)
+      expect(r.body).toMatchObject({ error: 'error.nombreOcupado' })
+    }
+    // Los emoji compuestos (con ZWJ) siguen valiendo.
+    expect((await enter('\u{1F469}\u200D\u{1F4BB} Eva')).status).toBe(200)
+  })
+
   it('rechaza nombres fuera de 2 a 16 caracteres y avatares que no existen', async () => {
     expect((await enter('A')).status).toBe(400)
     expect((await enter('Nombre demasiado largo')).status).toBe(400)
