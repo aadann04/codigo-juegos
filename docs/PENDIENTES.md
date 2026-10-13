@@ -1,9 +1,17 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026, al cerrar el punto 14 (el rol de Polizón no se nota de reojo ni por el sonido).
+Última actualización: 12 de octubre de 2026, al cerrar el bloque 2 de las correcciones de la auditoría.
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** revisar contigo la auditoría del 12 de octubre (`docs/AUDITORIA.md`) antes de arreglar nada. Luego, el martes (antes, tu revisión de las capturas nuevas de los dos Polizones, `capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
+**Siguiente paso:** seguir las correcciones de la auditoría con el bloque 3 (A-11, simulador, y A-12, prueba de secretos; luego volver a correr los `pnpm sim` y cambiar sus cifras), después los bloques 4 y 5. El estado de cada hallazgo está en la columna «Estado» del índice de `docs/AUDITORIA.md`. Desde las 07:00 del martes 13 (hora de Monterrey) nada va a `main`: lo que siga va en la rama `despues-del-martes`. Luego, el martes (antes, tu revisión de las capturas nuevas de los dos Polizones, `capturas/*/polizon-*.png`). Los puntos 6 y 7 van después del martes.
+
+## Correcciones de la auditoría (pedido del 12 de octubre)
+
+- **Bloque 1 (críticos y altos del martes): hecho.** A-01 a A-09, A-28, A-32 y M-09.
+- **Bloque 2 (medios y bajos del martes): hecho.** A-14 a A-22, A-33, A-34 (con el sonido `interrupted` de iOS) y M-14. Salieron dos hallazgos nuevos: A-41 (la E2E de 10 celulares en tiempo real es inestable en la nube, también con el código de antes; se queda anotado) y A-42 (una prueba de Cuatro en línea pasaba el límite de tiempo; arreglado).
+- **Bloque 3 (simulador y prueba de secretos):** en curso.
+- **Bloques 4 y 5:** pendientes.
+- Las decisiones de diseño del 12 de octubre están en `docs/DECISIONES.md`, sección «Correcciones de la auditoría» (las de A-26 y A-27 entran con el bloque 4).
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -83,6 +91,12 @@ Límites: «reducir movimiento», tope de 120 fps y carga inicial del celular de
 
 Las pruebas van en este orden: cada una necesita que la anterior funcione. Para cada una, anota lo que se pide y repórtalo con la plantilla del final. Completa desde el punto 10 del plan 0.1 (11 de octubre): juegos del catálogo (5, 7 y 8), chat (6), «Reportar un problema» y la descarga del reporte .md (9) y la interfaz nueva (10). Cada juego que se termine después se agrega aquí.
 
+**Antes de empezar (12 de octubre, después de la auditoría):**
+- **Celulares:** bloqueo automático en «Nunca» (o 5 min) durante Impostor y Polizón. iPhone: Ajustes › Pantalla y brillo › Bloqueo automático; Android: Ajustes › Pantalla › Tiempo de espera de la pantalla, el máximo. Un celular que se bloquea más de 60 s lo cubre un bot. Al empezar Impostor y Polizón, el celular lo recuerda con un aviso arriba (M-14).
+- **Mac:** ya no hace falta poner «Apagar la pantalla» en «Nunca»: `mac-start.sh` y `/host` piden que la pantalla siga encendida (A-05). Esto no se pudo probar en una Mac; si aun así la pantalla se apaga sola, ponlo en «Nunca» (Ajustes del Sistema › Pantallas o Batería) y anótalo.
+- Ya no hacen falta los rodeos de la auditoría para las pruebas 1, 4, 7, 8, 8b y 9: se arreglaron (cada prueba dice qué revisar de lo arreglado, con el número del hallazgo).
+- La prueba 11 es nueva: lo que solo se puede revisar en un iPhone.
+
 ### 1. Instalar en la Mac desde cero
 
 Sigue `docs/INSTALAR-MAC.md` paso a paso, sin saltarte nada. Es la primera vez que se prueba la instalación desde cero (nvm, Node 24 y pnpm con `scripts/mac-setup.sh`).
@@ -94,6 +108,8 @@ Anota:
 - Si `mac-start.sh` abrió el navegador en `/host` y mostró el QR.
 - Si apareció el aviso del firewall y qué elegiste.
 - Cuánto tardó la instalación completa, más o menos.
+- Si después de instalar Homebrew la guía te pidió abrir otra Terminal y si `brew` funcionó en la nueva (A-22).
+- Durante todas las pruebas: si la pantalla de la Mac se oscureció o se apagó sola con `/host` abierto (A-05).
 
 ### 2. La red: escuela o router portátil
 
@@ -123,13 +139,14 @@ Con la Mac funcionando en una red que sí sirvió:
 2. Cambia de modo desde la Mac (botón o tecla **M**) varias veces.
 3. Abre tu **Perfil**, cambia nombre y avatar y guarda.
 4. Desde la consola, inicia «eco» (sección Pruebas). Sube y baja tu número.
-5. **Bloquea la pantalla del celular 5 minutos completos**, desbloquéalo y revisa que vuelvas con el mismo número.
+5. **Bloquea la pantalla del celular 5 minutos completos**, desbloquéalo y revisa que vuelvas con el mismo número. Apenas desbloquees, toca subir tu número.
 6. En la consola, toca «Terminar partida».
 
 Anota:
 - Modelo de celular, sistema (iOS o Android con versión) y navegador.
 - En cada paso: si funcionó, y si algo se vio raro (texto cortado, botones chicos, colores).
-- Al volver del bloqueo: cuántos segundos tardó en quitarse la franja «Reconectando…».
+- Al volver del bloqueo: cuántos segundos tardó en quitarse la franja «Reconectando…», y si mientras estaba la franja algo de abajo (botones, barras) brincó de lugar (A-19).
+- Si al tocar apenas desbloqueado salió «Sin conexión» en rojo o los botones se quedaron sin responder unos segundos (A-33).
 - Si el cambio de modo se sintió inmediato o tardó.
 
 ### 4. Los 8 celulares (cierre de la Fase 0)
@@ -148,9 +165,10 @@ Con 8 personas y sus celulares, mezclando iPhone y Android si se puede:
 Anota:
 - Cuántos entraron y cuánto tardó en entrar el grupo completo.
 - Si alguien no pudo entrar: su modelo de celular y qué vio.
-- Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron.
+- Al reiniciar el servidor: si todos regresaron solos y cuánto tardaron. Si `mac-start.sh` abrió otra pestaña de `/host`, puedes cerrar la vieja; si no la cierras, no debe sonar nada doble (A-34).
 - El valor de «Retraso del servidor» en la consola con los 8 dentro.
-- Si «Pasar asiento» conservó el número de esa persona en los dos casos, y si el celular viejo regresó a la entrada.
+- Si a alguien le salió «Tu pantalla iba atrasada» al subir o bajar su número con los 8 tocando a la vez (antes pasaba con casi la mitad de los toques: A-06).
+- Si «Pasar asiento» conservó el número de esa persona en los dos casos, y si el celular viejo regresó a la entrada en los dos (antes, en el segundo caso, el celular viejo volvía como el jugador: A-04).
 
 ### 5. Cuatro en línea con dos personas
 
@@ -174,8 +192,10 @@ Anota:
 3. Toquen reacciones y frases rápidas: deben verse abajo a la izquierda de la pantalla principal, con el nombre de quien reaccionó.
 4. Inicien una partida de Cuatro en línea: los jugadores escriben en **Partida**; quien no juega, en **Sala**. Luego una de Impostor: mientras se juega solo hay reacciones (ni en Sala ni en Partida se puede escribir) y al terminar la partida se puede escribir otra vez.
 5. Desde la consola (si está plegada, ábrela con **Esc**): **Silenciar** a alguien y quitarle el silencio, **Borrar** un mensaje, y cambiar a **Solo reacciones**, a **Apagado** y de vuelta a **Activado**.
+6. Una persona pone su celular en modo avión unos 5 segundos; mientras, otra escribe un mensaje en la Sala. Al quitar el modo avión, el mensaje debe aparecer en su chat (A-32).
 
 Anota:
+- Si en el paso 6 el mensaje llegó al celular que estuvo en modo avión, o si decía «Todavía no hay mensajes».
 - Si el teclado del celular tapó el campo de escribir o los botones.
 - Si el número de mensajes nuevos se entendió.
 - Si las reacciones se leen desde 3 metros en la pantalla principal.
@@ -188,11 +208,14 @@ Anota:
 2. Cada quien mira su tarjeta en secreto. Jueguen la ronda de preguntas, voten y vean el resultado y los puntos.
 3. Otra partida con la variante **Palabra** (pistas en voz alta, en orden).
 4. Otra con **Encubierto**, ahora en modo **Cada celular**.
-5. En alguna partida, que el impostor detenga el reloj y trate de adivinar el secreto.
+5. En alguna partida, que el impostor detenga el reloj y trate de adivinar el secreto. Ahora todos tienen el mismo botón «Detener y adivinar» (menos en «Encubierto», donde nadie lo tiene): que alguien que no es impostor también lo toque; debe decirle «Solo el impostor puede detener el reloj.» (A-02).
+6. Si se puede, en una partida de «Lugar» con 5 o más: el impostor deja su celular bloqueado más de un minuto (A-03 y A-07).
 
 Anota:
 - Cuántas personas jugaron y con qué celulares.
 - Si alguien vio en pantalla un secreto que no le tocaba (en su celular o en la pantalla principal). **Esto es importante**: si pasa, se detiene el trabajo para revisarlo.
+- Si alguien adivinó quién era impostor **mirando su celular de reojo**: la tarjeta sostenida (ahora del mismo tamaño y tono para todos), el botón «Detener y adivinar» o su hoja (A-02 y M-09). **Esto es importante.**
+- En el paso 6: si las tarjetas se repartieron de nuevo (no debe pasar), si el bot que lo cubría votó (no debe) y si su turno esperó unos 20 s antes de pasar.
 - Si se entendió de quién era el turno y a quién se le podía preguntar.
 - Si la votación y el empate (si hubo) se entendieron sin explicar.
 - Cuánto duró cada partida, más o menos, y si el reloj se sintió corto o largo.
@@ -213,7 +236,9 @@ Anota:
 - Si moverse entre cuartos y los 3 s del trayecto se entendieron, y si el mapa (arriba, con «Estás en» y las salidas encima) se leía bien en cada celular.
 - Si los 5 retos (cables, plantas, copias, credencial y pizarrón) se entendieron **sin explicar**, cuál costó más y si alguno se sintió largo o injusto (la credencial pide ni muy rápido ni muy lento).
 - Si los sabotajes se notaron en los celulares y en la pantalla principal, y si se pudo apagar la alarma a tiempo.
-- Si se entendió la barra de 6 botones debajo del cuarto (la misma para todos; Eliminar, Sabotear y Ducto abren su opción solo al polizón) y si alguien adivinó quién era polizón **mirando su celular de reojo**. **Esto es importante.**
+- Si se entendió la barra de 6 botones, ahora fija abajo y en una sola fila (A-14): si se veía completa sin desplazarse en todos los celulares, sobre todo en los chicos. Eliminar, Sabotear y Ducto se ven igual para todos y al tocarlos abren una hoja del mismo tamaño: al tripulante le dice «Aquí no hay nada que hacer.» y al polizón le da sus opciones (A-01).
+- Si alguien adivinó quién era polizón **mirando su celular de reojo**: por los botones, por la hoja que abren o durante el apagón (ahora todos los celulares se ven igual de oscuros: A-08). **Esto es importante.**
+- Si la pantalla principal, con 8 o más jugadores, se veía completa: el mapa o la reunión a la izquierda y los nombres en una columna a la derecha, sin nada cortado abajo (A-15).
 - Si alguien habló fuera de las reuniones o los fantasmas hablaron (para saber si las reglas de honor hacen falta más grandes).
 - Cuánto duró la partida.
 
@@ -228,8 +253,11 @@ Igual que la prueba 8, con **Polizón** en lugar de Polizón por cuartos. Todos 
 Anota:
 - Si el movimiento se sintió fluido o a tirones, y si tu avatar «regresaba» solo (señal de mala red). Modelo de celular de quien lo sintió así.
 - Si el joystick se entendió sin explicar y si el pulgar tapaba algo importante.
-- Si se entendió qué hacía cada botón de la derecha (son 6 para todos; los que no aplican salen atenuados) y si el anillo que se llena se entendió como espera.
-- Si alguien adivinó quién era polizón **mirando su celular de reojo** (botones, colores, mapa). **Esto es importante.**
+- Si se entendió qué hacía cada botón de la derecha (son 6 para todos; Eliminar, Sabotear y Ducto se ven igual para todos y, a quien no puede usarlos, le abren la hoja «Aquí no hay nada que hacer.»: A-01).
+- Si alguien adivinó quién era polizón **mirando su celular de reojo** (botones, colores, mapa, y durante el apagón, cuando todos los celulares deben verse igual de oscuros: A-08). **Esto es importante.**
+- Si al terminar una reunión el personaje de alguien caminó solo sin tocar el joystick (A-16).
+- Si al tocar **Usar** con el pulgar todavía en el joystick la tarea se canceló sola (A-18).
+- Si durante «Reconectando…» la pantalla del juego se quedó vacía (A-19).
 - Si la pantalla principal mostró en algún momento dónde estaba alguien. **Esto es importante.**
 - Si algún celular se calentó o bajó mucho la batería, y cuánto duró la partida.
 - Cuál prefirieron: Polizón por cuartos o Polizón en tiempo real.
@@ -244,13 +272,14 @@ Con cualquier juego en curso:
 
 Anota:
 - Si el celular dijo «Gracias. Quedó guardado…».
+- Si el reporte que bajó es el de la sesión que acabas de terminar, con tu nota (antes bajaba uno vacío: A-09).
 - Si el reporte trae tu nota con la hora, el juego y la fase, y si **no** trae tu nombre.
 - Cuántos errores dice el reporte. Si hay alguno, copia su línea (sin nombres).
 - **No me mandes** el archivo completo si tiene datos de alguien; con lo que anotes basta.
 
 ### 10. La interfaz nueva (con las personas de cualquier prueba)
 
-1. Inicia una partida y revisa la computadora: la consola debe **plegarse sola** y volver a abrirse al terminar. Ábrela y ciérrala con **Esc** y con el botón de arriba a la derecha.
+1. Inicia una partida y revisa la computadora: la consola debe **plegarse sola** y volver a abrirse al terminar. Ábrela y ciérrala con **Esc** y con el botón de arriba a la derecha. En la computadora, abre «Reportar un problema», escribe una nota que lleve la letra «m» y cierra con **Esc**: el modo no debe cambiar y Esc debe cerrar solo ese diálogo, no la consola (A-21).
 2. En un celular, revisa la barra del juego: ícono y nombre del juego, chat, bandera y **?**. Toca **?** en distintas fases.
 3. Abre tu **Perfil** (fuera de partida) y regresa con la flecha.
 4. Agrega Plato Offline a la pantalla de inicio del celular (Safari: Compartir › Agregar a inicio; Chrome: menú › Agregar a la pantalla principal) y ábrelo desde ahí.
@@ -261,6 +290,34 @@ Anota:
 - Si los íconos de la barra se entendieron sin texto.
 - Si el ícono de la app (un plato ámbar) se vio bien en la pantalla de inicio.
 - Sonidos: si se oyeron en la pantalla principal desde todo el salón y si alguno molestó o asustó; si en los celulares se oían bajito y solo lo propio, y si en Polizón algún celular sonó mientras se jugaba (si delató algo, anótalo: **esto es importante**); si el silencio se recordó al recargar; si el iPhone con el interruptor de silencio se quedó callado y si algún Android sonó estando en modo silencio o vibración (modelo).
+- Al empezar Impostor y Polizón: si se leyó el aviso «Pon tu celular en "Nunca bloquear" mientras juegas» (arriba, unos 10 s) y si tapó o estorbó algo (M-14).
+- Si «Reportar un problema» en la computadora cambió el modo al escribir una «m», o si Esc cerró la consola en vez del diálogo (A-21).
+
+### 11. Solo en iPhone (lo que aquí no se pudo revisar)
+
+En la sesión en la nube no hay Safari de iPhone, así que esto solo se puede revisar con iPhones reales. Hazlo a lo largo de las otras pruebas, con al menos un iPhone.
+
+1. **Pasar asiento con el iPhone bloqueado (A-04):** bloquea el iPhone A, autoriza desde la Mac al celular B y desbloquea A antes de 2 min.
+2. **Volver de 5 min de bloqueo (prueba 3):** toca algo apenas desbloquees. En Polizón en tiempo real, mira la pantalla mientras dice «Reconectando…».
+3. **Sonido después del bloqueo (A-34):** tras desbloquear, juega un turno de Cuatro en línea o de Impostor.
+4. **Agregar a la pantalla de inicio (prueba 10.4):** abre Plato Offline desde el ícono.
+5. **Sostener 3 s o más** «Ver mi rol» (Polizón) y la tarjeta de Impostor.
+6. **Polizón en tiempo real en horizontal:** el joystick y un botón con dos dedos a la vez.
+7. **Trayecto de 3 s en Polizón por cuartos:** al tocar una salida, mira el punto que se mueve en el mapa.
+8. **Bloqueo automático en 30 s** (solo para medir; después regrésalo a «Nunca»): bloquea el iPhone sin tocarlo y mira la consola de la Mac.
+9. Si se puede, con el iPhone conectado por cable a la Mac (Safari › Desarrollo): después de 5 o más reuniones de Polizón en tiempo real, busca en la consola «Total canvas memory use exceeds…».
+
+Anota:
+- El modelo y la versión de iOS de cada iPhone (Ajustes › General › Información). La interfaz pide iOS 15.4 o más.
+- En el 1: si el iPhone A volvió a la entrada (debe) o siguió como el jugador.
+- En el 2: cuántos segundos duró «Reconectando…», si salió «Sin conexión» o «Tu pantalla iba atrasada» al tocar, y si la pantalla de Polizón en tiempo real se quedó vacía.
+- En el 3: si «tu turno» y «voto registrado» siguieron sonando después de desbloquear.
+- En el 4: si entraste directo a tu asiento o si pidió el nombre otra vez (y si tuviste que usar «Ya estaba jugando en otro celular»).
+- En el 5: si apareció la lupa o el menú de iOS, o si la tarjeta se cerró sola.
+- En el 6: si los márgenes respetaron la isla o la muesca y la barra de inicio, si funcionaron los dos dedos a la vez y si el iPhone se calentó.
+- En el 7: si el punto se movió durante los 3 s o brincó de golpe.
+- En el 8: cuántos segundos tardó la consola de la Mac en marcar a ese celular como desconectado.
+- En el 9: si apareció ese aviso.
 
 ### Cómo reportarme lo que falle
 
@@ -339,15 +396,17 @@ Cuatro en línea trae también, para todos los juegos:
 
 | Comando | Resultado |
 | --- | --- |
-| `pnpm test` | **272 de 272** (más 1 que se salta a propósito: repetir la bitácora no aplica a tiempo real), el 12 de octubre al cerrar la parte I del 5b |
-| `pnpm e2e` | **50 de 50** (25 en Android y 25 en iPhone), el 12 de octubre al cerrar la parte I del 5b; incluye `red-local` (nada sale del servidor) y `sonido` |
+| `pnpm test` | **285 de 285** (más 5 que se saltan: 4 de red local, porque la sesión en la nube no tiene IP de red local, y repetir la bitácora, que no aplica a tiempo real), el 12 de octubre al cerrar el bloque 2 de las correcciones |
+| `pnpm e2e` | **Solo Android: 32 de 32**, el 12 de octubre al cerrar el bloque 2 de las correcciones (12 min). En la corrida completa, «10 celulares» de Polizón en tiempo real falló una vez al caminar y pasó en las dos repeticiones: es A-41, que también falla con el código de antes. Las de iPhone no se pueden correr en la nube (no hay WebKit). Incluye `red-local`, `sonido`, `cortes` y `teclas` |
 | `pnpm sim --game polizon-rt --players 8 --matches 200 --scale 20 --limite 120 --chaos --restart` | Al cerrar el punto 11 (11 de octubre): 200 partidas en 2970 s; 870 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.7 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --ensayo` | Ensayo general (punto 8), 11 de octubre: 30 min, 13 partidas, 317 reconexiones, reinicio superado, memoria estable (128 → 140 MB), ciclo de eventos máximo 1.1 ms, 0 errores |
 | `pnpm sim --game polizon --players 8 --matches 200 --chaos --restart` | Al cerrar el punto 5: 200 partidas en 1329 s; 394 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 2.5 ms; ciclo de eventos p99 0.9 ms |
 | `pnpm sim --game impostor --players 8 --matches 200 --chaos --restart` | 200 partidas en 429 s; 125 reconexiones; reinicio superado; 0 errores en el monitor; latencia p99 1.8 ms; ciclo de eventos p99 1.1 ms |
 | `pnpm sim --game impostor --players 8 --matches 20 --chaos --restart` | Al cerrar el punto 4b: 20 partidas, reinicio superado, 0 errores en el monitor |
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
-| `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre: **226.8 KB**; al cerrar el punto 11: 224.5 KB (el registro de juegos con Polizón en tiempo real y su motor va en la carga inicial porque lo usa la consola) (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
+| `pnpm build` | Pasa; mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre, al cerrar el bloque 2 de las correcciones: **227.7 KB** comprimidos (ojo: el servidor todavía no comprime, A-39). Cada juego y ShaderGradient se cargan en diferido |
+
+**Ojo:** las cifras de `pnpm sim` de esta tabla son de antes de arreglar el simulador (A-11): no comprobaron las reconexiones ni el reinicio. Se reemplazan en el bloque 3 de las correcciones.
 
 ### Línea base antes de arreglar la auditoría (12 de octubre, 17:59)
 

@@ -18,10 +18,13 @@ Base: `pnpm test` pasa aquí con 268 de 268 y 5 saltadas (las 4 de seguridad des
 **Afectan el martes con seguridad o con mucha probabilidad (21):** A-01, A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-09, A-14, A-15, A-16, A-17, A-18, A-19, A-20, A-21, A-22, A-32, A-33, A-34.
 **Pueden afectarlo según lo que pase (13):** A-10, A-23, A-24, A-25, A-26, A-27, A-28, A-29, A-31, A-35, A-36, A-37, A-39.
 **No lo afectan (6):** A-11, A-12, A-13, A-30, A-38, A-40.
+**Encontrados al corregir (12 de octubre):** A-41 y A-42 (Bajo; no afectan el martes).
 
 Lo más grave para el martes: los tres críticos que delatan al polizón o al impostor (A-01 y A-02 de reojo; A-03 cuando el celular del impostor se bloquea), «Pasar asiento» que deja al celular viejo como el jugador (A-04), la pantalla de la Mac que se apaga sola (A-05) y «eco» que rechaza casi la mitad de los toques con 8 celulares en la prueba 4 (A-06).
 
 ### Para el martes, sin tocar código
+
+> **Actualizado al corregir (12 de octubre):** con los arreglos, de esta lista solo sigue valiendo el bloqueo automático de los celulares en «Nunca». «Para el martes» de `PENDIENTES.md` dice qué revisar de cada arreglo.
 
 - **Mac:** en Ajustes del Sistema, «Apagar la pantalla» en «Nunca» mientras dure la sesión (A-05).
 - **Celulares:** bloqueo automático en «Nunca» (o 5 min) durante Impostor y Polizón (A-03, A-07, A-17).
@@ -32,48 +35,50 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 ### Índice
 
-| ID | Severidad | ¿Martes? | Hallazgo |
-| --- | --- | --- | --- |
-| A-01 | Crítico | Sí | Polizón: Sabotear, Eliminar y Ducto se encienden solo en el celular del polizón |
-| A-02 | Crítico | Sí | Impostor: el botón rojo «Detener y adivinar» solo lo tiene el impostor |
-| A-03 | Crítico | Sí | Impostor: si se desconecta el impostor se reparte de nuevo y todos saben quién era |
-| A-04 | Crítico | Sí | «Pasar asiento» desde la Mac: el celular viejo vuelve como el jugador |
-| A-05 | Alto | Sí | La pantalla de la Mac se apaga a media partida (`caffeinate -i`) |
-| A-06 | Alto | Sí | «eco» con 8 celulares: 8 % a 48 % de toques rechazados |
-| A-07 | Alto · Decisión discutible | Sí | Impostor: el bot de un celular bloqueado vota al azar y pasa turnos |
-| A-08 | Alto · Decisión discutible | Sí | Apagón: solo el celular del polizón se queda iluminado |
-| A-09 | Alto | Sí | Prueba 9: «Terminar sesión» y luego descargar baja un reporte vacío |
-| A-10 | Alto | Posible | Si la partida guardada no se puede restaurar, el servidor no arranca |
-| A-11 | Alto | No | El simulador revisa reconexiones y reinicio contra la vista vieja |
-| A-12 | Alto | No | La prueba genérica de secretos deja pasar fugas reales |
-| A-13 | Alto | No | Windows: el pedido contra la suspensión nunca se aplica |
-| A-14 | Medio | Sí | Polizón por cuartos: la barra de botones queda fuera de la pantalla |
-| A-15 | Medio | Sí | Pantalla principal de Polizón con 8 jugadores: lo de abajo queda cortado |
-| A-16 | Medio | Sí | Polizón en tiempo real: tras una reunión el personaje camina solo |
-| A-17 | Medio | Sí | Polizón en tiempo real: un celular congelado sigue caminando hasta 45 s |
-| A-18 | Medio | Sí | Polizón en tiempo real: «Usar» con el joystick puesto cancela la tarea |
-| A-19 | Medio | Sí | «Reconectando…» descoloca lo fijo y Polizón en tiempo real desaparece |
-| A-20 | Medio | Sí | El reloj de 60 s de la partida anterior impide cubrir con bot en la nueva |
-| A-21 | Medio | Sí | Una «m» escrita en «Reportar un problema» cambia el modo para todos |
-| A-22 | Medio | Sí | Guía de la Mac: `brew` no existe en la misma ventana tras instalar Homebrew |
-| A-23 | Medio | Posible | Con el puerto ocupado, el proceso se cuelga y ensucia el reporte |
-| A-24 | Medio | Posible | `mac-start.sh` arranca con el compilado viejo tras una instalación fallida |
-| A-25 | Medio | Posible | Polizón en tiempo real: el sabotaje de puertas atrapa a quien está en el marco |
-| A-26 | Medio | Posible | El bot que cubre a un desconectado delata su rol |
-| A-27 | Medio | Posible | Red con IP pública o 100.64/10: nadie entra y el QR dice `localhost` |
-| A-28 | Medio | Posible | La clave de anfitrión no se revoca en celulares ya conectados |
-| A-29 | Medio | Posible | Si el monitor no puede escribir, el servidor se cae |
-| A-30 | Medio | No | «Aceptar» caducado: jugadores viejos salen como solicitudes |
-| A-31 | Bajo | Posible | El monitor oculta un error con un jugador «Ro» y deja pasar «José» |
-| A-32 | Bajo | Sí | Chat: lo escrito durante un corte corto no llega |
-| A-33 | Bajo | Sí | Acción antes de un corte: «Sin conexión» y controles bloqueados 5 s |
-| A-34 | Bajo | Sí | Cada reinicio abre otra pestaña de `/host`: sonidos dobles |
-| A-35 | Bajo | Posible | Se aceptan nombres invisibles o idénticos a otro |
-| A-36 | Bajo | Posible | El azar de los bots no cambia entre vueltas |
-| A-37 | Bajo | Posible | Expulsar a media partida congela el turno |
-| A-38 | Bajo | No | Sin revisión de `Origin` en la Mac |
-| A-39 | Bajo | Posible | `pnpm build` mide comprimido, pero el servidor no comprime |
-| A-40 | Bajo | No | `windows-setup.cmd` falla con «)» en la ruta |
+| ID | Severidad | ¿Martes? | Hallazgo | Estado |
+| --- | --- | --- | --- | --- |
+| A-01 | Crítico | Sí | Polizón: Sabotear, Eliminar y Ducto se encienden solo en el celular del polizón | Arreglado (7a3cb29) |
+| A-02 | Crítico | Sí | Impostor: el botón rojo «Detener y adivinar» solo lo tiene el impostor | Arreglado (7a3cb29) |
+| A-03 | Crítico | Sí | Impostor: si se desconecta el impostor se reparte de nuevo y todos saben quién era | Arreglado (c3224f9) |
+| A-04 | Crítico | Sí | «Pasar asiento» desde la Mac: el celular viejo vuelve como el jugador | Arreglado (c880fb9) |
+| A-05 | Alto | Sí | La pantalla de la Mac se apaga a media partida (`caffeinate -i`) | Arreglado (e1ee58d); caffeinate no se puede probar en Linux: se revisa el script y el pedido de pantalla encendida con una E2E |
+| A-06 | Alto | Sí | «eco» con 8 celulares: 8 % a 48 % de toques rechazados | Arreglado (69c7e82) |
+| A-07 | Alto · Decisión discutible | Sí | Impostor: el bot de un celular bloqueado vota al azar y pasa turnos | Arreglado (368efa3) |
+| A-08 | Alto · Decisión discutible | Sí | Apagón: solo el celular del polizón se queda iluminado | Arreglado (e97ea60) |
+| A-09 | Alto | Sí | Prueba 9: «Terminar sesión» y luego descargar baja un reporte vacío | Arreglado (45a4124) |
+| A-10 | Alto | Posible | Si la partida guardada no se puede restaurar, el servidor no arranca | Pendiente |
+| A-11 | Alto | No | El simulador revisa reconexiones y reinicio contra la vista vieja | Pendiente |
+| A-12 | Alto | No | La prueba genérica de secretos deja pasar fugas reales | Pendiente |
+| A-13 | Alto | No | Windows: el pedido contra la suspensión nunca se aplica | Pendiente |
+| A-14 | Medio | Sí | Polizón por cuartos: la barra de botones queda fuera de la pantalla | Arreglado (032dd65) |
+| A-15 | Medio | Sí | Pantalla principal de Polizón con 8 jugadores: lo de abajo queda cortado | Arreglado (7138d9d) |
+| A-16 | Medio | Sí | Polizón en tiempo real: tras una reunión el personaje camina solo | Arreglado (e56fbc6) |
+| A-17 | Medio | Sí | Polizón en tiempo real: un celular congelado sigue caminando hasta 45 s | Arreglado (e3d34ae) |
+| A-18 | Medio | Sí | Polizón en tiempo real: «Usar» con el joystick puesto cancela la tarea | Arreglado (85c049e) |
+| A-19 | Medio | Sí | «Reconectando…» descoloca lo fijo y Polizón en tiempo real desaparece | Arreglado (ad5ea64) |
+| A-20 | Medio | Sí | El reloj de 60 s de la partida anterior impide cubrir con bot en la nueva | Arreglado (a50dd0d) |
+| A-21 | Medio | Sí | Una «m» escrita en «Reportar un problema» cambia el modo para todos | Arreglado (431fed7) |
+| A-22 | Medio | Sí | Guía de la Mac: `brew` no existe en la misma ventana tras instalar Homebrew | Arreglado (63698ec) |
+| A-23 | Medio | Posible | Con el puerto ocupado, el proceso se cuelga y ensucia el reporte | Pendiente |
+| A-24 | Medio | Posible | `mac-start.sh` arranca con el compilado viejo tras una instalación fallida | Pendiente |
+| A-25 | Medio | Posible | Polizón en tiempo real: el sabotaje de puertas atrapa a quien está en el marco | Pendiente |
+| A-26 | Medio | Posible | El bot que cubre a un desconectado delata su rol | Pendiente |
+| A-27 | Medio | Posible | Red con IP pública o 100.64/10: nadie entra y el QR dice `localhost` | Pendiente |
+| A-28 | Medio | Posible | La clave de anfitrión no se revoca en celulares ya conectados | Arreglado (c880fb9) |
+| A-29 | Medio | Posible | Si el monitor no puede escribir, el servidor se cae | Pendiente |
+| A-30 | Medio | No | «Aceptar» caducado: jugadores viejos salen como solicitudes | Pendiente |
+| A-31 | Bajo | Posible | El monitor oculta un error con un jugador «Ro» y deja pasar «José» | Pendiente |
+| A-32 | Bajo | Sí | Chat: lo escrito durante un corte corto no llega | Arreglado (c880fb9) |
+| A-33 | Bajo | Sí | Acción antes de un corte: «Sin conexión» y controles bloqueados 5 s | Arreglado (1a22c3e) |
+| A-34 | Bajo | Sí | Cada reinicio abre otra pestaña de `/host`: sonidos dobles | Arreglado (99bf6a3) |
+| A-35 | Bajo | Posible | Se aceptan nombres invisibles o idénticos a otro | Pendiente |
+| A-36 | Bajo | Posible | El azar de los bots no cambia entre vueltas | Pendiente |
+| A-37 | Bajo | Posible | Expulsar a media partida congela el turno | Pendiente |
+| A-38 | Bajo | No | Sin revisión de `Origin` en la Mac | Pendiente |
+| A-39 | Bajo | Posible | `pnpm build` mide comprimido, pero el servidor no comprime | Pendiente |
+| A-40 | Bajo | No | `windows-setup.cmd` falla con «)» en la ruta | Pendiente |
+| A-41 | Bajo | No | La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la nube | No se arregló: es de la prueba y no se puede aflojar (ver el hallazgo) |
+| A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
 
 ## Errores
 
@@ -437,6 +442,24 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - **Cómo lo verifiqué:** leyendo el script (es el caso clásico de «Program Files (x86)» dentro de un bloque); no se puede correr aquí.
 - **Arreglo sugerido y riesgo:** `echo No encontré Node en "%PORTABLE%\node".` Riesgo nulo.
 
+### A-41 · La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la sesión en la nube
+
+- **Severidad:** Bajo (prueba inestable; no se vio en el juego)
+- **¿Afecta el martes?:** No.
+- **Archivo:** `e2e/polizon-rt.spec.ts` (`todosCaminan`: cada celular sostiene el joystick 300 ms y debe moverse más de 0.5 mosaicos; luego un tripulante debe tener activo «Reunión de emergencia» junto a la mesa a los 30 s).
+- **Qué pasa:** con 10 páginas de Chromium en la misma máquina, a veces un celular se mueve solo 0.08 a 0.35 mosaicos en esos 300 ms, o no regresa hasta la mesa y el botón de emergencia sigue desactivado.
+- **Cómo lo verifiqué:** encontrado al cerrar el bloque 1 de las correcciones. Tres corridas de la prueba sola en cada caso: con todo el bloque 1, 1 de 3 falló al caminar (y 1 en la corrida completa); quitando A-17, 2 de 3 fallaron en el botón de emergencia; con el código de la línea base (`c33d100`, antes de cualquier corrección), 1 de 3 falló igual, en el botón de emergencia. No la causa ninguna corrección: es de tiempos con la máquina cargada.
+- **Arreglo sugerido y riesgo:** no se cambió la prueba (las reglas de esta sesión no permiten aflojarla). Opciones: sostener el joystick hasta ver el movimiento en `data-yo` en vez de 300 ms fijos, o caminar de regreso hasta la mesa antes de pedir el botón. Riesgo nulo; es solo la prueba.
+
+### A-42 · La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite de la sesión en la nube
+
+- **Severidad:** Bajo (prueba lenta; el juego no cambia)
+- **¿Afecta el martes?:** No; impedía tener `pnpm test` en verde para subir a `main`.
+- **Archivo:** `packages/games/secrets.test.ts` («apply no modifica el estado y repetir la bitácora da el mismo estado») y `vitest.config.ts` (`testTimeout: 20000`).
+- **Qué pasa:** con Cuatro en línea, las 30 partidas de 60 pasos las juega el bot que piensa 6 jugadas adelante; en el contenedor de esta sesión tardan de 19 a 22 s según las semillas al azar de fast-check, y a veces se pasan del límite de 20 s.
+- **Cómo lo verifiqué:** encontrado al cerrar el bloque 2 de las correcciones: falló en dos corridas seguidas de `pnpm test`; sola tardó 20.0, 21.7 y 19.0 s, y con el código de la línea base (`c33d100`) 19.2 s. No la causa ninguna corrección.
+- **Arreglo sugerido y riesgo:** esa prueba tiene ahora hasta 60 s, sin cambiar lo que revisa (mismas 30 corridas de 60 pasos). Riesgo nulo.
+
 ## Mejoras
 
 ### M-01 · Pantalla principal: los textos clave del resultado y de la votación miden 13 y 14 px
@@ -569,6 +592,8 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 **Capturas:** 40 de `cap-pixel` (Pixel 7 y pantalla principal a 1920 × 1080, Chromium) más 26 propias de la auditoría (comparaciones entre roles, apagón, cortes, 8 jugadores). Para correrlas hubo que apuntar a la versión de Chromium que trae el contenedor (Playwright 1.64 pide la 1248 y aquí está la 1194): es del contenedor, no del proyecto.
 
 ## Pendiente de revisar en iPhone
+
+> **Al corregir (12 de octubre):** esta lista pasó a la prueba 11 de «Para el martes» en `PENDIENTES.md`. El punto 3 ya tiene arreglo (`sonido.ts` reanuda también un contexto `interrupted`, commit `99bf6a3`), pero sigue en la prueba porque solo un iPhone lo confirma.
 
 Aquí no hay WebKit. Lo que solo se puede comprobar en Safari de iPhone, y cómo:
 
