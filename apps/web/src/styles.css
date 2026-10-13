@@ -219,10 +219,10 @@
   box-shadow: inset 0 -1px 0 rgba(242, 196, 109, 0.3);
 }
 
-/* Sin conexión, nada se puede tocar: manda el servidor. */
+/* Sin conexión, nada se puede tocar: manda el servidor. Sin `filter`: un filtro en el contenedor hace que lo fijo
+   (las barras de abajo, el juego de Polizón a pantalla completa) se acomode respecto a él y no a la pantalla (A-19). */
 .locked {
   pointer-events: none;
-  filter: grayscale(0.6);
   opacity: 0.7;
 }
 
