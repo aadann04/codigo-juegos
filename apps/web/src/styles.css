@@ -2977,6 +2977,20 @@ details.reference[open] summary::before {
   font-size: 1.5rem;
 }
 
+/* Pantalla principal de Naval y Damas: nada por debajo de 18 px (criterio 4 del cierre). */
+.naval-public .seat-avatar,
+.damas-jugadores.grande .seat-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.6rem;
+}
+
+.naval-public .seat-note,
+.naval-public .naval-lado .muted,
+.damas-jugadores.grande .seat-note {
+  font-size: 1.15rem;
+}
+
 /* El tablero: madera de noche en vidrio, con luz de lámpara arriba. */
 .damas-tablero {
   width: min(100%, 420px);

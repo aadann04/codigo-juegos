@@ -2,7 +2,7 @@
 // y luego cada casilla donde cae (también en capturas encadenadas); el celular de las oscuras ve el tablero girado
 // y la pantalla principal no. Y un celular chico contra el bot: todo cabe sin desplazarse.
 import { expect, test, type Page } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
 
 const estado = (p: Page) => p.getByTestId('damas-estado')
 const tablero = (p: Page) => p.getByTestId('damas-tablero')
@@ -55,6 +55,8 @@ test('2 celulares: el de las oscuras ve el tablero girado; juegan tocando ficha 
   }
   await expect(host.getByTestId('damas-estado')).toContainText('Turno de')
   await shot(host, 'damas-host', info)
+  // Criterio 4: la pantalla principal cabe en 1920 × 1080 y su letra no baja de 18 px (24 en el estado).
+  await cabePrincipal(host, '.damas-public', '[data-testid="damas-estado"]')
   await shot(claras, 'damas-celular-claras', info)
   await clearRoom(host)
 })

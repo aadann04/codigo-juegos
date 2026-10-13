@@ -2,7 +2,7 @@
 // mueve y gira un barco, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
 // ningún celular muestra su flota mientras no se sostiene «Ver tu flota». Y un celular chico contra el bot.
 import { expect, test, type Page } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
 
 const LETRAS = 'ABCDEFGHIJ'
 const nombre = (x: number, y: number) => `${LETRAS[x]}${y + 1}`
@@ -88,6 +88,8 @@ test('2 celulares: colocar, disparar hasta hundir toda la flota y revancha; de r
     if (i === 3) {
       await shot(primero, 'naval-batalla', info)
       await shot(host, 'naval-host-batalla', info)
+      // Criterio 4: la pantalla principal cabe en 1920 × 1080 y su letra no baja de 18 px (24 en el estado).
+      await cabePrincipal(host, '.naval-public', '[data-testid="naval-estado"]')
     }
     await expect(estado(segundo)).toContainText('¡Te toca!')
     await disparar(segundo, [agua[i]!])
