@@ -498,6 +498,12 @@ describe('acciones simultáneas', () => {
     return { aceptadas, atrasadas }
   }
 
+  it('Batalla naval: los dos colocan a la vez sin «Tu pantalla iba atrasada» (lección de A-06)', async () => {
+    const r = await rafaga('naval', 2, 30, 3000, () => ({ type: 'random' }))
+    expect(r.aceptadas).toBeGreaterThan(5)
+    expect(r.atrasadas).toBe(0)
+  }, 15_000)
+
   it('en eco, dos celulares que tocan a la vez sobre la misma vista no se rechazan (A-06)', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Ana')
