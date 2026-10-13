@@ -16,6 +16,11 @@ export const SESSION_IDLE_MS = 12 * 60 * 60 * 1000
 /** Tras este tiempo desconectado, el juego recibe onSeatLost y un bot juega por ese asiento hasta que vuelva. */
 export const SEAT_LOST_MS = 60 * 1000
 const RETRY_WAIT_MS = 30 * 1000
+/**
+ * Tiempo real: una entrada del joystick vale este tiempo (reloj real). El celular manda 30 por segundo mientras se
+ * mueve; si dejan de llegar (se cortó la señal, se congeló, o se perdieron los «quieto»), el personaje se detiene.
+ */
+const ENTRADA_VALIDA_MS = 400
 
 export interface Viewer {
   role: 'player' | 'host'
@@ -65,7 +70,7 @@ export class RoomService {
   private readonly chatListeners = new Set<(e: ChatEvent) => void>()
   // Tiempo real: el bucle de 30 Hz, la última entrada de cada asiento y cuándo se mandó y guardó lo último.
   private rtTimer: ReturnType<typeof setInterval> | null = null
-  private rtInputs = new Map<number, unknown>()
+  private rtInputs = new Map<number, { input: unknown; at: number }>()
   private rtLast = 0
   private rtSentAt = 0
   private rtSavedAt = 0
@@ -165,7 +170,9 @@ export class RoomService {
     if (!m || !rt || m.result() !== null) return this.stopRealtime()
     try {
       const now = this.now()
-      const inputs = new Map(this.rtInputs)
+      const real = performance.now()
+      const inputs = new Map<number, unknown>()
+      for (const [seat, e] of this.rtInputs) if (real - e.at <= ENTRADA_VALIDA_MS) inputs.set(seat, e.input)
       for (const seat of this.botSeats(m)) inputs.set(seat, rt.botInput(m.state, seat, ctxFor(`${m.info.seed}:mov:${seat}`, m.seq, now)))
       m.tick(Math.max(0, now - this.rtLast), inputs, now)
       this.rtLast = now
@@ -180,7 +187,6 @@ export class RoomService {
         this.rtSavedAt = now
         m.snapshot(now)
       }
-      const real = performance.now()
       if (real - this.rtSentAt >= 1000 / HZ_ENVIO - 2) {
         this.rtSentAt = real
         for (const fn of this.frameListeners) fn()
@@ -199,7 +205,7 @@ export class RoomService {
     const seat = m.seatOf(deviceId)
     if (seat === null || this.covered.has(seat)) return
     const parsed = rt.inputSchema.safeParse(raw)
-    if (parsed.success) this.rtInputs.set(seat, parsed.data)
+    if (parsed.success) this.rtInputs.set(seat, { input: parsed.data, at: performance.now() })
   }
 
   /** El cuadro de tiempo real de una pantalla, o null si no le toca (la pantalla principal nunca recibe posiciones). */

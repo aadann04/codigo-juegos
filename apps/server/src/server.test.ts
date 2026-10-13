@@ -1122,6 +1122,32 @@ describe('tiempo real (Polizón)', () => {
   const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms))
   type Frame = { matchId: string; t: number; f: { yo: { x: number; y: number }; otros: unknown[] } }
 
+  it('una entrada del joystick que no se renueva caduca: el personaje no sigue caminando solo (A-17)', async () => {
+    const host = client({ host: true })
+    const ps = []
+    for (const n of ['Ana', 'Beto', 'Caro', 'Dani', 'Eli']) ps.push(await seated(host, n))
+    expect((await host.emit('host:startMatch', { gameId: 'polizon-rt' })).ok).toBe(true)
+    const a = ps[0]!
+    await a.player.waitFor((x) => x.match !== null)
+    const frames: Frame[] = []
+    a.player.socket.on('rt', (f: Frame) => frames.push(f))
+    const reloj = setInterval(() => (clock += 10), 10)
+    try {
+      for (let i = 0; i < 50 && frames.length < 4; i++) await pausa(20)
+      const antes = frames.at(-1)!.f.yo
+      // Un solo envío hacia abajo y luego silencio: al celular se le cortó la señal (o se perdió el «quieto»).
+      a.player.socket.emit('input', { x: 0, y: 1, n: 1 })
+      await pausa(2000)
+      const despues = frames.at(-1)!.f.yo
+      const recorrido = Math.hypot(despues.x - antes.x, despues.y - antes.y)
+      expect(recorrido).toBeGreaterThan(0.3)
+      // Sin caducidad, seguía hasta chocar con la pared (unos 2.6 mosaicos).
+      expect(recorrido).toBeLessThan(2)
+    } finally {
+      clearInterval(reloj)
+    }
+  })
+
   it('el joystick mueve, cada celular recibe su cuadro, la pantalla principal no, y la instantánea sobrevive un reinicio', async () => {
     const host = client({ host: true })
     const ps = []
