@@ -74,6 +74,8 @@ test('3 celulares, variante Lugar: preguntas, votación, adivinanza y resultado'
   test.setTimeout(120_000)
   const { host, phones } = await setup(browser, info, 3, 'Lugar', 'L')
   const names = phones.map((_, i) => playerName(`L${i}`, info))
+  // Al empezar, el mismo aviso en todos los celulares: que no se bloqueen solos (M-14).
+  for (const p of phones) await expect(p.getByTestId('aviso-bloqueo')).toHaveText('Pon tu celular en "Nunca bloquear" mientras juegas.')
   await shot(host, 'impostor-host-platica', info)
 
   const { impostor, texts } = await cards(phones)

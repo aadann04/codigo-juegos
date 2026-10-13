@@ -4,7 +4,7 @@ import type { ClientView } from '@recreo/engine'
 import { getGame } from '@recreo/games'
 import { esMX, t } from '@recreo/ui'
 import { CircleHelp } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { iconoDe } from '../iconos.ts'
 import { ChatBoton } from './Chat.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
@@ -15,6 +15,23 @@ import { SilencioBoton } from './Silencio.tsx'
 export function helpKey(gameId: string, phase: string | undefined): string {
   const specific = `${gameId}.ayuda.${phase}`
   return phase && specific in esMX ? specific : `${gameId}.ayuda.juego`
+}
+
+/** Juegos en los que el celular pasa ratos sin tocarse: si se bloquea más de un minuto, un bot cubre el asiento. */
+const AVISO_BLOQUEO = new Set(['impostor', 'polizon', 'polizon-rt'])
+
+/** Al empezar cada partida de esos juegos: el mismo aviso para todos, que no estorba ningún toque y se va solo (M-14). */
+function AvisoBloqueo() {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const id = setTimeout(() => setVisible(false), 10_000)
+    return () => clearTimeout(id)
+  }, [])
+  return visible ? (
+    <p className="aviso-bloqueo" role="status" data-testid="aviso-bloqueo">
+      {t('aviso.nuncaBloquear')}
+    </p>
+  ) : null
 }
 
 export function GameFrame({ view, children }: { view: ClientView; children: ReactNode }) {
@@ -36,6 +53,7 @@ export function GameFrame({ view, children }: { view: ClientView; children: Reac
           <CircleHelp aria-hidden="true" />
         </button>
       </header>
+      {AVISO_BLOQUEO.has(match.gameId) && match.result === null && <AvisoBloqueo key={match.matchId} />}
       <ErrorBoundary key={match.matchId}>{children}</ErrorBoundary>
       {help && (
         <div className="sheet-backdrop" onClick={() => setHelp(false)}>

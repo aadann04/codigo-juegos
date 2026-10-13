@@ -440,6 +440,7 @@ export const esMX = {
   'falla.texto': 'Ya quedó anotado para revisarlo. Vuelve a cargar para seguir jugando: tu lugar se conserva.',
   'falla.recargar': 'Volver a cargar',
   'ayuda.abrir': 'Ayuda de esta fase',
+  'aviso.nuncaBloquear': 'Pon tu celular en "Nunca bloquear" mientras juegas.',
   'ayuda.titulo': 'Cómo se juega',
   'ayuda.cerrar': 'Entendido',
   'host.ajustes': 'Ajustes',

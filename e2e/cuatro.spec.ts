@@ -43,6 +43,8 @@ test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   await startGame(host, 'Cuatro en línea')
   await expect(status(a)).toHaveText('¡Te toca!')
   await expect(status(b)).toHaveText(`Turno de ${ana}`)
+  // En Cuatro en línea siempre te toca o miras el tablero: no hace falta el aviso de «Nunca bloquear» (M-14).
+  await expect(a.getByTestId('aviso-bloqueo')).toHaveCount(0)
   await expect(host.locator('.c4-board')).toBeVisible()
 
   // Kiko gana en vertical por la columna 1; Lola tira en la 2.
