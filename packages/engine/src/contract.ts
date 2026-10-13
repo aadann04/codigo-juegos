@@ -132,6 +132,12 @@ export type SecretsSpec<S> =
        * Devuelve null si en este estado ese asiento ya no tiene secretos (por ejemplo, eliminado).
        */
       perturb(s: S, seat: Seat, rng: Rng): S | null
+      /**
+       * Secretos de equipo (quién es polizón o impostor, la respuesta de la ronda): cada cambio trae el estado cambiado
+       * y los asientos que no deben notarlo. Ni sus vistas, ni su cuadro de tiempo real, ni sus canales de chat, ni
+       * la vista pública deben cambiar.
+       */
+      team?(s: S, rng: Rng): { state: S; blind: Seat[] }[]
     }
 
 export type AnyGameModule = GameModule<any, any, any, any, any>

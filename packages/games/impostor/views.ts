@@ -115,3 +115,25 @@ export function perturb(s: ImpostorState, seat: Seat, rng: Rng): ImpostorState |
   const impostors = s.impostors.includes(seat) ? s.impostors.filter((i) => i !== seat) : [...s.impostors, seat].sort((a, b) => a - b)
   return { ...s, impostors, roles: s.roles.map((r, i) => (i === seat && s.variant === 'lugar' ? (r ?? 'Rol') : r)) }
 }
+
+/**
+ * Para la prueba genérica de secretos, los secretos de equipo mientras no se revela la ronda: otra respuesta (que no
+ * conocen los impostores), otra palabra cercana en «encubierto» (que solo ve el impostor) y quién es impostor,
+ * cambiado entre un impostor y un inocente (no lo nota ningún otro inocente). La vista pública no cambia con ninguno.
+ */
+export function team(s: ImpostorState, rng: Rng): { state: ImpostorState; blind: Seat[] }[] {
+  if (revealed(s)) return []
+  const inocentes = Array.from({ length: s.seats }, (_, i) => i).filter((i) => !s.impostors.includes(i))
+  const out: { state: ImpostorState; blind: Seat[] }[] = []
+  const otras = s.options.filter((o) => o !== s.secret.answer)
+  if (otras.length) out.push({ state: { ...s, secret: { ...s.secret, answer: rng.pick(otras) } }, blind: s.impostors.slice() })
+  if (s.secret.near !== null) out.push({ state: { ...s, secret: { ...s.secret, near: `${s.secret.near}*` } }, blind: inocentes })
+  if (s.impostors.length && inocentes.length) {
+    const a = rng.pick(s.impostors)
+    const b = rng.pick(inocentes)
+    const impostors = s.impostors.map((i) => (i === a ? b : i)).sort((x, y) => x - y)
+    const roles = s.roles.map((r, i) => (i === a ? (s.roles[b] ?? null) : i === b ? (s.roles[a] ?? null) : r))
+    out.push({ state: { ...s, impostors, roles }, blind: inocentes.filter((i) => i !== b) })
+  }
+  return out
+}

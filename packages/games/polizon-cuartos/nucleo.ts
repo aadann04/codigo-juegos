@@ -1,7 +1,7 @@
 // Núcleo de Polizón que comparten las dos versiones (por cuartos y en tiempo real): roles, tareas, reuniones,
 // votos, victoria, chat y vista pública. No sabe de mapas: cada versión dice dónde está cada quien y cómo se
 // reacomodan todos al empezar una reunión.
-import { MATCH_ACCESS, PARTIDA, SALA, type ChatAccess, type Result, type Seat } from '@recreo/engine'
+import { MATCH_ACCESS, PARTIDA, SALA, type ChatAccess, type Result, type Rng, type Seat } from '@recreo/engine'
 
 export const MIN_PLAYERS = 5
 export const MAX_PLAYERS = 10
@@ -241,4 +241,25 @@ export function publicView<R extends string>(s: BaseState<BasePlayer, R>): Poliz
     winner: s.winner,
     roles: s.phase === 'over' ? s.players.map((p) => p.role) : null,
   }
+}
+
+/**
+ * Para la prueba genérica de secretos, el secreto de equipo: quién es polizón. Intercambia todo lo del rol (el rol,
+ * sus tareas, la que está haciendo y su espera para eliminar) entre un polizón vivo y un tripulante vivo, al azar.
+ * Ningún otro tripulante debe notarlo, ni la vista pública.
+ */
+export function intercambioDeRoles<S extends BaseState<BasePlayer, string>>(s: S, rng: Rng): { state: S; blind: Seat[] }[] {
+  if (s.phase === 'over') return []
+  const vivos = (role: Role) => s.players.flatMap((p, i) => (p.alive && p.role === role ? [i] : []))
+  const polizones = vivos('polizon')
+  const tripulantes = vivos('tripulante')
+  if (!polizones.length || !tripulantes.length) return []
+  const a = rng.pick(polizones)
+  const b = rng.pick(tripulantes)
+  const rol = (p: BasePlayer) => ({ role: p.role, tasks: p.tasks, active: p.active, killReadyAt: p.killReadyAt })
+  const pa = rol(s.players[a]!)
+  const pb = rol(s.players[b]!)
+  const players = s.players.map((p, i) => (i === a ? { ...p, ...pb } : i === b ? { ...p, ...pa } : p))
+  const blind = s.players.flatMap((p, i) => (p.role === 'tripulante' && i !== b ? [i] : []))
+  return [{ state: { ...s, players }, blind }]
 }

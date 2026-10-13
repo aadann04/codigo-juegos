@@ -1,5 +1,5 @@
 import type { GameModule } from '@recreo/engine'
-import { chat, result, syncKey } from '../polizon-cuartos/nucleo.ts'
+import { chat, intercambioDeRoles, result, syncKey } from '../polizon-cuartos/nucleo.ts'
 import { bot, botInput } from './bots.ts'
 import {
   apply,
@@ -66,7 +66,7 @@ export const polizonRt: GameModule<PolizonRtState, PolizonRtAction, PolizonRtCon
   privateView,
   result,
   bot,
-  secrets: { kind: 'perSeat', perturb },
+  secrets: { kind: 'perSeat', perturb, team: intercambioDeRoles },
 }
 
 export type { PolizonPublic, PolizonRtPrivate }

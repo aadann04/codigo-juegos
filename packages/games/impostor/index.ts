@@ -20,7 +20,7 @@ import {
   type ImpostorConfig,
   type ImpostorState,
 } from './rules.ts'
-import { perturb, privateView, publicView, type ImpostorPrivate, type ImpostorPublic } from './views.ts'
+import { perturb, privateView, publicView, team, type ImpostorPrivate, type ImpostorPublic } from './views.ts'
 
 export const impostor: GameModule<ImpostorState, ImpostorAction, ImpostorConfig, ImpostorPublic, ImpostorPrivate> = {
   id: 'impostor',
@@ -86,7 +86,7 @@ export const impostor: GameModule<ImpostorState, ImpostorAction, ImpostorConfig,
   privateView,
   result,
   bot,
-  secrets: { kind: 'perSeat', perturb },
+  secrets: { kind: 'perSeat', perturb, team },
 }
 
 export type { ImpostorPrivate, ImpostorPublic }
