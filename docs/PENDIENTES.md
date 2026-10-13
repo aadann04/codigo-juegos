@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 12 de octubre de 2026 (noche), al cerrar la parte 1 de las correcciones de la auditoría (bloques 1 a 5).
+Última actualización: 13 de octubre de 2026 (madrugada), rama `despues-del-martes`, con el avance de la parte 2 (juegos rápidos): ningún juego cerrado todavía.
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** el martes 13, las pruebas de «Para el martes» (abajo). Las correcciones de la auditoría están cerradas: 42 de 43 hallazgos arreglados y A-41 anotado (estado de cada uno en la columna «Estado» de `docs/AUDITORIA.md`). Desde las 07:00 del martes 13 (hora de Monterrey) nada va a `main`: los juegos rápidos (parte 2 del pedido del 12 de octubre: Batalla naval, Damas, Ocho locos, Golpe, Basta, Onda y Ludo) van en la rama `despues-del-martes`, ocultos del catálogo hasta pasar su cierre, con su propio `PENDIENTES.md` en esa rama. Antes del martes, si puedes, revisa las capturas nuevas de los dos Polizones (`capturas/*/polizon-*.png`).
+**Siguiente paso:** en esta rama (`despues-del-martes`): (1) averiguar el atasco del simulador de Batalla naval y correr los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos; (2) terminar Golpe (solo tiene las reglas, sin probar); (3) Basta, Onda y Ludo. Detalle en «Juegos rápidos › Dónde me quedé». El martes 13 van primero las pruebas de «Para el martes»; si me pasas sus resultados, van antes que todo. Las correcciones de la auditoría están cerradas en `main`: 42 de 43 arreglados y A-41 anotado.
 
 ## Correcciones de la auditoría (pedido del 12 de octubre)
 
@@ -15,6 +15,45 @@ Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decision
 - **Mejoras:** M-09, M-13 (solo el `push` y el tope por minuto) y M-14. Las demás esperan.
 - **Al cerrar:** el ensayo general de 30 min dio dos problemas falsos del simulador con los cortes largos de A-11 (A-43, arreglado; el ensayo se volvió a correr).
 - Las decisiones de diseño del 12 de octubre están en `docs/DECISIONES.md`, sección «Correcciones de la auditoría».
+
+## Juegos rápidos (parte 2 del pedido del 12 de octubre; rama `despues-del-martes`)
+
+Orden: Batalla naval, Damas, Ocho locos, Golpe, Basta, Onda y Ludo, uno a la vez hasta su cierre automático. Cada juego entra **oculto del catálogo**: se inicia desde `/host?pruebas`, en la consola, con «Iniciar «…» (en prueba)», que completa con bots. Lo que decidí donde el plan no dice está en `docs/DECISIONES.md`, sección «Juegos rápidos», todo **pendiente de tu visto bueno**.
+
+### Dónde me quedé (13 de octubre, 03:50 de Monterrey)
+
+- **Ningún juego de la parte 2 está cerrado todavía.** Batalla naval, Damas y Ocho locos tienen reglas, bot, vistas, interfaz, ayuda, E2E en Android y capturas revisadas, pero les faltan dos cosas del cierre:
+  1. **El `pnpm sim` de 200 partidas con `--chaos --restart`.** Al correrlo, **Batalla naval se atoró** (dos veces, con semillas distintas): uno de los dos bots se quedó con la vista de la jugada 53 mientras la partida siguió hasta la 146 (la jugaba el bot del servidor que cubre asientos), y mandaba tiros que el servidor rechazaba con «naval.error.cuantosTiros». Sus envíos sí tenían respuesta, así que el socket estaba conectado pero **ya no le llegaban vistas**. Sin cortes ni reinicio, el mismo simulador corre bien (20 partidas en 56 s; 30 partidas con cortes y reinicio en 83 s en otra corrida). **Hay que averiguar si es del simulador o del servidor** (por ejemplo, que tras un corte el servidor deje de mandar vistas a un celular que sí está conectado; eso sí importaría en una sesión real). Para repetirlo: `node tools/sim/index.ts --game naval --players 2 --matches 200 --chaos --restart --seed 1791874456451` (se atora antes de las 40 partidas). Damas y Ocho locos no alcanzaron a correr.
+  2. **La E2E de iPhone**, que en la nube no se puede correr (no hay WebKit): en la Mac, `pnpm exec playwright test --project=iphone e2e/naval.spec.ts e2e/damas.spec.ts e2e/ocho.spec.ts`.
+- **Golpe: empezado, sin terminar.** Solo está `packages/games/golpe/rules.ts` (reglas completas escritas, con desafíos, bloqueos, perder carta y el caso de perder dos en el mismo turno), **sin pruebas, sin vistas, sin bot, sin interfaz y sin registrar** (no aparece en ningún lado de la app). Lo que sigue: `rules.test.ts` (incluido el caso límite del Sicario del plan), `views.ts` con la prueba de secretos, `bots.ts` (el que cubre a alguien desconectado no desafía, no bloquea y no miente), interfaz con las cartas ocultas que se ven solo sosteniéndolas, E2E y cierre.
+- **Basta, Onda y Ludo: sin empezar.**
+- Todos los juegos de la parte 2 siguen **ocultos del catálogo**; se inician desde `/host?pruebas`.
+
+| Juego | Reglas y bot | Vistas y secretos | Interfaz | `pnpm sim` (200 partidas, `--chaos --restart`) | E2E (Android) | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| Batalla naval | `naval/rules.ts` (14 pruebas) y `colocacion.ts` (3); bot que tira solo con lo público: gana el 69 % contra un casual | Flota secreta (`perSeat`), prueba genérica de secretos con cada ajuste y asientos perdidos | Celular (colocar arrastrando o tocando, «Ver tu flota» sostenido) y pantalla principal; ayuda por fase; paquete de tableros | **Falta:** se atoró (ver «Dónde me quedé»); con cortes y reinicio, 30 partidas sí pasaron (83 s, 23 reconexiones, 0 errores) | `e2e/naval.spec.ts`: 2 celulares (colocar, hundir la flota, revancha, de reojo ninguna flota) y celular chico contra el bot | **Casi cerrado:** faltan el `pnpm sim` de 200 partidas y la E2E de iPhone; oculto |
+| Damas | `damas/rules.ts` (11 pruebas, con el bot); bot contra casual: 80 a 48 (72 tablas) | Sin secretos (`none`) | Celular (tablero girado para las oscuras, ficha y cada destino) y pantalla principal; ayuda | **Falta** (no alcanzó a correr) | `e2e/damas.spec.ts`: 2 celulares (16 jugadas, tablero girado) y celular chico contra el bot | **Casi cerrado:** faltan el `pnpm sim` de 200 partidas y la E2E de iPhone; oculto |
+| Ocho locos | `ocho/rules.ts` (16 pruebas) y `cartas/baraja.ts` (2); bot contra casual: 149 a 151 de 300 | Mano secreta (`perSeat`), prueba genérica con cada ajuste; ráfaga de A-06 con 8 celulares sin «Tu pantalla iba atrasada» | Paquete de cartas (dibujo propio, mano en abanico, mazo, pila), «¡Última!» igual para todos, selector de palo, tabla entre rondas; ayuda por fase; dos sonidos nuevos en la pantalla principal | **Falta** (no alcanzó a correr) | `e2e/ocho.spec.ts`: 2 celulares (una ronda completa con «¡Última!»), 8 celulares (pantalla principal en 1920 × 1080) y celular chico contra el bot | **Casi cerrado:** faltan el `pnpm sim` de 200 partidas y la E2E de iPhone; oculto |
+| Golpe | `golpe/rules.ts` escrito, **sin pruebas** | No | No | No | No | **Empezado** (solo reglas; no está registrado) |
+| Basta | — | — | — | — | — | Sin empezar |
+| Onda | — | — | — | — | — | Sin empezar |
+| Ludo | — | — | — | — | — | Sin empezar |
+
+**Criterios extra del cierre (pedido del 12 de octubre), por juego:**
+1. *De reojo:* Naval protege la flota (en la batalla solo se ve sosteniendo «Ver tu flota»; la E2E lo revisa en los dos celulares). Damas no tiene secretos. En Ocho locos la mano se ve en tu celular como una mano de cartas; el botón «¡Última!» sale igual y en el mismo lugar en todos (la E2E compara su caja en los dos celulares).
+2. *Simultáneas con `syncKey`:* Naval (colocar) y Ocho locos («¡Última!») pasan la ráfaga de A-06 en `server.test.ts`; Damas es por turnos.
+3. *Asiento cubierto:* son de tablero o cartas sin voz ni votos: el bot juega normal y no delata nada.
+4. *Cabe en pantalla:* las tres E2E tienen la prueba del iPhone SE (375 × 667) y `cabePrincipal()` (1920 × 1080, letra de 18 px o más, 24 en el estado).
+5. *Simulador y secretos arreglados:* cortes de más de 60 s, cada opción de `meta.settings` y asientos perdidos.
+6. *El bot le puede perder a un casual:* cifras en la tabla y en DECISIONES.
+7. *Duración medida:* Naval 10 a 15 min, Damas 15 a 25 y Ocho locos 5 a 10, de las jugadas medidas con bots; **por confirmar en la sesión real**.
+
+### Capturas por revisar
+
+Se generan con `pnpm capturas` (salen en `capturas/<celular>/`). Las revisé contra `docs/GUIA-VISUAL.md` en Android; falta tu vista y las de iPhone:
+- **Batalla naval:** `naval-colocar.png`, `naval-batalla.png`, `naval-resultado.png`, `naval-host-colocado.png`, `naval-host-batalla.png`, `naval-host-resultado.png`: mar de noche, el disparo que cruza, agua o impacto y el barco hundido que se ilumina.
+- **Damas:** `damas-celular.png` (oscuras, tablero girado), `damas-celular-claras.png`, `damas-host.png`: fichas con brillo y la última jugada.
+- **Ocho locos:** `ocho-celular.png` (mano en abanico abajo, mesa al centro), `ocho-ultima.png`, `ocho-fin-ronda.png`, `ocho-host.png`, `ocho-host-ultima.png`, `ocho-host-fin-ronda.png`: caras y dorso propios (J farol, Q luna, K sol), el 8 con su aro ámbar.
 
 ## Plan «Plato Offline 0.1» (cambio de plan del 10 de octubre, cuarta sesión)
 
@@ -54,8 +93,8 @@ Al terminar cada punto: `pnpm test`, `pnpm e2e`, `pnpm build`, commit y push.
 | 12 | (12 de octubre) Jugar con el router portátil, sin internet | **Hecho** (12 de octubre): `mac-start.sh` revisa internet con un intento de 3 s y sin internet se salta `git pull` y la instalación (corepack sin red); `windows-start.cmd` no descarga nada. El QR usa la Wi-Fi por omisión (`net/localIp.ts` con los nombres de `networksetup` en la Mac) y la pantalla principal muestra un botón por adaptador para cambiarlo (`host:address`); las interfaces se revisan cada 5 s. Todas las E2E cortan y hacen fallar cualquier petición a otra dirección (`sinInternet` en `e2e/helpers.ts`) y `e2e/red-local.spec.ts` recorre la sala y los 4 juegos con bots. Guías con «Jugar con el router portátil»; prueba 2 del martes con dos opciones |
 | 13 | (12 de octubre) Ajustes de Polizón en tiempo real | **Hecho** (12 de octubre): al entrar, cada quien recibe por omisión un animal y un color que nadie más tiene (`packages/engine/src/avatares.ts`, `/api/sugerencia`); si alguien escoge un color ocupado, el servidor le da uno libre y en la entrada los ocupados salen atenuados. Cámara más cerca (8 mosaicos en el lado corto: el círculo de visión llena casi el alto). Botones redondos de vidrio con ícono de Lucide y etiqueta corta, fijos según tu rol y atenuados cuando no aplican, con la espera en una pastilla. El nombre del cuarto ya no se dibuja en el plano. Borde de la visión suave (360 rayos con búsqueda binaria y sombra a un cuarto de resolución). Verificado con `pnpm test`, la E2E de polizon-rt (4 de 4), `pnpm build` (226.8 KB) y capturas `capturas/*/polizon-rt-*.png` |
 | 14 | (12 de octubre) Que el rol no se note de reojo ni por el sonido, en las dos versiones de Polizón | **Hecho** (12 de octubre): barra compartida `polizon-cuartos/ui/Acciones.tsx` con los mismos 6 botones en el mismo lugar para todos (Usar o Luces, Reportar, Reunión, Eliminar, Sabotear, Ducto); al tripulante, Eliminar, Sabotear y Ducto siempre atenuados; sin colores por tipo de botón; la espera es un anillo tenue que se llena, sin números. En Polizón por cuartos, los paneles de Eliminar y Sabotear y las salidas «por ducto» pasaron a esa barra (debajo del cuarto), con hojas que solo abre el polizón. Los ductos del mapa se ven para todos en las dos versiones. En las dos versiones, el celular ya no suena durante la partida: solo «voto registrado» en las reuniones. E2E: `mismaBarra()` falla si la barra de un tripulante y la del polizón difieren en número, orden, posición, tamaño o clase; la captura `polizon-rt-celular` es siempre de un tripulante |
-| 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | Pendiente |
-| 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente |
+| 6 | Ocho locos, Batalla naval, Damas, Ludo, Golpe y Póker Texas | **En curso** en la rama `despues-del-martes` (pedido del 12 de octubre, parte 2): Batalla naval, Damas y Ocho locos casi cerrados (faltan el `pnpm sim` de 200 partidas y la E2E de iPhone) y ocultos; Golpe empezado (solo reglas); Ludo sin empezar. Póker Texas no está en el pedido |
+| 7 | Basta, Trivia, Teléfono dibujado, Palabras clave y Onda | Pendiente; Basta y Onda van en la parte 2 del pedido del 12 de octubre, después de Golpe |
 
 ### Punto 5b: diseño visual (cambio de dirección del 11 de octubre)
 
@@ -345,6 +384,16 @@ Hora aproximada: 11:40
 - Las capturas de pantalla ayudan; guárdalas con el número de prueba en el nombre.
 - Si falló el servidor, copia lo que salga en la Terminal de la Mac.
 - **No me mandes** el archivo `data/recreo.db`: tiene los nombres de los jugadores.
+
+## Para la siguiente sesión real (juegos rápidos)
+
+Pruebas cortas de los juegos de la rama `despues-del-martes`. Se inician desde `/host?pruebas` (consola › Pruebas › «Iniciar «…» (en prueba)»).
+
+**Batalla naval (2 personas, o 1 contra el bot; 10 a 15 min).** Una partida completa en «Pantalla principal». Anota: si arrastrar los barcos se entendió sin explicar; si desde un metro se alcanzaba a ver la flota del otro en su celular; si «Ver tu flota» se entendió; cuánto duró; si el bot se sintió muy fácil o muy difícil.
+
+**Damas (2 personas; 15 a 25 min).** Una partida completa. Anota: si el tablero girado para las oscuras se sintió natural; si tocar ficha y luego cada destino se entendió, sobre todo en una captura encadenada; si la captura obligatoria y la dama corta son como las juega el grupo; si salieron tablas y si se sintieron justas; cuánto duró.
+
+**Ocho locos (4 a 8 personas; 5 a 10 min).** Una partida de 3 rondas; la segunda con las reglas de la casa (2, J y Q) encendidas. Anota: si «¡Última!» se sintió justo (quién ganó el aviso y si alguien sintió que su celular iba atrasado); si alguien se confundió con el palo que pidió un 8; si la mano se leía bien y las cartas se tocaban fácil (sobre todo con muchas cartas); cuánto duró cada ronda; si las reglas de la casa gustaron.
 
 ## Estado de la Fase 0 (Cimientos)
 
