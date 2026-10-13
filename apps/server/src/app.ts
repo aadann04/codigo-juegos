@@ -78,7 +78,8 @@ export async function buildApp(opts: AppOptions) {
     serveClient: false,
     // Sin esto, Socket.IO cierra al segundo cualquier WebSocket ajeno, como el de recarga en caliente de Vite.
     destroyUpgrade: false,
-    connectionStateRecovery: { maxDisconnectionDuration: 2 * 60 * 1000, skipMiddlewares: true },
+    // Sin recuperación de sesión: cada reconexión pasa otra vez por la cookie (y la clave de anfitrión) y recibe la
+    // vista completa y el historial del chat. Con ella, un celular cuyo asiento ya se pasó a otro volvía como el jugador.
     allowRequest: (req, cb) => cb(null, isAllowedIp(req.socket.remoteAddress, service.tunnel)),
   })
   const sockets = attachSockets(io, service)

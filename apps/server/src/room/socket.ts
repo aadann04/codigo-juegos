@@ -118,6 +118,16 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
     }
   })
 
+  // Una clave nueva o «Borrar todo» dejan sin efecto la clave vieja: salen los anfitriones que entraron con ella
+  // desde la red (la propia Mac no usa clave). Después de responder, para que la respuesta les llegue.
+  const sacarAnfitrionesDeRed = () =>
+    setImmediate(() => {
+      for (const raw of io.sockets.sockets.values()) {
+        const s = raw as AppSocket
+        if (s.data.role === 'host' && !isLoopback(s.data.ip)) s.disconnect(true)
+      }
+    })
+
   io.on('connection', (raw) => {
     const socket = raw as AppSocket
     if (socket.data.deviceId) service.connected(socket.data.deviceId)
@@ -179,7 +189,11 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:mode', hostEvents['host:mode'], (p) => service.setMode(p.mode))
       handle('host:settings', hostEvents['host:settings'], (p) => service.setSettings(p))
       handle('host:address', hostEvents['host:address'], (p) => service.setAddress(p.address))
-      handle('host:newKey', hostEvents['host:newKey'], () => service.newHostKey())
+      handle('host:newKey', hostEvents['host:newKey'], () => {
+        const r = service.newHostKey()
+        sacarAnfitrionesDeRed()
+        return r
+      })
       handle('host:startMatch', hostEvents['host:startMatch'], (p) => service.startMatch(p.gameId, p.config, { fillWithBots: p.fillWithBots ?? false }))
       handle('host:rematch', hostEvents['host:rematch'], () => service.hostRematch())
       handle('host:endMatch', hostEvents['host:endMatch'], () => service.endMatch())
@@ -187,7 +201,11 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
       handle('host:chatMode', hostChatEvents['host:chatMode'], (p) => service.setChatMode(p.mode))
       handle('host:chatMute', hostChatEvents['host:chatMute'], (p) => service.muteChat(p.deviceId, p.muted))
       handle('host:chatDelete', hostChatEvents['host:chatDelete'], (p) => service.deleteChat(p.id))
-      handle('host:wipe', hostEvents['host:wipe'], () => service.wipe())
+      handle('host:wipe', hostEvents['host:wipe'], () => {
+        const r = service.wipe()
+        if (r.ok) sacarAnfitrionesDeRed()
+        return r
+      })
       handle('host:endSession', hostEvents['host:endSession'], () => service.endSession())
     }
 

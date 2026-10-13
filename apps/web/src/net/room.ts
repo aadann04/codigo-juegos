@@ -39,11 +39,16 @@ export const useRoom = create<RoomStore>((set, get) => ({
     bindChat(socket, () => (role === 'host' ? 'host' : (get().view?.me?.deviceId ?? null)))
 
     socket.on('connect', () => {
-      // Una conexión nueva (no recuperada) puede venir de un servidor reiniciado: se acepta cualquier rev.
-      if (!socket.recovered) lastRev = -1
+      // Cada conexión es nueva (el servidor no recupera sesiones) y puede venir de un servidor reiniciado: se acepta cualquier rev.
+      lastRev = -1
       set({ status: 'online', connectError: null })
     })
-    socket.on('disconnect', () => set({ status: 'offline' }))
+    socket.on('disconnect', (reason) => {
+      set({ status: 'offline' })
+      // El servidor cerró la conexión (por ejemplo, la clave de anfitrión cambió): se vuelve a intentar para que
+      // la pantalla muestre por qué no entra, en lugar de quedarse «sin conexión».
+      if (reason === 'io server disconnect') socket.connect()
+    })
     socket.on('connect_error', (err) => set({ status: 'offline', connectError: err.message }))
     socket.on('view', (v: ClientView) => {
       if (v.rev < lastRev) return // vista vieja

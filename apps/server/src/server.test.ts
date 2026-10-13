@@ -22,9 +22,14 @@ let port: number
 let botDelayMs = 5
 let timeScale = 1
 const sockets: Socket[] = []
+/** Mientras tenga valor, cada conexión TCP nueva llega «desde» esa IP (este contenedor no tiene IP de red local). */
+let fakeIp: string | null = null
 
 async function start(): Promise<void> {
   server = await buildApp({ dbPath, port: 0, web: false, now: () => clock, botDelayMs, timeScale })
+  server.app.server.prependListener('connection', (sock) => {
+    if (fakeIp) Object.defineProperty(sock, 'remoteAddress', { value: fakeIp, configurable: true })
+  })
   port = await server.listen()
 }
 
@@ -39,6 +44,7 @@ beforeEach(async () => {
   clock = 1_700_000_000_000
   botDelayMs = 5
   timeScale = 1
+  fakeIp = null
   await start()
 })
 
@@ -67,12 +73,14 @@ interface Client {
   emit: (event: string, payload?: unknown) => Promise<Ack>
 }
 
-function client(opts: { cookie?: string; host?: boolean; hostKey?: string; address?: string; headers?: Record<string, string> } = {}): Client {
+/** `reconnect`: el cliente se reconecta solo tras esa pausa (como un celular real); sin él, no se reconecta. */
+function client(opts: { cookie?: string; host?: boolean; hostKey?: string; address?: string; headers?: Record<string, string>; reconnect?: number } = {}): Client {
   const socket = connect(base(opts.address), {
     transports: ['websocket'],
     parser: msgpackParser,
     forceNew: true,
-    reconnection: false,
+    reconnection: opts.reconnect !== undefined,
+    ...(opts.reconnect !== undefined ? { reconnectionDelay: opts.reconnect, randomizationFactor: 0 } : {}),
     extraHeaders: { ...(opts.cookie ? { cookie: opts.cookie } : {}), ...opts.headers },
     auth: opts.host ? { role: 'host', ...(opts.hostKey ? { hostKey: opts.hostKey } : {}) } : { role: 'player' },
   })
@@ -103,6 +111,11 @@ function client(opts: { cookie?: string; host?: boolean; hostKey?: string; addre
     },
     emit: (event, payload = {}) => socket.timeout(3000).emitWithAck(event, payload) as Promise<Ack>,
   }
+}
+
+/** Falla si la promesa no se cumple en `ms`. */
+function dentroDe<T>(p: Promise<T>, ms: number, que: string): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`no pasó en ${ms} ms: ${que}`)), ms))])
 }
 
 function connectError(c: Client): Promise<string> {
@@ -411,6 +424,23 @@ describe('permisos de anfitrión', () => {
     expect(v.role).toBe('host')
   })
 
+  it('«Generar clave» y «Borrar todo» sacan al anfitrión que entró desde la red con la clave vieja (A-28)', async () => {
+    const host = client({ host: true })
+    await host.waitFor(() => true)
+    for (const accion of ['host:newKey', 'host:wipe'] as const) {
+      const key = ((await host.emit('host:newKey')).data as { key: string }).key
+      fakeIp = '192.168.1.77'
+      const tel = client({ host: true, hostKey: key })
+      expect((await tel.waitFor((v) => !!v.host)).role).toBe('host')
+      fakeIp = null
+      const fuera = new Promise((r) => tel.socket.on('disconnect', r))
+      expect((await host.emit(accion, accion === 'host:wipe' ? { confirm: 'BORRAR' } : {})).ok).toBe(true)
+      await dentroDe(fuera, 1000, `${accion} desconecta al anfitrión de la red`)
+      // La pantalla de la propia Mac sigue conectada.
+      expect(host.socket.connected).toBe(true)
+    }
+  })
+
   it.skipIf(!lan)('cinco claves equivocadas bloquean esa IP un minuto', async () => {
     const host = client({ host: true })
     await host.waitFor(() => true)
@@ -505,6 +535,27 @@ describe('pasar asiento', () => {
     const v = await nuevoSocket.waitFor((x) => x.me?.deviceId === a.deviceId && x.match !== null)
     expect(v.match!.private).toEqual(before.match!.private)
     expect((await fetch(`${base()}/api/me`, { headers: { cookie: a.cookie } })).status).toBe(401)
+  })
+
+  it('si la Mac pasa el asiento mientras el original está bloqueado, el original regresa a la entrada al volver (A-04)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Caro')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    a.player.socket.disconnect()
+    // El celular original, que se reconecta solo como uno real.
+    const viejo = client({ cookie: a.cookie, reconnect: 1000 })
+    await viejo.waitFor((v) => v.me?.seated === true && v.match !== null)
+    const nuevo = await claim('Caro')
+    const nuevoSocket = client({ cookie: nuevo.cookie })
+    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId))
+    // Se bloquea: el WebSocket se cae sin despedirse.
+    viejo.socket.io.engine.close()
+    await host.waitFor((v) => v.host!.pending.some((p) => p.deviceId === nuevo.body.deviceId && p.claimOnline === false))
+    expect((await host.emit('host:link', { deviceId: nuevo.body.deviceId, same: true })).ok).toBe(true)
+    await nuevoSocket.waitFor((x) => x.me?.deviceId === a.deviceId && x.match !== null)
+    // Al desbloquearse se reconecta solo: ya no es Caro ni ve la partida.
+    const v = await viejo.waitFor((x) => x.me === null, 4000)
+    expect(v.match).toBeNull()
   })
 
   it('el original rechaza: la solicitud se borra y nada cambia', async () => {
@@ -939,6 +990,24 @@ describe('chat', () => {
     await bc.until(() => !bc.texts().includes('uno') && bc.texts().includes('cuatro'))
     // Un jugador no puede moderar.
     await expect(a.player.emit('host:chatDelete', { id: '1' })).rejects.toThrow()
+  })
+
+  it('un celular que se corta un momento recibe al volver lo que se escribió mientras no estaba (A-32)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    a.player.socket.disconnect()
+    const ana = client({ cookie: a.cookie, reconnect: 300 })
+    const ac = listen(ana)
+    await ana.waitFor((v) => v.me?.seated === true)
+    expect((await b.player.emit('chat:send', { channel: 'sala', text: 'antes del corte' })).ok).toBe(true)
+    await ac.until(() => ac.texts().includes('antes del corte'))
+    const volvio = new Promise((r) => ana.socket.io.once('reconnect', r))
+    ana.socket.io.engine.close()
+    await host.waitFor((v) => v.room.players.some((p) => p.name === 'Ana' && !p.online))
+    expect((await b.player.emit('chat:send', { channel: 'sala', text: 'mientras no estaba' })).ok).toBe(true)
+    await volvio
+    await ac.until(() => ac.texts().includes('mientras no estaba'))
   })
 
   it('a lo más 5 mensajes cada 10 s por persona', async () => {
