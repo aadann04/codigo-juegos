@@ -349,6 +349,10 @@ Cuatro en línea trae también, para todos los juegos:
 | `pnpm sim --game eco --players 8 --chaos --restart` | Sin problemas (punto 1) |
 | `pnpm build` | Pasa; desde el punto 5b mide la carga inicial con `tools/peso.ts` y falla si pasa de 300 KB. El 12 de octubre: **226.8 KB**; al cerrar el punto 11: 224.5 KB (el registro de juegos con Polizón en tiempo real y su motor va en la carga inicial porque lo usa la consola) (Inter, 47 KB); cada juego y ShaderGradient se cargan en diferido |
 
+### Línea base antes de arreglar la auditoría (12 de octubre, 17:59)
+
+Sobre `b1d9862`, antes de tocar nada: `pnpm test` 268 de 268 (más 5 que se saltan: 4 de red local, porque la sesión en la nube no tiene IP de red local, y la de bitácora en tiempo real); `pnpm build` en verde (226.8 KB); `pnpm e2e` **solo Android: 25 de 25** en 11 min. En la sesión en la nube no hay WebKit, así que las 25 de iPhone no se pueden correr aquí (y Playwright 1.64 pide un Chromium más nuevo que el del contenedor: se corre con una configuración local que apunta al que hay, sin cambiar el repositorio). Nada fallaba antes de empezar.
+
 ## Lo que te toca a ti
 
 1. Las pruebas del martes 13 de octubre, en el orden de la sección «Para el martes».
