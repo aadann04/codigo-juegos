@@ -55,22 +55,31 @@ if [ "$ONLINE" = "1" ] && git remote get-url origin >/dev/null 2>&1; then
   GIT_TERMINAL_PROMPT=0 git pull --ff-only || echo "Aviso: no se pudo actualizar; sigo con la versión que ya está aquí."
 fi
 AFTER="$(git rev-parse HEAD 2>/dev/null || echo ninguno)"
-if [ "$BEFORE" != "$AFTER" ] || [ ! -d "$ROOT/node_modules" ] || [ ! -f "$ROOT/apps/web/dist/index.html" ]; then
+# La versión del último compilado que terminó bien. Si una instalación o compilación falló (o se interrumpió), no
+# coincide y se vuelve a intentar, en vez de arrancar con lo viejo (A-24).
+MARCA="$ROOT/node_modules/.plato-compilado"
+COMPILADO="$(cat "$MARCA" 2>/dev/null || echo ninguno)"
+if [ "$BEFORE" != "$AFTER" ] || [ "$COMPILADO" != "$AFTER" ] || [ ! -d "$ROOT/node_modules" ] || [ ! -f "$ROOT/apps/web/dist/index.html" ]; then
   if [ "$ONLINE" = "1" ]; then
     echo "Instalando y compilando…"
-    pnpm install --frozen-lockfile
-  elif [ ! -d "$ROOT/node_modules" ]; then
+    if ! pnpm install --frozen-lockfile; then
+      echo "No se pudo instalar. Plato Offline no arranca con una instalación a medias: revisa la conexión y vuelve a correr este script."
+      exit 1
+    fi
+  else
     # Sin internet solo sirve lo que ya está en el almacén de pnpm de esta Mac.
-    echo "Aviso: faltan las dependencias y no hay internet. Intento instalarlas desde el almacén de esta Mac…"
+    echo "Aviso: hay que instalar y no hay internet. Intento instalar desde el almacén de esta Mac…"
     if ! pnpm install --frozen-lockfile --offline; then
       echo "No se pudo instalar sin internet. Conéctate a una red con internet una vez, corre de nuevo este script y regresa al router."
       exit 1
     fi
   fi
-  if [ "$ONLINE" = "1" ] || [ -d "$ROOT/node_modules" ]; then
-    echo "Compilando…"
-    pnpm build
+  echo "Compilando…"
+  if ! pnpm build; then
+    echo "No se pudo compilar. Plato Offline no arranca con el compilado viejo: copia las últimas 20 líneas de arriba en el reporte."
+    exit 1
   fi
+  echo "$AFTER" > "$MARCA"
 fi
 
 # 3. La dirección para los celulares la imprime el servidor al arrancar (la de la Wi-Fi primero).

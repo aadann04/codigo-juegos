@@ -64,6 +64,8 @@ echo "pnpm $(pnpm --version) listo."
 # 4. Dependencias y compilación. --frozen-lockfile instala exactamente lo de pnpm-lock.yaml.
 pnpm install --frozen-lockfile
 pnpm build
+# La versión de este compilado: mac-start.sh solo vuelve a instalar y compilar si cambia (A-24).
+echo "$(git rev-parse HEAD 2>/dev/null || echo ninguno)" > node_modules/.plato-compilado
 
 chmod +x "$ROOT/scripts/mac-start.sh"
 echo
