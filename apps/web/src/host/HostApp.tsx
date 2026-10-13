@@ -57,10 +57,13 @@ export function HostApp() {
     return () => disconnect()
   }, [])
 
-  // Atajos: M cambia de modo, Esc abre o cierra la consola.
+  // Atajos: M cambia de modo, Esc abre o cierra la consola. Nunca mientras se escribe (por ejemplo, en
+  // «Reportar un problema»), ni Esc con un diálogo abierto: ese Esc es del diálogo (A-21).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return
+      const el = e.target
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable)) return
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return
       const v = useRoom.getState().view
       if (!v) return
       if (e.key === 'm' || e.key === 'M') void emit('host:mode', { mode: v.room.mode === 'mac' ? 'phones' : 'mac' })

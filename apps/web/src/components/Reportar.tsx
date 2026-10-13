@@ -34,7 +34,19 @@ function ReportarDialogo({ onClose }: { onClose: () => void }) {
   }
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet glass" role="dialog" aria-modal="true" aria-labelledby="reporte-titulo" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="sheet glass"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reporte-titulo"
+        onClick={(e) => e.stopPropagation()}
+        // Esc cierra solo este diálogo; no llega a los atajos de la pantalla principal (A-21).
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return
+          e.stopPropagation()
+          onClose()
+        }}
+      >
         <h2 id="reporte-titulo">{t('reporte.titulo')}</h2>
         {state === 'sent' ? (
           <>
