@@ -920,6 +920,28 @@ describe('asiento perdido', () => {
   })
 })
 
+describe('asiento perdido entre partidas', () => {
+  it('el reloj de 60 s de una partida anterior no impide que el bot cubra en la siguiente (A-20)', async () => {
+    await stop()
+    timeScale = 100 // los 60 s del reloj de la sala pasan en 600 ms
+    await start()
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).ok).toBe(true)
+    const primera = (await b.player.waitFor((x) => x.match !== null)).match!.matchId
+    b.player.socket.disconnect() // Beto bloquea el celular: empieza su reloj de 60 s
+    expect((await host.emit('host:endMatch')).ok).toBe(true)
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).ok).toBe(true)
+    const v = await a.player.waitFor((x) => x.match !== null && x.match.matchId !== primera)
+    expect(v.match!.seat).toBe(0)
+    // Ana tira; le toca a Beto, que no está: el bot debe tirar por él.
+    expect((await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: 'drop', col: 3 } })).ok).toBe(true)
+    const cubierto = await a.player.waitFor((x) => x.match!.covered.includes(1) && x.match!.seq === 2, 4000)
+    expect((cubierto.match!.public as { moves: number }).moves).toBe(2)
+  })
+})
+
 describe('chat', () => {
   /** Junta lo que le llega a una pantalla por el chat: historial, mensajes nuevos y reacciones. */
   function listen(c: Client) {
