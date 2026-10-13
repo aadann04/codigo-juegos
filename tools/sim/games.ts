@@ -34,6 +34,22 @@ export const simGames: Record<string, SimGame> = {
     // El tablero cambia con las jugadas del rival.
     privateStableWhileAway: false,
   },
+  naval: {
+    pick(view, rng) {
+      const pub = view.match?.public as { phase: string; fleets: { incoming: { x: number; y: number }[] }[] } | undefined
+      const priv = view.match?.private as { seat: number; ready: boolean; myTurn: boolean; shots: number } | null
+      if (!pub || !priv) return null
+      if (pub.phase === 'placement') return priv.ready ? null : rng.next() < 0.3 ? { type: 'random' } : { type: 'ready' }
+      if (pub.phase !== 'battle' || !priv.myTurn) return null
+      // Tiros al azar donde todavía no se disparó (solo lo público).
+      const tirado = new Set(pub.fleets[1 - priv.seat]!.incoming.map((c) => c.y * 10 + c.x))
+      const libres = rng.shuffle(Array.from({ length: 100 }, (_, i) => i).filter((i) => !tirado.has(i)))
+      return { type: 'fire', shots: libres.slice(0, priv.shots).map((i) => ({ x: i % 10, y: Math.floor(i / 10) })) }
+    },
+    // Cambia con los disparos del rival (le toca o no).
+    privateStableWhileAway: false,
+    configs: [{ salva: false }, { salva: true }],
+  },
   impostor: {
     pick(view, rng) {
       const m = view.match

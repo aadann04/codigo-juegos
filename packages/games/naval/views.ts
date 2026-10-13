@@ -8,8 +8,8 @@ export interface NavalFleetPublic {
   ready: boolean
   /** Tiros que recibió esta flota, con acierto o agua. */
   incoming: Shot[]
-  /** Barcos ya hundidos (completos: dejan de ser secreto). */
-  sunk: Ship[]
+  /** Barcos ya hundidos (completos: dejan de ser secreto), con su lugar en la flota (`i`, para su nombre). */
+  sunk: (Ship & { i: number })[]
   afloat: number
 }
 
@@ -36,7 +36,7 @@ export interface NavalPrivate {
 
 function fleetPublic(s: NavalState, seat: 0 | 1): NavalFleetPublic {
   const f = s.fleets[seat]
-  return { ready: f.ready, incoming: f.incoming.map((x) => ({ ...x })), sunk: f.ships.filter((x) => isSunk(x, f.incoming)).map((x) => ({ ...x })), afloat: afloat(f) }
+  return { ready: f.ready, incoming: f.incoming.map((x) => ({ ...x })), sunk: f.ships.flatMap((x, i) => (isSunk(x, f.incoming) ? [{ ...x, i }] : [])), afloat: afloat(f) }
 }
 
 export function publicView(s: NavalState): NavalPublic {

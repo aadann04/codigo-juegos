@@ -2679,3 +2679,255 @@ details.reference[open] summary::before {
     width: calc(100vw - 24px);
   }
 }
+
+/* ---------- Paquete de tableros (Batalla naval, Damas, Ludo) ---------- */
+
+.cuadricula {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cuadricula-rotulos text {
+  font-size: 0.36px;
+  font-weight: 500;
+  fill: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cuadricula .casilla {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 0.02;
+  transition: fill 150ms var(--ease);
+}
+
+.cuadricula .casilla.tocable {
+  cursor: pointer;
+}
+
+.cuadricula .casilla.tocable:hover {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+.cuadricula .casilla:focus-visible {
+  outline: none;
+  stroke: var(--accent);
+  stroke-width: 0.08;
+}
+
+.cuadricula-encima {
+  pointer-events: none;
+}
+
+/* ---------- Batalla naval ---------- */
+
+.naval-phone,
+.naval-public {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.naval-phone:has(.bottom-bar) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.naval-public {
+  align-items: center;
+  gap: 16px;
+}
+
+.naval-status {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 4px 0;
+}
+
+.naval-status.naval-myturn {
+  align-self: center;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.naval-salva {
+  text-align: center;
+  color: var(--text-2);
+  margin: 0;
+}
+
+.naval-public .naval-status {
+  font-size: 2rem;
+}
+
+.naval-public .naval-salva {
+  font-size: 1.5rem;
+}
+
+/* Mar de noche: azul petróleo con luz de luna arriba y un oleaje muy suave (solo se mueve el dibujo de las olas). */
+.naval-mar {
+  width: min(100%, 420px);
+  margin: 0 auto;
+  border-radius: 20px;
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgba(143, 179, 249, 0.16), transparent 70%),
+    repeating-linear-gradient(170deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 22px),
+    linear-gradient(180deg, #12324a, #0d2135);
+  background-size:
+    100% 100%,
+    220px 220px,
+    100% 100%;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.36);
+  animation: naval-oleaje 18s linear infinite;
+}
+
+/* Pantalla principal: los dos mares lado a lado; caben en 1920 × 1080 aun con la consola abierta. */
+.naval-mar.grande {
+  width: min(34vw, 60vh, 700px);
+}
+
+@keyframes naval-oleaje {
+  to {
+    background-position:
+      0 0,
+      220px 40px,
+      0 0;
+  }
+}
+
+.naval-mar .casilla {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(143, 179, 249, 0.14);
+}
+
+.naval-mar .casilla.elegida {
+  fill: rgba(242, 196, 109, 0.16);
+}
+
+/* Barcos: cápsulas de vidrio con su luz; el elegido y el hundido brillan ámbar. */
+.naval-barco rect:first-child {
+  fill: rgba(220, 230, 255, 0.2);
+  filter: drop-shadow(0 0.08px 0.12px rgba(0, 0, 0, 0.5));
+}
+
+.naval-barco .naval-barco-luz {
+  fill: rgba(255, 255, 255, 0.12);
+}
+
+.naval-barco.elegido rect:first-child {
+  fill: rgba(242, 196, 109, 0.42);
+}
+
+.naval-barco.revelado rect:first-child {
+  fill: rgba(220, 230, 255, 0.14);
+}
+
+.naval-barco.hundido rect:first-child {
+  fill: rgba(242, 196, 109, 0.3);
+  filter: drop-shadow(0 0 0.22px rgba(242, 196, 109, 0.85));
+  animation: naval-hundido 300ms var(--ease) both;
+}
+
+@keyframes naval-hundido {
+  from {
+    opacity: 0.4;
+  }
+}
+
+/* Tiros: el agua es un punto pálido; el acierto, una luz cálida. Los de la última salva caen y abren una onda. */
+.naval-tiro.agua circle:last-child {
+  fill: rgba(255, 255, 255, 0.48);
+}
+
+.naval-tiro.acierto circle:last-child {
+  fill: #f4a27a;
+  filter: drop-shadow(0 0 0.16px rgba(244, 162, 122, 0.9));
+}
+
+.naval-tiro.nuevo {
+  animation: naval-cae 260ms var(--ease) both;
+}
+
+@keyframes naval-cae {
+  from {
+    opacity: 0;
+    transform: translateY(-0.9px) scale(1.6);
+  }
+}
+
+.naval-onda {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 0.04;
+  opacity: 0;
+  animation: naval-onda 300ms var(--ease) 200ms;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes naval-onda {
+  from {
+    opacity: 0.8;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+.naval-mira {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.06;
+}
+
+.naval-tableros {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.naval-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.naval-lado h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.naval-lado.blanco .naval-mar {
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 196, 109, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 32px rgba(242, 196, 109, 0.18);
+}
+
+.naval-phone .hold-card.compacta .naval-mar {
+  width: min(100%, 340px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naval-mar,
+  .naval-tiro.nuevo,
+  .naval-onda,
+  .naval-barco.hundido rect:first-child {
+    animation: none;
+  }
+}
