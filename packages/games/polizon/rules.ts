@@ -3,7 +3,7 @@
 // (polizon-cuartos/nucleo.ts); aquí está lo que depende de la posición: moverse, ver, eliminar, reportar y usar.
 import { z } from 'zod'
 import type { Ctx, Inputs, Seat, SetupCtx } from '@recreo/engine'
-import { distancia, enVision, joystick, mover, normalizar, type Joystick, type Punto } from '@recreo/realtime'
+import { choca, distancia, enVision, joystick, mover, normalizar, type Joystick, type Punto, type Solido } from '@recreo/realtime'
 import {
   ALARM_MS,
   advancePhase,
@@ -232,6 +232,26 @@ export function validate(s: PolizonRtState, a: PolizonRtAction, seat: Seat, now:
   }
 }
 
+/** El punto libre más cercano a `p` en línea recta (las puertas están en muros rectos), o `p` si no hay ninguno a 2 mosaicos. */
+function libreCerca(p: Punto, muros: Solido): Punto {
+  for (let d = 0.05; d <= 2; d += 0.05) {
+    for (const [ux, uy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const q = { x: p.x + ux * d, y: p.y + uy * d }
+      if (!choca(q.x, q.y, RADIO_JUGADOR, muros)) return q
+    }
+  }
+  return p
+}
+
+/**
+ * Al cerrar las puertas de un cuarto, quien está en el marco sale al lado donde tiene el centro (el lugar libre más
+ * cercano). Si no, se quedaba atorado los 10 s y veía dentro del cuarto cerrado (A-25).
+ */
+function sacarDelMarco(s: PolizonRtState, room: Room): PolizonRtState {
+  const muros = solido(room)
+  return { ...s, players: s.players.map((p) => (p.alive && choca(p.x, p.y, RADIO_JUGADOR, muros) ? { ...p, ...libreCerca(p, muros) } : p)) }
+}
+
 /** Todos a la mesa de la cafetería; se retiran los cuerpos. */
 function reunion(s: PolizonRtState, caller: Seat, body: Seat | null, now: number): PolizonRtState {
   return startMeeting(s, caller, body, now, (x) => ({ ...x, bodies: [], players: x.players.map((p, i) => ({ ...p, ...lugarInicial(i, x.seats) })) }))
@@ -263,7 +283,7 @@ export function apply(s: PolizonRtState, a: PolizonRtAction, seat: Seat, ctx: Ct
     case 'sabotage': {
       const sabotage: Sabotage<Room> =
         a.kind === 'luces' ? { kind: 'luces' } : a.kind === 'alarma' ? { kind: 'alarma', endsAt: ctx.now + ALARM_MS } : { kind: 'puertas', room: a.room!, endsAt: ctx.now + DOORS_MS }
-      return checkAlarm({ ...s, sabotage }, ctx.now)
+      return checkAlarm(sabotage.kind === 'puertas' ? sacarDelMarco({ ...s, sabotage }, sabotage.room) : { ...s, sabotage }, ctx.now)
     }
     case 'fixLights':
       return { ...s, sabotage: null, sabotageReadyAt: ctx.now + SABOTAGE_COOLDOWN_MS }

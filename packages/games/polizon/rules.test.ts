@@ -47,6 +47,35 @@ describe('mapa', () => {
 })
 
 describe('movimiento', () => {
+  it('al cerrar las puertas, quien está en el marco sale al lado de su centro: no se atora ni ve a través (A-25)', () => {
+    for (const [px, py] of PUERTAS.get('biblioteca')!) {
+      for (const [ox, oy] of [[0.5, 0.5], [0.2, 0.5], [0.8, 0.5], [0.5, 0.2], [0.5, 0.8]] as const) {
+        let s = nuevo()
+        const imp = rol(s, 'polizon')
+        const t = s.players.findIndex((p, i) => i !== imp && p.role === 'tripulante')
+        const otro = s.players.findIndex((p, i) => i !== imp && i !== t && p.role === 'tripulante')
+        const b = cajaDe('biblioteca')
+        s = en(en(s, t, px + ox, py + oy), otro, b.x + 4, b.y + 4)
+        if (choca(px + ox, py + oy, 0.32, solido(null))) continue
+        s = act(s, imp, { type: 'sabotage', kind: 'puertas', room: 'biblioteca' }, 31_000)
+        const p = s.players[t]!
+        expect(choca(p.x, p.y, 0.32, solido('biblioteca')), `marco (${px + ox}, ${py + oy})`).toBe(false)
+        // Puede caminar: en alguna dirección se mueve.
+        const pasos = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([jx, jy]) => {
+          let m = s
+          for (let k = 0; k < 30; k++) m = tick(m, 1000 / 30, joy(t, jx!, jy!), ctx(31_000 + k * 33))
+          return Math.hypot(m.players[t]!.x - p.x, m.players[t]!.y - p.y)
+        })
+        expect(Math.max(...pasos)).toBeGreaterThan(0.5)
+        // Si quedó afuera, ni ve dentro del cuarto cerrado ni lo ven desde dentro.
+        if (cuartoEn(p) !== 'biblioteca') {
+          expect(cuadro(s, t).otros.some((o) => o.seat === otro)).toBe(false)
+          expect(cuadro(s, otro).otros.some((o) => o.seat === t)).toBe(false)
+        }
+      }
+    }
+  })
+
   it('el joystick mueve a velocidad fija y no atraviesa muros', () => {
     let s = nuevo()
     const b = cajaDe('cafeteria')
