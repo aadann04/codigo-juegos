@@ -26,6 +26,24 @@ export function HostApp() {
   // La consola se pliega al empezar cada partida y se vuelve a abrir al terminar; Esc o el botón la abren a mano.
   useEffect(() => setConsoleOpen(!enJuego), [enJuego])
   useEffect(() => configurarSonido('principal'), [])
+  // La pantalla de la computadora no se apaga mientras /host está abierto (A-05). El navegador suelta el
+  // bloqueo cuando la pestaña se oculta; al regresar se pide otra vez. En http://localhost sí está disponible.
+  useEffect(() => {
+    let bloqueo: WakeLockSentinel | null = null
+    const pedir = () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return
+      navigator.wakeLock
+        .request('screen')
+        .then((b) => (bloqueo = b))
+        .catch(() => {})
+    }
+    pedir()
+    document.addEventListener('visibilitychange', pedir)
+    return () => {
+      document.removeEventListener('visibilitychange', pedir)
+      void bloqueo?.release().catch(() => {})
+    }
+  }, [])
   // Victoria: cuando una partida termina con resultado, en todos los juegos.
   const conResultado = view?.match?.result != null
   const habiaResultado = useRef(conResultado)

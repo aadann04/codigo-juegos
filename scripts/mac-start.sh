@@ -92,10 +92,10 @@ if [ "${RECREO_NO_BROWSER:-0}" != "1" ] && [ "$(uname)" = "Darwin" ]; then
   ) &
 fi
 
-# caffeinate -i evita que la Mac se duerma por inactividad mientras corre el servidor.
-# Con la tapa cerrada y sin cargador se duerme de todos modos: tapa abierta.
+# caffeinate -di evita que la Mac se duerma por inactividad y que se apague la pantalla (la pantalla principal)
+# mientras corre el servidor. Con la tapa cerrada y sin cargador se duerme de todos modos: tapa abierta.
 if command -v caffeinate >/dev/null 2>&1; then
-  exec caffeinate -i node "$ROOT/apps/server/src/index.ts"
+  exec caffeinate -di node "$ROOT/apps/server/src/index.ts"
 else
   exec node "$ROOT/apps/server/src/index.ts"
 fi

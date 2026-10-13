@@ -56,7 +56,7 @@ Cada vez que arranca:
 
 1. Carga nvm por su cuenta y usa el Node de `.nvmrc`.
 2. Si hay internet, trae cambios con `git pull` y, si hubo, reinstala y recompila. **Sin internet** (por ejemplo, en el router portátil) avisa «no hay internet», se salta este paso y arranca con la versión que ya tiene.
-3. Arranca el servidor con `caffeinate -i`, para que la Mac no se duerma.
+3. Arranca el servidor con `caffeinate -di`, para que la Mac no se duerma ni se apague la pantalla (la pantalla principal también lo pide desde el navegador).
 4. Muestra la dirección para los celulares y abre `http://localhost:8080/host`.
 
 Para detenerlo: **Control + C** en la Terminal.
@@ -93,7 +93,7 @@ Al hacer clic se abre una ventana de Terminal con el servidor; cerrarla lo detie
 
 ## Cosas a tener en cuenta
 
-- **Tapa abierta.** `caffeinate` evita que la Mac se duerma por inactividad, pero con la tapa cerrada y sin cargador se duerme de todos modos.
+- **Tapa abierta.** `caffeinate` evita que la Mac se duerma por inactividad y que se apague la pantalla, pero con la tapa cerrada y sin cargador se duerme de todos modos.
 - **Misma red.** La Mac y los celulares deben estar en el mismo Wi-Fi. Si la red de la escuela aísla dispositivos (los celulares se quedan cargando), usa un router de viaje o el hotspot de un celular.
 - **Los datos viven en la Mac**, en `~/codigo-juegos/data/recreo.db`. No se suben a GitHub.
 - **Nunca copies `node_modules`** desde otra máquina: la Mac siempre instala lo suyo (los binarios de Linux no sirven en la Mac).
