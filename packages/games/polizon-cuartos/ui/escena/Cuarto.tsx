@@ -1,5 +1,6 @@
 // Tu cuarto visto de cerca: piso, muebles, tu avatar y quienes están contigo, y los cuerpos.
-// En el apagón la tripulación ve el cuarto a oscuras, con un círculo de luz alrededor de ti y siluetas sin nombre.
+// En el apagón todos ven el cuarto igual de oscuro, con un círculo de luz alrededor de ti: la tripulación, siluetas;
+// el polizón, que sí sabe quién es quién, avatares tenues y sin nombre debajo de la oscuridad (A-08).
 import { t } from '@recreo/ui'
 import type { Room } from '../../rules.ts'
 import type { SeatInfo } from '../../../ui/players.ts'
@@ -42,10 +43,12 @@ interface Props {
   cuantosCuerpos: number
   seats: SeatInfo[]
   fantasma?: boolean
+  /** Hay apagón: la oscuridad se dibuja para todos, aunque este asiento sí vea quién está. */
+  apagon?: boolean
 }
 
-export function Cuarto({ room, yo, otros, cuantos, cuerpos, cuantosCuerpos, seats, fantasma = false }: Props) {
-  const oscuro = otros === null
+export function Cuarto({ room, yo, otros, cuantos, cuerpos, cuantosCuerpos, seats, fantasma = false, apagon = false }: Props) {
+  const oscuro = otros === null || apagon
   const [mx, my] = LUGARES[0]!
   return (
     <svg className="pz-escena" viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={t('polizon.escenaCuarto', { cuarto: t(`polizon.cuarto.${room}`) })}>
@@ -72,18 +75,29 @@ export function Cuarto({ room, yo, otros, cuantos, cuerpos, cuantosCuerpos, seat
         {Array.from({ length: cuantosCuerpos }, (_, i) => {
           const [x, y] = CUERPOS[i % CUERPOS.length]!
           const s = cuerpos?.[i]
-          return oscuro || s === undefined ? (
-            <AvatarSvg key={`c${i}`} x={x} y={y} r={13} variante="silueta" />
+          if (s === undefined || (oscuro && cuerpos === null)) return <AvatarSvg key={`c${i}`} x={x} y={y} r={13} variante="silueta" />
+          const cuerpo = <AvatarSvg key={`c${i}`} x={x} y={y} r={14} color={colorDe(seats[s])} emoji={emojiDe(seats[s])} variante="cuerpo" />
+          return oscuro ? (
+            <g key={`c${i}`} opacity={0.45}>
+              {cuerpo}
+            </g>
           ) : (
-            <AvatarSvg key={`c${i}`} x={x} y={y} r={14} color={colorDe(seats[s])} emoji={emojiDe(seats[s])} variante="cuerpo" />
+            cuerpo
           )
         })}
 
         {Array.from({ length: cuantos }, (_, i) => {
           const [x, y] = LUGARES[(i + 1) % LUGARES.length]!
           const s = otros?.[i]
-          if (oscuro || s === undefined) return <AvatarSvg key={`o${i}`} x={x} y={y} r={15} variante="silueta" />
+          if (s === undefined || otros === null) return <AvatarSvg key={`o${i}`} x={x} y={y} r={15} variante="silueta" />
           const info = seats[s]
+          // Apagón y este asiento sí ve: avatar tenue, sin nombre, debajo de la misma oscuridad.
+          if (oscuro)
+            return (
+              <g key={`o${i}`} opacity={0.45}>
+                <AvatarSvg x={x} y={y} r={15} color={colorDe(info)} emoji={emojiDe(info)} />
+              </g>
+            )
           return <AvatarSvg key={`o${i}`} x={x} y={y} r={16} color={colorDe(info)} emoji={emojiDe(info)} nombre={info?.name} letra={9} />
         })}
 

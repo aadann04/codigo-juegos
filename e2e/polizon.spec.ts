@@ -51,6 +51,43 @@ async function vote(phones: Page[], names: string[], voters: number[], impostors
 
 test.afterEach(closeContexts)
 
+test('apagón: el celular del polizón se ve igual de oscuro que el de la tripulación (A-08)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(150_000)
+  const { host, phones, impostors } = await setup(browser, info, 5, 'W')
+  const imp = impostors[0]!
+  const crew = (imp + 1) % 5
+  // A los 30 s el polizón puede sabotear: apaga las luces desde su hoja.
+  await expect
+    .poll(
+      async () => {
+        await phones[imp]!.getByTestId('pz-sabotear-boton').click()
+        const luces = phones[imp]!.getByTestId('pz-sabotear').getByRole('button', { name: '💡 Luces' })
+        await phones[imp]!.waitForTimeout(200)
+        if (await luces.isVisible()) {
+          await luces.click()
+          return true
+        }
+        await phones[imp]!.getByTestId('pz-respuesta').getByRole('button', { name: 'Cerrar' }).click()
+        await phones[imp]!.waitForTimeout(1000)
+        return false
+      },
+      { timeout: 45_000, intervals: [0] },
+    )
+    .toBe(true)
+  // Los dos ven el mapa igual de oscuro, el cuarto con la misma oscuridad y el mismo texto, sin nombres.
+  for (const p of [phones[crew]!, phones[imp]!]) {
+    await expect(p.getByTestId('pz-sabotaje')).toBeVisible()
+    const cuarto = p.getByTestId('pz-cuarto')
+    await expect(cuarto.locator('.pz-escuela.apagado')).toHaveCount(1)
+    await expect(cuarto.locator('.pz-oscuridad')).toHaveCount(1)
+    await expect(cuarto.getByText(/^Apagón: hay \d+ contigo, pero no ves quiénes\.$/)).toBeVisible()
+    // Solo tu propio nombre («Tú») en la escena del cuarto.
+    await expect(cuarto.locator('.pz-escena .pz-av-nombre')).toHaveCount(1)
+  }
+  await clearRoom(host)
+})
+
 test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y revancha', async ({ browser }, info) => {
   test.setTimeout(180_000)
   const { host, phones, names, roles, impostors } = await setup(browser, info, 5, 'Z')

@@ -70,7 +70,54 @@ async function sinPosiciones(host: Page) {
   await expect(host.locator('.pzr-lienzo')).toHaveCount(0)
 }
 
+/** Porcentaje de píxeles del lienzo con luma mayor que 40 (la medida de la auditoría para el apagón). */
+async function encendido(p: Page): Promise<number> {
+  return p.locator('.pzr-lienzo').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
+    let on = 0
+    for (let i = 0; i < d.length; i += 4) if (0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]! > 40) on++
+    return (100 * on) / (d.length / 4)
+  })
+}
+
+/** El polizón abre Sabotear hasta que puede (a los 30 s) y apaga las luces. */
+async function apagarLuces(polizon: Page) {
+  await expect
+    .poll(
+      async () => {
+        await polizon.getByTestId('pz-sabotear-boton').click()
+        await polizon.waitForTimeout(200)
+        const luces = polizon.getByTestId('pz-sabotear').getByRole('button', { name: '💡 Luces' })
+        if (await luces.isVisible()) {
+          await luces.click()
+          return true
+        }
+        await polizon.getByTestId('pz-respuesta').getByRole('button', { name: 'Cerrar' }).click()
+        await polizon.waitForTimeout(1000)
+        return false
+      },
+      { timeout: 45_000, intervals: [0] },
+    )
+    .toBe(true)
+}
+
 test.afterEach(closeContexts)
+
+test('apagón: el celular del polizón se ve igual de oscuro que el de la tripulación (A-08)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(150_000)
+  const { host, phones, impostors } = await setup(browser, info, 5, 'Q')
+  const imp = impostors[0]!
+  const crew = (imp + 1) % phones.length
+  await apagarLuces(phones[imp]!)
+  for (const p of phones) await expect(p.getByTestId('pz-sabotaje')).toBeVisible()
+  await phones[imp]!.waitForTimeout(1000)
+  const polizon = await encendido(phones[imp]!)
+  const tripulante = await encendido(phones[crew]!)
+  console.log(`Apagón: pantalla encendida del polizón ${polizon.toFixed(1)} % · del tripulante ${tripulante.toFixed(1)} %`)
+  expect(Math.abs(polizon - tripulante), `polizón ${polizon.toFixed(1)} % · tripulante ${tripulante.toFixed(1)} %`).toBeLessThanOrEqual(3)
+  await clearRoom(host)
+})
 
 test('5 celulares: caminar, eliminar de cerca, reportar, votar y ganar', async ({ browser }, info) => {
   test.setTimeout(240_000)

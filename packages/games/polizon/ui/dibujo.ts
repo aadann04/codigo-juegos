@@ -28,7 +28,10 @@ export interface Escena {
   yo: Punto
   /** Tu avatar (se dibuja en `yo`, encima de todo). */
   miFigura: Figura
+  /** Radio de la luz que se dibuja (ver vision.ts); puede ser menor que lo que ve el servidor. */
   radio: number
+  /** En el apagón: quienes quedan fuera de la luz se dibujan como siluetas tenues sobre la oscuridad. */
+  siluetas: boolean
   otros: Figura[]
   cuerpos: Figura[]
   /** Estaciones de tus tareas pendientes (resaltadas). */
@@ -290,10 +293,20 @@ export function dibujar(g: CanvasRenderingContext2D, w: number, h: number, dpr: 
   g.imageSmoothingQuality = 'high'
   g.drawImage(sombra, 0, 0, sw, sh, 0, 0, w * dpr, h * dpr)
 
-  // Tú, siempre encima y en el centro.
+  // Tú, siempre encima y en el centro. En el apagón, quien quede fuera de tu luz es solo una silueta tenue, sin
+  // nombre ni color (oscura: no cambia cuánto se ilumina la pantalla).
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
   g.save()
   g.translate(Math.round(w / 2 - e.yo.x * S), Math.round(h / 2 - e.yo.y * S))
+  if (e.siluetas) {
+    g.fillStyle = 'rgba(150,160,190,0.16)'
+    for (const o of e.otros) {
+      if (Math.hypot(o.x - e.yo.x, o.y - e.yo.y) <= e.radio) continue
+      g.beginPath()
+      g.arc(o.x * S, o.y * S, S * 0.4, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
   avatar(g, { ...e.miFigura, x: e.yo.x, y: e.yo.y }, S)
   g.restore()
 }

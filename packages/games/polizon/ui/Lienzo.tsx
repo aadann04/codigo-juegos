@@ -9,6 +9,7 @@ import type { SeatInfo } from '../../ui/players.ts'
 import { solido } from '../mapa.ts'
 import type { PolizonPublic, PolizonRtPrivate } from '../views.ts'
 import { dibujar, type Figura } from './dibujo.ts'
+import { radioDibujo } from './vision.ts'
 import type { MotorCelular } from './motor.ts'
 
 const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -86,7 +87,9 @@ export function Lienzo(props: Props) {
         {
           yo: motor.yo,
           miFigura: figura(priv.seat, 0, 0, { yo: true, fantasma: !priv.alive, nombre: t('sala.tu') }),
-          radio: motor.ultimo.radio,
+          // En el apagón, la misma luz para todos los vivos (A-08); el polizón ve lo demás como siluetas.
+          radio: radioDibujo(motor.ultimo.radio, pub.sabotage?.kind === 'luces', !priv.alive),
+          siluetas: pub.sabotage?.kind === 'luces' && priv.alive,
           otros,
           cuerpos,
           tareas: priv.tasks.filter((x) => !x.done),

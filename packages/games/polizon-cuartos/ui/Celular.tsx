@@ -71,13 +71,18 @@ function RoleCard({
   );
 }
 
-/** Tu cuarto: la escena con quién está ahí. En el apagón, la tripulación solo ve siluetas. */
+/**
+ * Tu cuarto: la escena con quién está ahí. En el apagón se ve igual de oscuro para todos (A-08): la tripulación
+ * solo ve siluetas y el polizón, avatares tenues sin nombre; el texto es el mismo para todos.
+ */
 function RoomPanel({
   priv,
   seats,
+  apagon,
 }: {
   priv: PolizonPrivate;
   seats: SeatInfo[];
+  apagon: boolean;
 }) {
   const { sight } = priv;
   return (
@@ -92,9 +97,10 @@ function RoomPanel({
           cuantosCuerpos={sight.bodyCount}
           seats={seats}
           fantasma={!priv.alive}
+          apagon={apagon}
         />
       )}
-      {sight.others === null ? (
+      {sight.others === null || apagon ? (
         <p className="muted small">
           {t("polizon.apagonGente", { n: sight.count })}
         </p>
@@ -111,7 +117,7 @@ function RoomPanel({
       )}
       {sight.bodyCount > 0 && (
         <p className="pz-body" role="alert">
-          {sight.bodies === null
+          {sight.bodies === null || apagon
             ? t("polizon.cuerposSinNombre", { n: sight.bodyCount })
             : t("polizon.cuerpos", {
                 nombres: sight.bodies.map((i) => name(seats, i)).join(", "),
@@ -230,9 +236,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                       },
                     }}
                     sabotaje={sabotage}
-                    apagado={
-                      sabotage?.kind === "luces" && priv.role !== "polizon"
-                    }
+                    apagado={sabotage?.kind === "luces"}
                     enfoque={
                       ultimo.current
                         ? [ultimo.current, priv.moving.to]
@@ -263,9 +267,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                       onIr={(to) => void send({ type: "move", to })}
                       yo={{ ...yo, trayecto: null }}
                       sabotaje={sabotage}
-                      apagado={
-                        sabotage?.kind === "luces" && priv.role !== "polizon"
-                      }
+                      apagado={sabotage?.kind === "luces"}
                       ductos
                       enfoque={
                         room
@@ -310,7 +312,11 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                     ))}
                   </div>
                 </div>
-                <RoomPanel priv={priv} seats={seats} />
+                <RoomPanel
+                  priv={priv}
+                  seats={seats}
+                  apagon={sabotage?.kind === "luces"}
+                />
               </section>
               {estado}
               <TaskBar pub={pub} />
