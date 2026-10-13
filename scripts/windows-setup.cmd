@@ -101,7 +101,7 @@ del /q "%DL%\%NODE_ZIP%"
 
 :pnpm
 if not exist "%PORTABLE%\node\node.exe" (
-  echo No encontré Node en %PORTABLE%\node.
+  echo No encontré Node en "%PORTABLE%\node".
   goto :fail
 )
 for /f "delims=" %%V in ('node -p "parseInt(process.versions.node)"') do set "ACTIVE_MAJOR=%%V"

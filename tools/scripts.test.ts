@@ -9,6 +9,23 @@ import { describe, expect, it } from 'vitest'
 const script = (nombre: string) => readFileSync(join(import.meta.dirname, '../scripts', nombre), 'utf8')
 
 describe('scripts de arranque', () => {
+  it('los .cmd de Windows no escriben rutas sin comillas dentro de un bloque entre paréntesis (A-40)', () => {
+    // cmd expande %…% de todo el bloque antes de correrlo: una ruta con «)» (como «…main (1)\…») lo cierra antes.
+    const malas: string[] = []
+    for (const nombre of ['windows-setup.cmd', 'windows-start.cmd', 'windows-env.cmd']) {
+      let nivel = 0
+      script(nombre)
+        .split(/\r?\n/)
+        .forEach((linea, i) => {
+          const sinComillas = linea.replace(/"[^"]*"/g, '""')
+          if (nivel > 0 && /\becho\b/i.test(sinComillas) && /%(RECREO_ROOT|PORTABLE|DL|USERPROFILE|LOCALAPPDATA|CD|~dp0)[^%]*%/i.test(sinComillas)) malas.push(`${nombre}:${i + 1}: ${linea.trim()}`)
+          nivel += (sinComillas.match(/\(\s*$/) ? 1 : 0) - (/^\s*\)/.test(sinComillas) ? 1 : 0)
+        })
+    }
+    expect(malas).toEqual([])
+  })
+
+
   it('mac-start.sh evita que la Mac duerma y que se apague la pantalla (caffeinate -d, A-05)', () => {
     expect(script('mac-start.sh')).toMatch(/exec caffeinate -di node /)
   })
