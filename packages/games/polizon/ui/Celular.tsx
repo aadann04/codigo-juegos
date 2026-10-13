@@ -151,7 +151,11 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
         usar={
           luces
             ? { luces: true, disponible: !busy, onClick: () => void send({ type: 'fixLights' }) }
-            : { disponible: !busy && !!tarea && !priv.active, onClick: () => tarea && void send({ type: 'startTask', spot: tarea.spot }) }
+            : {
+                disponible: !busy && !!tarea && !priv.active,
+                // Primero se detiene (aunque el pulgar siga en el joystick) y luego empieza la tarea (A-18).
+                onClick: () => tarea && (motor.detener(), void send({ type: 'startTask', spot: tarea.spot })),
+              }
         }
         reportar={{ disponible: !busy && cuerpo, onClick: () => void send({ type: 'report' }) }}
         reunion={{

@@ -34,10 +34,14 @@ export class MotorCelular {
   private quietoDesde = 0
   private timer: ReturnType<typeof setInterval> | null = null
   private off: (() => void) | null = null
+  private rt: TiempoReal | null = null
+  /** Hasta cuándo (reloj del celular) el joystick no cuenta: ver `detener`. */
+  private pausaHasta = 0
 
   conectar(rt: TiempoReal, matchId: string): void {
     this.desconectar()
     this.matchId = matchId
+    this.rt = rt
     this.off = rt.onCuadro((f) => this.recibir(f))
     this.timer = setInterval(() => this.enviar(rt), 1000 / HZ_ENTRADA)
   }
@@ -45,8 +49,24 @@ export class MotorCelular {
   desconectar(): void {
     this.off?.()
     this.off = null
+    this.rt = null
     if (this.timer) clearInterval(this.timer)
     this.timer = null
+  }
+
+  /**
+   * Al tocar «Usar» con el pulgar todavía en el joystick (A-18): se manda «quieto» en el acto, antes que la acción
+   * (van por el mismo socket, en orden), y el joystick no cuenta durante `ms`. Si no, el servidor movía al
+   * personaje en el siguiente tick y cancelaba la tarea. Cuando llega la vista con la tarea, `activo` ya es falso.
+   */
+  detener(ms = 1000): void {
+    this.pausaHasta = performance.now() + ms
+    if (this.rt) this.enviar(this.rt)
+  }
+
+  /** Se puede mover ahora: en juego, sin tarea y fuera de la pausa de `detener`. */
+  private libre(): boolean {
+    return this.activo && performance.now() >= this.pausaHasta
   }
 
   private recibir(f: RtFrame): void {
@@ -62,7 +82,8 @@ export class MotorCelular {
 
   /** Manda el joystick. Quieto, solo se manda unas veces (para que el servidor sepa que paró) y luego se calla. */
   private enviar(rt: TiempoReal): void {
-    const j = normalizar({ x: this.activo ? this.joystick.x : 0, y: this.activo ? this.joystick.y : 0, n: 0 })
+    const libre = this.libre()
+    const j = normalizar({ x: libre ? this.joystick.x : 0, y: libre ? this.joystick.y : 0, n: 0 })
     const quieto = j.x === 0 && j.y === 0
     const ahora = performance.now()
     if (!quieto) this.quietoDesde = 0
@@ -86,7 +107,7 @@ export class MotorCelular {
     if (!servidor) return
     if (!this.yo) this.yo = { ...servidor }
     const j = normalizar({ x: this.joystick.x, y: this.joystick.y, n: 0 })
-    const moviendo = this.activo && (j.x !== 0 || j.y !== 0)
+    const moviendo = this.libre() && (j.x !== 0 || j.y !== 0)
     if (moviendo) {
       const v = this.fantasma ? VELOCIDAD_FANTASMA : VELOCIDAD
       const dt = Math.min(dtMs, 100) / 1000
