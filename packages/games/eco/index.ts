@@ -25,6 +25,9 @@ export const eco: GameModule<EcoState, EcoAction, EcoConfig, EcoPublic, EcoPriva
   privateView,
   result,
   bot,
+  // Cada asiento solo cambia su propio número: los toques de varios celulares a la vez no chocan entre sí, así
+  // que una vista atrasada sigue sirviendo (sin esto, con 8 celulares se rechazaba casi la mitad de los toques).
+  syncKey: () => 'eco',
   secrets: { kind: 'perSeat', perturb: perturbSecret },
 }
 

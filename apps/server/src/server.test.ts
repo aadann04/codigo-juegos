@@ -396,6 +396,71 @@ describe('sala, modos y reconexión', () => {
   })
 })
 
+describe('acciones simultáneas', () => {
+  /**
+   * Ráfaga como la de un salón: `n` celulares tocan cada 250 a 700 ms, cada uno con la secuencia de la última
+   * vista que le llegó, y con `latencia` ms de ida y de vuelta (Wi-Fi). Cuenta cuántas jugadas válidas se
+   * rechazaron por «Tu pantalla iba atrasada». Sirve para cualquier juego: `accion` decide qué manda cada quien.
+   */
+  async function rafaga(gameId: string, n: number, latencia: number, ms: number, accion: (v: ClientView, i: number) => unknown) {
+    const host = client({ host: true })
+    const ps = []
+    for (let i = 0; i < n; i++) ps.push(await seated(host, `Cel ${i}`))
+    expect((await host.emit('host:startMatch', { gameId })).ok).toBe(true)
+    // Cada celular ve las vistas con la latencia de la red.
+    const vistas = ps.map((p) => {
+      let v: ClientView | null = null
+      p.player.socket.on('view', (x: ClientView) => setTimeout(() => (v = x), latencia))
+      return () => v as ClientView | null
+    })
+    await Promise.all(ps.map((p) => p.player.waitFor((v) => v.match !== null)))
+    await new Promise((r) => setTimeout(r, latencia + 50))
+    let aceptadas = 0
+    let atrasadas = 0
+    const fin = Date.now() + ms
+    await Promise.all(
+      ps.map(async (p, i) => {
+        while (Date.now() < fin) {
+          await new Promise((r) => setTimeout(r, 250 + Math.random() * 450))
+          const m = vistas[i]!()?.match
+          const action = m && accion(vistas[i]!()!, i)
+          if (!m || !action) continue
+          await new Promise((r) => setTimeout(r, latencia))
+          const r = await p.player.emit('action', { matchId: m.matchId, seq: m.seq, action })
+          await new Promise((res) => setTimeout(res, latencia))
+          if (r.ok) aceptadas++
+          else if (r.reason === 'error.vistaVieja') atrasadas++
+        }
+      }),
+    )
+    return { aceptadas, atrasadas }
+  }
+
+  it('en eco, dos celulares que tocan a la vez sobre la misma vista no se rechazan (A-06)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    const b = await seated(host, 'Beto')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const va = await a.player.waitFor((v) => v.match !== null)
+    await b.player.waitFor((v) => v.match !== null)
+    const { matchId, seq } = va.match!
+    const [ra, rb] = await Promise.all([
+      a.player.emit('action', { matchId, seq, action: { type: 'up' } }),
+      b.player.emit('action', { matchId, seq, action: { type: 'up' } }),
+    ])
+    expect([ra.ok, rb.ok]).toEqual([true, true])
+  })
+
+  it('en eco, 8 celulares con 30 ms de latencia: ninguna jugada válida sale como «Tu pantalla iba atrasada» (A-06)', async () => {
+    const r = await rafaga('eco', 8, 30, 3000, (v) => {
+      const priv = v.match!.private as { canUp: boolean; canDown: boolean }
+      return { type: priv.canUp ? 'up' : 'down' }
+    })
+    expect(r.aceptadas).toBeGreaterThan(20)
+    expect(r.atrasadas).toBe(0)
+  }, 15_000)
+})
+
 describe('permisos de anfitrión', () => {
   const lan = localIpv4()
 
