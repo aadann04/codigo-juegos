@@ -61,6 +61,11 @@ export interface BaseState<P extends BasePlayer, R extends string> {
    */
   known: Seat[]
   winner: Winner | null
+  /**
+   * Asientos que se cayeron más de 60 s (A-26): el bot que los cubre no hace nada que delate su rol, solo salta el
+   * voto. No sale en ninguna vista. Puede faltar en una partida guardada antes del 12 de octubre.
+   */
+  lost?: Seat[]
 }
 
 export type Sabotage<R extends string = string> = { kind: 'luces' } | { kind: 'alarma'; endsAt: number } | { kind: 'puertas'; room: R; endsAt: number }
@@ -68,6 +73,8 @@ export type Sabotage<R extends string = string> = { kind: 'luces' } | { kind: 'a
 type AnyState = BaseState<BasePlayer, string>
 
 export const isImpostor = (s: AnyState, seat: Seat) => s.players[seat]?.role === 'polizon'
+/** El asiento se cayó más de 60 s y lo cubre un bot del servidor (A-26). */
+export const isCovered = (s: AnyState, seat: Seat) => (s.lost ?? []).includes(seat)
 export const living = (s: AnyState) => s.players.flatMap((p, i) => (p.alive ? [i] : []))
 
 export function setPlayer<S extends AnyState>(s: S, seat: Seat, patch: Partial<S['players'][number]>): S {
@@ -183,6 +190,14 @@ export function result(s: AnyState): Result | null {
  * Todos se mueven a la vez: una acción hecha sobre una vista vieja vale mientras no cambie la fase.
  * `emergencyReadyAt` cambia solo al empezar y al terminar cada reunión, así que distingue una de otra.
  */
+/**
+ * A los 60 s sin conexión, un bot cubre el asiento hasta que su jugador vuelva. Solo se anota el asiento: el bot que
+ * lo cubre, sea tripulante o polizón, se queda quieto y salta el voto (A-26), y nada público cambia.
+ */
+export function onSeatLost<S extends AnyState>(s: S, seat: Seat): S {
+  return isCovered(s, seat) ? s : { ...s, lost: [...(s.lost ?? []), seat].sort((a, b) => a - b) }
+}
+
 export function syncKey(s: AnyState): string {
   return `${s.phase}:${s.emergencyReadyAt}`
 }

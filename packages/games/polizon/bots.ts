@@ -2,9 +2,10 @@
 // cuadro de visión), así que la misma función juega en el servidor y en el simulador. Camina con búsqueda de
 // caminos sobre la cuadrícula. Tripulante: va a sus tareas, reporta cuerpos, arregla luces y corre a la alarma.
 // Polizón: finge tareas, persigue a quien ve a solas cuando puede eliminar, elimina sin testigos y sabotea a veces.
+// Si cubre a una persona desconectada, sea cual sea su rol, se queda quieto y solo salta el voto (A-26).
 import type { Ctx, Rng, Seat } from '@recreo/engine'
 import { camino, distancia, type Joystick, type Punto } from '@recreo/realtime'
-import type { PolizonPublic } from '../polizon-cuartos/nucleo.ts'
+import { isCovered, type PolizonPublic } from '../polizon-cuartos/nucleo.ts'
 import { ROOMS } from '../polizon-cuartos/rules.ts'
 import { ALTO, ANCHO, BOTON_EMERGENCIA, DUCTOS, PANEL_LUCES, PANELES_ALARMA, solido } from './mapa.ts'
 import { ALCANCE_DUCTO, ALCANCE_ELIMINAR, ALCANCE_USAR, type PolizonRtAction, type PolizonRtState } from './rules.ts'
@@ -86,6 +87,10 @@ export function decidir(priv: PolizonRtPrivate, pub: PolizonPublic, c: Cuadro, n
 
 /** Decisión del bot de un asiento con el estado completo, viendo solo lo que ese asiento ve. */
 export function decidirEn(s: PolizonRtState, seat: Seat, ctx: Ctx): Decision {
+  if (isCovered(s, seat)) {
+    const salta = s.phase === 'voting' && s.players[seat]!.alive && s.votes[seat] === null
+    return { joystick: QUIETO, accion: salta ? { type: 'vote', target: 'skip' } : null }
+  }
   return decidir(privateView(s, seat), publicView(s), cuadro(s, seat), ctx.now, ctx.rng)
 }
 

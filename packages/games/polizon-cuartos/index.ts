@@ -1,6 +1,6 @@
 import type { GameModule } from '@recreo/engine'
 import { bot } from './bots.ts'
-import { intercambioDeRoles } from './nucleo.ts'
+import { intercambioDeRoles, onSeatLost } from './nucleo.ts'
 import {
   apply,
   chat,
@@ -59,6 +59,7 @@ export const polizon: GameModule<PolizonState, PolizonAction, PolizonConfig, Pol
   syncKey,
   deadline,
   onDeadline,
+  onSeatLost: (s, seat) => onSeatLost(s, seat),
   publicView,
   privateView,
   result,

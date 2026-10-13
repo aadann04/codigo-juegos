@@ -365,8 +365,10 @@ export function onDeadline(s: PolizonState, ctx: Ctx): PolizonState {
 
 // ---------- Resultado, sincronía y chat ----------
 
-// Sin onSeatLost (decisión 6, cambiada el 11 de octubre): si alguien se desconecta, su personaje se queda
-// quieto y a los 60 s un bot juega por él, sea tripulante o polizón. Así una desconexión nunca revela el rol.
+// Asiento perdido (decisión 6, cambiada el 11 de octubre, y A-26 del 12 de octubre): si alguien se desconecta,
+// su personaje se queda quieto y a los 60 s un bot lo cubre; `onSeatLost` del núcleo solo anota el asiento, y el
+// bot de un asiento cubierto, sea tripulante o polizón, sigue quieto y salta el voto. Así una desconexión nunca
+// revela el rol.
 
 // ---------- Lo que ve cada quien ----------
 
