@@ -89,8 +89,16 @@ export class RoomService {
     const active = store.activeMatch(this.room.id)
     if (active) {
       const mod = getGame(active.gameId)
-      if (mod) this.match = ActiveMatch.restore(store, mod, active)
-      else store.endMatch(active.id, this.now())
+      try {
+        if (mod) this.match = ActiveMatch.restore(store, mod, active)
+        else store.endMatch(active.id, this.now())
+      } catch (err) {
+        // Si la partida guardada no se puede restaurar, se pierde esa partida y no el servidor entero (A-10).
+        const motivo = err instanceof Error ? err.message : String(err)
+        console.error(`No se pudo restaurar la partida de «${active.gameId}» (${motivo}): queda terminada y Plato Offline arranca sin ella.`)
+        this.monitor.serverError(err, 'excepcion', { evento: 'restaurar', juego: active.gameId })
+        store.endMatch(active.id, this.now())
+      }
     }
     // Tras un reinicio nadie está conectado todavía: cada asiento humano tiene 60 s para volver.
     if (this.match) for (const id of this.match.info.seats) if (!isBotSeat(id)) this.watchSeat(id)

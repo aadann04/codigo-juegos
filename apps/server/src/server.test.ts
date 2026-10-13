@@ -724,6 +724,25 @@ describe('borrar datos', () => {
     expect(disk.includes('Karla')).toBe(false)
   })
 
+  it('si la partida guardada no se puede restaurar, el servidor arranca sin ella (A-10)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Uli')
+    await seated(host, 'Vero')
+    await host.emit('host:startMatch', { gameId: 'eco' })
+    const v = await a.player.waitFor((x) => x.match !== null)
+    await a.player.emit('action', { matchId: v.match!.matchId, seq: 0, action: { type: (v.match!.private as { canUp: boolean }).canUp ? 'up' : 'down' } })
+    await a.player.waitFor((x) => x.match!.seq === 1)
+    // La bitácora se dañó (por ejemplo, una versión nueva de las reglas ya no acepta esa acción).
+    server.service.store.db.prepare('UPDATE match_events SET action = ?').run(JSON.stringify({ type: 'nada' }))
+    await stop()
+    await start()
+    // Arranca sin partida, la deja terminada y lo anota; la sala y sus jugadores siguen.
+    expect(server.service.match).toBeNull()
+    expect(server.service.store.activeMatch(server.service.room.id)).toBeNull()
+    const h = client({ host: true })
+    await h.waitFor((x) => x.match === null && x.room.players.length === 2)
+  })
+
   it('las partidas guardadas se conservan: su asiento queda como «Jugador borrado» y se pueden restaurar', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Quique')
