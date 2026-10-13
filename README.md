@@ -77,7 +77,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
 | 🗓️ Golpe | 2 a 6 | 10 a 15 min | Dos cartas ocultas; puedes mentir sobre ellas para eliminar rivales |
 | 🗓️ Ocho locos | 2 a 8 | 10 min | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo |
-| 🗓️ Batalla naval | 2 | 10 min | Esconde tu flota y hunde la del rival a ciegas |
+| 🚧 Batalla naval | 2 (o 1 contra el bot) | 10 a 15 min (por confirmar) | Esconde tu flota y hunde la del rival a ciegas. Oculto hasta su E2E de iPhone: se inicia desde `/host?pruebas` |
 | 🗓️ Ludo | 2 a 4 | 20 a 30 min | Lleva tus cuatro fichas de la salida a la meta |
 | 🗓️ Bolos | 2 a 6 | 10 min | Diez cuadros y diez pinos, en 3D |
 | 🗓️ Minigolf | 2 a 6 | 10 a 15 min | Nueve hoyos; gana quien use menos golpes |
@@ -88,7 +88,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Asesino | 4 a 12 | rondas de 3 min | Hay un asesino y un sheriff; los demás sobreviven y juntan monedas |
 | 🗓️ Palabras clave | 4 a 10 | 15 min | Dos equipos; un jefe da pistas de una palabra para encontrar las suyas |
 | 🗓️ Onda | 4 a 12 | 10 a 15 min | Una pista para atinarle a un punto escondido entre dos extremos |
-| 🗓️ Damas | 2 | 10 a 20 min | Captura las piezas del rival o déjalo sin movimientos |
+| 🚧 Damas | 2 (o 1 contra el bot) | 15 a 25 min (por confirmar) | Captura las piezas del rival o déjalo sin movimientos. Oculto hasta su E2E de iPhone: se inicia desde `/host?pruebas` |
 | 🗓️ Póker Texas | 2 a 8 | 20 min o más | Dos cartas tuyas y cinco en la mesa: apuesta y farolea |
 | 🗓️ Pasarela | 3 a 12 | 8 a 10 min | Sale un tema, te vistes en el celular y los demás califican |
 | 🗓️ Fuga | 3 a 6 | 8 a 10 min | Una bestia persigue a los demás, que buscan abrir la salida |
@@ -145,6 +145,30 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - **Polizón:** **Eliminar** a 1.5 mosaicos o menos (cada 25 s), **Sabotear** (luces, alarma o puertas) y **Ducto** junto a una rejilla.
 - **Alarma:** una persona en el panel rojo de la cabina de radio y otra en el del laboratorio, antes de 30 s.
 - La pantalla principal nunca muestra dónde está nadie: solo la barra de tareas, los sabotajes y las reuniones.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Batalla naval</strong> (en desarrollo)</summary>
+
+- Tablero de 10 × 10 y flota de 5 barcos (5, 4, 3, 3 y 2 casillas). Los barcos pueden tocarse, pero no encimarse.
+- **Colocar:** tu flota empieza al azar. Arrastra un barco para moverlo, o tócalo y luego toca dónde va; tócalo otra vez para girarlo. «Al azar» la acomoda de nuevo. Los dos colocan a la vez y la batalla empieza cuando los dos tocan «Listo».
+- **Disparar:** por turnos, toca una casilla del mar del rival y luego «Disparar». El punto pálido es agua; la luz cálida, un acierto; el barco hundido se ilumina.
+- **Salva** (ajuste): cada turno lleva un tiro por cada barco que te queda a flote.
+- En la batalla tu flota no se ve en el celular: mantén presionado «Ver tu flota». La pantalla principal muestra solo tiros, aciertos y barcos hundidos.
+- Gana quien hunde toda la flota del rival; al final se ven las dos flotas.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Damas</strong> (en desarrollo)</summary>
+
+- Tablero de 8 × 8 con 12 piezas por lado en las casillas oscuras. Empiezan las oscuras; su celular ve el tablero girado.
+- Las piezas avanzan en diagonal, una casilla. Capturan saltando una pieza rival y, si pueden seguir capturando, siguen en el mismo turno.
+- **Captura obligatoria** (ajuste, activada): si puedes capturar, tienes que hacerlo.
+- Al llegar al fondo, la pieza se corona como **dama** y el turno termina. La dama va en las cuatro diagonales: una casilla, o toda la diagonal con **dama voladora** (ajuste).
+- En el celular: toca tu ficha y luego cada casilla donde cae.
+- Gana quien captura todas las piezas del rival o lo deja sin movimientos. 40 movimientos seguidos sin captura son tablas.
 
 </details>
 

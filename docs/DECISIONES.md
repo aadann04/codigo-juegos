@@ -20,6 +20,39 @@ La auditoría (`docs/AUDITORIA.md`) dejó varias decisiones de diseño; las toma
 - **A-12 · Prueba de secretos (contrato).** `secrets` de tipo `perSeat` acepta ahora `team(s, rng)`: los secretos de equipo (quién es polizón o impostor, la respuesta de la ronda) con los asientos que no deben notarlos. `checkSecrets` revisa con ellos la vista pública, las vistas privadas, el cuadro de tiempo real (`realtime.frame`) y el chat; el cuadro también se revisa con `perturb`. La prueba genérica corre cada opción de cada ajuste de la consola, pierde asientos al azar (`onSeatLost`) y juega 150 pasos (antes 40). **Todo juego nuevo con secretos de equipo debe declarar `team`.**
 - **E2E cambiadas por A-01 (no aflojadas):** `polizon.spec.ts` pedía que el Eliminar del tripulante estuviera desactivado y que el del polizón se activara a los 25 s; ahora pide la misma barra y la misma respuesta en los dos, y que el polizón elimine desde su hoja. `polizon-rt.spec.ts` esperaba el botón activo; ahora toca Eliminar hasta que actúa (antes de los 25 s sale la hoja con la espera).
 
+## Juegos rápidos (parte 2 del pedido del 12 de octubre; rama `despues-del-martes`)
+
+Cada juego entra oculto del catálogo y pasa a él al terminar su cierre automático. Lo que el plan no define lo decidí de la forma más conservadora; lo marcado **«pendiente de tu visto bueno»** se cambia fácil si prefieres otra cosa.
+
+- **Paquete de tableros** (`packages/games/ui/tablero/Cuadricula.tsx`): una cuadrícula SVG con casillas tocables (botones para el lector de pantalla, imágenes con nombre las demás), rótulos A, B, C… y 1, 2, 3… opcionales y giro de 180°. Lo usan Batalla naval y Damas; Ludo lo va a reutilizar.
+- **E2E de iPhone (pendiente de tu visto bueno):** en la sesión en la nube no hay WebKit, así que la E2E de iPhone de cada juego no se puede correr. Los juegos pasan aquí todo lo demás de su cierre, pero **se quedan ocultos** hasta que `pnpm e2e` corra en la Mac con el proyecto `iphone`. Si prefieres que entren al catálogo con solo Android, es quitar `hidden: true` en su `index.ts`.
+- **Criterio 4 del cierre (pantalla principal):** `cabePrincipal()` (`e2e/helpers.ts`) pone la pantalla principal en 1920 × 1080 y falla si la vista del juego se sale o si alguna letra baja de 18 px (24 en el texto de estado); en el SVG la letra se mide ya escalada. En Naval y Damas encontró el avatar a 16.8 px y la nota de piezas a 13 px; se agrandaron.
+
+### Batalla naval (pendiente de tu visto bueno)
+
+- Del plan: 10 × 10, flota de 5, 4, 3, 3 y 2, colocar arrastrando, tocando para girar o con «Al azar», disparos alternados y la variante «Salva» (un tiro por cada barco a flote).
+- **Los barcos pueden tocarse**, pero no encimarse. El plan no lo dice; prohibirlo hace más difícil acomodarlos a mano en un celular.
+- **Colocación:** cada flota empieza al azar. Arrastrar un barco lo mueve; también se puede tocarlo, tocar la casilla donde va y tocarlo otra vez para girarlo. Si no cabe, se corre lo necesario para quedar dentro; si choca con otro, no se mueve. Los dos colocan a la vez con `syncKey` por fase: la ráfaga de A-06 (2 celulares, 30 ms) no da ningún «Tu pantalla iba atrasada».
+- **Empieza el asiento 0**; la revancha rota los asientos, así que la siguiente empieza el otro.
+- **Disparar:** tocar la casilla (o las casillas, con salva) y luego «Disparar». No se puede repetir un tiro.
+- **De reojo (criterio 1):** lo que se protege es tu flota. En la batalla ningún celular la dibuja; se ve solo mientras sostienes «Ver tu flota» (la E2E revisa que los dos celulares muestren 0 barcos propios). Al colocar sí se ve, como en el juego de mesa.
+- **Bot:** se queda con la flota al azar y dispara solo con lo público: al azar y, tras un acierto, alrededor el 75 % de las veces. Contra un casual (al azar y, tras un acierto, alrededor la mitad de las veces) gana el **69 %** de 200 partidas (M-04). El bot que cubre a alguien desconectado juega igual: en un juego de tablero no delata nada (criterio 3).
+- **Duración (M-03):** contra un casual, mediana de 120 tiros entre los dos (p90 149). A unos 5 s por tiro y 1 a 2 min para colocar, de 10 a 15 min (el plan decía 10). **Por confirmar en una sesión real.**
+
+### Damas (pendiente de tu visto bueno)
+
+- Del plan: 8 × 8 con 12 piezas por lado, captura obligatoria por omisión, dama corta o voladora como ajuste, tablas con 40 movimientos sin captura y el tablero girado para las oscuras.
+- **Las piezas** mueven y capturan solo hacia adelante; la dama, en las cuatro diagonales.
+- **Captura obligatoria:** obliga a capturar, pero no a escoger la secuencia más larga. Una cadena sigue en el mismo turno mientras se pueda capturar (no se puede detener a la mitad).
+- **Coronación:** al llegar al fondo, la pieza se corona y el turno termina, aunque pudiera seguir capturando.
+- **Dama voladora:** recorre la diagonal y puede caer en cualquier casilla libre después de la pieza que salta.
+- **Tablas:** 40 movimientos seguidos sin captura, contando los de los dos lados (20 de cada quien). Con el bot contra un casual hay tablas en el 36 % de las partidas, casi siempre con damas yendo y viniendo al final. Si se sienten demasiadas, las otras opciones son contar 40 por lado o reiniciar la cuenta también cuando se mueve una pieza sin coronar.
+- **Empiezan las oscuras** (arriba en la pantalla principal; su celular ve el tablero girado).
+- **En el celular:** tocar la ficha (solo se pueden tocar las que tienen jugada) y luego cada casilla donde cae, una por una en las cadenas.
+- **Bot:** el 75 % de las veces (`PIENSA`) escoge según una cuenta sencilla (capturar más, coronar, no dejar una pieza a tiro); si no, juega al azar. Contra un casual que ve la captura más grande el 70 % de las veces y evita dejar una pieza a tiro el 60 % (como M-04): el bot gana 80, el casual 48 y 72 son tablas, de 200.
+- **De reojo y simultáneas:** no hay información secreta ni acciones simultáneas, así que los criterios 1 y 2 no aplican. El bot que cubre a alguien juega normal (criterio 3).
+- **Duración (M-03):** bot contra casual, mediana de 93 movimientos (p90 147). A unos 10 s por movimiento, de 15 a 25 min (el plan decía 10 a 20). **Por confirmar en una sesión real.**
+
 ## Plan 0.1: lo hecho en cada punto
 
 ### Punto 1: monitor de pruebas (hecho)
