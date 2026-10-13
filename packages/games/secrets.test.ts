@@ -38,15 +38,20 @@ describe.each(games.map((g) => [g.id, g] as const))('%s: pruebas genéricas', (_
   }
 
   // Los juegos de tiempo real no se repiten desde la bitácora: se guardan como instantáneas (ver RealtimeSpec).
-  it.skipIf(!!mod.realtime)('apply no modifica el estado y repetir la bitácora da el mismo estado', () => {
-    fc.assert(
-      fc.property(fc.string({ minLength: 1 }), seatCounts, (seed, seats) => {
-        const { initial, final, log } = playout(mod, { seed, seats, steps: 60 })
-        expect(replay(mod, initial, log, seed)).toEqual(final)
-      }),
-      { numRuns: 30 },
-    )
-  })
+  // Hasta 60 s: con el bot de Cuatro en línea (6 jugadas adelante) tarda unos 20 s en la sesión en la nube (A-42).
+  it.skipIf(!!mod.realtime)(
+    'apply no modifica el estado y repetir la bitácora da el mismo estado',
+    () => {
+      fc.assert(
+        fc.property(fc.string({ minLength: 1 }), seatCounts, (seed, seats) => {
+          const { initial, final, log } = playout(mod, { seed, seats, steps: 60 })
+          expect(replay(mod, initial, log, seed)).toEqual(final)
+        }),
+        { numRuns: 30 },
+      )
+    },
+    60_000,
+  )
 })
 
 describe('el detector de secretos atrapa los errores', () => {
