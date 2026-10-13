@@ -9,7 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statS
 import { basename, join } from 'node:path'
 import { APP_VERSION } from '@recreo/engine'
 import { classifyIp, normalizeIp } from '../net/ip.ts'
-import { buildReport } from './report.ts'
+import { buildReport, SERVER_ERRORS_PER_MINUTE } from './report.ts'
 
 export interface MonitorEvent {
   /** Hora en milisegundos. */
@@ -74,6 +74,9 @@ export class Monitor {
   private readonly recent = new Map<string, MonitorEvent[]>()
   private readonly offlineSince = new Map<string, number>()
   private readonly errorBudget = new Map<string, { count: number; resetAt: number }>()
+  private serverBudget = { count: 0, resetAt: 0 }
+  /** Errores del servidor que pasaron el tope por minuto en esta sesión (M-13). */
+  private serverUnlogged = 0
   private chatCounts: Record<string, number> = {}
   private perf: { lat: number[]; loop: number[]; online: number; ticks: number } = { lat: [], loop: [], online: 0, ticks: 0 }
 
@@ -140,6 +143,7 @@ export class Monitor {
     this.aliases.clear()
     this.recent.clear()
     this.dropped = 0
+    this.serverUnlogged = 0
     if (resume) {
       const events = readEvents(resume)
       const last = events.at(-1)
@@ -176,7 +180,7 @@ export class Monitor {
     for (const [deviceId, since] of this.offlineSince) this.record({ k: 'sinVolver', a: this.aliasFor(deviceId), ms: this.now() - since })
     this.offlineSince.clear()
     this.flushChat()
-    this.record({ k: 'cierre', motivo, descartados: this.dropped }, true)
+    this.record({ k: 'cierre', motivo, descartados: this.dropped, erroresSinAnotar: this.serverUnlogged }, true)
     if (!this.file) return null
     this.file = null
     const md = mdPath(file)
@@ -311,6 +315,12 @@ export class Monitor {
   // ---------- Lo que se registra ----------
 
   serverError(err: unknown, tipo: 'excepcion' | 'promesa' | 'manejador' | 'temporizador', context: { evento?: string; juego?: string; fase?: string } = {}): void {
+    const now = this.now()
+    if (this.serverBudget.resetAt <= now) this.serverBudget = { count: 0, resetAt: now + 60_000 }
+    if (++this.serverBudget.count > SERVER_ERRORS_PER_MINUTE) {
+      this.serverUnlogged++
+      return
+    }
     const e = err instanceof Error ? err : new Error(String(err))
     this.record({ k: 'error', origen: 'servidor', tipo, mensaje: e.message, pila: relativeStack(e.stack ?? ''), ...context })
   }

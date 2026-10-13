@@ -3,6 +3,9 @@ import { getGame } from '@recreo/games'
 import { t } from '@recreo/ui'
 import type { MonitorEvent } from './monitor.ts'
 
+/** Tope de errores del servidor por minuto: uno que se repite en cada tick llenaba la bitácora (M-13). */
+export const SERVER_ERRORS_PER_MINUTE = 30
+
 export type SessionState = 'enCurso' | 'boton' | 'ctrlc' | 'apagado' | 'cierre' | 'caida'
 
 const STATE_TEXT: Record<SessionState, string> = {
@@ -113,6 +116,7 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   const lost = events.filter((e) => e.k === 'sinVolver')
   const closing = events.filter((e) => e.k === 'cierre').at(-1)
   const dropped = Number(closing?.descartados ?? 0)
+  const unlogged = Number(closing?.erroresSinAnotar ?? 0)
 
   // ---------- Resumen ----------
   out.push(`- **Archivo:** \`${opts.file}\``)
@@ -120,6 +124,7 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   out.push(`- **Inicio:** ${day(start.t)} ${clock(start.t)} · **Fin:** ${day(end.t)} ${clock(end.t)} · **Duración:** ${duration(end.t - start.t)}`)
   out.push(`- **Servidor:** ${start.plataforma ?? '—'} · Node ${start.node ?? '—'}`)
   if (dropped > 0) out.push(`- **Ojo:** la bitácora llegó a su tope de tamaño y se descartaron ${dropped} eventos.`)
+  if (unlogged > 0) out.push(`- **Ojo:** el servidor tuvo más de ${SERVER_ERRORS_PER_MINUTE} errores en un minuto y se dejaron de anotar ${unlogged}.`)
   out.push('')
 
   out.push('## Resumen', '')
@@ -148,7 +153,10 @@ export function buildReport(events: MonitorEvent[], opts: { file: string; state:
   const groups = new Map<string, MonitorEvent[]>()
   for (const e of errors) {
     const key = `${e.origen}|${e.mensaje}|${topFrame(e.pila)}`
-    groups.set(key, [...(groups.get(key) ?? []), e])
+    // push y no una copia por error: con miles de errores iguales, copiar era cuadrático (M-13).
+    const list = groups.get(key)
+    if (list) list.push(e)
+    else groups.set(key, [e])
   }
   ;[...groups.values()]
     .sort((a, b) => b.length - a.length)

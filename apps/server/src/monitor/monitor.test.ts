@@ -9,7 +9,8 @@ import msgpackParser from 'socket.io-msgpack-parser'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import rootPackage from '../../../../package.json' with { type: 'json' }
 import { buildApp } from '../app.ts'
-import { Monitor, readEvents } from './monitor.ts'
+import { Monitor, readEvents, type MonitorEvent } from './monitor.ts'
+import { buildReport } from './report.ts'
 import { clearSourceMapCache, translateStack } from './sourcemaps.ts'
 
 type App = Awaited<ReturnType<typeof buildApp>>
@@ -318,6 +319,24 @@ describe('monitor de pruebas', () => {
     // En la nota no queda ningún nombre, aunque esté escrito con acento.
     expect(md).not.toMatch(/José|Jose|Lu\b/)
     expect(md).toContain('soy [nombre]')
+  })
+
+  it('arma el reporte de 35 000 errores iguales en menos de 1 s (M-13)', () => {
+    const errores: MonitorEvent[] = Array.from({ length: 35_000 }, (_, i) => ({ t: clock + i, k: 'error', origen: 'servidor', tipo: 'temporizador', mensaje: 'falló el tick', pila: 'at tick (rules.ts:10:5)' }))
+    const t0 = performance.now()
+    const md = buildReport([{ t: clock, k: 'sesion', version: 'x' }, ...errores], { file: 'x.jsonl', state: 'enCurso' })
+    expect(performance.now() - t0).toBeLessThan(1000)
+    expect(md).toContain('(×35000)')
+  })
+
+  it('anota a lo más 30 errores del servidor por minuto y dice en el reporte cuántos se dejaron de anotar (M-13)', () => {
+    const m = new Monitor({ dir: join(dir, 'tope-servidor'), enabled: true, now: () => clock })
+    for (let i = 0; i < 100; i++) m.serverError(new Error('falló el tick'), 'temporizador')
+    clock += 61_000
+    m.serverError(new Error('otro minuto'), 'temporizador')
+    const md = readFileSync(m.close('boton')!, 'utf8')
+    expect(md).toContain('**Errores:** 31')
+    expect(md).toContain('se dejaron de anotar 70')
   })
 
   it('respeta el tope de tamaño y lo avisa en el reporte', () => {
