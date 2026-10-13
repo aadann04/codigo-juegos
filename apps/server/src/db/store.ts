@@ -294,12 +294,15 @@ export class Store {
     if (r && r.busy !== 0) console.warn('No se pudo vaciar el WAL: la base estaba ocupada. Se vacía en el siguiente borrado.')
   }
 
-  /** «Aceptar» caduca tras maxIdleMs sin actividad: el dispositivo vuelve a pedir permiso. */
+  /**
+   * «Aceptar» caduca tras maxIdleMs sin actividad: el dispositivo queda caducado (no sale como solicitud ni aparta
+   * nombre o color) hasta que vuelve, y entonces pide permiso otra vez (A-30).
+   */
   expireSessions(now: number, maxIdleMs: number): string[] {
     return transaction(this.db, () => {
       const rows = this.db
         .prepare(
-          `UPDATE devices SET status = 'pending', access = NULL, status_at = ?
+          `UPDATE devices SET status = 'expired', access = NULL, status_at = ?
            WHERE status = 'accepted' AND access = 'session' AND last_seen < ? RETURNING id`,
         )
         .all(now, now - maxIdleMs) as Row[]

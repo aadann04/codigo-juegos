@@ -249,6 +249,8 @@ export class RoomService {
       this.store.setStatus(device.id, 'pending', null, now)
       this.store.removeSeat(this.room.id, device.id)
     }
+    // Su «Aceptar» había caducado: ahora que volvió, pide permiso otra vez (A-30).
+    if (device.status === 'expired') this.store.setStatus(device.id, 'pending', null, now)
     this.store.touchDevice(device.id, ip, now)
     const fresh = this.store.deviceById(device.id) as Device
     if (fresh.status === 'accepted') this.store.addSeat(this.room.id, fresh.id, now)

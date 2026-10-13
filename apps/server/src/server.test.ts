@@ -256,6 +256,25 @@ describe('caducidad de «Aceptar»', () => {
     expect(v.me).toMatchObject({ status: 'pending', seated: false })
   })
 
+  it('un «Aceptar» caducado no sale como solicitud ni aparta su nombre ni su color hasta que ese celular vuelve (A-30)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Ana')
+    await host.waitFor((x) => x.room.players.some((p) => p.name === 'Ana' && p.online))
+    a.player.socket.disconnect()
+    await host.waitFor((x) => x.room.players.some((p) => p.name === 'Ana' && !p.online))
+    clock += SESSION_IDLE_MS + 1
+    server.service.sweep()
+    const v = await host.waitFor((x) => !x.room.players.some((p) => p.name === 'Ana'))
+    expect(v.host!.pending.map((p) => p.name)).toEqual([])
+    const sugerencia = (await (await fetch(`${base()}/api/sugerencia`)).json()) as { coloresUsados: string[] }
+    expect(sugerencia.coloresUsados).not.toContain('azul')
+    // Alguien nuevo puede llamarse «Ana».
+    expect((await enter('Ana')).status).toBe(200)
+    // Cuando ese celular vuelve, pide permiso otra vez.
+    const back = client({ cookie: a.cookie })
+    expect((await back.waitFor((x) => x.me !== null)).me).toMatchObject({ status: 'pending', seated: false })
+  })
+
   it('«Aceptar siempre» no caduca', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Hugo', 'acceptAlways')

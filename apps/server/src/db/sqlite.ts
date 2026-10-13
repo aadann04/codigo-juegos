@@ -88,6 +88,11 @@ const MIGRATIONS: string[] = [
   `,
   // Versión 0.1: el monitor de pruebas viene encendido y el anfitrión lo puede apagar.
   `ALTER TABLE rooms ADD COLUMN monitor INTEGER NOT NULL DEFAULT 1;`,
+  // A-30: el estado «expired» (su «Aceptar» caducó). Antes un «Aceptar» caducado quedaba como «pending», igual que
+  // una solicitud; se reconoce porque ya llevaba más de 12 h sin verse cuando cambió de estado. Las solicitudes de
+  // verdad (y los expulsados) se vieron justo al cambiar.
+  `UPDATE devices SET status = 'expired'
+     WHERE status = 'pending' AND claims_device_id IS NULL AND access IS NULL AND last_seen < status_at - 43200000;`,
 ]
 
 export function openDb(path: string): Db {

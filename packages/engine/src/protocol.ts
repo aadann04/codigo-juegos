@@ -114,7 +114,12 @@ export interface Ack {
   data?: unknown
 }
 
-export type DeviceStatus = 'pending' | 'accepted' | 'rejected' | 'blocked'
+/**
+ * `expired`: su «Aceptar» caducó tras 12 h sin verse. No sale como solicitud ni aparta nombre o color; cuando ese
+ * celular vuelve, pasa a `pending` y pide permiso otra vez (A-30). Ningún celular lo ve: el servidor lo cambia al
+ * reconocerlo.
+ */
+export type DeviceStatus = 'pending' | 'accepted' | 'rejected' | 'blocked' | 'expired'
 export type Access = 'session' | 'always'
 
 export interface PlayerPublic {
