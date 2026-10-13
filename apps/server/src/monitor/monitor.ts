@@ -61,6 +61,8 @@ export class Monitor {
   private readonly lanIp: string | null
   private readonly maxBytes: number
   private file: string | null = null
+  /** Ya avisó que no puede escribir (A-29). */
+  private apagado = false
   private bytes = 0
   private dropped = 0
   private events = 0
@@ -81,9 +83,25 @@ export class Monitor {
     this.lanIp = opts.lanIp ?? null
     this.maxBytes = opts.maxBytes ?? MAX_BYTES
     if (!this.dir) return
-    mkdirSync(this.dir, { recursive: true })
-    const resumable = this.finishPending()
-    if (this.enabled) this.open(resumable)
+    try {
+      mkdirSync(this.dir, { recursive: true })
+      const resumable = this.finishPending()
+      if (this.enabled) this.open(resumable)
+    } catch (err) {
+      this.apagar(err)
+    }
+  }
+
+  /**
+   * Si no se puede escribir en la carpeta de reportes (se borró, se llenó el disco, sin permiso), el monitor se apaga
+   * y lo dice una vez en la terminal: el servidor sigue atendiendo a todos (A-29).
+   */
+  private apagar(err: unknown): void {
+    this.file = null
+    if (this.apagado) return
+    this.apagado = true
+    const code = (err as NodeJS.ErrnoException | null)?.code ?? String(err)
+    console.error(`Aviso: No pude escribir el reporte de la sesión en «${this.dir}» (${code}). El registro de errores se apaga y Plato Offline sigue funcionando.`)
   }
 
   // ---------- Sesión ----------
@@ -157,16 +175,22 @@ export class Monitor {
     this.offlineSince.clear()
     this.flushChat()
     this.record({ k: 'cierre', motivo, descartados: this.dropped }, true)
+    if (!this.file) return null
     this.file = null
     const md = mdPath(file)
-    writeFileSync(md, buildReport(readEvents(file), { file: basename(file), state: motivo }))
+    try {
+      writeFileSync(md, buildReport(readEvents(file), { file: basename(file), state: motivo }))
+    } catch (err) {
+      this.apagar(err)
+      return null
+    }
     return md
   }
 
   /** «Terminar sesión» en la consola: cierra la actual y, si el monitor sigue encendido, abre otra. */
   endSession(): string | null {
     const md = this.close('boton')
-    if (this.enabled) this.open(null)
+    if (this.enabled && !this.apagado) this.open(null)
     return md
   }
 
@@ -222,7 +246,12 @@ export class Monitor {
       this.dropped++
       return
     }
-    appendFileSync(this.file, line)
+    try {
+      appendFileSync(this.file, line)
+    } catch (err) {
+      this.apagar(err)
+      return
+    }
     this.bytes += size
     this.events++
     if (e.k === 'error') this.errors++

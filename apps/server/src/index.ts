@@ -36,14 +36,19 @@ if (ocupado) {
 
 const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir, timeScale, ...(timeOrigin ? { timeOrigin } : {}), ...(botDelayMs !== undefined ? { botDelayMs } : {}) })
 
-// Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás.
+// Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás. Si el monitor también
+// fallara, se ignora: aquí nada puede lanzar, o Node termina (A-29).
 process.on('uncaughtException', (err) => {
-  console.error('Error sin atrapar:', err)
-  server.monitor.serverError(err, 'excepcion')
+  try {
+    console.error('Error sin atrapar:', err)
+    server.monitor.serverError(err, 'excepcion')
+  } catch {}
 })
 process.on('unhandledRejection', (reason) => {
-  console.error('Promesa sin atrapar:', reason)
-  server.monitor.serverError(reason, 'promesa')
+  try {
+    console.error('Promesa sin atrapar:', reason)
+    server.monitor.serverError(reason, 'promesa')
+  } catch {}
 })
 const actualPort = await server.listen()
 

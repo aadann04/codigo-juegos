@@ -287,6 +287,25 @@ describe('monitor de pruebas', () => {
     m.close('boton')
   })
 
+  it('si no puede escribir en reportes/, se apaga y avisa una vez, y el servidor sigue (A-29)', async () => {
+    const avisos: string[] = []
+    const original = console.error
+    console.error = (...args: unknown[]) => void avisos.push(args.join(' '))
+    try {
+      // Alguien borra la carpeta con el servidor andando: cada registro fallaba con ENOENT y tumbaba el proceso.
+      rmSync(reports, { recursive: true, force: true })
+      const m = server.monitor
+      expect(() => m.serverError(new Error('uno'), 'excepcion')).not.toThrow()
+      expect(() => m.serverError(new Error('dos'), 'manejador')).not.toThrow()
+      expect(() => m.close('ctrlc')).not.toThrow()
+      // El servidor sigue atendiendo.
+      expect((await fetch(`http://127.0.0.1:${port}/api/info`)).status).toBe(200)
+    } finally {
+      console.error = original
+    }
+    expect(avisos.filter((a) => a.includes('No pude escribir el reporte de la sesión'))).toHaveLength(1)
+  })
+
   it('respeta el tope de tamaño y lo avisa en el reporte', () => {
     const m = new Monitor({ dir: join(dir, 'tope'), enabled: true, now: () => clock, maxBytes: 2000 })
     for (let i = 0; i < 100; i++) m.rejection(`d${i}`, 'error.noEsTuTurno', 'cuatro')
