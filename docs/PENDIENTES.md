@@ -120,6 +120,7 @@ Escoge **una** de las dos opciones (o las dos, si hay tiempo). En las dos, arran
 Anota:
 - El nombre de la red Wi-Fi.
 - Si la página **cargó** o se quedó girando. Si se quedó girando más de 30 segundos, la red aísla dispositivos: pasa a la opción B.
+- Si `/host` dijo «Esta red no sirve para jugar…» (la red no da direcciones de red local y el QR dice `localhost`): pasa a la opción B. Si alguien abre la dirección desde una red no permitida, el celular debe ver una página en español, no un texto raro (A-27).
 - La dirección que mostró la Mac (por ejemplo `192.168.1.50:8080`).
 
 **Opción B · Router portátil, sin internet.** Antes, sigue «Jugar con el router portátil» de `docs/INSTALAR-MAC.md` (aislamiento de clientes apagado y sin red de invitados). La Mac y el celular en la Wi-Fi del router.

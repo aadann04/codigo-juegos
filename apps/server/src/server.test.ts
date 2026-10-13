@@ -531,6 +531,20 @@ describe('permisos de anfitrión', () => {
     expect(v.role).toBe('host')
   })
 
+  it('desde fuera de la red local, una página en español; la API sigue respondiendo con su código (A-27)', async () => {
+    fakeIp = '8.8.8.8'
+    const pagina = await fetch(`${base()}/play`)
+    expect(pagina.status).toBe(403)
+    expect(pagina.headers.get('content-type')).toContain('text/html')
+    const html = await pagina.text()
+    expect(html).toContain('lang="es-MX"')
+    expect(html).toContain('Solo se puede entrar desde la red local')
+    expect(html).not.toContain('error.redNoPermitida')
+    const api = await fetch(`${base()}/api/info`)
+    expect(api.status).toBe(403)
+    expect(await api.json()).toEqual({ error: 'error.redNoPermitida' })
+  })
+
   it('«Generar clave» y «Borrar todo» sacan al anfitrión que entró desde la red con la clave vieja (A-28)', async () => {
     const host = client({ host: true })
     await host.waitFor(() => true)

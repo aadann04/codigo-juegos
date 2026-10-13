@@ -25,6 +25,11 @@ export function Inicio({ view }: { view: ClientView }) {
         <p className="address num" data-testid="direccion">
           {view.room.url.replace(/^http:\/\//, '')}
         </p>
+        {host.addresses.length === 0 && (
+          <p className="aviso-red" role="alert" data-testid="sin-red">
+            {t('host.inicio.sinRed')}
+          </p>
+        )}
         <Adaptadores host={host} onError={setError} />
         <p className="room-code-label">{t('host.inicio.codigo')}</p>
         <p className="room-code" data-testid="codigo-sala">

@@ -355,6 +355,17 @@
   margin: 12px 0 0;
 }
 
+/* Sin dirección de red local, los celulares no pueden entrar: se dice debajo de la dirección (A-27). */
+.aviso-red {
+  max-width: 30rem;
+  margin: 12px auto 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--danger);
+  color: var(--text);
+  line-height: 1.4;
+}
+
 .adaptadores {
   display: flex;
   flex-wrap: wrap;

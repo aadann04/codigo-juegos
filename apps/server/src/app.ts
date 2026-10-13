@@ -1,4 +1,5 @@
 // Arma el servidor completo. index.ts lo arranca; las pruebas lo arrancan en un puerto libre.
+import { t } from '@recreo/ui'
 import Fastify from 'fastify'
 import { Server } from 'socket.io'
 import msgpackParser from 'socket.io-msgpack-parser'
@@ -31,6 +32,15 @@ export interface AppOptions {
   timeOrigin?: number
 }
 
+/** La página que ve un celular que entra desde una red que no es la local (A-27). */
+const paginaRedNoPermitida = `<!doctype html>
+<html lang="es-MX">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plato Offline</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1022;color:#f4f1ea;font-family:system-ui,sans-serif">
+<main style="max-width:28rem;padding:24px;text-align:center"><h1 style="font-size:1.5rem">${t('error.redNoPermitida')}</h1><p style="line-height:1.5">${t('error.redNoPermitidaDetalle')}</p></main>
+</body>
+</html>`
+
 export async function buildApp(opts: AppOptions) {
   const db = openDb(opts.dbPath)
   if (opts.timeScale && opts.timeScale !== 1 && !opts.now) {
@@ -62,10 +72,12 @@ export async function buildApp(opts: AppOptions) {
   // trustProxy apagado: request.ip es siempre la dirección real del socket.
   const app = Fastify({ logger: opts.logger ?? false, trustProxy: false })
 
-  // Solo red local. El modo túnel abre además 100.64.0.0/10.
+  // Solo red local. El modo túnel abre además 100.64.0.0/10. A una página se le responde con una página en español
+  // (antes el celular veía el texto `{"error":…}`, A-27); a la API y a Socket.IO, con su código.
   app.addHook('onRequest', async (req, reply) => {
     if (!isAllowedIp(req.socket.remoteAddress, service.tunnel)) {
-      return reply.code(403).send({ error: 'error.redNoPermitida' })
+      if (req.url.startsWith('/api/') || req.url.startsWith('/socket.io')) return reply.code(403).send({ error: 'error.redNoPermitida' })
+      return reply.code(403).type('text/html; charset=utf-8').send(paginaRedNoPermitida)
     }
   })
 
