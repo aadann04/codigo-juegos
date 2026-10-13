@@ -914,6 +914,19 @@ describe('cuatro en línea en la sala', () => {
     expect((await b.player.waitFor((x) => x.match?.seq === 0 && x.match.result === null)).match!.private).toMatchObject({ seat: 0, myTurn: true })
   })
 
+  it('expulsar a quien tiene el turno no congela la partida: un bot lo cubre en el acto (A-37)', async () => {
+    const host = client({ host: true })
+    const a = await seated(host, 'Gil')
+    const b = await seated(host, 'Hilda')
+    expect((await host.emit('host:startMatch', { gameId: 'cuatro' })).ok).toBe(true)
+    const v = await a.player.waitFor((x) => x.match !== null)
+    // Expulsan a quien empieza, con su celular todavía conectado.
+    const primero = v.match!.seats[0] === a.deviceId ? a : b
+    expect((await host.emit('host:kick', { deviceId: primero.deviceId, block: false })).ok).toBe(true)
+    const despues = await host.waitFor((x) => (x.match?.seq ?? 0) >= 1)
+    expect((despues.match!.public as Pub).columns.flat()).toHaveLength(1)
+  })
+
   it('contra el bot: el servidor juega por el asiento vacío', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Fer')
@@ -1207,6 +1220,24 @@ describe('tiempo real (Polizón)', () => {
     } finally {
       clearInterval(reloj)
     }
+  })
+
+  it('a quien bloquean a media partida ya no le llegan cuadros con posiciones (A-37)', async () => {
+    const host = client({ host: true })
+    const ps = []
+    for (const n of ['Ana', 'Beto', 'Caro', 'Dani', 'Eli']) ps.push(await seated(host, n))
+    expect((await host.emit('host:startMatch', { gameId: 'polizon-rt' })).ok).toBe(true)
+    const a = ps[0]!
+    await a.player.waitFor((x) => x.match !== null)
+    let cuadros = 0
+    a.player.socket.on('rt', () => cuadros++)
+    for (let i = 0; i < 50 && cuadros < 3; i++) await pausa(20)
+    expect(cuadros).toBeGreaterThan(0)
+    expect((await host.emit('host:kick', { deviceId: a.deviceId, block: true })).ok).toBe(true)
+    await pausa(150)
+    const antes = cuadros
+    await pausa(500)
+    expect(cuadros).toBe(antes)
   })
 
   it('el joystick mueve, cada celular recibe su cuadro, la pantalla principal no, y la instantánea sobrevive un reinicio', async () => {

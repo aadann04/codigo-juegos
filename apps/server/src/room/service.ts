@@ -226,7 +226,8 @@ export class RoomService {
     const m = this.match
     if (!m?.mod.realtime || viewer.role !== 'player' || !viewer.deviceId) return null
     const seat = m.seatOf(viewer.deviceId)
-    if (seat === null) return null
+    // Solo a quien sigue sentado: a quien expulsaron o bloquearon ya no le llegan posiciones (A-37).
+    if (seat === null || !this.isSeated(viewer.deviceId)) return null
     return { matchId: m.info.id, t: this.now(), f: m.mod.realtime.frame(m.state, seat) }
   }
 
@@ -395,6 +396,16 @@ export class RoomService {
     if (!d) return fail('error.noEncontrado')
     this.store.setStatus(d.id, block ? 'blocked' : 'pending', null, this.now())
     this.store.removeSeat(this.room.id, d.id)
+    // Si tenía asiento en la partida, un bot lo cubre en el acto: si no, su turno se quedaba congelado mientras su
+    // celular siguiera conectado (A-37).
+    const m = this.match
+    const seat = m?.seatOf(d.id) ?? null
+    if (m && seat !== null && m.result() === null && !this.covered.has(seat)) {
+      const timer = this.lostTimers.get(d.id)
+      if (timer) clearTimeout(timer)
+      this.lostTimers.delete(d.id)
+      this.cover(m, seat)
+    }
     this.changed()
     return ok(undefined)
   }
@@ -663,17 +674,22 @@ export class RoomService {
       setTimeout(() => {
         this.lostTimers.delete(deviceId)
         if (this.match !== m || this.online.has(deviceId) || m.result() !== null) return
-        try {
-          if (m.system({ sys: 'seatLost', seat }, this.now())) this.afterAction(m)
-        } catch (err) {
-          this.monitor.serverError(err, 'temporizador', { evento: 'seatLost', juego: m.info.gameId })
-        }
-        this.covered.add(seat)
-        this.changed()
-        this.scheduleBots()
-        this.scheduleDeadline()
+        this.cover(m, seat)
       }, this.wait(SEAT_LOST_MS)),
     )
+  }
+
+  /** El juego recibe onSeatLost y un bot juega por ese asiento hasta que su jugador vuelva. */
+  private cover(m: ActiveMatch, seat: number): void {
+    try {
+      if (m.system({ sys: 'seatLost', seat }, this.now())) this.afterAction(m)
+    } catch (err) {
+      this.monitor.serverError(err, 'temporizador', { evento: 'seatLost', juego: m.info.gameId })
+    }
+    this.covered.add(seat)
+    this.changed()
+    this.scheduleBots()
+    this.scheduleDeadline()
   }
 
   /** Tras cada acción aceptada: si la partida acaba de terminar, se anota en el monitor. */
