@@ -3,6 +3,7 @@
 //   pnpm start  → sirve la interfaz compilada (apps/web/dist)
 // Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal),
 //            RECREO_REPORTES (carpeta del monitor de pruebas; por omisión reportes/ en la raíz del repo).
+import { createServer } from 'node:net'
 import { join } from 'node:path'
 import QRCode from 'qrcode'
 import { buildApp } from './app.ts'
@@ -16,6 +17,23 @@ const reportsDir = process.env.RECREO_REPORTES ?? join(import.meta.dirname, '../
 const timeScale = Number(process.env.RECREO_TIME_SCALE ?? 1) || 1
 const timeOrigin = process.env.RECREO_TIME_ORIGIN ? Number(process.env.RECREO_TIME_ORIGIN) : undefined
 const botDelayMs = process.env.RECREO_BOT_DELAY_MS ? Number(process.env.RECREO_BOT_DELAY_MS) : undefined
+// Con el puerto ocupado (casi siempre: Plato Offline ya está abierto en otra ventana), se avisa y se sale antes de
+// abrir la base y el reporte de la sesión; si no, el proceso se quedaba colgado y ensuciaba el reporte (A-23).
+const ocupado = await new Promise<string | null>((resolve) => {
+  const prueba = createServer()
+  prueba.once('error', (err: NodeJS.ErrnoException) => resolve(err.code ?? 'error'))
+  prueba.once('listening', () => prueba.close(() => resolve(null)))
+  prueba.listen(port, '0.0.0.0')
+})
+if (ocupado) {
+  console.error(
+    ocupado === 'EADDRINUSE'
+      ? `El puerto ${port} ya está ocupado: ¿Plato Offline ya está abierto en otra ventana? Usa esa ventana, o ciérrala (Control + C) y vuelve a intentar.`
+      : `No pude usar el puerto ${port} (${ocupado}).`,
+  )
+  process.exit(1)
+}
+
 const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir, timeScale, ...(timeOrigin ? { timeOrigin } : {}), ...(botDelayMs !== undefined ? { botDelayMs } : {}) })
 
 // Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás.
