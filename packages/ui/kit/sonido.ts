@@ -87,9 +87,13 @@ export function useSilencio(): [boolean, (v: boolean) => void] {
 /** Toca un sonido si aplica en este lugar, no está en silencio y ya hubo un primer toque. */
 export function tocar(s: Sonido): void {
   if (!lugar || !suenaEn(lugar, s) || silencio || !ctx) return
+  // Una pestaña oculta no suena: tras reiniciar el servidor, la pestaña vieja de /host se reconecta sola y
+  // repetía cada sonido de la nueva (A-34).
+  if (typeof document !== 'undefined' && document.hidden) return
   anotar(s)
   try {
-    if (ctx.state === 'suspended') void ctx.resume()
+    // Chrome lo deja «suspended»; iOS, «interrupted» después de bloquear el celular o de una llamada.
+    if (ctx.state !== 'running') void ctx.resume()
     const salida = ctx.createGain()
     salida.gain.value = VOLUMEN[lugar]
     salida.connect(ctx.destination)
