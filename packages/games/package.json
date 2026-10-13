@@ -14,7 +14,8 @@
     "./polizon-cuartos/views": "./polizon-cuartos/views.ts",
     "./polizon/ui": "./polizon/ui/index.ts",
     "./polizon/bots": "./polizon/bots.ts",
-    "./naval/ui": "./naval/ui/index.ts"
+    "./naval/ui": "./naval/ui/index.ts",
+    "./damas/ui": "./damas/ui/index.ts"
   },
   "dependencies": {
     "@recreo/content": "workspace:*",

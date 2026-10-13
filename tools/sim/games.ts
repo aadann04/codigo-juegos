@@ -34,6 +34,15 @@ export const simGames: Record<string, SimGame> = {
     // El tablero cambia con las jugadas del rival.
     privateStableWhileAway: false,
   },
+  damas: {
+    pick(view, rng) {
+      const priv = view.match?.private as { jugadas: { path: { x: number; y: number }[] }[] } | null
+      return priv?.jugadas.length ? { type: 'move', path: rng.pick(priv.jugadas).path } : null
+    },
+    // Cambia con las jugadas del rival.
+    privateStableWhileAway: false,
+    configs: [{}, { damaVoladora: true }, { capturaObligatoria: false }],
+  },
   naval: {
     pick(view, rng) {
       const pub = view.match?.public as { phase: string; fleets: { incoming: { x: number; y: number }[] }[] } | undefined

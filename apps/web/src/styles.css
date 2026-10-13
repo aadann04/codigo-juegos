@@ -2931,3 +2931,214 @@ details.reference[open] summary::before {
     animation: none;
   }
 }
+
+/* ---------- Damas ---------- */
+
+.damas-phone,
+.damas-public {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.damas-phone:has(.bottom-bar) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.damas-public {
+  align-items: center;
+  gap: 14px;
+}
+
+.damas-status {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 4px 0;
+}
+
+.damas-status.damas-myturn {
+  align-self: center;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.damas-public .damas-status {
+  font-size: 2rem;
+}
+
+.damas-ultima {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--text-2);
+  font-size: 1.5rem;
+}
+
+/* El tablero: madera de noche en vidrio, con luz de lámpara arriba. */
+.damas-tablero {
+  width: min(100%, 420px);
+  margin: 0 auto;
+  border-radius: 20px;
+  background:
+    radial-gradient(100% 60% at 50% -10%, rgba(242, 196, 109, 0.12), transparent 65%),
+    linear-gradient(180deg, #2a2348, #1b1734);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 32px rgba(0, 0, 0, 0.36);
+}
+
+.damas-tablero.grande {
+  width: min(42vw, 66vh, 720px);
+}
+
+.damas-tablero .casilla.clara {
+  fill: rgba(255, 255, 255, 0.1);
+  stroke: none;
+}
+
+.damas-tablero .casilla.oscura {
+  fill: rgba(10, 12, 30, 0.55);
+  stroke: rgba(255, 255, 255, 0.05);
+}
+
+.damas-tablero .casilla.ultima {
+  fill: rgba(242, 196, 109, 0.12);
+}
+
+.damas-tablero .casilla.elegida {
+  fill: rgba(242, 196, 109, 0.28);
+}
+
+.damas-tablero .casilla.destino {
+  fill: rgba(242, 196, 109, 0.16);
+}
+
+.damas-destino {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+/* Fichas: oscuras moradas y claras de marfil, con su luz; la dama lleva un aro brillante. */
+.damas-ficha circle:first-child {
+  filter: drop-shadow(0 0.06px 0.1px rgba(0, 0, 0, 0.6));
+}
+
+.damas-ficha.lado-0 circle:first-child {
+  fill: #5b4a9c;
+}
+
+.damas-ficha.lado-1 circle:first-child {
+  fill: #efe3c6;
+}
+
+.damas-ficha .damas-ficha-luz {
+  fill: rgba(255, 255, 255, 0.18);
+}
+
+.damas-ficha.lado-1 .damas-ficha-luz {
+  fill: rgba(255, 255, 255, 0.45);
+}
+
+.damas-corona {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.06;
+  filter: drop-shadow(0 0 0.12px rgba(242, 196, 109, 0.9));
+}
+
+.damas-ficha.llega {
+  animation: damas-desliza 260ms var(--ease) both;
+}
+
+@keyframes damas-desliza {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.damas-ficha.capturada {
+  animation: damas-se-apaga 220ms var(--ease) both;
+}
+
+@keyframes damas-se-apaga {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.damas-ficha.coronada .damas-corona {
+  animation: damas-corona 300ms var(--ease) 260ms both;
+}
+
+@keyframes damas-corona {
+  from {
+    opacity: 0;
+    stroke-width: 0.16;
+  }
+}
+
+.damas-jugadores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.damas-jugadores li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.damas-jugadores li.activo {
+  background: var(--glass-on);
+  box-shadow: var(--glass-edge);
+}
+
+.damas-jugadores.grande {
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 1.4rem;
+}
+
+.damas-mesa {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.damas-chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.damas-chip.lado-0 {
+  background: #5b4a9c;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+.damas-chip.lado-1 {
+  background: #efe3c6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .damas-ficha.llega,
+  .damas-ficha.capturada,
+  .damas-ficha.coronada .damas-corona {
+    animation-duration: 1ms;
+  }
+}
