@@ -1,9 +1,12 @@
 // Barra de acciones de Polizón, la misma en las dos versiones y para todos los roles: seis botones redondos en el
-// mismo orden y lugar (Usar, Reportar, Reunión, Eliminar, Sabotear, Ducto). Al tripulante, Eliminar, Sabotear y
-// Ducto le salen siempre atenuados. Un botón disponible se ve igual sea cual sea, y la espera es un anillo tenue
-// que se llena, sin números: de reojo, a un metro, no se distingue el celular de un polizón del de un tripulante.
+// mismo orden y lugar (Usar, Reportar, Reunión, Eliminar, Sabotear, Ducto). Eliminar, Sabotear y Ducto se ven
+// iguales en todos los celulares todo el tiempo: activos y sin anillo de espera (decisión del 12 de octubre, A-01).
+// Al tocarlos sale `RespuestaAccion`, del mismo tamaño para todos: la opción del polizón o, si no hay nada que
+// hacer, el mismo texto para el polizón y para el tripulante. Usar, Reportar y Reunión son de todos y sí cambian:
+// la espera de la reunión es un anillo tenue que se llena, sin números.
 import { t } from '@recreo/ui'
 import { BellRing, Fan, Hand, Lightbulb, Megaphone, Skull, Zap, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 export interface Accion {
   disponible: boolean
@@ -69,9 +72,28 @@ export function Acciones({ usar, reportar, reunion, eliminar, sabotear, ducto, c
       )}
       <Redondo icono={Megaphone} corto={t('polizonRt.corto.reportar')} largo={t('polizon.reportar')} a={reportar} testId="pz-reportar" />
       <Redondo icono={BellRing} corto={t('polizonRt.corto.reunion')} largo={reunion.usada ? t('polizon.emergenciaUsada') : t('polizon.emergencia')} a={reunion} testId="pz-reunion" />
-      <Redondo icono={Skull} corto={t('polizon.eliminar')} largo={t('polizon.eliminar')} a={eliminar} testId="pz-eliminar" />
-      <Redondo icono={Zap} corto={t('polizon.sabotear')} largo={t('polizon.sabotear')} a={sabotear} testId="pz-sabotear-boton" />
-      <Redondo icono={Fan} corto={t('polizonRt.ducto')} largo={t('polizonRt.ducto')} a={ducto} testId="pz-ducto" />
+      {/* Sin espera visible: un anillo solo en el celular del polizón lo delataría. */}
+      <Redondo icono={Skull} corto={t('polizon.eliminar')} largo={t('polizon.eliminar')} a={{ ...eliminar, espera: null }} testId="pz-eliminar" />
+      <Redondo icono={Zap} corto={t('polizon.sabotear')} largo={t('polizon.sabotear')} a={{ ...sabotear, espera: null }} testId="pz-sabotear-boton" />
+      <Redondo icono={Fan} corto={t('polizonRt.ducto')} largo={t('polizonRt.ducto')} a={{ ...ducto, espera: null }} testId="pz-ducto" />
     </div>
+  )
+}
+
+/** Segundos que faltan para `listoEn`, redondeados hacia arriba. */
+export const faltan = (t0: number, listoEn: number) => Math.max(1, Math.ceil((listoEn - t0) / 1000))
+
+/**
+ * Lo que sale al tocar Eliminar, Sabotear o Ducto: una hoja del mismo tamaño y en el mismo lugar para todos.
+ * Sin `children`, el texto de «nada que hacer», igual para el polizón y para el tripulante.
+ */
+export function RespuestaAccion({ children, onCerrar, className = '' }: { children?: ReactNode; onCerrar: () => void; className?: string }) {
+  return (
+    <section className={`pz-respuesta ${className}`} data-testid="pz-respuesta" aria-label={t('polizon.acciones')}>
+      <div className="pz-respuesta-cuerpo">{children ?? <p className="muted">{t('polizon.nadaQueHacer')}</p>}</div>
+      <button type="button" className="btn secondary" onClick={onCerrar}>
+        {t('polizon.cerrar')}
+      </button>
+    </section>
   )
 }

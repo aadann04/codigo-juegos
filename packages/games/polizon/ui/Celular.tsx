@@ -3,17 +3,17 @@
 // sabotear, ducto). Se juega mejor en horizontal. En las reuniones y al final, lo mismo que Polizón por cuartos.
 import { t } from '@recreo/ui'
 import { distancia } from '@recreo/realtime'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ROOMS } from '../../polizon-cuartos/rules.ts'
 import { name, RolesSummary, roomName, SabotageAlert, statusText, TaskBar, VoteTally } from '../../polizon-cuartos/ui/Comun.tsx'
 import { Reunion } from '../../polizon-cuartos/ui/escena/Reunion.tsx'
-import { Acciones, fraccion } from '../../polizon-cuartos/ui/Acciones.tsx'
+import { Acciones, faltan, fraccion, RespuestaAccion } from '../../polizon-cuartos/ui/Acciones.tsx'
 import { TaskChallenge } from '../../polizon-cuartos/ui/Tarea.tsx'
 import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import { BOTON_EMERGENCIA, cuartoEn, PANEL_LUCES } from '../mapa.ts'
-import { EMERGENCY_DELAY_MS, KILL_COOLDOWN_MS, SABOTAGE_COOLDOWN_MS } from '../../polizon-cuartos/nucleo.ts'
+import { EMERGENCY_DELAY_MS } from '../../polizon-cuartos/nucleo.ts'
 import { ALCANCE_ELIMINAR, ALCANCE_USAR, ductoCerca } from '../rules.ts'
 import type { PolizonPublic, PolizonRtPrivate } from '../views.ts'
 import { Joystick } from './Joystick.tsx'
@@ -50,7 +50,7 @@ function RoleCard({ priv, seats }: { priv: PolizonRtPrivate; seats: SeatInfo[] }
 /** La partida en movimiento. */
 function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: PolizonRtPrivate; pub: PolizonPublic; motor: MotorCelular }) {
   const { busy, error, send } = useAct(act)
-  const [menu, setMenu] = useState<null | 'sabotaje' | 'puertas' | 'tareas'>(null)
+  const [menu, setMenu] = useState<null | 'sabotaje' | 'puertas' | 'tareas' | 'eliminar' | 'ducto'>(null)
   useTick(150)
   const seats = seatInfo(view)
   const t0 = now()
@@ -71,6 +71,43 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
   const aqui = yo ? cuartoEn(yo) : null
   const activa = priv.active ? priv.tasks.find((x) => x.spot === priv.active!.spot) : undefined
   const hechas = priv.tasks.filter((x) => x.done).length
+  const puedeEliminar = !!presa && priv.killReadyAt !== null && t0 >= priv.killReadyAt
+  // Lo que puede hacer el polizón en la hoja; sin nada que hacer, `undefined` y sale el mismo texto para todos.
+  const opciones = (): ReactNode => {
+    if (!impostor) return undefined
+    if (menu === 'eliminar') {
+      if (!alive || priv.killReadyAt === null || t0 >= priv.killReadyAt) return undefined
+      return <p>{t('polizon.eliminarEn', { s: faltan(t0, priv.killReadyAt) })}</p>
+    }
+    if (menu === 'sabotaje' || menu === 'puertas') {
+      if (sabotage || priv.sabotageReadyAt === null) return undefined
+      if (t0 < priv.sabotageReadyAt) return <p>{t('polizon.sabotearEn', { s: faltan(t0, priv.sabotageReadyAt) })}</p>
+      return (
+        <div className="choices" data-testid="pz-sabotear">
+          {menu === 'sabotaje' ? (
+            <>
+              <button className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'luces' }))}>
+                {t('polizon.sabotaje.luces')}
+              </button>
+              <button className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'alarma' }))}>
+                {t('polizon.sabotaje.alarma')}
+              </button>
+              <button className="choice" disabled={busy} onClick={() => setMenu('puertas')}>
+                {t('polizon.sabotaje.puertas')}
+              </button>
+            </>
+          ) : (
+            ROOMS.map((r) => (
+              <button key={r} className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'puertas', room: r }))}>
+                {roomName(r)}
+              </button>
+            ))
+          )}
+        </div>
+      )
+    }
+    return undefined
+  }
 
   return (
     <div className="pzr-juego" data-testid="pzr-juego">
@@ -123,44 +160,29 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
           espera: boton && !priv.emergencyUsed ? fraccion(t0, pub.emergencyReadyAt, EMERGENCY_DELAY_MS) : null,
           onClick: () => void send({ type: 'emergency' }),
         }}
+        // Eliminar, Sabotear y Ducto se ven igual para todos (A-01). Si el polizón puede eliminar o usar el ducto,
+        // actúa al tocar; si no, sale la misma hoja que a cualquiera.
         eliminar={{
-          disponible: !busy && !!presa && priv.killReadyAt !== null && t0 >= priv.killReadyAt,
-          espera: impostor && alive ? fraccion(t0, priv.killReadyAt, KILL_COOLDOWN_MS) : null,
-          onClick: () => presa && void send({ type: 'kill', target: presa.seat }),
+          disponible: !busy,
+          expandido: menu === 'eliminar',
+          onClick: () => (puedeEliminar && presa ? (setMenu(null), void send({ type: 'kill', target: presa.seat })) : setMenu(menu === 'eliminar' ? null : 'eliminar')),
         }}
         sabotear={{
-          disponible: !busy && impostor && priv.sabotageReadyAt !== null && sabotage === null && t0 >= priv.sabotageReadyAt,
-          espera: impostor && !sabotage ? fraccion(t0, priv.sabotageReadyAt, SABOTAGE_COOLDOWN_MS) : null,
+          disponible: !busy,
           expandido: menu === 'sabotaje' || menu === 'puertas',
           onClick: () => setMenu(menu === 'sabotaje' || menu === 'puertas' ? null : 'sabotaje'),
         }}
-        ducto={{ disponible: !busy && !!ducto, onClick: () => void send({ type: 'vent' }) }}
+        ducto={{
+          disponible: !busy,
+          expandido: menu === 'ducto',
+          onClick: () => (ducto ? (setMenu(null), void send({ type: 'vent' })) : setMenu(menu === 'ducto' ? null : 'ducto')),
+        }}
       />
 
-      {(menu === 'sabotaje' || menu === 'puertas') && (
-        <section className="pzr-hoja derecha" data-testid="pz-sabotear">
-          <div className="choices">
-            {menu === 'sabotaje' ? (
-              <>
-                <button className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'luces' }))}>
-                  {t('polizon.sabotaje.luces')}
-                </button>
-                <button className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'alarma' }))}>
-                  {t('polizon.sabotaje.alarma')}
-                </button>
-                <button className="choice" disabled={busy} onClick={() => setMenu('puertas')}>
-                  {t('polizon.sabotaje.puertas')}
-                </button>
-              </>
-            ) : (
-              ROOMS.map((r) => (
-                <button key={r} className="choice" disabled={busy} onClick={() => (setMenu(null), void send({ type: 'sabotage', kind: 'puertas', room: r }))}>
-                  {roomName(r)}
-                </button>
-              ))
-            )}
-          </div>
-        </section>
+      {(menu === 'eliminar' || menu === 'ducto' || menu === 'sabotaje' || menu === 'puertas') && (
+        <RespuestaAccion className="pzr-hoja derecha" onCerrar={() => setMenu(null)}>
+          {opciones()}
+        </RespuestaAccion>
       )}
 
       {priv.active && activa && (

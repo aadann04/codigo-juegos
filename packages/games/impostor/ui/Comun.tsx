@@ -32,8 +32,10 @@ export function statusText(pub: ImpostorPublic, seats: SeatInfo[], me: number | 
 }
 
 /** Dibujo de la tarjeta: el lugar con su ícono y tono, la máscara del impostor o la palabra. */
-export function Ilustracion({ tipo, lugar, grande = false }: { tipo: 'lugar' | 'impostor' | 'palabra'; lugar?: string; grande?: boolean }) {
-  const { Icono, tono } = tipo === 'lugar' ? ilustracion(lugar ?? '') : tipo === 'impostor' ? { Icono: VenetianMask, tono: '#ff7a7a' } : { Icono: MessageSquareQuote, tono: '#f2c46d' }
+/** `neutra`: en la tarjeta secreta, el mismo tono ámbar para todos, para que de reojo no se distinga el rol (M-09). */
+export function Ilustracion({ tipo, lugar, grande = false, neutra = false }: { tipo: 'lugar' | 'impostor' | 'palabra'; lugar?: string; grande?: boolean; neutra?: boolean }) {
+  const base = tipo === 'lugar' ? ilustracion(lugar ?? '') : tipo === 'impostor' ? { Icono: VenetianMask, tono: '#ff7a7a' } : { Icono: MessageSquareQuote, tono: '#f2c46d' }
+  const { Icono, tono } = neutra ? { ...base, tono: '#f2c46d' } : base
   return (
     <span className={`imp-ilus${grande ? ' grande' : ''}`} style={{ '--tono': tono } as CSSProperties} aria-hidden="true">
       <Icono />

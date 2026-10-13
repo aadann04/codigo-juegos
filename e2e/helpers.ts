@@ -149,7 +149,14 @@ export async function clearRoom(host: Page): Promise<void> {
   }
 }
 
-/** Botones de la barra de acciones de Polizón: cuántos, cuáles, dónde (relativo a la barra), su tamaño y su clase. */
+/** Botones que solo usa el polizón: se ven iguales en todos los celulares todo el tiempo (A-01). */
+const DEL_POLIZON = ['pz-eliminar', 'pz-sabotear-boton', 'pz-ducto']
+
+/**
+ * Botones de la barra de acciones de Polizón: cuántos, cuáles, dónde (relativo a la barra), su tamaño y su clase;
+ * en los del polizón, además, si están desactivados, su opacidad y si tienen anillo de espera. Usar, Reportar y
+ * Reunión dependen de dónde está cada quien (una tarea, un cuerpo, el botón), no del rol.
+ */
 async function barraDe(p: Page) {
   const barra = p.getByTestId('pz-acciones')
   await expect(barra).toBeVisible()
@@ -157,19 +164,64 @@ async function barraDe(p: Page) {
   const botones = barra.locator('button')
   // Redondeo sin -0 (toEqual distingue -0 de 0).
   const px = (n: number) => Math.round(n) + 0
-  const out: { id: string | null; clase: string | null; x: number; y: number; w: number; h: number }[] = []
+  const out: { id: string | null; clase: string | null; x: number; y: number; w: number; h: number; estado?: { desactivado: boolean; opacidad: string; anillo: number } }[] = []
   for (let i = 0; i < (await botones.count()); i++) {
     const b = botones.nth(i)
     const c = (await b.boundingBox())!
-    out.push({ id: await b.getAttribute('data-testid'), clase: await b.getAttribute('class'), x: px(c.x - caja.x), y: px(c.y - caja.y), w: px(c.width), h: px(c.height) })
+    const id = await b.getAttribute('data-testid')
+    const estado = DEL_POLIZON.includes(id ?? '')
+      ? { desactivado: await b.isDisabled(), opacidad: await b.evaluate((el) => getComputedStyle(el).opacity), anillo: await b.locator('.pzr-redondo-anillo').count() }
+      : undefined
+    out.push({ id, clase: await b.getAttribute('class'), x: px(c.x - caja.x), y: px(c.y - caja.y), w: px(c.width), h: px(c.height), ...(estado ? { estado } : {}) })
   }
   return { ancho: Math.round(caja.width), alto: Math.round(caja.height), botones: out }
 }
 
-/** El rol no se nota de reojo: la barra del tripulante y la del polizón tienen los mismos botones en el mismo lugar. */
+/**
+ * El rol no se nota de reojo: la barra del tripulante y la del polizón tienen los mismos botones en el mismo
+ * lugar, y Eliminar, Sabotear y Ducto en el mismo estado (activos, misma opacidad, sin anillo).
+ */
 export async function mismaBarra(tripulante: Page, polizon: Page): Promise<void> {
   const a = await barraDe(tripulante)
   const b = await barraDe(polizon)
   expect(a.botones).toHaveLength(6)
+  for (const x of a.botones.filter((x) => x.estado)) expect(x.estado, `${x.id} del tripulante`).toEqual({ desactivado: false, opacidad: '1', anillo: 0 })
   expect(b, 'la barra del polizón difiere de la del tripulante').toEqual(a)
+}
+
+/**
+ * Lo que sale al tocar `boton` (Eliminar, Sabotear o Ducto) mide lo mismo en los dos celulares. Solo se usa
+ * cuando el polizón no actuaría al tocar (en tiempo real, Eliminar y Ducto actúan directo si puede). Cierra la hoja.
+ */
+export async function mismaRespuesta(tripulante: Page, polizon: Page, boton: string): Promise<void> {
+  const cajas = []
+  for (const p of [tripulante, polizon]) {
+    await p.getByTestId(boton).click()
+    const hoja = p.getByTestId('pz-respuesta')
+    await expect(hoja).toBeVisible()
+    const c = (await hoja.boundingBox())!
+    cajas.push({ w: Math.round(c.width), h: Math.round(c.height) })
+  }
+  expect(cajas[1], `la respuesta de ${boton} del polizón mide distinto que la del tripulante`).toEqual(cajas[0])
+  await expect(tripulante.getByTestId('pz-respuesta')).toContainText('Aquí no hay nada que hacer.')
+  for (const p of [tripulante, polizon]) {
+    await p.getByTestId('pz-respuesta').getByRole('button', { name: 'Cerrar' }).click()
+    await expect(p.getByTestId('pz-respuesta')).toHaveCount(0)
+  }
+}
+
+/** La tarjeta secreta, mientras se sostiene, mide lo mismo en los dos celulares (M-09). */
+export async function mismaTarjeta(a: Page, b: Page, testId: string): Promise<void> {
+  const cajas = []
+  for (const p of [a, b]) {
+    const card = p.getByTestId(testId)
+    await card.dispatchEvent('pointerdown')
+    const contenido = card.locator('.hold-flotante, .hold-giro').first()
+    await expect(contenido).toBeVisible()
+    await p.waitForTimeout(300) // la tarjeta grande se voltea en 260 ms
+    const c = (await contenido.boundingBox())!
+    cajas.push({ w: Math.round(c.width), h: Math.round(c.height) })
+    await card.dispatchEvent('pointerup')
+  }
+  expect(cajas[1], `la tarjeta de ${testId} mide distinto según el rol`).toEqual(cajas[0])
 }

@@ -1,17 +1,23 @@
 // Impostor en el celular: tu tarjeta secreta, el turno, «Votar ya», la votación, la adivinanza y el resultado.
 // Se ve igual en los dos modos: la plática es en persona y el celular lleva el reloj y los turnos.
 import { t } from '@recreo/ui'
+import { useState } from 'react'
 import { ActError, Countdown, EstadoFinal, HoldToReveal, PlayerPicker, RematchBar, Scoreboard, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import type { ImpostorCard, ImpostorPrivate, ImpostorPublic } from '../views.ts'
 import { Ilustracion, PlaceList, RoundSummary, statusText } from './Comun.tsx'
 
+/**
+ * La tarjeta secreta. Mientras se sostiene, todas tienen el mismo tamaño y el mismo tono, y la del impostor
+ * no lleva máscara: un marcador de lugar (en «lugar», como los lugares sin ícono propio) o la burbuja de las
+ * palabras (en «palabra»), para que de reojo no se distinga (M-09).
+ */
 function Card({ card }: { card: ImpostorCard }) {
   if (card.kind === 'impostor') {
     return (
       <>
-        <Ilustracion tipo="impostor" />
+        <Ilustracion tipo={card.category ? 'palabra' : 'lugar'} neutra />
         <strong>{t('impostor.tarjeta.eresImpostor')}</strong>
         {card.category ? <span>{t('impostor.tarjeta.categoria', { categoria: card.category })}</span> : <span>{t('impostor.tarjeta.descubreLugar')}</span>}
       </>
@@ -20,7 +26,7 @@ function Card({ card }: { card: ImpostorCard }) {
   if (card.kind === 'lugar') {
     return (
       <>
-        <Ilustracion tipo="lugar" lugar={card.place} />
+        <Ilustracion tipo="lugar" lugar={card.place} neutra />
         <span>{t('impostor.tarjeta.lugar')}</span>
         <strong>{card.place}</strong>
         <span>{t('impostor.tarjeta.rol', { rol: card.role })}</span>
@@ -29,7 +35,7 @@ function Card({ card }: { card: ImpostorCard }) {
   }
   return (
     <>
-      <Ilustracion tipo="palabra" />
+      <Ilustracion tipo="palabra" neutra />
       <span>{t('impostor.tarjeta.palabra')}</span>
       <strong>{card.word}</strong>
       {card.category && <span>{t('impostor.tarjeta.categoria', { categoria: card.category })}</span>}
@@ -37,8 +43,31 @@ function Card({ card }: { card: ImpostorCard }) {
   )
 }
 
+/**
+ * «Detener y adivinar»: el mismo botón y la misma hoja para todos (A-02). El impostor confirma y pasa a adivinar;
+ * cualquier otro lee que solo el impostor puede detener el reloj.
+ */
+function HojaDetener({ puede, busy, onDetener, onCerrar }: { puede: boolean; busy: boolean; onDetener: () => void; onCerrar: () => void }) {
+  return (
+    <section className="imp-hoja-detener" data-testid="imp-detener-hoja" aria-label={t('impostor.detener')}>
+      <p>{t(puede ? 'impostor.detenerAviso' : 'impostor.soloImpostorDetiene')}</p>
+      <div className="row">
+        {puede && (
+          <button className="btn secondary" disabled={busy} onClick={onDetener}>
+            {t('impostor.detener')}
+          </button>
+        )}
+        <button className="btn secondary" onClick={onCerrar}>
+          {t(puede ? 'impostor.cancelar' : 'impostor.cerrar')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
 export function Celular({ view, act, rematch, now }: GameUiProps) {
   const { busy, error, send } = useAct(act)
+  const [detener, setDetener] = useState(false)
   const match = view.match
   const pub = match?.public as ImpostorPublic | undefined
   const priv = match?.private as ImpostorPrivate | null | undefined
@@ -53,6 +82,16 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
   const calls = pub.voteCalls.filter(Boolean).length
   const needed = Math.floor(pub.seats / 2) + 1
   const voting = pub.phase === 'voting' || pub.phase === 'runoff'
+  // En «encubierto» nadie sabe que es impostor: nadie tiene el botón.
+  const conDetener = !!priv && pub.variant !== 'encubierto' && (pub.phase === 'discussion' || voting)
+  const botonDetener = conDetener && (
+    <button className="btn secondary" data-testid="imp-detener" aria-expanded={detener} onClick={() => setDetener(!detener)}>
+      {t('impostor.detener')}
+    </button>
+  )
+  const hojaDetener = conDetener && detener && (
+    <HojaDetener puede={!!priv?.canStop} busy={busy} onCerrar={() => setDetener(false)} onDetener={() => (setDetener(false), void send({ type: 'stopToGuess' }))} />
+  )
 
   return (
     <div className="screen imp-phone">
@@ -91,12 +130,9 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
             <button className="btn secondary" disabled={busy || priv.calledVote} onClick={() => void send({ type: 'callVote' })}>
               {priv.calledVote ? t('impostor.pedisteVotar', { n: calls, total: needed }) : t('impostor.votarYa', { n: calls, total: needed })}
             </button>
-            {priv.canStop && (
-              <button className="btn danger" disabled={busy} onClick={() => void send({ type: 'stopToGuess' })}>
-                {t('impostor.detener')}
-              </button>
-            )}
+            {botonDetener}
           </div>
+          {hojaDetener}
           {pub.category && <p className="muted">{t('impostor.tarjeta.categoria', { categoria: pub.category })}</p>}
           <PlaceList places={pub.places} />
         </>
@@ -118,11 +154,8 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
           ) : (
             <p className="muted">{t('impostor.votaste', { nombre: seats[priv.myVote]?.name ?? '—', n: pub.voted.filter(Boolean).length, total: pub.seats })}</p>
           )}
-          {priv.canStop && (
-            <button className="btn danger" disabled={busy} onClick={() => void send({ type: 'stopToGuess' })}>
-              {t('impostor.detener')}
-            </button>
-          )}
+          {botonDetener}
+          {hojaDetener}
         </>
       )}
 

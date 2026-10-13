@@ -1,6 +1,6 @@
 // Impostor de punta a punta: una partida completa con el mínimo (3) y el máximo (12) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, mismaTarjeta, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('imp-estado')
 
@@ -43,6 +43,31 @@ async function everyoneVotes(phones: Page[], names: string[], impostor: number) 
   }
 }
 
+/** Los botones fijos (Votar ya y Detener y adivinar), con su texto y su clase. */
+const botonesFijos = (p: Page) => p.locator('.imp-phone .row .btn').evaluateAll((bs) => bs.map((b) => `${b.className}|${b.textContent}`))
+
+/**
+ * De reojo, el celular del impostor se ve igual que el de un inocente (A-02, M-09): los mismos botones, la misma
+ * hoja al tocar «Detener y adivinar» (sin detener nada) y la tarjeta del mismo tamaño mientras se sostiene.
+ */
+async function mismoDeReojo(inocente: Page, impostor: Page) {
+  expect(await botonesFijos(impostor)).toEqual(await botonesFijos(inocente))
+  await mismaTarjeta(inocente, impostor, 'imp-tarjeta')
+  const cajas = []
+  for (const p of [inocente, impostor]) {
+    await p.getByTestId('imp-detener').click()
+    const hoja = p.getByTestId('imp-detener-hoja')
+    await expect(hoja).toBeVisible()
+    const c = (await hoja.boundingBox())!
+    cajas.push({ w: Math.round(c.width), h: Math.round(c.height) })
+  }
+  expect(cajas[1]).toEqual(cajas[0])
+  await expect(inocente.getByTestId('imp-detener-hoja')).toContainText('Solo el impostor puede detener el reloj.')
+  await inocente.getByTestId('imp-detener-hoja').getByRole('button', { name: 'Cerrar' }).click()
+  await impostor.getByTestId('imp-detener-hoja').getByRole('button', { name: 'Cancelar' }).click()
+  for (const p of [inocente, impostor]) await expect(p.getByTestId('imp-detener-hoja')).toHaveCount(0)
+}
+
 test.afterEach(closeContexts)
 
 test('3 celulares, variante Lugar: preguntas, votación, adivinanza y resultado', async ({ browser }, info) => {
@@ -59,6 +84,7 @@ test('3 celulares, variante Lugar: preguntas, votación, adivinanza y resultado'
   await card.dispatchEvent('pointerdown')
   await shot(phones[innocent]!, 'impostor-tarjeta', info)
   await card.dispatchEvent('pointerup')
+  await mismoDeReojo(phones[innocent]!, phones[impostor]!)
 
   // Chat: mientras se juega no hay texto libre (nadie puede escribir el secreto), solo reacciones.
   await phones[innocent]!.getByRole('button', { name: /^Chat/ }).click()

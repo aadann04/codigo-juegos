@@ -2,7 +2,7 @@
 // (caminar, eliminar de cerca, reportar, votar y ganar) y 10 celulares (todos caminan a la vez y reunión de
 // emergencia). La pantalla principal nunca muestra posiciones.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, mismaBarra, openConsole, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, mismaBarra, mismaRespuesta, mismaTarjeta, openConsole, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const VOTING = 'A votar: ¿quién es el polizón?'
@@ -82,14 +82,38 @@ test('5 celulares: caminar, eliminar de cerca, reportar, votar y ganar', async (
   // Misma barra para todos; la captura del celular es siempre de un tripulante.
   const crew = (imp + 1) % phones.length
   await mismaBarra(phones[crew]!, phones[imp]!)
+  // Antes de los 25 s, Eliminar y Sabotear abren la misma hoja para todos (la del polizón trae la espera) (A-01).
+  for (const boton of ['pz-eliminar', 'pz-sabotear-boton']) await mismaRespuesta(phones[crew]!, phones[imp]!, boton)
+  await mismaTarjeta(phones[crew]!, phones[imp]!, 'pz-rol')
   await shot(phones[crew]!, 'polizon-rt-celular', info)
   await shot(host, 'polizon-rt-host', info)
 
-  // A los 25 s el polizón puede eliminar a quien tiene junto, en la mesa de la cafetería.
+  // A los 25 s el polizón puede eliminar a quien tiene junto, en la mesa de la cafetería: Eliminar actúa al tocar.
+  // Mientras tanto, tocarlo abre la hoja con la espera y se cierra.
   const kill = phones[imp]!.getByTestId('pz-eliminar')
-  await expect(kill).toBeEnabled({ timeout: 40_000 })
   await shot(phones[imp]!, 'polizon-rt-polizon', info)
-  await kill.click()
+  const hoja = phones[imp]!.getByTestId('pz-respuesta')
+  await expect
+    .poll(
+      async () => {
+        await kill.click()
+        await phones[imp]!.waitForTimeout(200)
+        if (!(await hoja.isVisible())) return true
+        await hoja.getByRole('button', { name: 'Cerrar' }).click()
+        await phones[imp]!.waitForTimeout(800)
+        return false
+      },
+      { timeout: 40_000, intervals: [0] },
+    )
+    .toBe(true)
+  // Pasados los 30 s: la barra y la hoja de Sabotear siguen iguales para un tripulante vivo y el polizón.
+  const vivo = await (async () => {
+    for (let i = 0; i < phones.length; i++) if (i !== imp && !(await phones[i]!.getByTestId('pzr-donde').textContent())?.includes('Eres fantasma')) return i
+    return -1
+  })()
+  await phones[imp]!.waitForTimeout(3000)
+  await mismaBarra(phones[vivo]!, phones[imp]!)
+  await mismaRespuesta(phones[vivo]!, phones[imp]!, 'pz-sabotear-boton')
   // Alguien de la tripulación ve el cuerpo y lo reporta.
   // «Reportar» siempre está; se activa solo a quien tiene un cuerpo a la vista.
   const reportar = phones.map((p) => p.getByRole('button', { name: 'Reportar cuerpo' }))

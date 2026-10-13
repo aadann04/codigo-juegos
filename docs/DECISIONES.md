@@ -2,6 +2,17 @@
 
 Registro de decisiones y de lo que se hizo en cada punto. Se lee solo cuando hace falta; el estado y el siguiente paso están en `docs/PENDIENTES.md`.
 
+## Correcciones de la auditoría (decisiones del 12 de octubre)
+
+La auditoría (`docs/AUDITORIA.md`) dejó varias decisiones de diseño; las tomaste tú el 12 de octubre y se aplican así:
+
+- **A-01 · Botones del polizón.** Eliminar, Sabotear y Ducto se ven iguales en todos los celulares todo el tiempo: activos, misma opacidad y sin anillo de espera. Al tocarlos sale `RespuestaAccion` (`polizon-cuartos/ui/Acciones.tsx`), una hoja de 184 px de alto para todos: al tripulante, y al polizón cuando no tiene nada que hacer, «Aquí no hay nada que hacer.»; al polizón que sí puede, sus opciones (en Polizón por cuartos, la hoja con la espera adentro si la hay; en tiempo real, Eliminar y Ducto actúan al tocar y la hoja solo sale si no puede). `mismaBarra()` ahora compara también `disabled`, opacidad y anillo de esos tres botones, y `mismaRespuesta()` el tamaño de la hoja; las E2E las llaman al empezar, a solas con la víctima y pasados los 30 s.
+- **A-02 · «Detener y adivinar».** El mismo botón neutro para todos (menos en «Encubierto», donde nadie lo tiene). Abre una hoja de 148 px: el impostor confirma y pasa a adivinar como antes; cualquier otro lee «Solo el impostor puede detener el reloj.».
+- **M-09 · Tarjeta de rol.** Textos de largo parecido (por cuartos, 44 y 46 caracteres; en tiempo real, 59 y 59), «Ver mi rol» de 132 px de alto para todos, y en Impostor la tarjeta de 272 px con el mismo tono ámbar para todos; el impostor ya no ve la máscara roja sino un marcador de lugar (en «Lugar», como los lugares sin ícono propio) o la burbuja de las palabras (en «Palabra»).
+- **A-03 · Asiento perdido en Impostor.** `onSeatLost` ya no reparte nunca: solo anota el asiento en `lost` (que sigue sirviendo para que en las rondas siguientes no le toque ser impostor). **Prueba cambiada a propósito:** `impostor/rules.test.ts` pedía el reparto al perder al impostor; ahora pide que nada público cambie, se pierda quien se pierda.
+- **A-07 · Bot que cubre a una persona en Impostor.** Si el asiento está en `lost`, el bot no vota, no pide votar ni detiene el reloj, y en su turno espera 20 s (campo nuevo `turnAt`). «Completar con bots» no cambia. Decisión mía, pendiente de tu visto bueno: tampoco detiene el reloj (no estaba en la lista, pero un bot impostor que lo hiciera al azar delataría el asiento).
+- **E2E cambiadas por A-01 (no aflojadas):** `polizon.spec.ts` pedía que el Eliminar del tripulante estuviera desactivado y que el del polizón se activara a los 25 s; ahora pide la misma barra y la misma respuesta en los dos, y que el polizón elimine desde su hoja. `polizon-rt.spec.ts` esperaba el botón activo; ahora toca Eliminar hasta que actúa (antes de los 25 s sale la hoja con la espera).
+
 ## Plan 0.1: lo hecho en cada punto
 
 ### Punto 1: monitor de pruebas (hecho)

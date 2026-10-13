@@ -1,6 +1,6 @@
 // Polizón por cuartos de punta a punta: una partida completa con el mínimo (5) y el máximo (10) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, mismaBarra, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, mismaBarra, mismaRespuesta, mismaTarjeta, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const PLAYING = 'Haz tus tareas en silencio'
@@ -61,6 +61,9 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   expect(roles[victim]).toContain('Eres tripulante')
   await shot(host, 'polizon-host-juego', info)
   await mismaBarra(phones[victim]!, phones[imp]!)
+  // Al empezar: lo que sale al tocar Eliminar, Sabotear y Ducto, y la tarjeta de rol, miden lo mismo (A-01, M-09).
+  for (const boton of ['pz-eliminar', 'pz-sabotear-boton', 'pz-ducto']) await mismaRespuesta(phones[victim]!, phones[imp]!, boton)
+  await mismaTarjeta(phones[victim]!, phones[imp]!, 'pz-rol')
   await shot(phones[victim]!, 'polizon-celular', info)
 
   // Silencio: mientras se juega no hay chat ni reacciones.
@@ -76,9 +79,9 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   await goTo(phones[victim]!, 'Patio')
   await expect(phones[victim]!.getByTestId('pz-cuarto')).toContainText(names[imp]!)
   await expect(phones[reporter]!.getByTestId('pz-cuarto')).not.toContainText(names[imp]!)
-  // El tripulante tiene el botón Eliminar en el mismo lugar, siempre atenuado.
-  await expect(phones[victim]!.getByTestId('pz-eliminar')).toBeDisabled()
+  // A solas con su víctima: la barra y lo que sale al tocar Eliminar se ven igual que en el tripulante (A-01).
   await mismaBarra(phones[victim]!, phones[imp]!)
+  await mismaRespuesta(phones[victim]!, phones[imp]!, 'pz-eliminar')
   // La pantalla principal muestra el mapa, pero nunca a nadie en él.
   const mapa = host.getByTestId('pz-mapa')
   await expect(mapa).toBeVisible()
@@ -86,10 +89,12 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   for (const n of names) await expect(mapa).not.toContainText(n)
   await shot(phones[imp]!, 'polizon-polizon', info)
 
-  // A los 25 s puede eliminar; la pantalla principal no se entera hasta la reunión.
-  const kill = phones[imp]!.getByTestId('pz-eliminar')
-  await expect(kill).toBeEnabled({ timeout: 40_000 })
-  await kill.click()
+  // A los 25 s puede eliminar: Eliminar abre su hoja, con la espera adentro hasta entonces. La pantalla principal
+  // no se entera hasta la reunión.
+  await phones[imp]!.getByTestId('pz-eliminar').click()
+  const eliminarA = phones[imp]!.getByTestId('pz-respuesta').getByRole('button', { name: `Eliminar a ${names[victim]}` })
+  await expect(eliminarA).toBeVisible({ timeout: 40_000 })
+  await eliminarA.click()
   await expect(phones[victim]!.getByText('Eres fantasma', { exact: true })).toBeVisible()
   await expect(host.locator('.pz-dead')).toHaveCount(0)
   await expect(status(host)).toHaveText(PLAYING)
@@ -97,6 +102,9 @@ test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y rev
   await phones[victim]!.getByRole('button', { name: /^Chat/ }).click()
   await expect(phones[victim]!.getByRole('tab', { name: 'Fantasmas' })).toBeVisible()
   await phones[victim]!.getByRole('dialog', { name: 'Chat' }).getByRole('button', { name: 'Cerrar' }).click()
+  // Pasados los 30 s el polizón ya puede sabotear: su barra y su respuesta siguen igual que las de un tripulante.
+  await mismaBarra(phones[reporter]!, phones[imp]!)
+  await mismaRespuesta(phones[reporter]!, phones[imp]!, 'pz-sabotear-boton')
 
   // Alguien encuentra el cuerpo y lo reporta: todos a la reunión.
   await goTo(phones[reporter]!, 'Patio')

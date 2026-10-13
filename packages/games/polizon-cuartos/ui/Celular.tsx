@@ -2,7 +2,7 @@
 // polizón eliminar y sabotear. En las reuniones, la votación. Se juega siempre en el celular.
 import { t } from "@recreo/ui";
 import { avatarEmoji, playerColors } from "@recreo/ui";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActError,
   Countdown,
@@ -15,12 +15,8 @@ import {
   useBuzz,
   useSonido,
 } from "../../ui/kit.tsx";
-import {
-  EMERGENCY_DELAY_MS,
-  KILL_COOLDOWN_MS,
-  SABOTAGE_COOLDOWN_MS,
-} from "../nucleo.ts";
-import { Acciones, fraccion } from "./Acciones.tsx";
+import { EMERGENCY_DELAY_MS } from "../nucleo.ts";
+import { Acciones, faltan, fraccion, RespuestaAccion } from "./Acciones.tsx";
 import { seatInfo, type SeatInfo } from "../../ui/players.ts";
 import type { GameUiProps } from "../../ui/types.ts";
 import {
@@ -129,8 +125,10 @@ function RoomPanel({
 export function Celular({ view, act, rematch, now }: GameUiProps) {
   const { busy, error, send } = useAct(act);
   const [doorsPick, setDoorsPick] = useState(false);
-  // Hoja abierta de la barra de acciones: sabotajes o ductos (solo el polizón puede abrirlas).
-  const [hoja, setHoja] = useState<null | "sabotaje" | "ducto">(null);
+  // Respuesta abierta de la barra de acciones (Eliminar, Sabotear o Ducto): la misma hoja para todos los roles.
+  const [hoja, setHoja] = useState<null | "eliminar" | "sabotaje" | "ducto">(
+    null,
+  );
   // Las esperas (eliminar, sabotear, emergencia) se cuentan en pantalla.
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -332,161 +330,187 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                   alive && sabotage?.kind === "luces" && room === LIGHTS_ROOM;
                 const ventanas = priv.exits.filter((e) => e.vent);
                 const presa = priv.killTargets[0];
+                const alternar = (h: "eliminar" | "sabotaje" | "ducto") => {
+                  setDoorsPick(false);
+                  setHoja(hoja === h ? null : h);
+                };
+                const cerrar = () => {
+                  setDoorsPick(false);
+                  setHoja(null);
+                };
+                // Lo que puede hacer el polizón; sin nada que hacer, `undefined` y sale el mismo texto para todos.
+                const opciones = (): ReactNode => {
+                  if (!impostor) return undefined;
+                  if (hoja === "eliminar") {
+                    if (!alive || presa === undefined || priv.killReadyAt === null)
+                      return undefined;
+                    if (t0 < priv.killReadyAt)
+                      return (
+                        <p>
+                          {t("polizon.eliminarEn", {
+                            s: faltan(t0, priv.killReadyAt),
+                          })}
+                        </p>
+                      );
+                    return (
+                      <div className="choices">
+                        <button
+                          className="choice"
+                          disabled={busy}
+                          onClick={() => {
+                            cerrar();
+                            void send({ type: "kill", target: presa });
+                          }}
+                        >
+                          {t("polizon.eliminarA", { nombre: name(seats, presa) })}
+                        </button>
+                      </div>
+                    );
+                  }
+                  if (hoja === "sabotaje") {
+                    if (sabotage || priv.sabotageReadyAt === null)
+                      return undefined;
+                    if (t0 < priv.sabotageReadyAt)
+                      return (
+                        <p>
+                          {t("polizon.sabotearEn", {
+                            s: faltan(t0, priv.sabotageReadyAt),
+                          })}
+                        </p>
+                      );
+                    return doorsPick ? (
+                      <div className="choices" data-testid="pz-sabotear">
+                        {ROOMS.map((r) => (
+                          <button
+                            key={r}
+                            className="choice"
+                            disabled={busy}
+                            onClick={() => {
+                              cerrar();
+                              void send({
+                                type: "sabotage",
+                                kind: "puertas",
+                                room: r,
+                              });
+                            }}
+                          >
+                            {roomName(r)}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="choices" data-testid="pz-sabotear">
+                        <button
+                          className="choice"
+                          disabled={busy}
+                          onClick={() => {
+                            cerrar();
+                            void send({ type: "sabotage", kind: "luces" });
+                          }}
+                        >
+                          {t("polizon.sabotaje.luces")}
+                        </button>
+                        <button
+                          className="choice"
+                          disabled={busy}
+                          onClick={() => {
+                            cerrar();
+                            void send({ type: "sabotage", kind: "alarma" });
+                          }}
+                        >
+                          {t("polizon.sabotaje.alarma")}
+                        </button>
+                        <button
+                          className="choice"
+                          disabled={busy}
+                          onClick={() => setDoorsPick(true)}
+                        >
+                          {t("polizon.sabotaje.puertas")}
+                        </button>
+                      </div>
+                    );
+                  }
+                  if (hoja === "ducto") {
+                    if (!alive || ventanas.length === 0) return undefined;
+                    return (
+                      <div className="choices" data-testid="pz-ductos">
+                        {ventanas.map((e) => (
+                          <button
+                            key={e.room}
+                            className="choice"
+                            disabled={busy}
+                            onClick={() => {
+                              cerrar();
+                              void send({ type: "vent", to: e.room });
+                            }}
+                          >
+                            {t("polizon.porDucto", { cuarto: roomName(e.room) })}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  }
+                  return undefined;
+                };
                 return (
-                  <Acciones
-                    usar={
-                      luces
-                        ? {
-                            luces: true,
-                            disponible: !busy,
-                            onClick: () => void send({ type: "fixLights" }),
-                          }
-                        : {
-                            disponible: !busy && !!aqui && !priv.active,
-                            onClick: () =>
-                              aqui &&
-                              void send({ type: "startTask", spot: aqui.spot }),
-                          }
-                    }
-                    reportar={{
-                      disponible:
-                        !busy && alive && priv.sight.bodyCount > 0,
-                      onClick: () => void send({ type: "report" }),
-                    }}
-                    reunion={{
-                      usada: priv.emergencyUsed,
-                      disponible:
-                        !busy &&
-                        alive &&
-                        room === EMERGENCY_ROOM &&
-                        !priv.emergencyUsed &&
-                        t0 >= pub.emergencyReadyAt &&
-                        sabotage === null,
-                      espera:
-                        alive && room === EMERGENCY_ROOM && !priv.emergencyUsed
-                          ? fraccion(t0, pub.emergencyReadyAt, EMERGENCY_DELAY_MS)
-                          : null,
-                      onClick: () => void send({ type: "emergency" }),
-                    }}
-                    eliminar={{
-                      disponible:
-                        !busy &&
-                        presa !== undefined &&
-                        priv.killReadyAt !== null &&
-                        t0 >= priv.killReadyAt,
-                      espera:
-                        impostor && alive
-                          ? fraccion(t0, priv.killReadyAt, KILL_COOLDOWN_MS)
-                          : null,
-                      onClick: () =>
-                        presa !== undefined &&
-                        void send({ type: "kill", target: presa }),
-                    }}
-                    sabotear={{
-                      disponible:
-                        !busy &&
-                        priv.sabotageReadyAt !== null &&
-                        sabotage === null &&
-                        t0 >= priv.sabotageReadyAt,
-                      espera:
-                        impostor && !sabotage
-                          ? fraccion(
-                              t0,
-                              priv.sabotageReadyAt,
-                              SABOTAGE_COOLDOWN_MS,
-                            )
-                          : null,
-                      expandido: hoja === "sabotaje",
-                      onClick: () =>
-                        setHoja(hoja === "sabotaje" ? null : "sabotaje"),
-                    }}
-                    ducto={{
-                      disponible: !busy && ventanas.length > 0,
-                      expandido: hoja === "ducto",
-                      onClick: () => setHoja(hoja === "ducto" ? null : "ducto"),
-                    }}
-                  />
+                  <>
+                    <Acciones
+                      usar={
+                        luces
+                          ? {
+                              luces: true,
+                              disponible: !busy,
+                              onClick: () => void send({ type: "fixLights" }),
+                            }
+                          : {
+                              disponible: !busy && !!aqui && !priv.active,
+                              onClick: () =>
+                                aqui &&
+                                void send({ type: "startTask", spot: aqui.spot }),
+                            }
+                      }
+                      reportar={{
+                        disponible:
+                          !busy && alive && priv.sight.bodyCount > 0,
+                        onClick: () => void send({ type: "report" }),
+                      }}
+                      reunion={{
+                        usada: priv.emergencyUsed,
+                        disponible:
+                          !busy &&
+                          alive &&
+                          room === EMERGENCY_ROOM &&
+                          !priv.emergencyUsed &&
+                          t0 >= pub.emergencyReadyAt &&
+                          sabotage === null,
+                        espera:
+                          alive && room === EMERGENCY_ROOM && !priv.emergencyUsed
+                            ? fraccion(t0, pub.emergencyReadyAt, EMERGENCY_DELAY_MS)
+                            : null,
+                        onClick: () => void send({ type: "emergency" }),
+                      }}
+                      eliminar={{
+                        disponible: !busy,
+                        expandido: hoja === "eliminar",
+                        onClick: () => alternar("eliminar"),
+                      }}
+                      sabotear={{
+                        disponible: !busy,
+                        expandido: hoja === "sabotaje",
+                        onClick: () => alternar("sabotaje"),
+                      }}
+                      ducto={{
+                        disponible: !busy,
+                        expandido: hoja === "ducto",
+                        onClick: () => alternar("ducto"),
+                      }}
+                    />
+                    {hoja && (
+                      <RespuestaAccion onCerrar={cerrar}>{opciones()}</RespuestaAccion>
+                    )}
+                  </>
                 );
               })()}
-
-              {hoja === "ducto" && (
-                <section className="panel" data-testid="pz-ductos">
-                  <div className="choices">
-                    {priv.exits
-                      .filter((e) => e.vent)
-                      .map((e) => (
-                        <button
-                          key={e.room}
-                          className="choice"
-                          disabled={busy}
-                          onClick={() => {
-                            setHoja(null);
-                            void send({ type: "vent", to: e.room });
-                          }}
-                        >
-                          {t("polizon.porDucto", { cuarto: roomName(e.room) })}
-                        </button>
-                      ))}
-                  </div>
-                </section>
-              )}
-
-              {hoja === "sabotaje" && !sabotage && (
-                <section className="panel" data-testid="pz-sabotear">
-                  {doorsPick ? (
-                    <div className="choices">
-                      {ROOMS.map((r) => (
-                        <button
-                          key={r}
-                          className="choice"
-                          disabled={busy}
-                          onClick={() => {
-                            setDoorsPick(false);
-                            setHoja(null);
-                            void send({
-                              type: "sabotage",
-                              kind: "puertas",
-                              room: r,
-                            });
-                          }}
-                        >
-                          {roomName(r)}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="choices">
-                      <button
-                        className="choice"
-                        disabled={busy}
-                        onClick={() => {
-                          setHoja(null);
-                          void send({ type: "sabotage", kind: "luces" });
-                        }}
-                      >
-                        {t("polizon.sabotaje.luces")}
-                      </button>
-                      <button
-                        className="choice"
-                        disabled={busy}
-                        onClick={() => {
-                          setHoja(null);
-                          void send({ type: "sabotage", kind: "alarma" });
-                        }}
-                      >
-                        {t("polizon.sabotaje.alarma")}
-                      </button>
-                      <button
-                        className="choice"
-                        disabled={busy}
-                        onClick={() => setDoorsPick(true)}
-                      >
-                        {t("polizon.sabotaje.puertas")}
-                      </button>
-                    </div>
-                  )}
-                </section>
-              )}
 
               {priv.active && activeTask && (
                 <TaskChallenge

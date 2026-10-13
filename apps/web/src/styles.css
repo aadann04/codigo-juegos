@@ -1169,6 +1169,29 @@ button.c4-col.c4-can:focus-visible {
   }
 }
 
+/* Impostor: la hoja de «Detener y adivinar» mide lo mismo para todos (A-02). */
+.imp-hoja-detener {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 148px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: rgba(14, 16, 34, 0.94);
+  box-shadow: var(--glass-edge), var(--shadow);
+}
+
+.imp-hoja-detener p {
+  margin: 0;
+}
+
+/* Impostor: la tarjeta mide lo mismo para el impostor y para los inocentes, aunque el lugar tenga dos renglones (M-09). */
+.imp-phone .hold-giro {
+  height: 272px;
+}
+
 /* Ilustración de Impostor: ícono de línea sobre un círculo de luz del tono del lugar. */
 .imp-ilus {
   display: grid;
@@ -2056,6 +2079,13 @@ details.reference[open] summary::before {
   top: calc(100% + 8px);
   left: 0;
   z-index: 30;
+  /* Mismo tamaño para todos los roles: de reojo no se nota cuál texto es más largo (M-09). */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 132px;
+  overflow: hidden;
   width: min(320px, calc(100vw - 32px));
   padding: 16px 18px;
   border-radius: var(--radius);
@@ -2321,6 +2351,37 @@ details.reference[open] summary::before {
 
 .pzr-hoja h3 {
   margin: 0 0 6px;
+}
+
+/* Respuesta de Eliminar, Sabotear y Ducto: el mismo tamaño y lugar para todos, traiga opciones o no (A-01). */
+.pz-respuesta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 184px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: rgba(14, 16, 34, 0.94);
+  box-shadow: var(--glass-edge), var(--shadow);
+}
+
+.pz-respuesta-cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pz-respuesta-cuerpo p {
+  margin: 0;
+}
+
+.pz-respuesta > .btn {
+  flex: none;
+}
+
+.pz-phone .pz-respuesta {
+  margin: 4px 0;
 }
 
 /* El joystick vive en la mitad izquierda; en reposo se ve tenue abajo a la izquierda. */
