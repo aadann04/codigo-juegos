@@ -104,10 +104,11 @@ export function Lienzo(props: Props) {
         },
       )
       ritmo.costo(ahora, performance.now() - t0)
-      // Posición y cuadros por segundo a la vista de las pruebas (y de quien depure), unas 4 veces por segundo.
+      // Posición, joystick y cuadros por segundo a la vista de las pruebas (y de quien depure), unas 4 veces por segundo.
       if (ahora - marcado > 250) {
         marcado = ahora
         canvas.dataset.yo = `${motor.yo.x.toFixed(2)},${motor.yo.y.toFixed(2)}`
+        canvas.dataset.joystick = `${motor.joystick.x.toFixed(2)},${motor.joystick.y.toFixed(2)}`
         canvas.dataset.fps = String(ritmo.meta)
       }
     }

@@ -228,6 +228,9 @@ export function Celular(props: GameUiProps) {
   if (!match || !pub) return null
   const m = motor.current
   m.activo = pub.phase === 'play' && !!priv && !priv.active
+  // Al empezar una reunión el joystick se desmonta con el dedo puesto (nunca llega el «soltar»): se suelta aquí,
+  // para que al volver a jugar el personaje no camine solo (A-16).
+  if (pub.phase !== 'play') m.joystick = { x: 0, y: 0 }
   m.fantasma = !!priv && !priv.alive
   m.cerrado = pub.sabotage?.kind === 'puertas' ? pub.sabotage.room : null
   const seats = seatInfo(view)

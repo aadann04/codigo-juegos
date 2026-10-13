@@ -198,12 +198,31 @@ test('10 celulares: todos caminan a la vez y reunión de emergencia', async ({ b
   await mismaBarra(phones[crew]!, phones[impostors[0]!]!)
   const emergencia = phones[crew]!.getByRole('button', { name: 'Reunión de emergencia' })
   await expect(emergencia).toBeEnabled({ timeout: 30_000 })
+  // Alguien va caminando cuando empieza la reunión: su pulgar se queda en el joystick (A-16).
+  const caminante = phones[(crew + 1) % phones.length]!
+  const zona = (await caminante.getByTestId('pzr-joystick').boundingBox())!
+  await caminante.mouse.move(zona.x + zona.width * 0.4, zona.y + zona.height * 0.6)
+  await caminante.mouse.down()
+  await caminante.mouse.move(zona.x + zona.width * 0.4 + 50, zona.y + zona.height * 0.6, { steps: 4 })
   await emergencia.click()
   await expect(status(host)).toContainText('emergencia', { timeout: 10_000 })
   for (const p of phones) await expect(status(p)).toHaveText(VOTING, { timeout: 100_000 })
-  for (const p of phones) await p.getByRole('button', { name: 'Saltar voto' }).click()
-  // Tras el resultado se sigue jugando y se vuelve a caminar.
+  for (const p of phones) {
+    const saltar = p.getByRole('button', { name: 'Saltar voto' })
+    // El caminante no suelta el joystick: vota sin mover el puntero.
+    await (p === caminante ? saltar.dispatchEvent('click') : saltar.click())
+  }
+  // Tras el resultado se sigue jugando: el caminante no ha vuelto a tocar el joystick, así que su celular no manda
+  // ninguna dirección y no camina solo (junto a la mesa, la dirección vieja puede chocar y no moverlo: por eso no
+  // basta la posición).
   for (const p of phones) await expect(p.getByTestId('pzr-juego')).toBeVisible({ timeout: 20_000 })
+  await caminante.waitForTimeout(600)
+  await expect(caminante.locator('.pzr-lienzo')).toHaveAttribute('data-joystick', '0.00,0.00')
+  const quieto0 = await pos(caminante)
+  await caminante.waitForTimeout(1200)
+  const quieto1 = await pos(caminante)
+  expect(Math.hypot(quieto1.x - quieto0.x, quieto1.y - quieto0.y), 'el personaje caminó solo tras la reunión').toBeLessThan(0.2)
+  await caminante.mouse.up()
   await todosCaminan(phones)
   // Ciclo de eventos del servidor con 10 jugadores caminando: en la consola.
   await openConsole(host)
