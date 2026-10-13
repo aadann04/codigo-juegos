@@ -1,0 +1,138 @@
+// Ocho locos de punta a punta (oculto del catálogo: se inicia desde /host?pruebas). Dos celulares juegan tocando
+// cartas (y el palo, cuando es un 8), roban y, cuando a alguien le queda una, a los dos les sale el mismo botón
+// «¡Última!» en el mismo lugar; la ronda termina con la tabla de puntos en la pantalla principal. Con 8 celulares,
+// la pantalla principal cabe en 1920 × 1080. Y un celular chico contra el bot: la mano y los botones caben.
+import { expect, test, type Page } from '@playwright/test'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+
+const estado = (p: Page) => p.getByTestId('ocho-estado')
+const jugadas = async (p: Page) => Number(await p.locator('.ocho-phone').getAttribute('data-jugadas'))
+
+async function iniciar(host: Page) {
+  await openConsole(host)
+  await host.getByRole('button', { name: 'Iniciar «Ocho locos» (en prueba)' }).click()
+}
+
+/** Juega el turno: la primera carta que sirve (si es un 8, pide corazones); si no hay, roba o pasa. */
+async function jugarTurno(p: Page) {
+  const antes = await jugadas(p)
+  const jugable = p.getByTestId('ocho-mano').locator('button.carta:not([disabled])')
+  if ((await jugable.count()) > 0) {
+    const carta = jugable.first()
+    const codigo = (await carta.getAttribute('data-carta'))!
+    await carta.click()
+    await expect(carta).toHaveClass(/elegida/)
+    await p.getByTestId('ocho-jugar').click()
+    if (codigo.startsWith('8')) await p.getByTestId('ocho-palo-corazones').click()
+  } else if (await p.getByTestId('ocho-robar').isVisible()) {
+    await p.getByTestId('ocho-robar').click()
+  } else {
+    await p.getByTestId('ocho-pasar').click()
+  }
+  await expect.poll(() => jugadas(p)).toBeGreaterThan(antes)
+}
+
+test.afterEach(closeContexts)
+
+test('2 celulares: juegan, roban, «¡Última!» igual para los dos y la ronda termina con los puntos', async ({ browser }, info) => {
+  test.setTimeout(240_000)
+  const host = await openHost(browser, info, '/host?pruebas')
+  await setMode(host, 'Pantalla principal')
+  const a = await joinPhone(browser, host, info.project.use, playerName('Ocha', info))
+  const b = await joinPhone(browser, host, info.project.use, playerName('Ochb', info))
+  await iniciar(host)
+  for (const p of [a, b]) await expect(p.getByTestId('ocho-mano').locator('.carta')).toHaveCount(7)
+  await expect(host.getByTestId('ocho-pila-principal-arriba')).toBeVisible()
+  await shot(a, 'ocho-celular', info)
+  await shot(host, 'ocho-host', info)
+
+  let vioUltima = false
+  for (let k = 0; k < 200; k++) {
+    if (await host.getByTestId('ocho-puntos').isVisible()) break
+    // «¡Última!»: el mismo botón, en el mismo lugar, en los dos celulares; lo toca quien tiene una carta.
+    if (await a.getByTestId('ocho-ultima').isVisible()) {
+      await expect(b.getByTestId('ocho-ultima')).toBeVisible()
+      const [ca, cb] = [await a.getByTestId('ocho-ultima').boundingBox(), await b.getByTestId('ocho-ultima').boundingBox()]
+      expect(ca).toEqual(cb)
+      if (!vioUltima) {
+        await shot(a, 'ocho-ultima', info)
+        await shot(host, 'ocho-host-ultima', info)
+      }
+      vioUltima = true
+      const dueno = (await estado(a).textContent())!.includes('¡Te queda una!') ? a : b
+      await dueno.getByTestId('ocho-ultima').click()
+      await expect(a.getByTestId('ocho-ultima')).toBeHidden()
+      continue
+    }
+    const turno = (await estado(a).textContent()) === '¡Te toca!' ? a : (await estado(b).textContent()) === '¡Te toca!' ? b : null
+    if (!turno) {
+      await a.waitForTimeout(150)
+      continue
+    }
+    await jugarTurno(turno)
+  }
+  await expect(host.getByTestId('ocho-puntos')).toBeVisible()
+  await expect(host.getByTestId('ocho-estado')).toContainText('ganó la ronda')
+  for (const p of [a, b]) await expect(p.getByTestId('ocho-fin-ronda')).toBeVisible()
+  await shot(host, 'ocho-host-fin-ronda', info)
+  await shot(a, 'ocho-fin-ronda', info)
+  // Si en la ronda nadie llegó a una carta (puede pasar si se acaba robando), la ventana la revisa la prueba de reglas.
+  if (!vioUltima) info.annotations.push({ type: 'nota', description: 'Esta ronda no abrió la ventana de «¡Última!»' })
+  // La siguiente ronda empieza sola.
+  await expect(a.getByTestId('ocho-mano')).toBeVisible({ timeout: 15_000 })
+  await expect(a.getByText('Ronda 2 de 3')).toBeVisible()
+  await clearRoom(host)
+})
+
+test('8 celulares: juegan unas vueltas y la pantalla principal cabe en 1920 × 1080', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 2')
+  test.setTimeout(300_000)
+  const host = await openHost(browser, info, '/host?pruebas')
+  await setMode(host, 'Pantalla principal')
+  const ps: Page[] = []
+  for (let i = 0; i < 8; i++) ps.push(await joinPhone(browser, host, info.project.use, playerName(`Och${i}`, info)))
+  await iniciar(host)
+  for (const p of ps) await expect(p.getByTestId('ocho-mano').locator('.carta')).toHaveCount(5)
+  // Dos barajas: 104 cartas, menos 40 repartidas y la de la pila.
+  await expect(host.locator('.ocho-public .mazo-cuenta')).toHaveText('63')
+  for (let k = 0; k < 16; k++) {
+    let turno: Page | null = null
+    await expect(async () => {
+      for (const p of ps) if ((await estado(p).textContent()) === '¡Te toca!') turno = p
+      if (!turno) {
+        const ultima = ps[0]!.getByTestId('ocho-ultima')
+        if (await ultima.isVisible()) await ultima.click().catch(() => {})
+      }
+      expect(turno).not.toBeNull()
+    }).toPass({ timeout: 15_000 })
+    await jugarTurno(turno!)
+  }
+  await cabePrincipal(host, '.ocho-public', '[data-testid="ocho-estado"]')
+  await clearRoom(host)
+})
+
+test('celular chico contra el bot: la mano, la mesa y los botones caben sin desplazarse', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 2')
+  test.setTimeout(120_000)
+  const host = await openHost(browser, info, '/host?pruebas')
+  await setMode(host, 'Cada celular')
+  const p = await joinPhone(browser, host, { ...info.project.use, viewport: { width: 375, height: 667 } }, playerName('Ochc', info))
+  await iniciar(host)
+  await expect(estado(p)).toContainText('¡Te toca!', { timeout: 15_000 })
+  await expect(async () => {
+    const mano = (await p.getByTestId('ocho-mano').boundingBox())!
+    const barra = (await p.locator('.bottom-bar').boundingBox())!
+    const mesa = (await p.locator('.ocho-mesa').boundingBox())!
+    expect(mesa.y).toBeGreaterThanOrEqual(0)
+    // Las cartas de la mano se ven completas arriba de la barra de botones.
+    const cartas = await p.getByTestId('ocho-mano').locator('.carta').evaluateAll((cs) => cs.map((c) => c.getBoundingClientRect().bottom))
+    expect(Math.max(...cartas)).toBeLessThanOrEqual(barra.y + 24)
+    expect(mano.x).toBeGreaterThanOrEqual(0)
+    expect(mano.x + mano.width).toBeLessThanOrEqual(375)
+  }).toPass({ timeout: 5000 })
+  expect(await p.evaluate(() => document.scrollingElement!.scrollWidth <= innerWidth)).toBe(true)
+  await jugarTurno(p)
+  // El bot contesta.
+  await expect(estado(p)).toContainText(/¡Te toca!|le queda una|Te queda una/, { timeout: 20_000 })
+  await clearRoom(host)
+})

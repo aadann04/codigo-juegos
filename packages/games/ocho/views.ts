@@ -8,7 +8,8 @@ import { arriba, opciones, type Evento, type FinDeRonda, type OchoState, type Ve
 export interface OchoPublic {
   ronda: number
   rondas: number
-  fase: OchoState['fase']
+  /** La fase («phase», como en los demás juegos: de aquí sale la ayuda «?»). */
+  phase: OchoState['fase']
   turno: Seat
   sentido: 1 | -1
   palo: Palo
@@ -25,6 +26,8 @@ export interface OchoPublic {
   evento: Evento | null
   ultima: Ventana | null
   fin: FinDeRonda | null
+  /** Cuándo vence la ventana de «¡Última!» o la pausa entre rondas. */
+  deadline: number | null
   reglas: { robo: 'una' | 'hasta'; dos: boolean; jota: boolean; reina: boolean }
 }
 
@@ -43,7 +46,7 @@ export function publicView(s: OchoState): OchoPublic {
   return {
     ronda: s.ronda,
     rondas: s.config.rondas,
-    fase: s.fase,
+    phase: s.fase,
     turno: s.turno,
     sentido: s.sentido,
     palo: s.palo,
@@ -57,6 +60,7 @@ export function publicView(s: OchoState): OchoPublic {
     evento: s.evento && structuredClone(s.evento),
     ultima: s.ultima && { ...s.ultima },
     fin: s.fin && structuredClone(s.fin),
+    deadline: s.deadline,
     reglas: { robo, dos, jota, reina },
   }
 }

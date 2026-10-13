@@ -3162,3 +3162,713 @@ details.reference[open] summary::before {
     animation-duration: 1ms;
   }
 }
+
+/* ---------- Paquete de cartas (Ocho locos; después Golpe y Póker Texas) ---------- */
+
+/* Cara de marfil con brillo arriba y borde de luz; dorso índigo de noche con retícula ámbar tenue. */
+.carta {
+  position: relative;
+  display: block;
+  width: var(--carta-w, 84px);
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--carta-w, 84px) * 0.09);
+  font: inherit;
+  color: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 6px 18px -6px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 220ms var(--ease),
+    opacity 220ms var(--ease),
+    filter 220ms var(--ease);
+}
+
+.carta.cara {
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.85), transparent 60%),
+    linear-gradient(170deg, #fbf7ee, #ece2cc);
+}
+
+.carta.dorso {
+  background:
+    repeating-linear-gradient(45deg, rgba(242, 196, 109, 0.13) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(242, 196, 109, 0.13) 0 1px, transparent 1px 9px),
+    radial-gradient(90% 70% at 50% 0%, #3b3f86, #1c2052 70%);
+  box-shadow:
+    inset 0 0 0 1px rgba(143, 179, 249, 0.35),
+    inset 0 0 0 5px rgba(28, 32, 82, 0.9),
+    inset 0 0 0 6px rgba(242, 196, 109, 0.35),
+    0 6px 18px -6px rgba(0, 0, 0, 0.6);
+}
+
+.carta > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.carta-cara.rojo {
+  fill: #b8393c;
+  color: #b8393c;
+}
+
+.carta-cara.negro {
+  fill: #1f2547;
+  color: #1f2547;
+}
+
+.carta-indice {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.carta-marco {
+  fill: rgba(31, 37, 71, 0.05);
+  stroke: currentColor;
+  stroke-opacity: 0.35;
+  stroke-width: 1.2;
+}
+
+.carta-cara .trazo {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.carta-emblema .carta-luz {
+  fill: #e0a43c;
+}
+
+/* El 8 es comodín: un aro ámbar tenue por dentro. */
+.carta.comodin {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 0 3px rgba(224, 164, 60, 0.55),
+    0 6px 18px -6px rgba(0, 0, 0, 0.55),
+    0 0 16px -4px rgba(242, 196, 109, 0.45);
+}
+
+.carta-dorso-dibujo .plato-borde {
+  fill: none;
+  stroke: rgba(242, 196, 109, 0.75);
+  stroke-width: 2;
+}
+
+.carta-dorso-dibujo .plato-centro {
+  fill: rgba(242, 196, 109, 0.85);
+}
+
+button.carta {
+  cursor: pointer;
+}
+
+button.carta:disabled {
+  cursor: default;
+}
+
+button.carta:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.carta.apagada {
+  filter: brightness(0.62) saturate(0.7);
+}
+
+.carta.elegida {
+  transform: translateY(-18px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 0 0 2px var(--accent),
+    0 10px 24px -6px rgba(0, 0, 0, 0.6),
+    0 0 26px -6px var(--accent-glow);
+}
+
+.palo-icono {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+
+.palo-icono.rojo {
+  fill: #f08a8a;
+}
+
+.palo-icono.negro {
+  fill: #e8ecff;
+}
+
+/* La mano en abanico. */
+.mano {
+  position: relative;
+  width: 100%;
+}
+
+.mano-fila {
+  position: relative;
+}
+
+.mano-lugar {
+  position: absolute;
+  transform-origin: 50% 160%;
+}
+
+.llega-mano {
+  animation: carta-llega-mano 260ms var(--ease) both;
+}
+
+@keyframes carta-llega-mano {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.92);
+  }
+}
+
+/* Mazo: tres capas corridas; la cuenta en una pastilla de vidrio. */
+.mazo {
+  position: relative;
+  display: block;
+  width: var(--carta-w, 84px);
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: calc(var(--carta-w, 84px) * 0.09);
+}
+
+.mazo .mazo-capa {
+  position: absolute;
+  inset: 0;
+  transform: translate(calc(var(--capa) * -2px), calc(var(--capa) * -2px));
+}
+
+.mazo .mazo-capa.vacio {
+  opacity: 0.25;
+}
+
+.mazo.tocable {
+  cursor: pointer;
+}
+
+.mazo.tocable .mazo-capa:last-of-type {
+  box-shadow:
+    inset 0 0 0 1px rgba(143, 179, 249, 0.35),
+    inset 0 0 0 5px rgba(28, 32, 82, 0.9),
+    inset 0 0 0 6px rgba(242, 196, 109, 0.35),
+    0 0 0 2px var(--accent),
+    0 0 24px -4px var(--accent-glow);
+}
+
+.mazo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.mazo-cuenta {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  min-width: 32px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--glass-on);
+  box-shadow: var(--glass-edge);
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Pila: las de debajo un poco giradas; la nueva llega desde quien la jugó. */
+.pila {
+  position: relative;
+  width: var(--carta-w, 84px);
+  aspect-ratio: 5 / 7;
+}
+
+.pila > .carta {
+  position: absolute;
+  inset: 0;
+}
+
+.pila-debajo {
+  filter: brightness(0.8);
+}
+
+.pila-arriba {
+  transform: rotate(var(--giro, 0deg));
+}
+
+.llega-pila {
+  animation: carta-llega-pila 280ms var(--ease) both;
+}
+
+@keyframes carta-llega-pila {
+  from {
+    opacity: 0.4;
+    transform: translate(var(--dx, 0), var(--dy, -120px)) rotate(0deg) scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .llega-mano,
+  .llega-pila {
+    animation-duration: 1ms;
+  }
+}
+
+/* ---------- Ocho locos ---------- */
+
+.ocho-phone {
+  --carta-w: 76px;
+  gap: 8px;
+}
+
+.ocho-phone:has(.bottom-bar) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.ocho-status {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.ocho-status.ocho-myturn {
+  align-self: center;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.ocho-ronda {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.ocho-rivales {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocho-rivales li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+
+.ocho-rivales li.activo {
+  background: var(--glass-on);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 20px -6px var(--accent-glow);
+}
+
+.ocho-rivales li.una .ocho-rival-cuenta {
+  color: var(--accent);
+}
+
+.ocho-rival-cuenta {
+  min-width: 1.2em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ocho-mesa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 10px 0 4px;
+}
+
+.ocho-mesa .ocho-palo {
+  flex-basis: 100%;
+}
+
+.ocho-palo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  font-weight: 600;
+  max-width: max-content;
+}
+
+.ocho-palo .palo-icono {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.ocho-palo.cambio {
+  background: var(--glass-on);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(242, 196, 109, 0.7),
+    0 0 22px -6px var(--accent-glow);
+}
+
+.ocho-evento {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* «¡Última!»: el mismo aviso y el mismo botón, en el mismo lugar, para todos los que juegan. */
+.ocho-ultima {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  background: rgba(20, 26, 52, 0.88);
+  box-shadow:
+    var(--glass-edge),
+    0 0 40px -8px var(--accent-glow);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  animation: ocho-aparece 220ms var(--ease) both;
+}
+
+.ocho-ultima p {
+  margin: 0;
+}
+
+.ocho-ultima-boton {
+  width: 100%;
+  min-height: 60px;
+  font-size: 1.375rem;
+}
+
+.ocho-ultima-barra {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.ocho-ultima-barra > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--queda, 1));
+  transform-origin: left;
+  transition: transform 100ms linear;
+}
+
+.ocho-ultima.grande {
+  position: absolute;
+  bottom: 48px;
+  max-width: 900px;
+  padding: 24px 32px 28px;
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+@keyframes ocho-aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Hoja para escoger el palo del 8. */
+.ocho-hoja {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: rgba(20, 26, 52, 0.94);
+  box-shadow: var(--glass-edge);
+  backdrop-filter: blur(16px);
+  animation: ocho-aparece 220ms var(--ease) both;
+}
+
+.ocho-hoja h3 {
+  margin: 0;
+  text-align: center;
+}
+
+.ocho-palos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ocho-palo-boton {
+  min-height: 64px;
+  font-size: 1.125rem;
+  gap: 10px;
+}
+
+.ocho-palo-boton .palo-icono {
+  width: 1.6em;
+  height: 1.6em;
+}
+
+/* Puntos: tabla de más a menos. */
+.ocho-puntos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocho-puntos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
+
+.ocho-puntos li.gano {
+  background: var(--glass-on);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 24px -8px var(--accent-glow);
+}
+
+.ocho-puntos-total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ocho-suma {
+  color: var(--accent);
+}
+
+.ocho-puntos.grande {
+  font-size: 1.5rem;
+  min-width: 640px;
+}
+
+.ocho-puntos.grande .seat-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.6rem;
+}
+
+.ocho-puntos.grande .seat-note {
+  font-size: 1.15rem;
+}
+
+.ocho-fin-ronda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Pantalla principal. */
+.ocho-public {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.ocho-public .ocho-status {
+  font-size: 2rem;
+}
+
+.ocho-public .ocho-ronda {
+  font-size: 1.25rem;
+  color: var(--text-2);
+}
+
+.ocho-sala {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.ocho-jugadores {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ocho-jugador {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  font-size: 1.4rem;
+}
+
+.ocho-jugador.activo {
+  background: var(--glass-on);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 28px -8px var(--accent-glow);
+}
+
+.ocho-jugador .seat-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.6rem;
+}
+
+.ocho-jugador .seat-note {
+  font-size: 1.15rem;
+}
+
+.ocho-dorsos {
+  --carta-w: 34px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+}
+
+.ocho-dorsos > .carta {
+  margin-right: -20px;
+  transform: rotate(calc((var(--k) - 4) * 3deg));
+}
+
+.ocho-dorsos-cuenta {
+  margin-left: 32px;
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.ocho-centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ocho-mesa.grande {
+  --carta-w: 150px;
+  gap: 56px;
+}
+
+.ocho-centro-pie {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.5rem;
+}
+
+.ocho-sentido svg {
+  width: 32px;
+  height: 32px;
+  color: var(--text-2);
+}
+
+.ocho-evento.grande {
+  font-size: 1.6rem;
+  max-width: 640px;
+}
+
+.ocho-resumen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.ocho-manos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  --carta-w: 54px;
+}
+
+.ocho-manos li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ocho-manos-nombre {
+  min-width: 160px;
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.ocho-manos-cartas {
+  display: flex;
+  gap: 6px;
+}
+
+.carta.voltea {
+  animation: carta-voltea 280ms var(--ease) both;
+}
+
+@keyframes carta-voltea {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(90deg);
+  }
+}
+
+.ocho-siguiente {
+  font-size: 1.5rem;
+  color: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta.voltea,
+  .ocho-ultima,
+  .ocho-hoja {
+    animation-duration: 1ms;
+  }
+}

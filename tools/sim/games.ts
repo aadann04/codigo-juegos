@@ -43,6 +43,25 @@ export const simGames: Record<string, SimGame> = {
     privateStableWhileAway: false,
     configs: [{}, { damaVoladora: true }, { capturaObligatoria: false }],
   },
+  ocho: {
+    pick(view, rng) {
+      const pub = view.match?.public as { phase: string; ultima: { ventana: number } | null } | undefined
+      const priv = view.match?.private as { mano: { id: number; valor: number }[]; miTurno: boolean; jugables: number[]; puedeRobar: boolean; puedePasar: boolean } | null
+      if (!pub || !priv || pub.phase !== 'juego') return null
+      // En la ventana de «¡Última!» todos pueden tocar: así se prueba la carrera.
+      if (pub.ultima) return rng.next() < 0.4 ? { type: 'ultima', ventana: pub.ultima.ventana } : null
+      if (!priv.miTurno) return null
+      if (priv.jugables.length) {
+        const id = rng.pick(priv.jugables)
+        const carta = priv.mano.find((c) => c.id === id)!
+        return carta.valor === 8 ? { type: 'jugar', carta: id, palo: rng.pick(['picas', 'corazones', 'diamantes', 'treboles']) } : { type: 'jugar', carta: id }
+      }
+      return priv.puedeRobar ? { type: 'robar' } : priv.puedePasar ? { type: 'pasar' } : null
+    },
+    // Cambia cuando otro te gana «¡Última!» o te hace robar con el 2.
+    privateStableWhileAway: false,
+    configs: [{}, { robo: 'hasta' }, { dos: true, jota: true, reina: true }, { rondas: 1 }, { rondas: 5, robo: 'hasta', dos: true }],
+  },
   naval: {
     pick(view, rng) {
       const pub = view.match?.public as { phase: string; fleets: { incoming: { x: number; y: number }[] }[] } | undefined

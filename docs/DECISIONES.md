@@ -53,6 +53,21 @@ Cada juego entra oculto del catálogo y pasa a él al terminar su cierre automá
 - **De reojo y simultáneas:** no hay información secreta ni acciones simultáneas, así que los criterios 1 y 2 no aplican. El bot que cubre a alguien juega normal (criterio 3).
 - **Duración (M-03):** bot contra casual, mediana de 93 movimientos (p90 147). A unos 10 s por movimiento, de 15 a 25 min (el plan decía 10 a 20). **Por confirmar en una sesión real.**
 
+### Ocho locos (pendiente de tu visto bueno)
+
+- Del plan: una baraja de 52 (dos de 6 a 8 jugadores), 7 cartas con 2 jugadores y 5 con más, igualar palo o número, el 8 comodín que escoge palo, robar una o hasta poder jugar (ajuste), reglas de la casa opcionales (2 roba 2, J salta, Q invierte), «¡Última!» con 3 s y castigo de 2, y puntos por ronda con lo que les queda a los demás.
+- **Paquete de cartas:** `packages/games/cartas/baraja.ts` (reglas: baraja, robar volviendo a barajar la pila) y `packages/games/ui/cartas/` (dibujo: `Carta` con caras y dorso propios, `Mano` en abanico, `Mazo` y `Pila`). Las caras son marfil con brillo; los palos y los emblemas de J, Q y K (farol, luna y sol) están dibujados aquí, sin arte de terceros; el dorso es índigo con retícula ámbar y el plato de la app. `Carta` acepta otra cara (`cara`) para Golpe.
+- **Solo se roba si no hay carta que jugar.** Con «robar una», si la robada sirve se puede jugar o pasar; si no sirve, el turno pasa solo. Con «robar hasta poder», se roba hasta que sale una que sirva (o se acaban).
+- **Reglas de la casa apagadas por omisión.** El 2 no se acumula (quien lo recibe roba 2 y pierde su turno); con dos jugadores, la J hace que vuelvas a tirar y la Q no cambia nada.
+- **La primera carta de la pila** nunca es un 8 (si sale, va al fondo del mazo y se voltea otra). Si es un 2, una J o una Q, no tiene efecto.
+- **«¡Última!»:** al quedarte con una carta se abre una ventana de 3 s y, mientras está abierta, nadie juega. A todos los que juegan les sale el mismo botón en el mismo lugar; si lo tocas tú primero, te salvas; si otro lo toca antes, robas 2; si nadie lo toca, no pasa nada. Las acciones de esa carrera llevan el número de la ventana y el juego tiene `syncKey` por ronda: un toque tardío dice «Alguien fue más rápido», nunca «Tu pantalla iba atrasada».
+- **Puntos:** el 8 vale 50; J, Q y K, 10; el as, 1; las demás, su número. La partida es de 3 rondas por omisión (ajuste: 1, 3 o 5) y gana quien suma más; un empate arriba lo ganan los empatados. Entre rondas hay 10 s con la tabla y las cartas que le quedaron a cada quien; empieza la siguiente ronda el siguiente asiento.
+- **Jugar en el celular:** tocar una carta que sirve la sube y tocarla otra vez (o «Jugar») la juega; un 8 abre la hoja para escoger el palo. Si no hay qué jugar, «Robar» o tocar el mazo.
+- **De reojo (criterio 1):** no hay roles; lo que se protege es tu mano, que se ve en tu celular como una mano de cartas de verdad. La pantalla principal solo muestra cuántas tiene cada quien.
+- **Bot:** juega solo con su mano y lo público. El 70 % de las veces guarda los 8, juega la carta que le deja más cartas que sirvan y, si el siguiente tiene pocas, usa el 2 o la J; si no, cualquiera que sirva. Toca su «¡Última!» rápido y la de otro a veces. Contra un casual (al azar, guarda los 8 el 60 % y escoge bien el palo el 70 %): **149 a 151 de 300**, casi parejo: en Ocho locos con dos jugadores manda la suerte. El bot que cubre a alguien juega normal (criterio 3).
+- **Sonidos:** dos nuevos en `sonido.ts`, solo en la pantalla principal: una carta que cae en la pila y «¡Última!».
+- **Duración (M-03):** solo con bots, mediana de 28 jugadas por ronda con 2 jugadores, 27 con 4 y 42 con 8 (p90 de 51 a 70). A unos 4 s por jugada y 3 rondas, de 6 a 9 min; el catálogo dice de 5 a 10 (el plan decía 10). **Por confirmar en una sesión real.**
+
 ## Plan 0.1: lo hecho en cada punto
 
 ### Punto 1: monitor de pruebas (hecho)

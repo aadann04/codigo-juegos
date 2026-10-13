@@ -1,15 +1,15 @@
 // Sonidos cortos y discretos, generados con Web Audio: no hay archivos de audio.
-//   Pantalla principal: lo que es de todos (alarma, apagón, reunión, victoria).
+//   Pantalla principal: lo que es de todos (alarma, apagón, reunión, victoria, una carta a la pila y «¡Última!»).
 //   Celular: solo lo propio y bajito (tarea lista, te eliminaron, voto registrado, tu turno).
 // Nada suena antes del primer toque o tecla (el navegador lo exige y así nadie se asusta al abrir la página).
 // El silencio se recuerda en cada aparato. En el iPhone el audio es «ambient»: con el interruptor de silencio
 // puesto, no suena.
 import { useSyncExternalStore } from 'react'
 
-export type Sonido = 'alarma' | 'apagon' | 'reunion' | 'victoria' | 'tareaLista' | 'eliminado' | 'voto' | 'turno'
+export type Sonido = 'alarma' | 'apagon' | 'reunion' | 'victoria' | 'carta' | 'ultima' | 'tareaLista' | 'eliminado' | 'voto' | 'turno'
 export type Lugar = 'principal' | 'celular'
 
-const DE_TODOS: readonly Sonido[] = ['alarma', 'apagon', 'reunion', 'victoria']
+const DE_TODOS: readonly Sonido[] = ['alarma', 'apagon', 'reunion', 'victoria', 'carta', 'ultima']
 const PROPIOS: readonly Sonido[] = ['tareaLista', 'eliminado', 'voto', 'turno']
 const VOLUMEN: Record<Lugar, number> = { principal: 0.45, celular: 0.12 }
 const LLAVE = 'plato.silencio'
@@ -140,6 +140,12 @@ const RECETAS: Record<Sonido, Receta> = {
   // Victoria: arpegio que sube.
   victoria: (c, o, t) => {
     ;[523, 659, 784, 1047].forEach((f, i) => nota(c, o, t + i * 0.11, f, i === 3 ? 0.7 : 0.25, 'triangle', 0.55))
+  },
+  // Una carta cae en la pila: un roce corto y grave.
+  carta: (c, o, t) => nota(c, o, t, 420, 0.09, 'triangle', 0.5, 260),
+  // «¡Última!»: tres notas rápidas que suben.
+  ultima: (c, o, t) => {
+    ;[740, 880, 1109].forEach((f, i) => nota(c, o, t + i * 0.08, f, 0.16, 'sine', 0.6))
   },
   // Tarea lista: dos notas cortas hacia arriba.
   tareaLista: (c, o, t) => {

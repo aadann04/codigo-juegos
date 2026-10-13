@@ -76,7 +76,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
 | 🗓️ Golpe | 2 a 6 | 10 a 15 min | Dos cartas ocultas; puedes mentir sobre ellas para eliminar rivales |
-| 🗓️ Ocho locos | 2 a 8 | 10 min | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo |
+| 🚧 Ocho locos | 2 a 8 (o 1 contra bots) | 5 a 10 min (por confirmar) | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo. Oculto hasta su E2E de iPhone: se inicia desde `/host?pruebas` |
 | 🚧 Batalla naval | 2 (o 1 contra el bot) | 10 a 15 min (por confirmar) | Esconde tu flota y hunde la del rival a ciegas. Oculto hasta su E2E de iPhone: se inicia desde `/host?pruebas` |
 | 🗓️ Ludo | 2 a 4 | 20 a 30 min | Lleva tus cuatro fichas de la salida a la meta |
 | 🗓️ Bolos | 2 a 6 | 10 min | Diez cuadros y diez pinos, en 3D |
@@ -157,6 +157,18 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - **Salva** (ajuste): cada turno lleva un tiro por cada barco que te queda a flote.
 - En la batalla tu flota no se ve en el celular: mantén presionado «Ver tu flota». La pantalla principal muestra solo tiros, aciertos y barcos hundidos.
 - Gana quien hunde toda la flota del rival; al final se ven las dos flotas.
+
+</details>
+
+<details>
+<summary><strong>Cómo se juega Ocho locos</strong> (en desarrollo)</summary>
+
+- Baraja inglesa de 52 cartas (dos barajas de 6 jugadores en adelante). 7 cartas con 2 jugadores y 5 con más.
+- Por turnos, juega una carta del mismo palo o del mismo número que la de arriba de la pila. El **8** va sobre cualquiera y escoges el palo que sigue.
+- Si no tienes cuál, robas una (o hasta poder jugar, según el ajuste). Si la que robaste sirve, la puedes jugar.
+- **¡Última!:** cuando te queda una carta, a todos les sale el botón «¡Última!» por 3 s. Si lo tocas tú primero, te salvas; si otro te gana, robas 2.
+- **Reglas de la casa** (ajustes, apagadas): el 2 hace robar 2 al siguiente, la J lo salta y la Q cambia el sentido.
+- Gana la ronda quien se queda sin cartas y suma lo que les queda a los demás (el 8 vale 50; J, Q y K, 10; el as, 1; las demás, su número). Gana la partida quien suma más en 3 rondas (o 1 o 5).
 
 </details>
 

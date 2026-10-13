@@ -504,6 +504,24 @@ describe('acciones simultáneas', () => {
     expect(r.atrasadas).toBe(0)
   }, 15_000)
 
+  it('Ocho locos: con 8 celulares, ni las jugadas ni «¡Última!» salen como «Tu pantalla iba atrasada» (lección de A-06)', async () => {
+    let carreras = 0
+    const r = await rafaga('ocho', 8, 30, 30_000, (v) => {
+      const pub = v.match!.public as { phase: string; ultima: { ventana: number } | null }
+      const priv = v.match!.private as { mano: { id: number; valor: number }[]; miTurno: boolean; jugables: number[]; puedeRobar: boolean; puedePasar: boolean } | null
+      if (!priv || pub.phase !== 'juego') return null
+      // Todos tocan «¡Última!» a la vez: la carrera de A-06.
+      if (pub.ultima) return (carreras++, { type: 'ultima', ventana: pub.ultima.ventana })
+      if (!priv.miTurno) return null
+      const c = priv.mano.find((x) => priv.jugables.includes(x.id))
+      if (c) return c.valor === 8 ? { type: 'jugar', carta: c.id, palo: 'picas' } : { type: 'jugar', carta: c.id }
+      return priv.puedeRobar ? { type: 'robar' } : priv.puedePasar ? { type: 'pasar' } : null
+    })
+    expect(r.aceptadas).toBeGreaterThan(30)
+    expect(carreras).toBeGreaterThan(0)
+    expect(r.atrasadas).toBe(0)
+  }, 60_000)
+
   it('en eco, dos celulares que tocan a la vez sobre la misma vista no se rechazan (A-06)', async () => {
     const host = client({ host: true })
     const a = await seated(host, 'Ana')
