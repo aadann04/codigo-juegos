@@ -3,7 +3,7 @@
 import type { Seat } from '@recreo/engine'
 import { t } from '@recreo/ui'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Countdown, SeatName } from '../../ui/kit.tsx'
+import { SeatName } from '../../ui/kit.tsx'
 import type { SeatInfo } from '../../ui/players.ts'
 import { nombreCarta, PaloIcono } from '../../ui/cartas/Carta.tsx'
 import type { Evento } from '../rules.ts'
@@ -95,10 +95,10 @@ export function Puntos({ pub, seats, grande = false }: { pub: OchoPublic; seats:
     <ol className={`ocho-puntos${grande ? ' grande' : ''}`} data-testid="ocho-puntos">
       {orden.map(({ p, i }) => (
         <li key={i} className={pub.fin?.ganador === i ? 'gano' : ''}>
-          {seats[i] && <SeatName seat={seats[i]} {...(pub.fin && pub.phase !== 'fin' ? { note: t('ocho.quedaban', { n: pub.fin.manos[i]!.length }) } : {})} />}
+          {seats[i] && <SeatName seat={seats[i]} {...(pub.fin && pub.phase !== 'fin' && pub.fin.manos[i]!.length > 0 ? { note: t('ocho.quedaban', { n: pub.fin.manos[i]!.length }) } : {})} />}
           <span className="num ocho-puntos-total">
-            {pub.fin?.ganador === i && pub.fin.puntos > 0 && <span className="ocho-suma">+{pub.fin.puntos} </span>}
             {t('ocho.pts', { n: p })}
+            {pub.fin?.ganador === i && pub.fin.puntos > 0 && <span className="ocho-suma"> {t('ocho.suma', { n: pub.fin.puntos })}</span>}
           </span>
         </li>
       ))}
@@ -112,8 +112,23 @@ export function FinRonda({ pub, seats, now, grande = false }: { pub: OchoPublic;
     <div className="ocho-fin-ronda" data-testid="ocho-fin-ronda">
       <Puntos pub={pub} seats={seats} grande={grande} />
       <p className="muted center-text">
-        {t('ocho.siguienteRonda')} <Countdown deadline={pub.phase === 'finRonda' ? pub.deadline : null} now={now} />
+        <Siguiente pub={pub} now={now} />
       </p>
     </div>
+  )
+}
+
+/** «Siguiente ronda en 8 s»: sin el rojo de los últimos 10 s (aquí no es una alerta). */
+export function Siguiente({ pub, now }: { pub: OchoPublic; now: () => number }) {
+  const [, set] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => set((n) => n + 1), 250)
+    return () => clearInterval(id)
+  }, [])
+  const s = pub.deadline === null ? 0 : Math.max(0, Math.ceil((pub.deadline - now()) / 1000))
+  return (
+    <span className="ocho-siguiente-texto num" role="timer">
+      {t('ocho.siguienteRonda', { s })}
+    </span>
   )
 }

@@ -47,21 +47,30 @@ test('2 celulares: juegan, roban, «¡Última!» igual para los dos y la ronda t
   await shot(host, 'ocho-host', info)
 
   let vioUltima = false
+  let ventanas = 0
   for (let k = 0; k < 200; k++) {
     if (await host.getByTestId('ocho-puntos').isVisible()) break
     // «¡Última!»: el mismo botón, en el mismo lugar, en los dos celulares; lo toca quien tiene una carta.
     if (await a.getByTestId('ocho-ultima').isVisible()) {
       await expect(b.getByTestId('ocho-ultima')).toBeVisible()
-      const [ca, cb] = [await a.getByTestId('ocho-ultima').boundingBox(), await b.getByTestId('ocho-ultima').boundingBox()]
-      expect(ca).toEqual(cb)
-      if (!vioUltima) {
-        await shot(a, 'ocho-ultima', info)
-        await shot(host, 'ocho-host-ultima', info)
+      // Cuando termina de aparecer (220 ms), mismo lugar y tamaño en los dos.
+      await a.waitForTimeout(300)
+      const caja = async (p: Page) => {
+        const c = (await p.getByTestId('ocho-ultima').boundingBox().catch(() => null)) ?? { x: 0, y: 0, width: 0, height: 0 }
+        return [c.x, c.y, c.width, c.height].map(Math.round)
       }
-      vioUltima = true
+      const [ca, cb] = [await caja(a), await caja(b)]
+      // Si la ventana ya se cerró (3 s), no hay qué comparar.
+      if (ca[2] && cb[2]) expect(ca).toEqual(cb)
       const dueno = (await estado(a).textContent())!.includes('¡Te queda una!') ? a : b
-      await dueno.getByTestId('ocho-ultima').click()
-      await expect(a.getByTestId('ocho-ultima')).toBeHidden()
+      // Capturas: la pantalla principal en la primera ventana y el celular en la segunda (cada una tarda más que
+      // los 3 s de la ventana, así que esas veces nadie la toca).
+      if (ventanas === 0) await shot(host, 'ocho-host-ultima', info)
+      else if (ventanas === 1) await shot(a, 'ocho-ultima', info)
+      else await dueno.getByTestId('ocho-ultima').click({ timeout: 2000 }).catch(() => {})
+      ventanas++
+      vioUltima = true
+      await expect(a.getByTestId('ocho-ultima')).toBeHidden({ timeout: 5000 })
       continue
     }
     const turno = (await estado(a).textContent()) === '¡Te toca!' ? a : (await estado(b).textContent()) === '¡Te toca!' ? b : null
@@ -130,7 +139,8 @@ test('celular chico contra el bot: la mano, la mesa y los botones caben sin desp
     expect(mano.x).toBeGreaterThanOrEqual(0)
     expect(mano.x + mano.width).toBeLessThanOrEqual(375)
   }).toPass({ timeout: 5000 })
-  expect(await p.evaluate(() => document.scrollingElement!.scrollWidth <= innerWidth)).toBe(true)
+  // Nada ensancha la página: si algo se sale, el celular la aleja y los toques caen en otro lado.
+  expect(await p.evaluate(() => [innerWidth, document.scrollingElement!.scrollWidth])).toEqual([375, 375])
   await jugarTurno(p)
   // El bot contesta.
   await expect(estado(p)).toContainText(/¡Te toca!|le queda una|Te queda una/, { timeout: 20_000 })

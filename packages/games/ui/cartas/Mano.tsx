@@ -55,7 +55,11 @@ export function Mano({
   useLayoutEffect(() => {
     antes.current = new Set(orden.map((c) => c.id))
   })
-  const cw = Math.round(Math.min(maxAncho, Math.max(56, ancho * 0.21)))
+  // Margen a los lados: las cartas de las orillas van giradas y no deben salirse de la pantalla (si se salen, el
+  // celular aleja la página y los toques caen en otro lado).
+  const margen = 22
+  const util = Math.max(0, ancho - 2 * margen)
+  const cw = Math.round(Math.min(maxAncho, Math.max(56, util * 0.2)))
   const mitad = Math.ceil(orden.length / 2)
   const filas = orden.length > 10 ? [orden.slice(0, mitad), orden.slice(mitad)] : [orden]
   return (
@@ -63,10 +67,10 @@ export function Mano({
       {ancho > 0 &&
         filas.map((fila, f) => {
           const n = fila.length
-          const paso = n > 1 ? Math.min(cw * 0.68, (ancho - cw) / (n - 1)) : 0
-          const inicio = (ancho - (cw + paso * (n - 1))) / 2
+          const paso = n > 1 ? Math.min(cw * 0.68, (util - cw) / (n - 1)) : 0
+          const inicio = margen + (util - (cw + paso * (n - 1))) / 2
           const medio = (n - 1) / 2
-          const giro = Math.min(5, 34 / Math.max(n, 1))
+          const giro = Math.min(3, 16 / Math.max(n, 1))
           return (
             <div key={f} className="mano-fila" style={{ height: Math.round(cw * 1.4 + 26) }}>
               {fila.map((c, i) => {

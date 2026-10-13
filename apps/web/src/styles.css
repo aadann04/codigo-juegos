@@ -3307,6 +3307,9 @@ button.carta:focus-visible {
 .mano {
   position: relative;
   width: 100%;
+  /* Lo que sobresale al girar no ensancha la página. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .mano-fila {
@@ -3315,7 +3318,7 @@ button.carta:focus-visible {
 
 .mano-lugar {
   position: absolute;
-  transform-origin: 50% 160%;
+  transform-origin: 50% 130%;
 }
 
 .llega-mano {
@@ -3426,6 +3429,16 @@ button.carta:focus-visible {
 .ocho-phone {
   --carta-w: 76px;
   gap: 8px;
+}
+
+/* La mano va abajo, junto a los botones, como en la mesa (debajo de la barra del juego, de unos 64 px). */
+.game-frame .ocho-phone {
+  min-height: calc(100dvh - 64px);
+}
+
+.ocho-phone > .mano,
+.ocho-phone > .ocho-mesa {
+  margin-top: auto;
 }
 
 .ocho-phone:has(.bottom-bar) {
@@ -3679,6 +3692,7 @@ button.carta:focus-visible {
 
 .ocho-suma {
   color: var(--accent);
+  font-weight: 600;
 }
 
 .ocho-puntos.grande {
@@ -3708,8 +3722,10 @@ button.carta:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 16px;
   width: 100%;
+  min-height: 78vh;
 }
 
 .ocho-public .ocho-status {
@@ -3723,7 +3739,8 @@ button.carta:focus-visible {
 
 .ocho-sala {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+  grid-template-columns: minmax(260px, 420px) auto minmax(260px, 420px);
+  justify-content: center;
   align-items: center;
   gap: 40px;
   width: 100%;
@@ -3767,15 +3784,15 @@ button.carta:focus-visible {
 }
 
 .ocho-dorsos {
-  --carta-w: 34px;
+  --carta-w: 44px;
   position: relative;
   display: flex;
   align-items: center;
-  height: 52px;
+  height: 66px;
 }
 
 .ocho-dorsos > .carta {
-  margin-right: -20px;
+  margin-right: -28px;
   transform: rotate(calc((var(--k) - 4) * 3deg));
 }
 
@@ -3793,8 +3810,8 @@ button.carta:focus-visible {
 }
 
 .ocho-mesa.grande {
-  --carta-w: 150px;
-  gap: 56px;
+  --carta-w: 190px;
+  gap: 64px;
 }
 
 .ocho-centro-pie {
@@ -3829,7 +3846,7 @@ button.carta:focus-visible {
   margin: 0;
   padding: 0;
   list-style: none;
-  --carta-w: 54px;
+  --carta-w: 72px;
 }
 
 .ocho-manos li {

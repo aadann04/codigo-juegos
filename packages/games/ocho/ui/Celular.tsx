@@ -93,7 +93,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
         </p>
       )}
       <p className="ocho-ronda muted">{t('ocho.ronda', { n: pub.ronda, de: pub.rondas })}</p>
-      <Rivales pub={pub} seats={seats} yo={yo} />
+      {pub.phase === 'juego' && <Rivales pub={pub} seats={seats} yo={yo} />}
       {pub.phase === 'juego' && (
         <div className="ocho-mesa">
           <Mazo cuenta={pub.mazo} onRobar={priv?.puedeRobar && !busy ? robar : null} testId="ocho-mazo" />

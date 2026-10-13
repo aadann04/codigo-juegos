@@ -61,8 +61,8 @@ function Emblema({ valor }: { valor: number }) {
   if (valor === 12)
     return (
       <g className="carta-emblema">
-        <path d="M58 52a18 18 0 1 0 0 36 14 14 0 1 1 0-36Z" />
-        <path className="carta-luz" d="M62 58l1.6 3.4 3.6.4-2.7 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.5 3.6-.4Z" />
+        <path d="M56 52A18 18 0 0 0 56 88A9 18 0 0 1 56 52Z" />
+        <path className="carta-luz" d="M62 62l1.6 3.4 3.6.4-2.7 2.5.8 3.6-3.3-1.9-3.3 1.9.8-3.6-2.7-2.5 3.6-.4Z" />
       </g>
     )
   return (

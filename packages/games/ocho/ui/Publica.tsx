@@ -8,10 +8,10 @@ import { RotateCcw, RotateCw } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { Carta } from '../../ui/cartas/Carta.tsx'
 import { Mazo, Pila } from '../../ui/cartas/Mano.tsx'
-import { Countdown, EstadoFinal, SeatName, useSonido } from '../../ui/kit.tsx'
+import { EstadoFinal, SeatName, useSonido } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { OchoPublic } from '../views.ts'
-import { estadoTexto, eventoTexto, PaloActual, Puntos, Ultima } from './Estado.tsx'
+import { estadoTexto, eventoTexto, PaloActual, Puntos, Siguiente, Ultima } from './Estado.tsx'
 
 function Jugador({ pub, seat, i }: { pub: OchoPublic; seat: SeatInfo; i: number }) {
   const n = pub.cartas[i] ?? 0
@@ -120,7 +120,7 @@ export function Publica({ view, now }: { view: ClientView; now: () => number }) 
           <Manos pub={pub} seats={seats} />
           {pub.phase === 'finRonda' && (
             <p className="ocho-siguiente">
-              {t('ocho.siguienteRonda')} <Countdown deadline={pub.deadline} now={now} size="lg" />
+              <Siguiente pub={pub} now={now} />
             </p>
           )}
         </div>
