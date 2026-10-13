@@ -233,6 +233,27 @@ describe('monitor de pruebas', () => {
     expect(server.monitor.status().enabled).toBe(false)
   })
 
+  it('prueba 9: «Terminar sesión» y luego «Descargar el último reporte» baja el reporte que se acaba de cerrar (A-09)', async () => {
+    const ana = await enter('Anastasia')
+    const host = await socket({ host: true })
+    await emit(host.s, 'host:decide', { deviceId: ana.deviceId, decision: 'accept' })
+    await socket({ cookie: ana.cookie })
+    const nota = await fetch(`${base()}/api/monitor/report`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: ana.cookie },
+      body: JSON.stringify({ pantalla: 'play', nota: 'prueba 9', juego: 'cuatro' }),
+    })
+    expect(nota.status).toBe(200)
+    const r = await emit(host.s, 'host:endSession')
+    const cerrado = (r.data as { report: string }).report
+    clock += 60_000
+    const res = await fetch(`${base()}/api/monitor/latest`)
+    expect(res.headers.get('content-disposition')).toContain(`filename="${cerrado}"`)
+    const text = await res.text()
+    expect(text).toContain('> prueba 9')
+    expect(text).not.toContain('Sesión en curso')
+  })
+
   it('la descarga del reporte es solo para el anfitrión', async () => {
     const res = await fetch(`${base()}/api/monitor/latest`)
     expect(res.status).toBe(200)

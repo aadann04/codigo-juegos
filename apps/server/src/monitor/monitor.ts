@@ -50,6 +50,9 @@ export interface MonitorStatus {
   errors: number
 }
 
+/** Eventos que no cuentan nada de la sesión (abrirla, rendimiento, conteo de chat, encender el monitor). */
+const SIN_CONTENIDO = new Set(['sesion', 'rendimiento', 'chat', 'monitor'])
+
 export class Monitor {
   enabled: boolean
   private readonly dir: string | null
@@ -183,11 +186,21 @@ export class Monitor {
     return { enabled: this.enabled && !!this.file, file: this.file ? basename(this.file) : null, events: this.events, errors: this.errors }
   }
 
-  /** Reporte para descargar: el de la sesión en curso (armado en este momento) o, si no hay, el último .md. */
+  /**
+   * Reporte para descargar: el de la sesión en curso (armado en este momento) o, si no hay, el último .md. Justo
+   * después de «Terminar sesión», la sesión nueva todavía no tiene nada que contar: se descarga la que se cerró.
+   */
   latestReport(): { name: string; content: string } | null {
     if (this.file) {
-      return { name: basename(mdPath(this.file)), content: buildReport(readEvents(this.file), { file: basename(this.file), state: 'enCurso' }) }
+      const events = readEvents(this.file)
+      const vacia = events.every((e) => SIN_CONTENIDO.has(e.k))
+      if (!vacia || !this.lastClosedReport()) return { name: basename(mdPath(this.file)), content: buildReport(events, { file: basename(this.file), state: 'enCurso' }) }
     }
+    return this.lastClosedReport()
+  }
+
+  /** El .md más reciente que ya se escribió. */
+  private lastClosedReport(): { name: string; content: string } | null {
     if (!this.dir) return null
     const mds = readdirSync(this.dir)
       .filter((f) => /^sesion-.*\.md$/.test(f))
