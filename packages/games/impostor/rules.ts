@@ -394,12 +394,13 @@ export function onDeadline(s: ImpostorState, ctx: Ctx): ImpostorState {
 
 // ---------- Desconexión y resultado ----------
 
-/** Si se cae un impostor (el servidor llama tras 60 s), la ronda se anula y se reparte de nuevo. */
-export function onSeatLost(s: ImpostorState, seat: Seat, ctx: Ctx): ImpostorState {
-  const lost = s.lost.includes(seat) ? s.lost : [...s.lost, seat]
-  if (!s.impostors.includes(seat) || s.phase === 'roundOver' || s.phase === 'matchOver') return { ...s, lost }
-  const { impostors: _i, secret: _s, roles: _r, options: _o, ...rest } = s
-  return startRound({ ...rest, lost }, s.round, ctx)
+/**
+ * Alguien lleva 60 s desconectado (lo llama el servidor): solo se anota, y un bot cubre su asiento sin votar
+ * (bots.ts). Nunca se reparte de nuevo: repartir solo cuando se cae el impostor delataba quién era, y no
+ * repartir cuando se cae un inocente lo confirmaba como inocente (decisión del 12 de octubre, A-03).
+ */
+export function onSeatLost(s: ImpostorState, seat: Seat, _ctx: Ctx): ImpostorState {
+  return { ...s, lost: s.lost.includes(seat) ? s.lost : [...s.lost, seat] }
 }
 
 /** Ronda y fase: la votación es simultánea, así que una vista atrasada de la misma fase sirve. */

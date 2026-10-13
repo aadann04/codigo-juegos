@@ -19,6 +19,7 @@ import {
   type ImpostorAction,
   type ImpostorState,
 } from './rules.ts'
+import { publicView } from './views.ts'
 
 // Banco de prueba: contenido propio y suficiente para varias rondas y para 20 opciones.
 const PLACES = Array.from({ length: 24 }, (_, i) => ({ name: `Lugar ${i + 1}`, roles: ['Rol A', 'Rol B', 'Rol C', 'Rol D', 'Rol E', 'Rol F'] }))
@@ -332,22 +333,28 @@ describe('impostor: rondas, desconexión y resultado', () => {
     expect(validate(s, { type: 'nextRound' }, 0)).toBe('impostor.error.fase')
   })
 
-  it('si se cae el impostor, la ronda se anula y se reparte de nuevo; si se cae un inocente, solo se anota', () => {
-    const s = start(5)
+  // Cambiada a propósito el 12 de octubre (A-03): antes, perder al impostor repartía la ronda de nuevo, y eso
+  // delataba quién era (y, por omisión, confirmaba como inocente a cualquier otro). Ver DECISIONES.
+  it('si se cae cualquiera, solo se anota: nunca se reparte de nuevo y nada público cambia (A-03)', () => {
+    const s = start(5, { rounds: 3 })
     const imp = s.impostors[0]!
     const inn = innocents(s)[0]!
     const afterInnocent = onSeatLost(s, inn, ctxFor('x', 1, T0))
     expect(afterInnocent).toEqual({ ...s, lost: [inn] })
-    const again = onSeatLost(afterInnocent, imp, ctxFor('x', 2, T0 + 60_000))
-    expect(again.round).toBe(1)
-    expect(again.secret.answer).not.toBe(s.secret.answer)
-    expect(again.deadline).toBe(T0 + 60_000 + s.roundMs)
-    expect(again.scores).toEqual(s.scores)
-    // Al repartir de nuevo, a quien se cayó no le toca ser impostor (un bot no puede mentir en persona).
+    const afterImpostor = onSeatLost(afterInnocent, imp, ctxFor('x', 2, T0 + 60_000))
+    expect(afterImpostor).toEqual({ ...s, lost: [inn, imp] })
+    expect(onSeatLost(afterImpostor, imp, ctxFor('x', 3, T0)).lost).toEqual([inn, imp])
+    // La pantalla principal no se entera de nada: ni de quién se cayó ni de quién era el impostor.
+    expect(publicView(afterInnocent)).toEqual(publicView(s))
+    expect(publicView(afterImpostor)).toEqual(publicView(s))
+    // En las rondas siguientes, a quien se cayó no le toca ser impostor (un bot no puede mentir en persona).
+    let r = act(afterImpostor, imp, { type: 'stopToGuess' })
+    r = act(r, imp, { type: 'guess', choice: r.options.find((o) => o !== r.secret.answer)! })
+    expect(r.phase).toBe('roundOver')
     for (let i = 0; i < 20; i++) {
-      const r = onSeatLost(afterInnocent, imp, ctxFor(`x${i}`, 2, T0))
-      expect(r.impostors).not.toContain(inn)
-      expect(r.impostors).not.toContain(imp)
+      const next = apply(r, { type: 'nextRound' }, 0, ctxFor(`x${i}`, 9, T0))
+      expect(next.impostors).not.toContain(inn)
+      expect(next.impostors).not.toContain(imp)
     }
   })
 
