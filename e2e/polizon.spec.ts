@@ -208,6 +208,16 @@ test('10 celulares: dos polizones y dos reuniones de emergencia', async ({ brows
   test.setTimeout(360_000)
   const { host, phones, names, roles, impostors } = await setup(browser, info, 10, 'Y')
   expect(impostors).toHaveLength(2)
+  // La pantalla principal a 1920 × 1080 con 10 jugadores: todo cabe, nada se corta abajo (A-15).
+  await host.setViewportSize({ width: 1920, height: 1080 })
+  const cabe = async (fase: string) => {
+    await host.waitForTimeout(400)
+    const alto = await host.evaluate(() => document.scrollingElement!.scrollHeight)
+    expect(alto, `la pantalla principal mide ${alto} px de alto en ${fase}`).toBeLessThanOrEqual(1080)
+    const ultimo = (await host.locator('.pz-public .public-players li').last().boundingBox())!
+    expect(ultimo.y + ultimo.height, `el último jugador se ve completo en ${fase}`).toBeLessThanOrEqual(1080)
+  }
+  await cabe('el juego')
   const [a, b] = impostors as [number, number]
   // Los polizones se conocen.
   expect(roles[a]).toContain(names[b]!)
@@ -220,8 +230,12 @@ test('10 celulares: dos polizones y dos reuniones de emergencia', async ({ brows
   await expect(emergency(crew[0]!)).toBeEnabled({ timeout: 25_000 })
   await emergency(crew[0]!).click()
   for (const p of [...phones, host]) await expect(status(p)).toHaveText(`${names[crew[0]!]} llamó a reunión de emergencia`)
+  await cabe('la reunión')
+  for (const p of phones) await expect(status(p)).toHaveText(VOTING, { timeout: 75_000 })
+  await cabe('la votación')
   await vote(phones, names, all, impostors, a)
   await expect(status(host)).toHaveText(`Expulsaron a ${names[a]}: era polizón`)
+  await cabe('el resultado')
 
   // A los 8 s se sigue jugando; el expulsado es fantasma y ya no vota.
   for (const p of phones) await expect(status(p)).toHaveText(PLAYING, { timeout: 15_000 })

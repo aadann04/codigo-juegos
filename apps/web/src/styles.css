@@ -2119,13 +2119,43 @@ details.reference[open] summary::before {
   }
 }
 
-/* Pantalla principal: mapa y reunión en grande, a la izquierda de los jugadores. */
+/* Pantalla principal: mapa y reunión en grande, a la izquierda de los jugadores (en una columna), para que con 10
+   jugadores todo quepa en 1920 × 1080 (A-15). */
+.pz-public-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 22%);
+  gap: 24px;
+  align-items: start;
+}
+
+.pz-public-escena {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.pz-public .public-players {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.pz-public .public-players li {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
 .pz-public .pz-escuela,
 .pz-public .pz-reunion {
-  max-height: 62vh;
+  max-height: 56vh;
   width: auto;
   max-width: 100%;
   align-self: center;
+}
+
+/* En el resultado de la votación, la mesa se achica para que quepa el conteo debajo. */
+.pz-public-escena:has(> .tag-list) .pz-reunion {
+  max-height: 44vh;
 }
 
 /* ---------- Guía visual (/kit) ---------- */

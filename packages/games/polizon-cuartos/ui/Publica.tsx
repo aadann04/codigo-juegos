@@ -39,28 +39,34 @@ export function PublicaPolizon({ view, now, titulo }: PublicUiProps & { titulo: 
       )}
       <TaskBar pub={pub} />
       <SabotageAlert pub={pub} now={now} />
-      {pub.phase === 'play' && <Escuela principal sabotaje={pub.sabotage} apagado={pub.sabotage?.kind === 'luces'} testId="pz-mapa" />}
-      {(pub.phase === 'discussion' || pub.phase === 'voting' || pub.phase === 'result') && <Reunion pub={pub} seats={seats} principal />}
-      {pub.phase === 'play' && (
-        <ul className="help-steps pz-honor-list">
-          <li>{t('polizon.honor.silencio')}</li>
-          <li>{t('polizon.honor.fantasmas')}</li>
-          <li>{t('polizon.honor.celular')}</li>
+      {/* La escena a la izquierda y los jugadores en una columna a la derecha: con 10 jugadores todo cabe en
+          1920 × 1080, sin nada cortado abajo (A-15). */}
+      <div className="pz-public-cuerpo">
+        <div className="pz-public-escena">
+          {pub.phase === 'play' && <Escuela principal sabotaje={pub.sabotage} apagado={pub.sabotage?.kind === 'luces'} testId="pz-mapa" />}
+          {(pub.phase === 'discussion' || pub.phase === 'voting' || pub.phase === 'result') && <Reunion pub={pub} seats={seats} principal />}
+          {pub.phase === 'play' && (
+            <ul className="help-steps pz-honor-list">
+              <li>{t('polizon.honor.silencio')}</li>
+              <li>{t('polizon.honor.fantasmas')}</li>
+              <li>{t('polizon.honor.celular')}</li>
+            </ul>
+          )}
+          {pub.phase === 'result' && <VoteTally pub={pub} seats={seats} />}
+          {pub.phase === 'over' && <RolesSummary pub={pub} seats={seats} />}
+        </div>
+        <ul className="public-players">
+          {seats.map((s, i) => {
+            const note = pub.dead[i] ? t('polizon.muerto') : pub.phase === 'voting' && pub.voted[i] ? t('polizon.yaVoto') : ''
+            return (
+              <li key={i} className={pub.dead[i] ? 'pz-dead' : ''}>
+                <SeatName seat={s} />
+                {note && <span className="seat-note">{note}</span>}
+              </li>
+            )
+          })}
         </ul>
-      )}
-      <ul className="public-players">
-        {seats.map((s, i) => {
-          const note = pub.dead[i] ? t('polizon.muerto') : pub.phase === 'voting' && pub.voted[i] ? t('polizon.yaVoto') : ''
-          return (
-            <li key={i} className={pub.dead[i] ? 'pz-dead' : ''}>
-              <SeatName seat={s} />
-              {note && <span className="seat-note">{note}</span>}
-            </li>
-          )
-        })}
-      </ul>
-      {pub.phase === 'result' && <VoteTally pub={pub} seats={seats} />}
-      {pub.phase === 'over' && <RolesSummary pub={pub} seats={seats} />}
+      </div>
     </section>
   )
 }
