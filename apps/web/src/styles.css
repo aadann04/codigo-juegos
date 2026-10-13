@@ -2380,9 +2380,6 @@ details.reference[open] summary::before {
   flex: none;
 }
 
-.pz-phone .pz-respuesta {
-  margin: 4px 0;
-}
 
 /* El joystick vive en la mitad izquierda; en reposo se ve tenue abajo a la izquierda. */
 .pzr-joystick {
@@ -2432,8 +2429,55 @@ details.reference[open] summary::before {
   gap: 8px 12px;
 }
 
+/* Polizón por cuartos: la barra de acciones en una sola fila, fija abajo, a la vista sin desplazarse incluso en un
+   iPhone SE (A-14). Lo que sale de ella (la respuesta de Eliminar, Sabotear y Ducto, y el reto de una tarea)
+   flota justo encima, en el mismo lugar para todos. */
 .pz-phone .pz-acciones {
-  margin: 4px 0;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 12;
+  margin: 0;
+  grid-template-columns: repeat(6, minmax(0, 56px));
+  justify-content: space-evenly;
+  gap: 4px;
+  padding: 10px max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: linear-gradient(to top, rgba(8, 10, 24, 0.97) 78%, rgba(8, 10, 24, 0));
+}
+
+.pz-phone .pz-acciones .pzr-redondo-circulo {
+  width: 48px;
+  height: 48px;
+}
+
+.pz-phone .pz-acciones .pzr-redondo-circulo svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pz-phone .pz-acciones .pzr-redondo-texto {
+  font-size: 0.72rem;
+}
+
+.pz-phone:has(.pz-acciones) {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+.pz-phone .pz-respuesta,
+.pz-phone .pz-task {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 13;
+  margin: 0;
+}
+
+.pz-phone .pz-task {
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  background: rgba(14, 16, 34, 0.96);
 }
 
 .pzr-botones {

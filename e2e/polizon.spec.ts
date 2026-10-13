@@ -51,6 +51,38 @@ async function vote(phones: Page[], names: string[], voters: number[], impostors
 
 test.afterEach(closeContexts)
 
+test('pantalla chica (375 × 667, como un iPhone SE): la barra de acciones y lo que sale de ella se ven sin desplazarse (A-14)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(150_000)
+  const host = await openHost(browser, info)
+  await setMode(host, 'Pantalla principal')
+  const chica = { ...info.project.use, viewport: { width: 375, height: 667 } }
+  const phones: Page[] = []
+  for (let i = 0; i < 5; i++) phones.push(await joinPhone(browser, host, chica, playerName(`V${i}`, info)))
+  await startGame(host, 'Polizón por cuartos')
+  for (const p of phones) await expect(status(p)).toHaveText(PLAYING)
+  const p = phones[0]!
+  // La animación de entrada mueve todo unos píxeles: se espera a que termine.
+  const dentro = async (testId: string) => {
+    await expect(async () => {
+      const c = (await p.getByTestId(testId).boundingBox())!
+      expect(c.y, `${testId} empieza dentro de la pantalla`).toBeGreaterThanOrEqual(0)
+      expect(c.y + c.height, `${testId} termina dentro de la pantalla`).toBeLessThanOrEqual(667)
+    }).toPass({ timeout: 3000 })
+  }
+  await dentro('pz-acciones')
+  // Las salidas (abajo del mapa) se ven completas por encima de la barra.
+  const salidas = (await p.getByTestId('pz-salidas').boundingBox())!
+  const barra = (await p.getByTestId('pz-acciones').boundingBox())!
+  expect(salidas.y, 'las salidas empiezan dentro de la pantalla').toBeGreaterThanOrEqual(0)
+  expect(salidas.y + salidas.height, 'la barra no tapa las salidas').toBeLessThanOrEqual(barra.y)
+  expect(await p.evaluate(() => window.scrollY), 'sin desplazarse').toBe(0)
+  await p.getByTestId('pz-sabotear-boton').click()
+  await dentro('pz-respuesta')
+  expect(await p.evaluate(() => window.scrollY), 'sin desplazarse').toBe(0)
+  await clearRoom(host)
+})
+
 test('apagón: el celular del polizón se ve igual de oscuro que el de la tripulación (A-08)', async ({ browser }, info) => {
   test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
   test.setTimeout(150_000)
