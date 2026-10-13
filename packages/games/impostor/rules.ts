@@ -101,9 +101,11 @@ export interface ImpostorState {
   /** A quién le toca preguntar (o dar su pista), y quién le acaba de preguntar (no puede regresarle la pregunta). */
   speaker: Seat
   askedBy: Seat | null
+  /** Desde cuándo tiene el turno `speaker`: el bot que cubre a alguien desconectado espera antes de pasarlo. */
+  turnAt: number
   /** Pistas dadas en esta ronda («palabra» y «encubierto»). */
   clues: number
-  /** Asientos que se cayeron más de 60 s: al repartir de nuevo no les toca ser impostor. */
+  /** Asientos que se cayeron más de 60 s: en las rondas siguientes no les toca ser impostor, y el bot que los cubre no vota. */
   lost: Seat[]
   deadline: number | null
   voteCalls: boolean[]
@@ -176,6 +178,7 @@ function startRound(s: Omit<ImpostorState, 'impostors' | 'secret' | 'roles' | 'o
     options: d.options,
     speaker: ctx.rng.int(0, s.seats - 1),
     askedBy: null,
+    turnAt: ctx.now,
     clues: 0,
     deadline: ctx.now + s.roundMs,
     voteCalls: Array.from({ length: s.seats }, () => false),
@@ -204,6 +207,7 @@ export function setup(ctx: SetupCtx<ImpostorConfig>): ImpostorState {
       phase: 'discussion',
       speaker: 0,
       askedBy: null,
+      turnAt: 0,
       clues: 0,
       lost: [],
       deadline: null,
@@ -346,9 +350,9 @@ function resolveGuess(s: ImpostorState, choice: string | null): ImpostorState {
 export function apply(s: ImpostorState, a: ImpostorAction, seat: Seat, ctx: Ctx): ImpostorState {
   switch (a.type) {
     case 'ask':
-      return { ...s, speaker: a.target, askedBy: seat }
+      return { ...s, speaker: a.target, askedBy: seat, turnAt: ctx.now }
     case 'clue':
-      return { ...s, speaker: (seat + 1) % s.seats, clues: s.clues + 1 }
+      return { ...s, speaker: (seat + 1) % s.seats, clues: s.clues + 1, turnAt: ctx.now }
     case 'callVote': {
       const voteCalls = s.voteCalls.map((v, i) => v || i === seat)
       const next = { ...s, voteCalls }
