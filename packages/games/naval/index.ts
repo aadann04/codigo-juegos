@@ -11,7 +11,9 @@ export const naval: GameModule<NavalState, NavalAction, NavalConfig, NavalPublic
     descriptionKey: 'naval.descripcion',
     minPlayers: 2,
     maxPlayers: 2,
-    minutes: [10, 10],
+    // Medida (M-03): contra un casual, mediana de 120 tiros y p90 de 149; a unos 5 s por tiro y 1 a 2 min para
+    // colocar, de 10 a 15 min. Por confirmar en una sesión real.
+    minutes: [10, 15],
     modes: ['mac', 'phones'],
     difficulty: 1,
     // Oculto del catálogo hasta pasar su cierre automático.

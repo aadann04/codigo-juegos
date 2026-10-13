@@ -125,6 +125,7 @@ describe('bot de Damas', () => {
     let ganaBot = 0
     let ganaCasual = 0
     const N = 200
+    const turnos: number[] = []
     for (let i = 0; i < N; i++) {
       let s = nuevo()
       const botSeat = (i % 2) as 0 | 1
@@ -136,8 +137,11 @@ describe('bot de Damas', () => {
       }
       if (s.winner === botSeat) ganaBot++
       else if (s.winner !== null) ganaCasual++
+      turnos.push(s.moves)
     }
-    if (process.env.RECREO_CIFRAS) console.error(`CIFRA damas: bot ${ganaBot} · casual ${ganaCasual} · tablas ${N - ganaBot - ganaCasual} de ${N}`)
+    // Movimientos por partida (para la duración del catálogo, M-03).
+    turnos.sort((a, b) => a - b)
+    if (process.env.RECREO_CIFRAS) console.error(`CIFRA damas: bot ${ganaBot} · casual ${ganaCasual} · tablas ${N - ganaBot - ganaCasual} de ${N} · movimientos: mediana ${turnos[N / 2]}, p90 ${turnos[Math.floor(N * 0.9)]}`)
     expect(ganaCasual).toBeGreaterThan(N * 0.15)
     expect(ganaBot).toBeGreaterThan(ganaCasual)
   })

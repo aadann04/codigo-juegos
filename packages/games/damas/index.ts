@@ -11,7 +11,9 @@ export const damas: GameModule<DamasState, DamasAction, DamasConfig, DamasPublic
     descriptionKey: 'damas.descripcion',
     minPlayers: 2,
     maxPlayers: 2,
-    minutes: [10, 20],
+    // Medida (M-03): bot contra casual, mediana de 93 movimientos y p90 de 147; a unos 10 s por movimiento, de 15
+    // a 25 min. Por confirmar en una sesión real.
+    minutes: [15, 25],
     modes: ['mac', 'phones'],
     difficulty: 2,
     // Oculto del catálogo hasta pasar su cierre automático.

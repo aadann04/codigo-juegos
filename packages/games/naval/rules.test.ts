@@ -174,6 +174,7 @@ describe('bot', () => {
     // Casual: tira al azar y, tras un acierto, la mitad de las veces sigue alrededor.
     let ganaBot = 0
     const N = 200
+    const turnos: number[] = []
     for (let i = 0; i < N; i++) {
       let s = aBatalla()
       s = { ...s, fleets: [{ ...s.fleets[0], ships: randomFleet(createRng(`x${i}`)) }, { ...s.fleets[1], ships: randomFleet(createRng(`y${i}`)) }] }
@@ -184,9 +185,12 @@ describe('bot', () => {
         s = apply(s, tiro, s.turn, ctx)
       }
       if (s.winner === 0) ganaBot++
+      turnos.push(seq - 1)
     }
     const tasa = ganaBot / N
-    if (process.env.RECREO_CIFRAS) console.error(`CIFRA bot contra casual: ${(tasa * 100).toFixed(0)} %`)
+    // Turnos de batalla por partida (para la duración del catálogo, M-03).
+    turnos.sort((a, b) => a - b)
+    if (process.env.RECREO_CIFRAS) console.error(`CIFRA bot contra casual: ${(tasa * 100).toFixed(0)} % · turnos: mediana ${turnos[N / 2]}, p90 ${turnos[Math.floor(N * 0.9)]}`)
     // La cifra va en DECISIONES; aquí, que no gane casi siempre ni casi nunca.
     expect(tasa).toBeGreaterThan(0.35)
     expect(tasa).toBeLessThan(0.8)
