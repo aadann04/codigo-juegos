@@ -20,6 +20,7 @@ Base: `pnpm test` pasa aquí con 268 de 268 y 5 saltadas (las 4 de seguridad des
 **No lo afectan (6):** A-11, A-12, A-13, A-30, A-38, A-40.
 **Encontrados al corregir (12 de octubre):** A-41, A-42 y A-43 (Bajo; no afectan el martes).
 **Estado al cerrar las correcciones (12 de octubre):** 42 de 43 arreglados; A-41 se quedó anotado (es de una prueba que no se puede aflojar). Cada uno, con su commit, en la columna «Estado» del índice.
+**Rescatados de la auditoría anterior (17 de octubre):** A-44 a A-58 (4 medios y 11 bajos), todos **pendientes**. Ver «Errores rescatados de la auditoría anterior».
 
 Lo más grave para el martes: los tres críticos que delatan al polizón o al impostor (A-01 y A-02 de reojo; A-03 cuando el celular del impostor se bloquea), «Pasar asiento» que deja al celular viejo como el jugador (A-04), la pantalla de la Mac que se apaga sola (A-05) y «eco» que rechaza casi la mitad de los toques con 8 celulares en la prueba 4 (A-06).
 
@@ -81,6 +82,21 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-41 | Bajo | No | La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la nube | No se arregló: es de la prueba y no se puede aflojar (ver el hallazgo) |
 | A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
 | A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
+| A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Pendiente |
+| A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Pendiente |
+| A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Pendiente |
+| A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
+| A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Pendiente |
+| A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Pendiente |
+| A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | Pendiente |
+| A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Pendiente |
+| A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | Pendiente |
+| A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | Pendiente |
+| A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | Pendiente |
+| A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Pendiente |
+| A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | Pendiente |
+| A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Pendiente |
+| A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Pendiente |
 
 ## Errores
 
@@ -470,6 +486,164 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - **Qué pasa:** desde A-11, uno de cada 8 cortes del simulador dura más de 60 s. En el ensayo (`pnpm sim --ensayo`, 30 min) eso dio dos problemas que no son de la app: (1) «No se pudo iniciar «cuatro»: error.jugadores»: un bot que estaba en un corte largo no pudo quitarse el «Listo» de la partida anterior (socket.io tira el envío que vence a los 5 s sin conexión), así que había 3 listos para un juego de 2; y (2) «Bot 6: la vista esperada no llegó»: tras el reinicio, el simulador esperaba 10 s a todos los bots, también al que seguía cortado a propósito.
 - **Cómo lo verifiqué:** el ensayo completo del 12 de octubre en la noche (después de los bloques 1 a 5) dio esos dos problemas con 0 errores en el monitor; en el registro se ve que los dos casos coinciden con un corte largo.
 - **Arreglo y riesgo:** el ensayo espera a que no haya bots cortados antes de marcar «Listo» y revisa en la vista del anfitrión que el servidor lo registró (reintenta hasta 5 veces); tras el reinicio solo se espera a los bots que no están cortados (a los cortados los revisa el caos cuando regresan). Se volvió a correr el ensayo completo. Riesgo nulo.
+
+## Errores rescatados de la auditoría anterior
+
+17 de octubre de 2026, rama `despues-del-martes`. Antes de esta auditoría hubo otra versión, sin terminar, que se quedó en la copia de respaldo; ahora está en `docs/AUDITORIA-ANTERIOR.md` (con su propia numeración). De sus hallazgos, 16 no estaban aquí o lo estaban solo en parte. Se revisó cada uno contra el código actual, repitiendo lo que hizo esa auditoría: lectura de código, scripts fuera del repositorio y capturas de `pnpm capturas` en el iPhone SE (aquí sí hay WebKit). Nada se arregló.
+
+- **Ya arreglado:** el viejo A-08 (la máscara roja de la tarjeta del impostor en «Palabra»): desde M-09, la tarjeta secreta usa el mismo tono ámbar y no lleva máscara (`impostor/ui/Comun.tsx:35-38`, `Celular.tsx:15-20`).
+- **Cubiertos solo en parte:** del viejo A-10 aquí solo estaban los textos chicos (M-01), y del viejo A-23 solo el ajuste del plan (M-02); lo que faltaba quedó en A-46 y A-47.
+- **Siguen pasando (15):** A-44 a A-58. El título de cada uno dice su número en la auditoría anterior.
+
+### A-44 · La clave de anfitrión se queda escrita en la consola de la pantalla principal (viejo A-06)
+
+- **Severidad:** Medio
+- **¿Afecta una sesión real?:** Sí, si se genera la clave con la consola a la vista del salón.
+- **Estado:** Pendiente
+- **Archivo:** `apps/web/src/host/Consola.tsx:34` (`key` en `useState`) y `:141-154`; texto en `packages/ui/i18n/es-MX.ts:95` («Solo se muestra una vez»).
+- **Qué pasa:** el anfitrión toca «Generar clave para mi celular» en `/host`. La clave se queda escrita mientras la consola esté abierta; solo desaparece al cerrarla, al empezar una partida (la consola se pliega y se desmonta) o con «Borrar todo». Cualquiera que la copie de la pantalla entra como anfitrión: expulsa, bloquea, termina partidas o borra todo.
+- **Cómo lo verifiqué:** lectura de `Consola.tsx` y `HostApp.tsx:22-27`: no hay caducidad ni se oculta al usarla.
+- **Arreglo sugerido y riesgo:** ocultarla a los 30 s o en cuanto un celular entre con ella, o mostrarla solo mientras se mantiene presionada. Riesgo bajo.
+
+### A-45 · Polizón: si falla el envío de «terminar tarea», el reto se queda completo y no se vuelve a mandar (viejo A-07)
+
+- **Severidad:** Medio
+- **¿Afecta una sesión real?:** Sí, con Wi-Fi malo (las dos versiones de Polizón).
+- **Estado:** Pendiente
+- **Archivo:** `packages/games/polizon-cuartos/ui/Tarea.tsx:23-28`; `onFinish={() => void send(…)}` en `polizon-cuartos/ui/Celular.tsx:528` y `polizon/ui/Celular.tsx:194`.
+- **Qué pasa:** al completar el reto, `sent.current = true` se pone antes de saber si la acción llegó, y solo vuelve a `false` al cambiar de estación. Si `send` responde `conexion.sinConexion` (socket caído o 5 s sin respuesta, `apps/web/src/net/room.ts:68-72`), el reto queda resuelto y nunca se reenvía: en por cuartos hay que salir del cuarto y volver para repetirlo; en tiempo real, cerrar y repetir.
+- **Cómo lo verifiqué:** lectura del código: `send` (`packages/games/ui/kit.tsx:26`) ya devuelve `Promise<boolean>`, pero las dos interfaces lo descartan con `void` y `TaskChallenge` no lo recibe.
+- **Arreglo sugerido y riesgo:** que `onFinish` devuelva la promesa y, si sale `false`, `sent.current = false` para reintentar en el siguiente pulso. Riesgo bajo (el servidor rechaza un `finishTask` repetido).
+
+### A-46 · Al terminar, la consola se abre sola encima del resultado y proyecta la lista de dispositivos (viejo A-10, la parte que no cubre M-01)
+
+- **Severidad:** Medio
+- **¿Afecta una sesión real?:** Sí, al final de cada partida en «Pantalla principal».
+- **Estado:** Pendiente
+- **Archivo:** `apps/web/src/host/HostApp.tsx:26-27` (`setConsoleOpen(!enJuego)`: se vuelve a abrir al haber resultado).
+- **Qué pasa:** al terminar, la consola ocupa la franja derecha de la pantalla principal y proyecta para todo el salón cada dispositivo con su navegador, IP y latencia, y los botones Expulsar, Bloquear y Silenciar. El resultado se corre a la izquierda. Los textos chicos del resultado («El polizón era», «Eliminado») ya están en M-01.
+- **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-host-resultado.png` (1920 × 1080) de `e2e/polizon.spec.ts`: la consola abierta con «iPhone · Safari · 127.0.0.1 · 1 ms» y los botones de cada jugador.
+- **Arreglo sugerido y riesgo:** al terminar, mostrar solo «Revancha» y «Terminar» en una franja pequeña, sin abrir la consola completa. Riesgo bajo; las E2E que esperan la consola abierta tras el resultado usan `openConsole()`.
+
+### A-47 · Polizón: la barra de tareas común no sube cuando el polizón «termina» una tarea (viejo A-23, la parte que no cubre M-02)
+
+- **Severidad:** Medio · Decisión discutible
+- **¿Afecta una sesión real?:** Sí: en tiempo real, quien ve a otro en una estación sabe si es polizón por la barra; en por cuartos, quien comparte el cuarto.
+- **Estado:** Pendiente
+- **Archivo:** `packages/games/polizon-cuartos/nucleo.ts:88-98` (`taskProgress` solo cuenta tripulantes) y `:248`; `rules.ts:302-306` (el polizón sí marca su tarea como hecha).
+- **Qué pasa:** X se para en una estación, termina y se va; si la barra no se movió, X es polizón. `docs/juegos/polizon-cuartos.md` decidió que el polizón no sube la barra; M-02 pide el ajuste del plan («siempre, solo en reuniones o nunca»), que sigue sin existir (los ajustes de los dos Polizón son solo discusión y revelar rol). Lo que M-02 no dice es que con «siempre» fijo esta deducción queda abierta, y que ninguna prueba intercambia solo el rol para verlo.
+- **Cómo lo verifiqué:** script fuera del repositorio con `setup` y `publicView` reales (5 asientos): al inicio `{"done":0,"total":20}`; termina un tripulante → `{"done":1}`; termina el polizón → `{"done":1}`.
+- **Arreglo sugerido y riesgo:** hacer el ajuste de M-02 con «solo en reuniones» por omisión, y una prueba de vistas que intercambie solo el rol. Riesgo bajo en código; cambia el ritmo del juego. Lo decides tú.
+
+### A-48 · Reunión de Polizón en el iPhone SE: nombres de unos 7 px y «Saltar voto» fuera de la pantalla (viejo A-12)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Sí, en celulares chicos.
+- **Estado:** Pendiente
+- **Archivo:** `packages/games/polizon-cuartos/ui/escena/Reunion.tsx:52` (`letra={13}` en un `viewBox` de 640 que se reduce a unos 335 px).
+- **Qué pasa:** en la votación, los nombres bajo los avatares de la mesa no se leen y «Saltar voto» queda debajo del borde; hay que desplazarse. Los botones de voto sí tienen el nombre grande.
+- **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-votar.png` (WebKit, 375 × 667): nombres de la mesa a unos 7 px y el botón cortado en el borde inferior.
+- **Arreglo sugerido y riesgo:** letra mayor en el SVG del celular o mesa más baja durante la votación. Riesgo nulo.
+
+### A-49 · Polizón por cuartos en el iPhone SE: las salidas tapan la fila de abajo del mapa y no usan sus nombres (viejo A-13)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Sí, en celulares chicos.
+- **Estado:** Pendiente
+- **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:289-312` (`.pz-salidas` con `roomName`, el nombre largo) y `ui/escena/Escuela.tsx:135` (el mapa usa `polizon.corto.*`).
+- **Qué pasa:** la fila de salidas se dibuja encima de la fila inferior de cuartos (Biblioteca, Laboratorio, Luz) y se corta a la derecha. El mapa dice «Arte», «Luz» y «Radio»; los botones, «Salón de arte», «Cuarto de luz» y «Cabina de radio».
+- **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-celular.png` (las salidas encima del mapa, «Bodega» cortada) y `es-MX.ts:387-408`.
+- **Arreglo sugerido y riesgo:** franja inferior opaca y los mismos nombres en el mapa y en los botones. Riesgo nulo.
+
+### A-50 · Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes (viejo A-11)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Sí, en cada cambio de cuarto (solo se ve).
+- **Estado:** Pendiente
+- **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:141` (pulso de 500 ms), `:154` (`t0 = now()` en cada render) y `:232-235` (`ms`); `ui/escena/Escuela.tsx:79-90` (`dur` de `<animateMotion>`).
+- **Qué pasa:** `EnCamino` no se vuelve a montar, pero cada 500 ms su `dur` baja (3 s, 2.5, 2…) mientras la animación corre; SMIL recalcula el avance con el `dur` nuevo, así que el avatar da saltos y llega antes de que el servidor lo ponga en el cuarto.
+- **Cómo lo verifiqué:** lectura del código; no lo grabé en un navegador.
+- **Arreglo sugerido y riesgo:** fijar `ms` al montar (`useState(() => ms)` en `EnCamino`). Riesgo nulo.
+
+### A-51 · `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento (viejo A-27)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Sí, en celulares que tardan al abrir Polizón en tiempo real.
+- **Estado:** Pendiente
+- **Archivo:** `packages/realtime/src/ritmo.ts` (mide la pantalla una sola vez, en los primeros 60 cuadros; `NIVELES` incluye 90, 72 y 45).
+- **Qué pasa:** si los primeros 60 cuadros llegan lentos (carga del arte), la pantalla se toma como de 30 Hz y la meta nunca sube de 30, aunque el dibujo tarde 2 ms. Y al bajar un nivel en una pantalla de 60 Hz la meta pasa a 45, que no la divide: da 30 fps reales.
+- **Cómo lo verifiqué:** script fuera del repositorio con el `Ritmo` real: 60 cuadros iniciales de 33 ms → `meta 30`; tras 1800 cuadros a 60 Hz de 2 ms, `meta 30` y 30 fps reales. Una pantalla de 60 Hz que no sostiene la meta baja a `meta 45`, con 30 fps reales.
+- **Arreglo sugerido y riesgo:** volver a medir a los ~5 s y usar solo niveles que dividan la frecuencia de la pantalla. Riesgo bajo.
+
+### A-52 · En una Mac nueva, nvm imprime «Profile not found… run this script again» (viejo A-17)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Al instalar en una Mac o cuenta nueva.
+- **Estado:** Pendiente
+- **Archivo:** `scripts/mac-setup.sh:29-32`.
+- **Qué pasa:** una cuenta nueva de macOS no tiene `~/.zshrc`; el instalador de nvm no escribe nada y deja un mensaje que parece error. `mac-setup.sh` sigue y termina con «Listo», y `mac-start.sh` carga nvm por su cuenta, pero en una Terminal nueva `node` y `pnpm` no existen.
+- **Cómo lo verifiqué:** el instalador de nvm v0.40.8 (el que usa el script) con un HOME vacío y `SHELL=/bin/zsh`: «=> Profile not found. Tried ~/.bashrc, ~/.bash_profile, ~/.zprofile, ~/.zshrc, and ~/.profile. => Create one of them and run this script again»; el HOME quedó solo con `.nvm`.
+- **Arreglo sugerido y riesgo:** `touch "$HOME/.zshrc"` antes de instalar nvm. Riesgo nulo.
+
+### A-53 · Guía de la Mac: `xcode-select --install` regresa al instante y no dice que hay que esperar (viejo A-19)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Al instalar en una Mac nueva.
+- **Estado:** Pendiente
+- **Archivo:** `docs/INSTALAR-MAC.md:9-15`.
+- **Qué pasa:** el comando abre una ventana y devuelve el control; si la persona sigue al paso 2 antes de que termine (5 a 30 min), `git` y `gh` fallan.
+- **Cómo lo verifiqué:** lectura de la guía: solo dice «Si dice que ya están instaladas, sigue».
+- **Arreglo sugerido y riesgo:** «Espera a que la ventana diga que terminó antes de seguir». Riesgo nulo.
+
+### A-54 · `mac-start.sh` se queda esperando la pregunta de corepack si cambia la versión de pnpm (viejo A-18)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Solo si un `git pull` sube `packageManager`.
+- **Estado:** Pendiente
+- **Archivo:** `scripts/mac-start.sh:45` (solo `mac-setup.sh:60` y `windows-env.cmd:12` ponen `COREPACK_ENABLE_DOWNLOAD_PROMPT=0`).
+- **Qué pasa:** con otra versión de pnpm en `packageManager`, el `pnpm install` del arranque se queda en «Do you want to continue? [Y/n]», en inglés.
+- **Cómo lo verifiqué:** en una carpeta temporal con `packageManager: pnpm@10.18.0` y una terminal simulada (`script`), `pnpm --version` respondió «! Corepack is about to download …pnpm-10.18.0.tgz ? Do you want to continue? [Y/n]».
+- **Arreglo sugerido y riesgo:** exportar la variable junto a `npm_config_update_notifier`. Riesgo nulo.
+
+### A-55 · Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra el servidor (viejo A-32)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** Poco probable (una pestaña vieja de `pnpm dev`, una extensión o un escáner de la red).
+- **Estado:** Pendiente
+- **Archivo:** `apps/server/src/app.ts:118` (`destroyUpgrade: false` también en producción) y `apps/server/src/index.ts:62-70` (`shutdown` espera a `server.close()` y `closing` ignora el segundo Control + C).
+- **Qué pasa:** el socket de esa petición nunca se cierra; Control + C deja el proceso vivo y el puerto 8080 ocupado, así que el siguiente arranque choca con el puerto ocupado.
+- **Cómo lo verifiqué:** script fuera del repositorio contra `index.ts` (puerto 8095, base temporal): `GET /x` con `Upgrade: websocket` → «socket de upgrade cerrado a los 5 s: false» y «Control + C: SIGUE VIVO tras 8016 ms». Sin esa petición, salió en 19 ms.
+- **Arreglo sugerido y riesgo:** `destroyUpgrade: !opts.dev` y, en `shutdown`, un `setTimeout(() => process.exit(0), 3000).unref()` antes del `await`. Riesgo bajo.
+
+### A-56 · Windows: actualizar Node con Plato Offline abierto deja la versión mal anotada (viejo A-21)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** En modo portátil, si se corre `windows-setup.cmd` con el servidor abierto.
+- **Estado:** Pendiente
+- **Archivo:** `scripts/windows-setup.cmd:91-99`.
+- **Qué pasa:** con el servidor corriendo, `node.exe` está en uso: `rmdir` borra lo demás y deja la carpeta, `ren` falla, y ninguno revisa `errorlevel`. Aun así se escribe la versión nueva en `node\recreo-version.txt` (de la carpeta vieja, a medio borrar), y las siguientes corridas creen que ya se actualizó.
+- **Cómo lo verifiqué:** lectura del script (aquí no hay Windows).
+- **Arreglo sugerido y riesgo:** comprobar que la carpeta vieja se borró y que `ren` salió bien antes de anotar, y avisar «Cierra Plato Offline y vuelve a intentar». Riesgo nulo.
+
+### A-57 · Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio (viejo A-33)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** No: las sesiones usan `pnpm start`.
+- **Estado:** Pendiente
+- **Archivo:** `apps/server/src/web.ts:15-19` (Vite como middleware) y `apps/web/vite.config.ts` (sin `server.fs.deny`).
+- **Qué pasa:** con `pnpm dev`, `GET /@fs/<repo>/data/recreo.db` entrega la base (nombres y el hash de la clave de anfitrión) y `/@fs/<repo>/reportes/…` los reportes, a cualquier aparato de la red local.
+- **Cómo lo verifiqué:** script fuera del repositorio con `index.ts --dev` (puerto 8096): `/@fs/<repo>/package.json`, `docs/PENDIENTES.md` y `CLAUDE.md` respondieron 200 con su contenido. Desde la propia computadora; desde otro aparato no se probó.
+- **Arreglo sugerido y riesgo:** `server.fs.deny` con `**/data/**` y `**/reportes/**`, o aceptar `/@fs/` solo desde la propia computadora. Riesgo nulo.
+
+### A-58 · La caché de source maps del monitor crece con nombres de archivo que manda el cliente (viejo A-34)
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** No: con el tope de 30 errores por minuto, el efecto es mínimo.
+- **Estado:** Pendiente
+- **Archivo:** `apps/server/src/monitor/sourcemaps.ts:7-22` (cada nombre `*.js` de una pila se guarda en `maps`, aunque no exista, y cada uno cuesta un `existsSync`).
+- **Qué pasa:** un aparato que manda errores con nombres distintos agrega entradas que nunca se liberan.
+- **Cómo lo verifiqué:** script fuera del repositorio: 200 000 nombres falsos en `translateStack` hicieron crecer el montículo 35 MB (a 30 por minuto serían unas 110 h).
+- **Arreglo sugerido y riesgo:** guardar solo los archivos que existen dentro de `dist`, o poner un tope. Riesgo nulo.
 
 ## Mejoras
 

@@ -1,9 +1,9 @@
 # Pendientes
 
-Última actualización: 13 de octubre de 2026 (madrugada), rama `despues-del-martes`, con el avance de la parte 2 (juegos rápidos): ningún juego cerrado todavía.
+Última actualización: 17 de octubre de 2026, rama `despues-del-martes`: se rescató la auditoría anterior (A-44 a A-58, pendientes). Juegos rápidos: ningún juego cerrado todavía.
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** en esta rama (`despues-del-martes`): (1) averiguar el atasco del simulador de Batalla naval y correr los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos; (2) terminar Golpe (solo tiene las reglas, sin probar); (3) Basta, Onda y Ludo. Detalle en «Juegos rápidos › Dónde me quedé». El martes 13 van primero las pruebas de «Para el martes»; si me pasas sus resultados, van antes que todo. Las correcciones de la auditoría están cerradas en `main`: 42 de 43 arreglados y A-41 anotado.
+**Siguiente paso:** decidir cuáles de A-44 a A-58 se arreglan y en qué orden (ver «Auditoría anterior rescatada»); después, en esta rama (`despues-del-martes`): (1) averiguar el atasco del simulador de Batalla naval y correr los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos; (2) terminar Golpe (solo tiene las reglas, sin probar); (3) Basta, Onda y Ludo. Detalle en «Juegos rápidos › Dónde me quedé». El martes 13 van primero las pruebas de «Para el martes»; si me pasas sus resultados, van antes que todo. Las correcciones de la auditoría están cerradas en `main`: 42 de 43 arreglados y A-41 anotado.
 
 ## Correcciones de la auditoría (pedido del 12 de octubre)
 
@@ -15,6 +15,16 @@ Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decision
 - **Mejoras:** M-09, M-13 (solo el `push` y el tope por minuto) y M-14. Las demás esperan.
 - **Al cerrar:** el ensayo general de 30 min dio dos problemas falsos del simulador con los cortes largos de A-11 (A-43, arreglado; el ensayo se volvió a correr).
 - Las decisiones de diseño del 12 de octubre están en `docs/DECISIONES.md`, sección «Correcciones de la auditoría».
+
+## Auditoría anterior rescatada (pedido del 17 de octubre)
+
+- La versión vieja de la auditoría (de la copia de respaldo) ahora está en git como `docs/AUDITORIA-ANTERIOR.md`, con su propia numeración.
+- Se revisaron contra el código actual sus 16 hallazgos que faltaban aquí o estaban solo en parte. **Ya arreglado:** el viejo A-08 (la máscara roja del impostor, desde M-09). **Siguen pasando (15):** quedaron en `docs/AUDITORIA.md` como **A-44 a A-58**, todos en «Pendiente», sin arreglar:
+  - **Medios (4):** A-44 la clave de anfitrión se queda en la consola proyectada; A-45 «terminar tarea» de Polizón no se reenvía si falla; A-46 al terminar, la consola se abre sola y proyecta los dispositivos; A-47 la barra de tareas no sube con el polizón (decisión tuya, junto con M-02).
+  - **Bajos de juego (4):** A-48 reunión de Polizón en el iPhone SE; A-49 salidas encima del mapa; A-50 trayecto de 3 s que acelera; A-51 `Ritmo` atorado en 30 fps.
+  - **Bajos de instalación (4):** A-52 nvm sin `~/.zshrc`; A-53 esperar a `xcode-select`; A-54 pregunta de corepack en `mac-start.sh`; A-56 actualizar Node en Windows con el servidor abierto.
+  - **Bajos de servidor (3):** A-55 Upgrade que impide cerrar con Control + C; A-57 `/@fs/` con `pnpm dev`; A-58 caché de source maps.
+- **Falta:** que decidas qué se arregla primero.
 
 ## Juegos rápidos (parte 2 del pedido del 12 de octubre; rama `despues-del-martes`)
 
