@@ -20,7 +20,7 @@ Base: `pnpm test` pasa aquí con 268 de 268 y 5 saltadas (las 4 de seguridad des
 **No lo afectan (6):** A-11, A-12, A-13, A-30, A-38, A-40.
 **Encontrados al corregir (12 de octubre):** A-41, A-42 y A-43 (Bajo; no afectan el martes).
 **Estado al cerrar las correcciones (12 de octubre):** 42 de 43 arreglados; A-41 se quedó anotado (es de una prueba que no se puede aflojar). Cada uno, con su commit, en la columna «Estado» del índice.
-**Rescatados de la auditoría anterior (17 de octubre):** A-44 a A-58 (4 medios y 11 bajos), todos **pendientes**. Ver «Errores rescatados de la auditoría anterior».
+**Rescatados de la auditoría anterior (17 de octubre):** A-44 a A-58 (4 medios y 11 bajos). Arreglados: A-44 y A-46 (18 de octubre); los demás, **pendientes**. Ver «Errores rescatados de la auditoría anterior».
 
 Lo más grave para el martes: los tres críticos que delatan al polizón o al impostor (A-01 y A-02 de reojo; A-03 cuando el celular del impostor se bloquea), «Pasar asiento» que deja al celular viejo como el jugador (A-04), la pantalla de la Mac que se apaga sola (A-05) y «eco» que rechaza casi la mitad de los toques con 8 celulares en la prueba 4 (A-06).
 
@@ -82,9 +82,9 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-41 | Bajo | No | La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la nube | No se arregló: es de la prueba y no se puede aflojar (ver el hallazgo) |
 | A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
 | A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
-| A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Arreglado |
+| A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Arreglado (1eab666) |
 | A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Pendiente |
-| A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Arreglado |
+| A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Arreglado (2b8c443) |
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
 | A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Pendiente |
 | A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Pendiente |

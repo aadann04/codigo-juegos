@@ -1,9 +1,11 @@
 # Pendientes
 
-Última actualización: 17 de octubre de 2026, rama `despues-del-martes`: se rescató la auditoría anterior (A-44 a A-58, pendientes). Juegos rápidos: ningún juego cerrado todavía.
+Última actualización: 18 de octubre de 2026, rama `despues-del-martes`: arreglados A-44 y A-46 de la auditoría rescatada. Juegos rápidos: ningún juego cerrado todavía.
 Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones y el detalle de cada punto terminado están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
-**Siguiente paso:** decidir cuáles de A-44 a A-58 se arreglan y en qué orden (ver «Auditoría anterior rescatada»); después, en esta rama (`despues-del-martes`): (1) averiguar el atasco del simulador de Batalla naval y correr los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos; (2) terminar Golpe (solo tiene las reglas, sin probar); (3) Basta, Onda y Ludo. Detalle en «Juegos rápidos › Dónde me quedé». El martes 13 van primero las pruebas de «Para el martes»; si me pasas sus resultados, van antes que todo. Las correcciones de la auditoría están cerradas en `main`: 42 de 43 arreglados y A-41 anotado.
+**Orden que pediste (18 de octubre), en esta rama:** (1) A-44 y A-46: **hecho**; (2) el atasco del simulador de Batalla naval («Juegos rápidos › Dónde me quedé»), y después los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos; (3) A-45; (4) A-48 y A-49; (5) A-55 y A-57; (6) A-52 a A-54 y A-56; (7) A-50, A-51 y A-58. A-47: hacer el ajuste de M-02 («siempre», «solo en reuniones» o «nunca») con «solo en reuniones» por omisión, y una prueba que cambie solo el rol. Cada arreglo con su prueba primero, un commit por hallazgo y push. Después: terminar Golpe; luego Basta, Onda y Ludo.
+
+**Siguiente paso:** (2) averiguar el atasco del simulador de Batalla naval. Las correcciones de la auditoría del 12 de octubre están cerradas en `main`: 42 de 43 arreglados y A-41 anotado.
 
 ## Correcciones de la auditoría (pedido del 12 de octubre)
 
@@ -24,7 +26,8 @@ Se lee al iniciar cada sesión y se actualiza al cerrar cada punto. Las decision
   - **Bajos de juego (4):** A-48 reunión de Polizón en el iPhone SE; A-49 salidas encima del mapa; A-50 trayecto de 3 s que acelera; A-51 `Ritmo` atorado en 30 fps.
   - **Bajos de instalación (4):** A-52 nvm sin `~/.zshrc`; A-53 esperar a `xcode-select`; A-54 pregunta de corepack en `mac-start.sh`; A-56 actualizar Node en Windows con el servidor abierto.
   - **Bajos de servidor (3):** A-55 Upgrade que impide cerrar con Control + C; A-57 `/@fs/` con `pnpm dev`; A-58 caché de source maps.
-- **Falta:** que decidas qué se arregla primero.
+- **Arreglados (18 de octubre):** A-44, la clave se oculta sola a los 30 s o con «Ocultar la clave» (1eab666, `e2e/consola.spec.ts`); A-46, al terminar la consola no se abre sola y sale una franja con «Revancha» y «Volver a la sala» (2b8c443, `e2e/cuatro.spec.ts`). Pruebas al cerrar: 390 unitarias y 43 E2E de Android pasan. **Para revisar en la sesión real:** que la franja no tape nada del resultado en la pantalla principal.
+- **Falta:** el resto, en el orden de arriba.
 
 ## Juegos rápidos (parte 2 del pedido del 12 de octubre; rama `despues-del-martes`)
 
