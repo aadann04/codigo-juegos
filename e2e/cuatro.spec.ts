@@ -59,6 +59,12 @@ test('dos personas: partida completa y revancha', async ({ browser }, info) => {
   await expect(status(b)).toHaveText(`Ganó ${ana}`)
   await expect(status(host)).toHaveText(`Ganó ${ana}`)
   await expect(host.locator('.c4-cell.c4-win')).toHaveCount(4)
+  // Al terminar, la consola no se abre sola ni proyecta los dispositivos; solo sale una franja con Revancha y Volver a la sala (A-46).
+  await expect(host.getByRole('heading', { name: 'Consola' })).toHaveCount(0)
+  await expect(host.locator('.device-list')).toHaveCount(0)
+  const fin = host.getByRole('group', { name: 'Partida' })
+  await expect(fin.getByRole('button', { name: 'Revancha' })).toBeVisible()
+  await expect(fin.getByRole('button', { name: 'Volver a la sala' })).toBeVisible()
   await shot(host, 'cuatro-host-gana', info)
   await shot(a, 'cuatro-celular-gana', info)
 

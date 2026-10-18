@@ -288,6 +288,18 @@
   transition: opacity 200ms var(--ease);
 }
 
+/* Al terminar una partida: Revancha y Volver a la sala, sin abrir la consola (A-46). */
+.fin-partida {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+}
+
 .silencio-principal.con-consola {
   display: none;
 }

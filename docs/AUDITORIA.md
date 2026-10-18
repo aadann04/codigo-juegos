@@ -84,7 +84,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
 | A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Arreglado |
 | A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Pendiente |
-| A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Pendiente |
+| A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Arreglado |
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
 | A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Pendiente |
 | A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Pendiente |
@@ -519,7 +519,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Medio
 - **¿Afecta una sesión real?:** Sí, al final de cada partida en «Pantalla principal».
-- **Estado:** Pendiente
+- **Estado:** Arreglado (18 de octubre): al terminar, la consola sigue plegada y sale una franja abajo a la derecha con «Revancha» y «Volver a la sala». La consola se abre sola solo al volver a la sala; Esc o el botón la abren a mano. Prueba: `e2e/cuatro.spec.ts` (al ganar, no hay consola ni lista de dispositivos, y sí la franja).
 - **Archivo:** `apps/web/src/host/HostApp.tsx:26-27` (`setConsoleOpen(!enJuego)`: se vuelve a abrir al haber resultado).
 - **Qué pasa:** al terminar, la consola ocupa la franja derecha de la pantalla principal y proyecta para todo el salón cada dispositivo con su navegador, IP y latencia, y los botones Expulsar, Bloquear y Silenciar. El resultado se corre a la izquierda. Los textos chicos del resultado («El polizón era», «Eliminado») ya están en M-01.
 - **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-host-resultado.png` (1920 × 1080) de `e2e/polizon.spec.ts`: la consola abierta con «iPhone · Safari · 127.0.0.1 · 1 ms» y los botones de cada jugador.

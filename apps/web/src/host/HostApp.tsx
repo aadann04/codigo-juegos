@@ -21,10 +21,15 @@ export function HostApp() {
   const connectError = useRoom((s) => s.connectError)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [keyInput, setKeyInput] = useState('')
-  const enJuego = !!view?.match && view.match.result == null
+  const hayPartida = !!view?.match
+  const enJuego = hayPartida && view.match!.result == null
   usePartida(enJuego)
-  // La consola se pliega al empezar cada partida y se vuelve a abrir al terminar; Esc o el botón la abren a mano.
-  useEffect(() => setConsoleOpen(!enJuego), [enJuego])
+  // La consola se pliega al empezar cada partida y se abre al volver a la sala. Al terminar no se abre sola, porque
+  // proyectaría los dispositivos: sale solo la franja de Revancha y Volver a la sala (A-46). Esc o el botón la abren a mano.
+  useEffect(() => setConsoleOpen(!hayPartida), [hayPartida])
+  useEffect(() => {
+    if (enJuego) setConsoleOpen(false)
+  }, [enJuego])
   useEffect(() => configurarSonido('principal'), [])
   // La pantalla de la computadora no se apaga mientras /host está abierto (A-05). El navegador suelta el
   // bloqueo cuando la pestaña se oculta; al regresar se pide otra vez. En http://localhost sí está disponible.
@@ -117,6 +122,16 @@ export function HostApp() {
       </main>
       <Reacciones view={view} big />
       {view.match && <SilencioBoton className={`btn icon silencio-principal${consoleOpen ? ' con-consola' : ''}`} />}
+      {view.match?.result != null && !consoleOpen && (
+        <div className="fin-partida glass" role="group" aria-label={t('host.partida')}>
+          <button className="btn primary" onClick={() => void emit('host:rematch')}>
+            {t('partida.revancha')}
+          </button>
+          <button className="btn secondary" onClick={() => void emit('host:endMatch')}>
+            {t('partida.volverSala')}
+          </button>
+        </div>
+      )}
       {consoleOpen ? (
         <Consola view={view} onClose={() => setConsoleOpen(false)} />
       ) : (
