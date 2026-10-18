@@ -82,7 +82,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-41 | Bajo | No | La E2E «10 celulares» de Polizón en tiempo real falla 1 o 2 de cada 3 veces en la nube | No se arregló: es de la prueba y no se puede aflojar (ver el hallazgo) |
 | A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
 | A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
-| A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Pendiente |
+| A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Arreglado |
 | A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Pendiente |
 | A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Pendiente |
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
@@ -499,7 +499,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Medio
 - **¿Afecta una sesión real?:** Sí, si se genera la clave con la consola a la vista del salón.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (18 de octubre): la clave se ve 30 s con su cuenta regresiva («Se oculta en N s») y luego se oculta sola; «Ocultar la clave» la quita antes. Prueba: `e2e/consola.spec.ts`, con el reloj adelantado.
 - **Archivo:** `apps/web/src/host/Consola.tsx:34` (`key` en `useState`) y `:141-154`; texto en `packages/ui/i18n/es-MX.ts:95` («Solo se muestra una vez»).
 - **Qué pasa:** el anfitrión toca «Generar clave para mi celular» en `/host`. La clave se queda escrita mientras la consola esté abierta; solo desaparece al cerrarla, al empezar una partida (la consola se pliega y se desmonta) o con «Borrar todo». Cualquiera que la copie de la pantalla entra como anfitrión: expulsa, bloquea, termina partidas o borra todo.
 - **Cómo lo verifiqué:** lectura de `Consola.tsx` y `HostApp.tsx:22-27`: no hay caducidad ni se oculta al usarla.

@@ -4,7 +4,7 @@ import type { ClientView } from '@recreo/engine'
 import { games } from '@recreo/games'
 import { t } from '@recreo/ui'
 import { PanelRightClose } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
 import { channelName, sender } from '../components/Chat.tsx'
 import { ReportarBoton } from '../components/Reportar.tsx'
@@ -12,6 +12,7 @@ import { useChat } from '../net/chat.ts'
 import { useRoom } from '../net/room.ts'
 import { HOST_KEY, load } from '../net/storage.ts'
 
+const CLAVE_VISIBLE_MS = 30_000
 const PRUEBAS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pruebas')
 
 /** Baja el reporte .md con fetch (así lleva la clave de anfitrión si la consola está en un celular). */
@@ -31,11 +32,23 @@ async function downloadReport(): Promise<string | null> {
 
 export function Consola({ view, onClose }: { view: ClientView; onClose: () => void }) {
   const emit = useRoom((s) => s.emit)
-  const [key, setKey] = useState<string | null>(null)
+  // La clave se ve 30 s y luego se oculta sola: la consola puede estar proyectada para todo el salón (A-44).
+  const [key, setKey] = useState<{ clave: string; hasta: number } | null>(null)
+  const [ahora, setAhora] = useState(() => Date.now())
   const [confirmWipe, setConfirmWipe] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const host = view.host!
+
+  useEffect(() => {
+    if (!key) return
+    const id = setInterval(() => {
+      const n = Date.now()
+      if (n >= key.hasta) setKey(null)
+      else setAhora(n)
+    }, 1000)
+    return () => clearInterval(id)
+  }, [key])
 
   const run = async (event: string, payload?: unknown) => {
     const r = await emit(event, payload)
@@ -140,13 +153,21 @@ export function Consola({ view, onClose }: { view: ClientView; onClose: () => vo
       <section>
         <h3>{t('host.clave')}</h3>
         {key ? (
-          <p className="key-reveal">{t('host.claveMostrar', { clave: key })}</p>
+          <>
+            <p className="key-reveal">{t('host.claveMostrar', { clave: key.clave, s: Math.max(1, Math.ceil((key.hasta - ahora) / 1000)) })}</p>
+            <button className="btn secondary" onClick={() => setKey(null)}>
+              {t('host.claveOcultar')}
+            </button>
+          </>
         ) : (
           <button
             className="btn secondary"
             onClick={async () => {
               const r = await run('host:newKey')
-              if (r.ok) setKey((r.data as { key: string }).key)
+              if (!r.ok) return
+              const n = Date.now()
+              setAhora(n)
+              setKey({ clave: (r.data as { key: string }).key, hasta: n + CLAVE_VISIBLE_MS })
             }}
           >
             {t('host.claveNueva')}
