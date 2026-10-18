@@ -110,9 +110,14 @@ export function isSunk(ship: Ship, incoming: Cell[]): boolean {
 
 export const afloat = (f: Fleet) => f.ships.filter((s) => !isSunk(s, f.incoming)).length
 
-/** Cuántos tiros lleva el turno de este asiento. */
+/**
+ * Cuántos tiros lleva el turno de este asiento. En salva, uno por barco a flote, pero nunca más que las casillas
+ * del rival sin tiro: si no, al final no habría jugada válida y la partida se quedaba congelada.
+ */
 export function shotsFor(s: NavalState, seat: Seat): number {
-  return s.salva ? afloat(s.fleets[seat as 0 | 1]) : 1
+  if (!s.salva) return 1
+  const libres = SIZE * SIZE - s.fleets[other(seat) as 0 | 1].incoming.length
+  return Math.min(afloat(s.fleets[seat as 0 | 1]), libres)
 }
 
 export function setup(ctx: SetupCtx<NavalConfig>): NavalState {

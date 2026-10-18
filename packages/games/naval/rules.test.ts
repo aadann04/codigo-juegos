@@ -106,6 +106,24 @@ describe('disparar', () => {
     expect(validate(s, { type: 'fire', shots: [{ x: 9, y: 9 }] }, 1)).toBe('naval.error.cuantosTiros')
   })
 
+  it('con salva, si al rival le quedan menos casillas sin tiro que tus barcos, tiras solo esas', () => {
+    // Al rival solo le falta su destructor (fila 8, columnas 0 y 1); a ti te quedan los 5 barcos.
+    const b = aBatalla({ salva: true })
+    const ocupadas = new Set(enFilas.flatMap(cellsOf).map((c) => c.y * SIZE + c.x))
+    const incoming = Array.from({ length: SIZE * SIZE }, (_, i) => ({ x: i % SIZE, y: Math.floor(i / SIZE) }))
+      .filter((c) => !(c.y === 8 && c.x <= 1))
+      .map((c) => ({ ...c, hit: ocupadas.has(c.y * SIZE + c.x), volley: 1 }))
+    const s: NavalState = { ...b, fleets: [b.fleets[0], { ...b.fleets[1], incoming }] }
+    expect(afloat(s.fleets[0])).toBe(5)
+    expect(shotsFor(s, 0)).toBe(2)
+    expect(privateView(s, 0).shots).toBe(2)
+    const a = bot(s, 0, ctxFor('b', 1, 0))!
+    expect(validate(s, a, 0)).toBeNull()
+    const fin = act(s, 0, { type: 'fire', shots: [{ x: 0, y: 8 }, { x: 1, y: 8 }] })
+    expect(fin.phase).toBe('over')
+    expect(fin.winner).toBe(0)
+  })
+
   it('colocar es simultáneo; cada turno de disparo es su propia ronda', () => {
     const s = nuevo()
     expect(syncKey(s)).toBe('colocar')

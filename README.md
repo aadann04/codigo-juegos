@@ -76,8 +76,8 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
 | 🗓️ Golpe | 2 a 6 | 10 a 15 min | Dos cartas ocultas; puedes mentir sobre ellas para eliminar rivales |
-| 🚧 Ocho locos | 2 a 8 (o 1 contra bots) | 5 a 10 min (por confirmar) | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo. Oculto hasta terminar su cierre (faltan el simulador de 200 partidas y la E2E de iPhone): se inicia desde `/host?pruebas` |
-| 🚧 Batalla naval | 2 (o 1 contra el bot) | 10 a 15 min (por confirmar) | Esconde tu flota y hunde la del rival a ciegas. Oculto hasta terminar su cierre (faltan el simulador de 200 partidas y la E2E de iPhone): se inicia desde `/host?pruebas` |
+| 🚧 Ocho locos | 2 a 8 (o 1 contra bots) | 5 a 10 min (por confirmar) | Deshazte de tus cartas igualando palo o número; el 8 cambia el palo. Oculto hasta terminar su cierre (falta la E2E de iPhone): se inicia desde `/host?pruebas` |
+| 🚧 Batalla naval | 2 (o 1 contra el bot) | 10 a 15 min (por confirmar) | Esconde tu flota y hunde la del rival a ciegas. Oculto hasta terminar su cierre (falta la E2E de iPhone): se inicia desde `/host?pruebas` |
 | 🗓️ Ludo | 2 a 4 | 20 a 30 min | Lleva tus cuatro fichas de la salida a la meta |
 | 🗓️ Bolos | 2 a 6 | 10 min | Diez cuadros y diez pinos, en 3D |
 | 🗓️ Minigolf | 2 a 6 | 10 a 15 min | Nueve hoyos; gana quien use menos golpes |
@@ -88,7 +88,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Asesino | 4 a 12 | rondas de 3 min | Hay un asesino y un sheriff; los demás sobreviven y juntan monedas |
 | 🗓️ Palabras clave | 4 a 10 | 15 min | Dos equipos; un jefe da pistas de una palabra para encontrar las suyas |
 | 🗓️ Onda | 4 a 12 | 10 a 15 min | Una pista para atinarle a un punto escondido entre dos extremos |
-| 🚧 Damas | 2 (o 1 contra el bot) | 15 a 25 min (por confirmar) | Captura las piezas del rival o déjalo sin movimientos. Oculto hasta terminar su cierre (faltan el simulador de 200 partidas y la E2E de iPhone): se inicia desde `/host?pruebas` |
+| 🚧 Damas | 2 (o 1 contra el bot) | 15 a 25 min (por confirmar) | Captura las piezas del rival o déjalo sin movimientos. Oculto hasta terminar su cierre (falta la E2E de iPhone): se inicia desde `/host?pruebas` |
 | 🗓️ Póker Texas | 2 a 8 | 20 min o más | Dos cartas tuyas y cinco en la mesa: apuesta y farolea |
 | 🗓️ Pasarela | 3 a 12 | 8 a 10 min | Sale un tema, te vistes en el celular y los demás califican |
 | 🗓️ Fuga | 3 a 6 | 8 a 10 min | Una bestia persigue a los demás, que buscan abrir la salida |
@@ -154,7 +154,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - Tablero de 10 × 10 y flota de 5 barcos (5, 4, 3, 3 y 2 casillas). Los barcos pueden tocarse, pero no encimarse.
 - **Colocar:** tu flota empieza al azar. Arrastra un barco para moverlo, o tócalo y luego toca dónde va; tócalo otra vez para girarlo. «Al azar» la acomoda de nuevo. Los dos colocan a la vez y la batalla empieza cuando los dos tocan «Listo».
 - **Disparar:** por turnos, toca una casilla del mar del rival y luego «Disparar». El punto pálido es agua; la luz cálida, un acierto; el barco hundido se ilumina.
-- **Salva** (ajuste): cada turno lleva un tiro por cada barco que te queda a flote.
+- **Salva** (ajuste): cada turno lleva un tiro por cada barco que te queda a flote, o uno por casilla del rival sin tiro si quedan menos.
 - En la batalla tu flota no se ve en el celular: mantén presionado «Ver tu flota». La pantalla principal muestra solo tiros, aciertos y barcos hundidos.
 - Gana quien hunde toda la flota del rival; al final se ven las dos flotas.
 

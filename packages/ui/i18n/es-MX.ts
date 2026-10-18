@@ -175,7 +175,7 @@ export const esMX = {
   'naval.ganaste': '¡Ganaste! Hundiste toda su flota',
   'naval.gana': 'Ganó {nombre}',
   'naval.ayuda.placement': 'Tu flota ya está en el tablero, al azar.\nPara moverla: arrastra un barco, o tócalo y luego toca la casilla donde quieres que empiece. Tócalo otra vez para girarlo.\n«Al azar» la acomoda de nuevo.\nCuando te guste, toca «Listo». La batalla empieza cuando los dos están listos.',
-  'naval.ayuda.battle': 'Por turnos, cada quien dispara al mar del rival: toca una casilla y luego «Disparar».\nEl punto pálido es agua; la luz cálida, un acierto. Un barco hundido se ilumina.\nCon «Salva», cada turno lleva un tiro por cada barco que te queda a flote.\nPara ver tu flota y dónde te han dado, mantén presionado «Ver tu flota».',
+  'naval.ayuda.battle': 'Por turnos, cada quien dispara al mar del rival: toca una casilla y luego «Disparar».\nEl punto pálido es agua; la luz cálida, un acierto. Un barco hundido se ilumina.\nCon «Salva», cada turno lleva un tiro por cada barco que te queda a flote (o menos, si al rival ya le quedan menos casillas sin tiro).\nPara ver tu flota y dónde te han dado, mantén presionado «Ver tu flota».',
   'naval.ayuda.over': 'Ganó quien hundió toda la flota del rival.\nLas dos flotas se ven completas.\nPara jugar otra, los dos tocan «Revancha».',
   'naval.ayuda.juego': 'Esconde tu flota de 5 barcos y hunde la del rival a ciegas.\nPor turnos, cada quien dispara a una casilla del mar del rival.\nGana quien hunda toda la flota del otro.',
   'naval.error.terminada': 'La partida ya terminó',
