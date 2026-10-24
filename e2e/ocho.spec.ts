@@ -3,14 +3,16 @@
 // «¡Última!» en el mismo lugar; la ronda termina con la tabla de puntos en la pantalla principal. Con 8 celulares,
 // la pantalla principal cabe en 1920 × 1080. Y un celular chico contra el bot: la mano y los botones caben.
 import { expect, test, type Page } from '@playwright/test'
-import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const estado = (p: Page) => p.getByTestId('ocho-estado')
 const jugadas = async (p: Page) => Number(await p.locator('.ocho-phone').getAttribute('data-jugadas'))
 
 async function iniciar(host: Page) {
   await openConsole(host)
-  await host.getByRole('button', { name: 'Iniciar «Ocho locos» (en prueba)' }).click()
+  // Como el botón de pruebas que reemplaza: el asiento que falte lo ocupa un bot.
+  await host.getByRole('checkbox', { name: 'Completar con bots' }).check()
+  await startGame(host, 'Ocho locos')
 }
 
 /** Juega el turno: la primera carta que sirve (si es un 8, pide corazones); si no hay, roba o pasa. */

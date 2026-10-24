@@ -2,7 +2,7 @@
 // mueve un barco tocando y luego arrastrándolo, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
 // ningún celular muestra su flota mientras no se sostiene «Ver tu flota». Y un celular chico contra el bot.
 import { expect, test, type Page } from '@playwright/test'
-import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const LETRAS = 'ABCDEFGHIJ'
 const nombre = (x: number, y: number) => `${LETRAS[x]}${y + 1}`
@@ -19,7 +19,9 @@ async function flota(p: Page): Promise<string[]> {
 
 async function iniciar(host: Page) {
   await openConsole(host)
-  await host.getByRole('button', { name: 'Iniciar «Batalla naval» (en prueba)' }).click()
+  // Como el botón de pruebas que reemplaza: el asiento que falte lo ocupa un bot.
+  await host.getByRole('checkbox', { name: 'Completar con bots' }).check()
+  await startGame(host, 'Batalla naval')
 }
 
 async function disparar(p: Page, casillas: string[]) {

@@ -2,14 +2,16 @@
 // y luego cada casilla donde cae (también en capturas encadenadas); el celular de las oscuras ve el tablero girado
 // y la pantalla principal no. Y un celular chico contra el bot: todo cabe sin desplazarse.
 import { expect, test, type Page } from '@playwright/test'
-import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const estado = (p: Page) => p.getByTestId('damas-estado')
 const tablero = (p: Page) => p.getByTestId('damas-tablero')
 
 async function iniciar(host: Page) {
   await openConsole(host)
-  await host.getByRole('button', { name: 'Iniciar «Damas» (en prueba)' }).click()
+  // Como el botón de pruebas que reemplaza: el asiento que falte lo ocupa un bot.
+  await host.getByRole('checkbox', { name: 'Completar con bots' }).check()
+  await startGame(host, 'Damas')
 }
 
 /** Juega una jugada: toca la primera ficha que se puede mover y luego cada casilla donde cae hasta terminar. */
