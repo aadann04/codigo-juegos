@@ -95,7 +95,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | Pendiente |
 | A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Arreglado |
 | A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | Pendiente |
-| A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Pendiente |
+| A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Arreglado |
 | A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Pendiente |
 
 ## Errores
@@ -629,7 +629,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** No: las sesiones usan `pnpm start`.
-- **Estado:** Pendiente
+- **Estado:** Arreglado el 24 de octubre con `server.fs.deny` (prueba en `apps/server/src/desarrollo.test.ts`)
 - **Archivo:** `apps/server/src/web.ts:15-19` (Vite como middleware) y `apps/web/vite.config.ts` (sin `server.fs.deny`).
 - **Qué pasa:** con `pnpm dev`, `GET /@fs/<repo>/data/recreo.db` entrega la base (nombres y el hash de la clave de anfitrión) y `/@fs/<repo>/reportes/…` los reportes, a cualquier aparato de la red local.
 - **Cómo lo verifiqué:** script fuera del repositorio con `index.ts --dev` (puerto 8096): `/@fs/<repo>/package.json`, `docs/PENDIENTES.md` y `CLAUDE.md` respondieron 200 con su contenido. Desde la propia computadora; desde otro aparato no se probó.
