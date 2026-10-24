@@ -93,7 +93,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | Pendiente |
 | A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | Pendiente |
 | A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | Pendiente |
-| A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Pendiente |
+| A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Arreglado |
 | A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | Pendiente |
 | A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Pendiente |
 | A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Pendiente |
@@ -609,7 +609,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Poco probable (una pestaña vieja de `pnpm dev`, una extensión o un escáner de la red).
-- **Estado:** Pendiente
+- **Estado:** Arreglado el 24 de octubre (prueba en `apps/server/src/arranque.test.ts`)
 - **Archivo:** `apps/server/src/app.ts:118` (`destroyUpgrade: false` también en producción) y `apps/server/src/index.ts:62-70` (`shutdown` espera a `server.close()` y `closing` ignora el segundo Control + C).
 - **Qué pasa:** el socket de esa petición nunca se cierra; Control + C deja el proceso vivo y el puerto 8080 ocupado, así que el siguiente arranque choca con el puerto ocupado.
 - **Cómo lo verifiqué:** script fuera del repositorio contra `index.ts` (puerto 8095, base temporal): `GET /x` con `Upgrade: websocket` → «socket de upgrade cerrado a los 5 s: false» y «Control + C: SIGUE VIVO tras 8016 ms». Sin esa petición, salió en 19 ms.

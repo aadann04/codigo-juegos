@@ -114,8 +114,9 @@ export async function buildApp(opts: AppOptions) {
   const io = new Server(app.server, {
     parser: msgpackParser,
     serveClient: false,
-    // Sin esto, Socket.IO cierra al segundo cualquier WebSocket ajeno, como el de recarga en caliente de Vite.
-    destroyUpgrade: false,
+    // En desarrollo, Socket.IO no cierra los WebSocket ajenos: uno es el de recarga en caliente de Vite. Fuera de
+    // desarrollo sí, o uno a otra ruta se quedaba abierto e impedía cerrar con Control + C (A-55).
+    destroyUpgrade: !opts.dev,
     // Sin recuperación de sesión: cada reconexión pasa otra vez por la cookie (y la clave de anfitrión) y recibe la
     // vista completa y el historial del chat. Con ella, un celular cuyo asiento ya se pasó a otro volvía como el jugador.
     // Solo desde la red local y, si es un navegador (trae `Origin`), solo una página de este mismo servidor: si no,

@@ -65,6 +65,8 @@ const shutdown = (motivo: 'ctrlc' | 'cierre') => async () => {
   closing = true
   const report = server.monitor.close(motivo)
   if (report) console.log(`Reporte de la sesión: ${report}`)
+  // Si algún socket no deja cerrar (A-55), se sale a los 3 s de todos modos: el reporte ya quedó escrito.
+  setTimeout(() => process.exit(0), 3000).unref()
   await server.close()
   process.exit(0)
 }
