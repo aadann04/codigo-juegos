@@ -191,7 +191,7 @@ function Juego({ view, act, now, priv, pub, motor }: GameUiProps & { priv: Poliz
 
       {priv.active && activa && (
         <div className="pzr-tarea">
-          <TaskChallenge type={activa.type} spot={activa.spot} readyAt={priv.active.readyAt} now={now} busy={busy} onFinish={() => void send({ type: 'finishTask' })} />
+          <TaskChallenge type={activa.type} spot={activa.spot} readyAt={priv.active.readyAt} now={now} busy={busy} onFinish={() => send({ type: 'finishTask' })} />
           <button className="btn secondary" onClick={() => void send({ type: 'cancelTask' })}>
             {t('polizonRt.cerrarTarea')}
           </button>

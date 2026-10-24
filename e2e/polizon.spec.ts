@@ -120,6 +120,66 @@ test('apagón: el celular del polizón se ve igual de oscuro que el de la tripul
   await clearRoom(host)
 })
 
+test('si se pierde el envío de «terminar tarea», el celular lo vuelve a mandar sin salir del cuarto (A-45)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(150_000)
+  const { host, phones } = await setup(browser, info, 5, 'T')
+  // Una tarea con reto sencillo cerca de la cafetería: regar plantas ahí mismo o sacar copias a uno o dos cuartos.
+  const rutas: Record<string, string[]> = {
+    'Regar plantas · Cafetería': [],
+    'Sacar copias · Biblioteca': ['Biblioteca'],
+    'Sacar copias · Dirección': ['Biblioteca', 'Dirección'],
+  }
+  let p: Page | undefined
+  let tarea = ''
+  for (const ph of phones) {
+    const textos = await ph.getByTestId('pz-tareas').locator('li > span').allTextContents()
+    tarea = Object.keys(rutas).find((k) => textos.some((x) => x.trim() === k)) ?? ''
+    if (tarea) {
+      p = ph
+      break
+    }
+  }
+  expect(p, 'algún celular tiene una de las tres tareas').toBeDefined()
+  const fila = p!.getByTestId('pz-tareas').locator('li').filter({ hasText: tarea })
+
+  // El primer «terminar tarea» se pierde camino al servidor: el celular espera 5 s y queda «Sin conexión».
+  let perdidos = 0
+  await p!.routeWebSocket(/socket\.io/, (ws) => {
+    const servidor = ws.connectToServer()
+    ws.onMessage((m) => {
+      if (perdidos === 0 && Buffer.from(m).includes('finishTask')) return void perdidos++
+      servidor.send(m)
+    })
+  })
+  await p!.reload()
+  await expect(status(p!)).toHaveText(PLAYING)
+
+  for (const cuarto of rutas[tarea]!) await goTo(p!, cuarto)
+  await fila.getByRole('button', { name: 'Hacer' }).click()
+  const reto = p!.getByTestId('pz-reto')
+  await expect(reto).toBeVisible()
+  if (tarea.startsWith('Regar')) {
+    for (let i = 0; i < 3; i++) {
+      const m = (await reto.locator(`[data-maceta="${i}"] rect`).first().boundingBox())!
+      await p!.mouse.move(m.x + m.width / 2, m.y + m.height / 2)
+      await p!.mouse.down()
+      await p!.waitForTimeout(1600)
+      await p!.mouse.up()
+    }
+  } else {
+    for (let i = 0; i < 4; i++) {
+      await reto.locator('[data-boton="copiar"]').click()
+      await reto.locator('[data-hoja]').click()
+    }
+  }
+  // Pasa la duración mínima, se pierde el primer envío y el siguiente pulso lo reintenta.
+  await expect.poll(() => perdidos, { timeout: 30_000 }).toBe(1)
+  await expect(fila).toHaveClass(/done/, { timeout: 15_000 })
+  await expect(reto).toBeHidden()
+  await clearRoom(host)
+})
+
 test('5 celulares: moverse, eliminar a solas, fantasma, reporte, votación y revancha', async ({ browser }, info) => {
   test.setTimeout(180_000)
   const { host, phones, names, roles, impostors } = await setup(browser, info, 5, 'Z')

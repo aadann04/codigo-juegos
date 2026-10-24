@@ -1,12 +1,13 @@
 // Reto de cada tarea en el celular. Es el mismo para la tripulación y el polizón (que solo lo finge), así
 // nadie se delata por cómo toca la pantalla. Al completar el reto y cumplir la duración mínima, la tarea se
-// termina sola; si el reto se completó antes, se ve cuánto falta.
+// termina sola; si el reto se completó antes, se ve cuánto falta. Si el envío no llega (Wi-Fi malo), se vuelve a
+// mandar en el siguiente pulso (A-45); el servidor rechaza un «terminar» repetido.
 import { t } from '@recreo/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { TaskType } from '../rules.ts'
 import { RETOS } from './retos/Retos.tsx'
 
-export function TaskChallenge({ type, spot, readyAt, now, busy, onFinish }: { type: TaskType; spot: string; readyAt: number; now: () => number; busy: boolean; onFinish: () => void }) {
+export function TaskChallenge({ type, spot, readyAt, now, busy, onFinish }: { type: TaskType; spot: string; readyAt: number; now: () => number; busy: boolean; onFinish: () => Promise<boolean> }) {
   const Reto = RETOS[type]
   const [solved, setSolved] = useState(false)
   const sent = useRef(false)
@@ -23,7 +24,9 @@ export function TaskChallenge({ type, spot, readyAt, now, busy, onFinish }: { ty
   useEffect(() => {
     if (solved && left === 0 && !busy && !sent.current) {
       sent.current = true
-      onFinish()
+      void onFinish().then((ok) => {
+        if (!ok) sent.current = false
+      })
     }
   })
   return (

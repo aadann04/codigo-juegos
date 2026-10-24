@@ -525,7 +525,7 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                   readyAt={priv.active.readyAt}
                   now={now}
                   busy={busy}
-                  onFinish={() => void send({ type: "finishTask" })}
+                  onFinish={() => send({ type: "finishTask" })}
                 />
               )}
 

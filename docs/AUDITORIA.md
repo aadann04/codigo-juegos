@@ -83,7 +83,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-42 | Bajo | No | La prueba de repetición de Cuatro en línea tarda unos 20 s y pasa el límite en la nube | Arreglado (a30f252) |
 | A-43 | Bajo | No | Con los cortes largos del simulador arreglado, el ensayo general daba dos problemas falsos | Arreglado (962f84e) |
 | A-44 | Medio | Sí | La clave de anfitrión se queda escrita en la consola de la pantalla principal | Arreglado (1eab666) |
-| A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Pendiente |
+| A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Arreglado |
 | A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Arreglado (2b8c443) |
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
 | A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Pendiente |
@@ -509,7 +509,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Medio
 - **¿Afecta una sesión real?:** Sí, con Wi-Fi malo (las dos versiones de Polizón).
-- **Estado:** Pendiente
+- **Estado:** Arreglado (23 de octubre): `onFinish` devuelve la promesa de `send` y, si sale `false`, el reto vuelve a mandarse en el siguiente pulso (las dos versiones). Prueba: `e2e/polizon.spec.ts` (A-45), que pierde el primer «terminar tarea» en el WebSocket y espera la tarea hecha sin salir del cuarto.
 - **Archivo:** `packages/games/polizon-cuartos/ui/Tarea.tsx:23-28`; `onFinish={() => void send(…)}` en `polizon-cuartos/ui/Celular.tsx:528` y `polizon/ui/Celular.tsx:194`.
 - **Qué pasa:** al completar el reto, `sent.current = true` se pone antes de saber si la acción llegó, y solo vuelve a `false` al cambiar de estación. Si `send` responde `conexion.sinConexion` (socket caído o 5 s sin respuesta, `apps/web/src/net/room.ts:68-72`), el reto queda resuelto y nunca se reenvía: en por cuartos hay que salir del cuarto y volver para repetirlo; en tiempo real, cerrar y repetir.
 - **Cómo lo verifiqué:** lectura del código: `send` (`packages/games/ui/kit.tsx:26`) ya devuelve `Promise<boolean>`, pero las dos interfaces lo descartan con `void` y `TaskChallenge` no lo recibe.
