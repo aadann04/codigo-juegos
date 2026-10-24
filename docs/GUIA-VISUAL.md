@@ -6,7 +6,7 @@ La guía en vivo está en **`/kit`** (por ejemplo `http://localhost:8080/kit`). 
 
 ## En una línea
 
-**Vidrio y degradados de noche, limpio y muy cuidado.** Nada de caricatura ni contornos gruesos: la forma la dan la luz, el desenfoque y la tipografía.
+**Interfaz:** vidrio y degradados de noche, limpio y muy cuidado; la forma la dan la luz, el desenfoque y la tipografía. **Escenas de los juegos (cambio del 18 de octubre):** caricatura tipo Among Us, con contornos gruesos, colores planos y sombra sencilla, en entornos ilustrados completos y personajes de un color por jugador.
 
 ## Dos niveles, un mismo hilo
 
@@ -90,10 +90,26 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
 
 ## Escenas de los juegos
 
+**Cambio del 18 de octubre (decisión tuya).** Las escenas de todos los juegos pasan a caricatura tipo Among Us; esto reemplaza la luz nocturna con brillos suaves y sin contornos del 11 de octubre en las escenas (la interfaz sigue con vidrio por ahora). Detalle en `docs/PLAN.md` › «Estilo de los juegos». Mientras cada juego no pase al estilo nuevo, conserva lo de abajo.
+
+### Estilo nuevo
+
+- **Trazo:** contorno oscuro y grueso en todo lo que es objeto o personaje (unos 4 px en el celular y 6 en la pantalla principal, del tono más oscuro del objeto, no negro puro); el fondo lejano, con contorno más delgado o sin él, para dar profundidad.
+- **Color:** rellenos planos con una sola sombra dura del mismo tono, más oscura, y a veces un brillo; nada de degradados fotográficos. Colores más saturados que los de la interfaz, sin pelear con el ámbar de la acción principal.
+- **Profundidad:** fondo, plano medio y primer plano, con luz que viene de un lado claro y sombras que caen al otro.
+- **Algo vivo siempre:** cada entorno tiene al menos un movimiento de ambiente lento (olas, nubes, humo, luces, polvo) y los personajes respiran o parpadean en reposo.
+- **Personajes:** diseño nuestro, simples y expresivos, del color del jugador, con ojos o visor que cambian de gesto (contento, sorprendido, triste). Los animales de la interfaz siguen siendo el avatar fuera del juego mientras no decidas otra cosa.
+- **Acciones:** cada acción tiene su animación y su sonido; las fases cambian con una transición; la victoria tiene su pantalla. Aquí sí hay rebote y anticipación, como en una caricatura; con «reducir movimiento» se quitan.
+- **Dos niveles:** la pantalla principal lleva el entorno completo; el celular, el mismo lugar más simple (fondo prerenderizado, sin partículas de ambiente, menos capas) y el ambiente a 30 fps o menos, quieto cuando nada cambia, para cuidar la batería y el tope de 120 fps.
+- **Capas:** lienzo de PixiJS abajo (entorno y efectos, sin toques), capa de juego en DOM o SVG encima (casillas, cartas, botones: la que ven las pruebas y el lector de pantalla) y la interfaz de vidrio arriba. Ver el plan.
+- **Peso:** PixiJS (o three.js en 3D) y el arte de cada juego se cargan en diferido con el juego. Propuesta de tope por juego, para tu visto bueno: 600 KB comprimidos en el celular y 2.5 MB en la pantalla principal; `pnpm build` lo mide.
+
+### Antes del 18 de octubre (se conserva hasta pasar cada juego)
+
 - **Luz nocturna con brillos suaves** en lugar de contornos: los bordes se marcan con luz (un borde interior claro y una sombra difusa), los objetos importantes con un halo de su color.
 - Misma paleta: pisos y muros en los tonos del cielo; los acentos de la escena son el ámbar, los colores de jugador y el rojo de alarma.
 - Lo que se toca en la escena (relojes, botones, barra de tareas, paneles de reunión, fichas de voto) es el mismo vidrio de la interfaz.
-- Arte CC0 solo si, recoloreado, encaja en esta guía; si no, se dibuja en SVG. Nada de arte, personajes ni mapas de juegos comerciales. Los paquetes van en `CREDITOS.md`.
+- Arte de paquetes libres (CC0 de Kenney y parecidos) o hecho aquí; los paquetes van en `CREDITOS.md`. Desde el 18 de octubre se valen marcas, títulos, personajes y famosos en los textos y los bancos, y los juegos pueden inspirarse abiertamente en otros.
 - La pantalla principal se lee desde 3 metros: las escenas y sus textos al doble de tamaño que en el celular.
 - **Por juego (11 de octubre):**
   - *Cuatro en línea:* tablero de vidrio azul nocturno con luz de lámpara arriba y una base; huecos hundidos; fichas coral (●) y ámbar (★) con brillo; la ficha cae más tiempo cuanto más alto, sin rebote; la línea ganadora brilla en ámbar y las demás fichas se apagan.
@@ -101,6 +117,24 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
   - *Polizón por cuartos:* retos dibujados (cables, plantas, copias, credencial y pizarrón) sin instrucciones escritas.
   - *Polizón en tiempo real:* Canvas 2D con la misma escuela en mosaicos, muebles con luz de luna, oscuridad fuera de tu visión con borde suave, tus tareas como aros ámbar y avatares con halo del color del jugador.
 - **Carga:** la carga inicial del celular no pasa de 300 KB comprimidos (`pnpm build` la mide con `tools/peso.ts`). El arte de cada juego y ShaderGradient se cargan en diferido.
+
+## Fichas de entorno (para tu visto bueno, 18 de octubre)
+
+Una ficha corta por juego: dónde ocurre, qué detalles lleva y qué se mueve. **Ninguna está aprobada todavía.** El piloto es Batalla naval; los demás se hacen en el orden de `docs/PENDIENTES.md`, cada uno con su ficha aprobada antes de empezar. Los juegos que no están aquí reciben su ficha cuando les toque.
+
+- **Batalla naval (piloto).** *Dónde:* mar abierto entre dos flotas, al atardecer, con una costa con faro e islas a lo lejos. *Detalles:* barcos con cubierta, cañones, mástil y bandera del color del jugador; cielo con nubes; la cuadrícula como boyas y redes sobre el agua. *Se mueve:* oleaje con espuma, nubes, banderas que ondean, gaviotas; el cañonazo sale con arco y humo, salpicadura al fallar, explosión con partículas e incendio con humo al acertar, y el barco hundido se ladea y deja restos que flotan. *Celular:* el mismo mar con olas suaves y sin gaviotas ni restos; tu flota solo se dibuja mientras sostienes «Ver tu flota».
+- **Damas.** *Dónde:* el tablero sobre una mesa de madera en un patio con lámparas colgadas, de noche. *Detalles:* fichas gruesas de madera con borde, tazas y una lámpara en la mesa, plantas en macetas. *Se mueve:* las lámparas se mecen, polillas alrededor de la luz; la ficha salta al mover, la captura la saca de la mesa con un giro y la coronación lleva una corona que cae.
+- **Ocho locos.** *Dónde:* el tapete sobre una mesa de cocina con mantel, en una casa. *Detalles:* vasos, botana, una ventana con la calle de fondo. *Se mueve:* el reparto vuela de la baraja a cada lugar, las cartas se voltean, el 8 suelta un remolino del palo nuevo; vapor de una taza y una cortina que se mueve. *Celular:* tu mano en abanico sobre la orilla de la mesa.
+- **Impostor.** *Dónde:* una mesa redonda en una sala con sillones, de noche. *Detalles:* los personajes sentados alrededor, cada uno con su tarjeta boca abajo; un reloj de pared. *Se mueve:* los personajes en reposo, el péndulo del reloj; al votar, cada voto vuela como ficha a la urna; al final, la máscara se cae.
+- **Pista rápida.** *Dónde:* un set de concurso de tele con luces. *Detalles:* atriles con el nombre de cada jugador, un tablero grande donde van saliendo las palabras en orden. *Se mueve:* focos que barren, cada palabra entra con un golpe de luz, el reloj de turno se vacía; «sin palabra» se apaga en gris.
+- **Cuatro en línea.** *Dónde:* el tablero de pie sobre una mesa en una feria de noche. *Detalles:* foquitos de colores, puestos al fondo. *Se mueve:* foquitos que parpadean, la ficha cae y rebota un poco, la línea ganadora se enciende y sale confeti de la feria.
+- **Polizón por cuartos.** *Dónde:* la escuela de noche, cuarto por cuarto. *Detalles:* cada cuarto con sus muebles y objetos (pupitres y pizarrón, mesas de laboratorio, libreros, cocina del comedor), ventanas con luna. *Se mueve:* lámparas que parpadean, polvo en el haz de luz, pantallas encendidas; al sabotear, luces rojas que giran. *Celular:* el cuarto donde estás, con menos objetos animados.
+- **Polizón (tiempo real).** *Dónde:* la misma escuela vista desde arriba. *Detalles:* los mismos muebles en mosaicos, con contorno; ductos con rejilla. *Se mueve:* personajes que caminan con su animación, luces que parpadean, polvo; la oscuridad fuera de tu visión se queda igual que hoy. *Ojo:* aquí el celular es el juego principal; el detalle extra va solo en las reuniones de la pantalla principal.
+- **Golpe.** *Dónde:* una mesa de juego en un salón de palacio con cortinas. *Detalles:* monedas apiladas por jugador, candelabros, cartas de personaje ilustradas. *Se mueve:* velas, monedas que se deslizan al cobrar, carta que se rompe al perderla.
+- **Basta.** *Dónde:* un salón de clases con pizarrón. *Detalles:* la letra escrita con gis en el pizarrón, pupitres, mochilas. *Se mueve:* la ruleta de letras gira, polvo de gis; al gritar ¡Basta!, el pizarrón tiembla.
+- **Trivia.** *Dónde:* un estudio de concurso con pantalla gigante. *Detalles:* botones de colores por respuesta, público al fondo en sombra. *Se mueve:* luces del público, la barra de tiempo, el acierto con fuegos artificiales.
+- **Onda.** *Dónde:* una cabina de radio de noche. *Detalles:* el dial como medidor grande, consola con perillas y discos. *Se mueve:* la aguja del dial, luces de «al aire», ondas en el aire.
+- **Ludo.** *Dónde:* el tablero sobre una mesa de jardín al mediodía. *Detalles:* fichas como figuritas del color del jugador, dado grande, árboles y un perro de fondo. *Se mueve:* hojas, el dado rueda, la ficha brinca casilla por casilla y la comida manda la ficha a casa con un vuelo.
 
 ## Accesibilidad
 
@@ -114,10 +148,10 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
 Al cerrar un juego, con `pnpm capturas`, se revisa cada captura contra esta lista:
 
 1. ¿Hay como mucho una acción principal (ámbar), y la jerarquía se lee por tamaño y opacidad del texto?
-2. ¿Todo lo que se toca es vidrio, sin contornos gruesos ni sombras duras?
+2. ¿Todo lo que se toca en la interfaz es vidrio? En una escena con el estilo nuevo: ¿contorno grueso, colores planos con una sombra, y su ficha de entorno cumplida (lugar, detalles y algo que se mueve)?
 3. ¿Los colores salen de la paleta y hay un solo acento?
 4. ¿Los avatares son el círculo de vidrio con el aro del jugador?
 5. ¿La letra es Inter y ningún texto corto (relojes, botones) se parte en dos renglones?
 6. ¿La pantalla principal se lee desde 3 metros?
 7. ¿El resultado tiene su brillo discreto, sin confeti?
-8. ¿La escena del juego se siente de la misma app que la sala (paleta, vidrio, avatares, luz)?
+8. ¿La escena del juego se siente de la misma app que la sala (paleta, avatares, la barra de vidrio)? En el estilo nuevo, ¿la versión del celular cumple su tope de peso y no se anima cuando nada cambia?

@@ -30,7 +30,9 @@
 
 ## Texto
 - Toda la interfaz en español de México, desde packages/ui/i18n/es-MX.ts.
-- Nombres, arte y textos propios. Nada de marcas ni personajes de terceros en los juegos, el arte y los personajes. El nombre de la app, Plato Offline, es una excepción que decidió el usuario.
+- Plato Offline es un proyecto personal y privado: no se publica ni se distribuye, y el repo es privado. Se valen marcas, títulos, nombres de personajes y de famosos en los bancos de palabras, los textos y los juegos, y los juegos pueden inspirarse abiertamente en otros (cambio del 18 de octubre).
+- El arte de los juegos sale de paquetes libres (Kenney y parecidos) o se hace aquí, con su licencia anotada en CREDITOS.md.
+- Las palabras de los bancos no las inventa Claude: salen de fuentes abiertas con el proceso de «Bancos de palabras en español» del plan.
 - El modo de pantalla compartida se llama «Pantalla principal» (antes «Pantalla Mac»), porque el servidor también corre en Windows.
 
 ## Comandos (se crean en la Fase 0)

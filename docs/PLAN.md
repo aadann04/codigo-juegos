@@ -32,7 +32,7 @@
 
 ## Resumen y decisiones
 
-Plato Offline es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 27 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
+Plato Offline es una app web que vive en la Mac: un servidor en la red local al que los celulares y la propia Mac entran desde el navegador, sin instalar nada. El plan cubre 28 juegos en nueve familias; la lotería y el mundo de bloques quedan fuera.
 
 | Decisión | Elección | Motivo |
 | --- | --- | --- |
@@ -231,6 +231,18 @@ Dos superficies comparten un sistema visual: en el celular todo se hace con el p
 - liquid-glass-js queda para tres o cinco elementos fijos (botón Iniciar, tarjeta del QR), envuelto en un componente propio.
 - En celulares, vidrio ligero con CSS `backdrop-filter` y un borde con degradado.
 
+### Estilo de los juegos (cambio del 18 de octubre)
+
+Decisión tuya: las escenas de **todos** los juegos pasan a gráficos de juego de verdad con estética de caricatura tipo Among Us (contornos gruesos, colores planos y sombra sencilla), en personajes y entornos. Cambia la decisión del 11 de octubre que descartó la caricatura (ver `docs/DECISIONES.md`). La sala, la consola y el perfil se quedan con el vidrio por ahora. Los juegos nuevos nacen con este estilo. Referencia principal: Among Us; también los juegos tipo Friv. Sin Unity.
+
+- **Entornos.** Escenarios ilustrados completos: fondo, plano medio y primer plano; luz y sombra; texturas; decoración y detalles del lugar; y algo vivo en el ambiente (olas, nubes, humo, luces que parpadean, polvo en el aire). Los tableros y tapetes van sobre una mesa dentro de un lugar, nunca flotando sobre un fondo. La ficha de cada entorno está en `docs/GUIA-VISUAL.md` y la apruebas tú antes de hacerlo.
+- **Personajes.** Simples y expresivos, de un color por jugador, con animación en reposo. Diseño nuestro con ese estilo.
+- **Movimiento.** Animación en cada acción (cañonazo con arco, salpicadura, explosión con partículas; repartir y voltear cartas), transiciones entre fases, pantalla de victoria y sonido.
+- **Dos niveles de detalle.** La pantalla principal lleva la versión más rica del entorno; los celulares, una más ligera que cumpla el presupuesto de rendimiento y no gaste la batería.
+- **Herramientas.** PixiJS para 2D y three.js (R3F) para 3D, cargados en diferido con cada juego y fuera de la carga inicial de 300 KB. Arte de paquetes libres (Kenney y parecidos) o hecho aquí. Se mide el peso de cada juego en `pnpm build`.
+- **Capas, para que las pruebas no se pierdan.** (1) Abajo, el lienzo de PixiJS con el entorno y los efectos, sin toques (`pointer-events: none`) y oculto al lector de pantalla. (2) Encima, la capa de juego en DOM o SVG, transparente, con las casillas, cartas y botones de hoy (por ejemplo `Cuadricula`), alineada con el lienzo por la misma transformación; es la que tocan los dedos, las E2E y el lector de pantalla. (3) Arriba, la interfaz de vidrio. Así siguen sirviendo las E2E, la prueba de secretos (que vive en el servidor) y lo de reojo. Lo secreto que solo se dibuja en el lienzo (por ejemplo la flota mientras sostienes «Ver tu flota») deja un espejo en la capa 2 (un atributo con lo que se dibujó, como `data-barcos-propios="0"`) que las E2E revisan, más una prueba de píxeles en la fase de batalla.
+- **Piloto: Batalla naval**, con su entorno completo. Antes de hacerlo completo, 2 o 3 capturas de la dirección, en la pantalla principal y en un celular; con tu visto bueno se aplica juego por juego.
+
 ### Presupuesto de rendimiento
 
 | Medida | Meta |
@@ -293,9 +305,10 @@ El servidor es el único que conoce el estado completo; la pantalla de la Mac y 
 | Cliente | React 19, Vite, React Router, Zustand | Rutas `/host` y `/play` |
 | 3D | three, @react-three/fiber 9, drei, @react-three/rapier | Billar, bolos, minigolf, Fiesta de tablero, Torre, Ciudad |
 | 2D de acción | Canvas 2D propio | Arena, Bombas, Sumo, Polizón, Asesino, Fuga |
+| Escenas 2D de los juegos | PixiJS, cargado en diferido con cada juego | Entornos ilustrados y efectos (cambio del 18 de octubre; ver «Estilo de los juegos») |
 | Física | Rapier en WASM (3D y 2D) | Corre en el servidor |
 | Pruebas | Vitest, fast-check, Playwright | Reglas, propiedades y flujos completos |
-| Recursos gráficos y de audio | Kenney (CC0) como base, arte propio después | Sin personajes ni marcas de terceros |
+| Recursos gráficos y de audio | Kenney (CC0) y otros paquetes libres, más arte hecho aquí | Licencia de cada paquete en `CREDITOS.md`. Desde el 18 de octubre se valen marcas, títulos, personajes y famosos en textos y bancos |
 
 ### Estructura del repo
 
@@ -384,7 +397,7 @@ Lo que bloquea son los tiros completos, que se calculan de golpe. Reglas:
 
 ## Catálogo de juegos
 
-Son 27 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos de Roblox y se detallan más abajo. La viabilidad es mi estimación de qué tan probable es que el juego quede pulido y divertido, no solo que funcione.
+Son 28 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos de Roblox y se detallan más abajo. La viabilidad es mi estimación de qué tan probable es que el juego quede pulido y divertido, no solo que funcione.
 
 | # | Juego | Familia | Jugadores | Duración | Modos | Reglas (1 a 3) | Viabilidad | Fase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -415,8 +428,9 @@ Son 27 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos
 | 25 | Fiesta de tablero | Combinado | 2 a 8 | 20 a 40 min | Mejor Pantalla principal | 2 | 6/10 | 6 |
 | 26 | Torre | Plataformas 3D | 2 a 12 | 6 a 8 min | Ambos | 1 | 5/10 | 6 |
 | 27 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Pantalla principal | 2 | 4/10 | 6 |
+| 28 | Pista rápida (nombre de trabajo) | Fiesta | 4 a 12 | 5 a 8 min | Ambos | 1 | 9/10 | Aparte, como los juegos rápidos (18 de octubre) |
 
-Los nombres evitan marcas registradas: Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. Se copia la mecánica, que no tiene dueño; nombres, arte y textos son propios. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
+Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. **Cambio del 18 de octubre:** Plato Offline es un proyecto personal y privado (no se publica ni se distribuye, y el repo es privado), así que los juegos pueden inspirarse abiertamente en otros y se valen marcas, títulos, nombres de personajes y de famosos en los bancos, los textos y los juegos. Los nombres de los juegos de esta tabla se quedan como están mientras no decidas otra cosa. El arte sigue saliendo de paquetes libres o se hace aquí. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
 
 ## Juegos de fiesta
 
@@ -435,6 +449,24 @@ Seis juegos cortos que funcionan con la plática en persona; la app reparte secr
 - **Configuración.** Uno o dos impostores (dos a partir de 7 jugadores), tiempo, categorías y variante.
 - **Desconexión.** Si se cae el impostor por más de 60 s, la ronda se anula y se reparte de nuevo.
 - **Contenido.** 150 lugares con 6 a 8 roles cada uno, 1,200 palabras en 60 categorías y 400 pares cercanos.
+
+### Pista rápida (nombre de trabajo; agregado el 18 de octubre)
+
+**Ficha:** todos conocen la palabra secreta menos el impostor; cada quien dice una palabra relacionada en su turno y luego se vota.
+
+Va como juego aparte en el catálogo, pero reutiliza el núcleo de Impostor (reparto, tarjeta, votación y adivinanza), como Polizón y Polizón por cuartos comparten el suyo.
+
+- **Jugadores.** De 4 a 12. Al empezar, la app elige al impostor; dos desde 7 jugadores (ajustable).
+- **Reparto.** Los inocentes ven la palabra con «mantén presionado»; el impostor ve que es el impostor. La tarjeta mide lo mismo para todos.
+- **Palabra.** Sale del banco por categorías (películas, series, personajes, famosos, marcas, cosas, animales, comida y otras); el anfitrión escoge cuáles.
+- **Turnos.** Orden al azar, fijo toda la partida. En su turno, cada quien escribe una palabra relacionada y la envía: 15 s por omisión (ajuste de 10, 15 o 20). Si se acaba el tiempo, queda «sin palabra».
+- **Pista del impostor.** Si al impostor le toca primero en la primera ronda, ve la categoría como pista.
+- **Qué se vale.** Una sola palabra; no se vale la secreta, una que la contenga ni una ya dicha.
+- **Lo dicho.** Las palabras se ven en orden en la pantalla principal y en los celulares.
+- **Rondas.** 2 rondas de palabras (ajuste de 1 a 3) y luego votación secreta, como en Impostor.
+- **Adivinanza.** Si atrapan al impostor, puede adivinar la palabra entre opciones de la misma categoría, como en Impostor; si acierta, gana él.
+- **Desconexión.** Si alguien se desconecta, el bot que cubre su asiento pasa su turno, sea quien sea. Sin «Completar con bots».
+- **Chat.** Apagado mientras se juega.
 
 ### Teléfono dibujado
 
@@ -837,6 +869,11 @@ No encontré un banco abierto en español de México que sirva tal cual para Bas
 | [Guasch et al. 2016](https://norare.clld.org/contributions/Guasch-2016-AffectiveRatings) en NoRaRe | 1,400 palabras con concreción e imaginabilidad | CC BY 4.0 | Separar lo dibujable de lo abstracto |
 | [Spyfall](https://github.com/tannerkrewson/spyfall) | Lugares y traducciones | MIT | Punto de partida para Impostor |
 | Wikidata | Países, estados, ciudades, animales, frutas, equipos, cantantes, con etiqueta en español | Dominio público (CC0) | Listas de validación de Basta |
+| Wikidata, otra vez (agregado el 18 de octubre) | Famosos, personajes de ficción, marcas, películas y series, con su popularidad aproximada (enlaces de Wikipedia) | Dominio público (CC0) | Categorías de Pista rápida, Impostor y Basta. La etiqueta `es` suele ser la de España: el título mexicano se toma de la fuente de abajo |
+| [TMDB](https://developer.themoviedb.org), títulos con `language=es-MX` (agregado el 18 de octubre) | Películas y series como se conocen en México, ordenadas por popularidad | Gratis para uso no comercial con cuenta y clave; pide dar crédito. Revisar sus condiciones antes de bajar nada | Películas y series de todos los bancos. Si no hay título `es-MX`, la palabra se descarta o se revisa a mano |
+| [rla-es](https://github.com/sbosio/rla-es), variante `es_MX` (agregado el 18 de octubre) | Listas del corrector ortográfico con la variante de México: sustantivos, adjetivos, verbos y topónimos | Multilicencia (GPL, LGPL y MPL; ver su `LICENSE.md`) | Validar en Basta con el español de México; candidatos de «cosas» |
+| [lemarios](https://github.com/olea/lemarios) (agregado el 18 de octubre) | Lemario general, nombres propios, apellidos y topónimos | Dominio público | Nombres y apellidos de Basta; respaldo del lemario |
+| [adrianocola/spyfall](https://github.com/adrianocola/spyfall), `es-ES.json` (agregado el 18 de octubre) | Lugares y roles traducidos | MIT | Segunda semilla de lugares para Impostor, ajustada a México |
 
 Complementos: el paquete `profanities/es` de wooorm para filtrar groserías del contenido generado ([npm](https://npmjs.com/package/profanities)); su licencia se revisa antes de incluirlo.
 
@@ -846,10 +883,10 @@ Complementos: el paquete `profanities/es` de wooorm para filtrar groserías del 
 2. **Candidatos.** Hipónimos de WordNet por categoría, conceptos concretos de NoRaRe y consultas SPARQL a Wikidata.
 3. **Normalización.** Se guarda la forma con acentos y ñ para mostrar y una llave sin acentos para comparar.
 4. **Dificultad por frecuencia.** Fácil entre las 5,000 más usadas, media entre 5,000 y 15,000, difícil entre 15,000 y 30,000. Lo que queda fuera de 30,000 se descarta.
-5. **Puntaje de dibujo.** Concreción e imaginabilidad donde existan. Donde no, la categoría da una base (objetos y animales alto, ideas abstractas bajo) y Claude propone una clasificación con su motivo.
-6. **Ajuste a México.** Se cambian términos peninsulares (ordenador por computadora, zumo por jugo, gafas por lentes, móvil por celular, piso por departamento) y se agregan objetos locales: elote, tamal, piñata, molcajete, trajinera, alebrije, pesero, tianguis, chamarra, popote. Cada regionalismo lleva una etiqueta.
-7. **Filtros.** Groserías y temas sensibles fuera. Las marcas quedan fuera del banco de dibujo y dentro de la categoría Marca de Basta.
-8. **Frases.** Plantillas del tipo «sujeto + acción + lugar» con listas curadas, más frases escritas por Claude. Las plantillas generan decenas de miles de combinaciones.
+5. **Puntaje de dibujo.** Concreción e imaginabilidad donde existan. Donde no, la categoría da una base (objetos y animales alto, ideas abstractas bajo) y Claude propone una clasificación con su motivo. Claude clasifica, no agrega palabras (regla del 18 de octubre: toda palabra sale de una fuente abierta y lleva anotada de cuál).
+6. **Ajuste a México.** Se cambian términos peninsulares (ordenador por computadora, zumo por jugo, gafas por lentes, móvil por celular, piso por departamento) y se agregan objetos locales: elote, tamal, piñata, molcajete, trajinera, alebrije, pesero, tianguis, chamarra, popote. Cada regionalismo lleva una etiqueta. Los objetos locales también salen de una fuente (la variante `es_MX` de rla-es o Wikidata) o los apruebas tú en la revisión humana.
+7. **Filtros.** Groserías y temas sensibles fuera. Desde el 18 de octubre se valen marcas, personajes y famosos en todos los bancos, el de dibujo incluido. Películas y series van con su título como se conoce en México.
+8. **Frases.** Plantillas del tipo «sujeto + acción + lugar» con listas curadas (cambio del 18 de octubre: ya no hay frases escritas por Claude). Las plantillas generan decenas de miles de combinaciones.
 9. **Revisión humana.** Una herramienta en la Mac muestra cada palabra con atajos de teclado: aceptar, rechazar o editar. Revisar 1,500 frases toma de 2 a 3 horas.
 10. **Salida.** JSON por banco con versión y créditos. Las fuentes CC BY aparecen en la pantalla Créditos de la app.
 
@@ -859,10 +896,13 @@ Complementos: el paquete `profanities/es` de wooorm para filtrar groserías del 
 | --- | --- |
 | Teléfono dibujado | 3,000 palabras dibujables en 3 niveles y 1,500 frases |
 | Impostor | 150 lugares con 6 a 8 roles, 1,200 palabras en 60 categorías, 400 pares cercanos |
+| Pista rápida | Las mismas palabras de Impostor más películas, series, personajes, famosos y marcas: unas 150 por categoría para empezar, cada una con sus opciones de adivinanza de la misma categoría |
 | Basta | 30 categorías; listas de validación para países (\~200), estados de México (32), ciudades de México (500 o más), animales (2,000 o más), frutas y verduras (400), colores (150), nombres (3,000), apellidos (2,000) y profesiones (600) |
 | Palabras clave | 600 palabras con varios significados |
 | Onda | 350 pares de extremos |
 | Trivia | 1,500 preguntas en 12 temas, cada una con fuente y verificación |
+
+**Estado (18 de octubre).** El banco actual de Impostor (`packages/content/src/impostor.ts`, versión 1 del 10 de octubre) **se escribió a mano**, no salió de estas fuentes: no hay `packages/content/raw/` ni licencias anotadas. Se rehace con este proceso; mientras tanto sigue sirviendo para jugar.
 
 El anfitrión puede agregar palabras propias o bloquear las que no le gusten desde la Mac; esos cambios se guardan aparte para no perderlos al actualizar los bancos.
 
@@ -957,6 +997,39 @@ Además de la Mac, una computadora con Windows 10 (1803 o más nuevo) u 11 de 64
 3. `scripts\windows-start.cmd` arranca el servidor con ese Node, muestra la dirección y el QR (también en la terminal), abre `/host` y evita la suspensión solo mientras corre, con `SetThreadExecutionState` desde un PowerShell hijo (el equivalente de `caffeinate -i`).
 4. Los dos se abren con doble clic, sin cambiar la política de ejecución de PowerShell. Se guardan con saltos CRLF (`.gitattributes`).
 5. Para actualizar: bajar el ZIP nuevo, copiar la carpeta `data` para no perder jugadores y volver a correr `windows-setup.cmd`.
+
+### Paquete para Mac (propuesta del 18 de octubre, pendiente de tu visto bueno)
+
+Meta: instalar y desinstalar Plato Offline como cualquier programa. Una «Plato Offline.app» que se abre con doble clic y trae su propio Node, sin Homebrew, nvm, Xcode, terminal ni contraseña de administrador. Al abrirla levanta el servidor y abre `/host`; se cierra fácil. No toca nada más del sistema.
+
+**Qué lleva adentro** (unos 50 MB por tipo de Mac):
+- El Node 24 oficial para macOS (`node-v24.x-darwin-arm64` o `-x64`), sin cambios, comprobado con `SHASUMS256.txt`. Como no se modifica, conserva la firma de sus autores.
+- El servidor empaquetado en un solo archivo con esbuild (sus dependencias son solo JavaScript: Fastify, Socket.IO, Zod, qrcode), los workers de tiempo real aparte, y la interfaz ya compilada (`apps/web/dist`). **No lleva `node_modules`**, así que no choca con la regla de no copiarlos entre máquinas.
+- Un lanzador chico que arranca ese Node con `RECREO_DB` y `RECREO_REPORTES` apuntando a `~/Library/Application Support/Plato Offline/`, abre `/host` y evita la suspensión mientras corre (lo de `caffeinate -i`).
+
+**Cómo se arma. Recomiendo GitHub Actions con una máquina macOS** (el repo privado tiene minutos gratis al mes; los de macOS cuentan 10 veces): ahí se compila un lanzador en Swift de unas 200 líneas que pone el ícono en el Dock, cierra con «Salir» o Comando + Q (detiene el servidor limpio) y, si ya estaba abierto, solo vuelve a abrir `/host`. Tu Mac no necesita Xcode: recibe el ZIP listo. *Alternativa armada desde Linux:* el lanzador es un script de shell dentro de la .app; funciona, pero no se queda en el Dock y se cierra con un botón «Cerrar Plato Offline» en la consola. En las dos versiones conviene ese botón.
+
+**Gatekeeper.** Sin firma de Apple, la primera vez macOS dice que no puede verificar la app. En macOS 15 o más nuevo se abre en Ajustes del Sistema › Privacidad y seguridad › «Abrir de todos modos», que pide la contraseña de tu usuario (según Apple, la de inicio de sesión, no una de administrador; se confirma en la prueba). Pasa otra vez con cada versión descargada. Dos salidas: (a) aceptarlo, porque es una vez por versión; (b) la cuenta de desarrollador de Apple (99 dólares al año), con la que Actions firma y notariza la app y ya no sale el aviso. Recomiendo (a). Si el ZIP llega por USB en lugar de descargarse, normalmente macOS no lo marca y no hay aviso; también se confirma en la prueba.
+
+**Firewall.** En la Mac viene apagado. Si está encendido, pregunta si Node puede aceptar conexiones entrantes: se acepta una vez y, como el Node incluido mantiene su firma, no debería volver a preguntar al actualizar. Hasta donde sé, no pide contraseña de administrador.
+
+**Instalar, actualizar y desinstalar.**
+- *Instalar:* descomprimir y arrastrar la app a Aplicaciones. Sin permiso de administrador, a `Aplicaciones` de tu carpeta personal (`~/Applications`); también corre desde Descargas.
+- *Actualizar:* reemplazar la .app. Los datos no se tocan y la base ya trae sus migraciones.
+- *Desinstalar:* arrastrar la app a la Papelera. Para borrar también los datos, la consola tiene «Borrar los datos de esta computadora y cerrar», que borra `~/Library/Application Support/Plato Offline` (con doble confirmación, como el borrado de hoy).
+
+**Qué pasa con A-52, A-53 y A-54.** Son del camino de hoy (nvm, `xcode-select` y corepack). Con la .app, para jugar ya no se usan. Solo seguirían importando si la Mac también sirve para desarrollar, por ejemplo para correr la E2E de iPhone; si esa E2E pasa también a Actions, se cierran como «ya no aplica», igual que A-56 con el paquete de Windows. Mientras decides, siguen en espera, y `mac-setup.sh` y `mac-start.sh` se quedan como plan B hasta que la .app pase una prueba real.
+
+**Cambia también:** la prueba 1 del martes (instalar en la Mac) pasaría a probar la .app, y «Pasar a la Mac» de arriba quedaría solo para desarrollo.
+
+### Paquete para Windows (propuesta del 18 de octubre, después de la Mac)
+
+La misma idea: una carpeta «Plato Offline» en un ZIP, con el `node.exe` oficial ya adentro (comprobado al armarlo, así que no descarga nada en tu computadora), el servidor empaquetado, la interfaz compilada y un `Plato Offline.exe`.
+- **El .exe:** se arma desde Linux o en Actions con la función de ejecutable único de Node (SEA): una copia de `node.exe` con el servidor adentro y su ícono. Abre `/host` y deja una ventana pequeña que dice «Plato Offline está abierto. Cierra esta ventana para salir».
+- **Datos:** `%LOCALAPPDATA%\Plato Offline`. Actualizar es reemplazar la carpeta; desinstalar es borrarla, con la misma opción de borrar los datos desde la consola.
+- **SmartScreen:** sin firma, sale «Windows protegió su PC» › «Más información» › «Ejecutar de todas formas»; no pide administrador. Una firma de código quitaría el aviso, pero cuesta y no lo recomiendo.
+- **Firewall:** el aviso de Windows sí puede pedir permiso de administrador; queda igual que hoy en `docs/INSTALAR-WINDOWS.md`.
+- Reemplazaría `windows-setup.cmd` y `windows-start.cmd`, y con eso A-56 deja de aplicar.
 
 ### Qué solo se prueba en la Mac
 
@@ -1058,7 +1131,7 @@ El riesgo más grande es el alcance: 27 juegos son muchos para una persona, aun 
 | 3D lento en celulares baratos | Media | Juegos 3D injugables | Modo ligero y modo Pantalla principal con vista 2D para apuntar |
 | liquid-glass-js inmaduro | Media | Fallas visuales | Envoltorio propio y respaldo CSS |
 | `node:sqlite` cambia su API antes de ser estable | Baja | Ajuste de código | Capa de acceso propia; respaldo better-sqlite3 |
-| Licencias (CC BY-SA, LGPL, marcas) | Baja | Problema legal | Nombres y arte propios, créditos en la app |
+| Licencias (CC BY-SA, LGPL) | Baja | Problema legal | El proyecto es privado y no se distribuye (18 de octubre); arte de paquetes libres o hecho aquí, créditos en la app |
 | Física distinta entre cliente y servidor | Baja | Desincronía | Solo el servidor simula; los clientes reproducen |
 
 ## Fuentes

@@ -2,6 +2,18 @@
 
 Registro de decisiones y de lo que se hizo en cada punto. Se lee solo cuando hace falta; el estado y el siguiente paso están en `docs/PENDIENTES.md`.
 
+## Cambios de plan del 18 de octubre (decisiones tuyas)
+
+Solo se documentaron; nada se implementó todavía.
+
+- **Sin regla de marcas.** Plato Offline es un proyecto personal y privado para jugar con tus amigos: no se publica, no se distribuye y el repo es privado. Sale de `CLAUDE.md` la regla «Nombres, arte y textos propios. Nada de marcas ni personajes de terceros…». En su lugar: se valen marcas, títulos, nombres de personajes y de famosos en los bancos de palabras, los textos y los juegos, y los juegos pueden inspirarse abiertamente en otros. Se ajustaron el plan (stack, nota de nombres del catálogo, filtros de los bancos y riesgos) y la guía visual. El arte sigue saliendo de paquetes libres o se hace aquí. Lo escrito antes con la regla vieja (por ejemplo, «Personajes de Polizón: propios», o el banco de Impostor «sin marcas») se queda como registro.
+- **Escenas con estilo de caricatura tipo Among Us.** **Cambia la decisión del 11 de octubre** («Punto 5b: cambio de dirección»), que descartó la caricatura con contornos gruesos: ahora las escenas de todos los juegos llevan contornos gruesos, colores planos con sombra sencilla, entornos ilustrados completos con algo vivo, personajes de un color por jugador con animación en reposo, animación y sonido en cada acción, y dos niveles de detalle (pantalla principal rica, celular ligero). PixiJS para 2D y three.js para 3D, en diferido con cada juego; arte libre o hecho aquí; peso medido por juego. La sala, la consola y el perfil se quedan con vidrio por ahora. Piloto: Batalla naval, con 2 o 3 capturas de la dirección antes de hacerlo completo. Detalle en `docs/PLAN.md` › «Estilo de los juegos» y fichas de entorno en `docs/GUIA-VISUAL.md` (pendientes de tu visto bueno).
+- **Bancos de palabras.** Claude no inventa palabras: salen de fuentes abiertas con el proceso del plan, que ahora suma Wikidata para famosos, personajes y marcas, TMDB con `es-MX` para películas y series como se conocen en México, la variante `es_MX` de rla-es, lemarios y el `es-ES` de adrianocola/spyfall. El banco actual de Impostor se escribió a mano el 10 de octubre y se rehace.
+- **Juego nuevo, «Pista rápida»** (nombre de trabajo): ficha en el plan. Juego aparte en el catálogo que reutiliza el núcleo de Impostor. No entra a la lista de cierre de la Fase 1: se trata como los juegos rápidos.
+- **Paquete para Mac y luego Windows:** propuesta en `docs/PLAN.md` › «Paquete para Mac», pendiente de tu visto bueno. A-52, A-53, A-54 (y A-56) en espera hasta decidirlo.
+- **PENDIENTES más corto:** lo de pruebas reales pasó a `docs/PRUEBAS-REALES.md` y lo ya hecho a `docs/HISTORIAL.md`, sin borrar nada.
+- **Orden de trabajo:** los arreglos de auditoría 3 a 7, el piloto gráfico, los bancos, Pista rápida, el paquete para Mac, y luego Golpe, Basta, Trivia, Onda y Ludo con el estilo nuevo.
+
 ## Correcciones de la auditoría (decisiones del 12 de octubre)
 
 La auditoría (`docs/AUDITORIA.md`) dejó varias decisiones de diseño; las tomaste tú el 12 de octubre y se aplican así:
@@ -192,6 +204,8 @@ Decisiones mías; se pueden cambiar.
 - **Polizón por cuartos en el celular:** el mapa se acerca a tu cuarto y a los cuartos vecinos (recorte de la vista, no proporción fija), con una franja libre arriba y abajo para «Estás en» y las salidas, que se deslizan de lado si no caben. La escena del cuarto (quién está contigo y los cuerpos) va debajo del mapa. «Ver mi rol» muestra la tarjeta flotando debajo del botón, sin mover lo demás.
 
 ### Punto 5b: cambio de dirección (11 de octubre)
+
+**Reemplazada en las escenas el 18 de octubre** por la caricatura tipo Among Us (ver «Cambios de plan del 18 de octubre» arriba). La interfaz sigue con lo de abajo.
 
 Decisión tuya: la dirección visual es la de `docs/PLAN.md` (vidrio y degradados, limpio y muy cuidado), con dos niveles (interfaz minimalista y escenas con más ilustración) y un mismo hilo. Se descarta la caricatura con contornos gruesos de la primera versión del 5b. Reglas: fondo con ShaderGradient en la pantalla principal y degradado CSS en celulares; vidrio CSS en celulares y liquid-glass-js en 3 a 5 elementos fijos de la pantalla principal; una sola familia sans (Inter) de 400 a 600; texto blanco con opacidades y un solo acento; íconos de línea (Lucide); avatares de animales en círculo de vidrio con aro del color del jugador; movimiento de 200 a 300 ms sin rebotes; celebración con brillo o partículas discretas. Se para en la parte E para que revises las capturas.
 

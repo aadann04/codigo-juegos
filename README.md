@@ -31,7 +31,7 @@
 
 ## Qué es
 
-Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 27 juegos propios, de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
+Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 28 juegos de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
 
 ## Cómo funciona
 
@@ -72,6 +72,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🧪 Impostor | 3 a 12 | 5 a 8 min | Todos conocen el secreto menos uno, y hay que descubrirlo |
 | 🧪 Polizón por cuartos | 5 a 10 | 10 a 15 min | En una escuela de noche, haz tareas cuarto por cuarto y descubre al polizón |
 | 🧪 Polizón | 5 a 10 | 10 a 15 min | La misma escuela en tiempo real: caminas con joystick y solo ves lo que alcanza tu luz |
+| 🗓️ Pista rápida (nombre de trabajo) | 4 a 12 | 5 a 8 min | Todos saben la palabra menos el impostor; cada quien dice una palabra relacionada y luego se vota |
 | 🗓️ Basta | 2 a 10 | 5 a 10 min | Sale una letra, llenas las categorías y el primero grita ¡Basta! |
 | 🗓️ Trivia | 2 a 20 | 10 min | Pregunta en pantalla, respondes en el celular; la rapidez da puntos |
 | 🗓️ Teléfono dibujado | 4 a 12 | 10 a 15 min | Una frase pasa de mano en mano, alternando dibujo y descripción |
