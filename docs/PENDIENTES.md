@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 24 de octubre de 2026, rama `despues-del-martes`: A-47 hecho con M-02 (ajuste «Barra de tareas» en los dos Polizón, «solo en reuniones» por omisión; prueba que cambia solo el rol en `packages/games/polizon-cuartos/barra.test.ts`; unitarias, secretos y las E2E de los dos Polizón en Android e iPhone pasaron, 18 de 18). Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 24 de octubre de 2026, rama `despues-del-martes`: punto 3 empezado. Ficha de Batalla naval aprobada; 3 capturas de la dirección en `capturas/piloto-naval/` (estilo nuevo solo con `?piloto=naval`), esperando tu visto bueno; `pnpm build` mide cada juego (naval: 156 KB de 600). A-59 anotado. Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -13,7 +13,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
 - **Juegos rápidos:** Batalla naval, Damas y Ocho locos con cierre automático y en el catálogo desde el 23 de octubre (la E2E de iPhone pasó completa: 43 de 43 en 17.5 min); falta su sesión real. Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar.
 - **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44, A-45, A-46, A-48, A-49, A-51, A-55, A-57 y A-58; A-52, A-53, A-54 y A-56 en espera (los reemplazan los paquetes para Mac y Windows), y A-50 también (la animación del trayecto se rehace con el estilo nuevo). A-47 quedó el 24 de octubre, con M-02: fuera de lo que está en espera, la auditoría rescatada está cerrada.
-- **Cambios del 18 de octubre:** respondiste el 23 de octubre (`docs/DECISIONES.md` › «Tus respuestas del 23 de octubre»). Aprobados: el paquete para Mac armado en Actions con macOS solo a mano o con etiqueta, el ambiente del celular a 30 fps o menos (acciones a ritmo normal), los topes de 600 KB y 2.5 MB como punto de partida, y vidrio en sala, consola y perfil con los personajes nuevos en la sala. **Falta tu respuesta:** las fichas de entorno de `docs/GUIA-VISUAL.md`, antes del piloto.
+- **Cambios del 18 de octubre:** respondiste el 23 de octubre (`docs/DECISIONES.md` › «Tus respuestas del 23 de octubre»). Aprobados: el paquete para Mac armado en Actions con macOS solo a mano o con etiqueta, el ambiente del celular a 30 fps o menos (acciones a ritmo normal), los topes de 600 KB y 2.5 MB como punto de partida, y vidrio en sala, consola y perfil con los personajes nuevos en la sala. La ficha de entorno de Batalla naval quedó aprobada el 24 de octubre, sin cambios; las demás fichas se aprueban cuando le toque a cada juego.
 - **E2E de iPhone:** el WebKit de Playwright ya está instalado en este Linux y abre bien (revisado el 23 de octubre), así que se corre aquí, no en Actions. La Mac queda para la prueba real.
 
 ## Orden de trabajo (pedido del 18 de octubre)
@@ -26,7 +26,13 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
    - (6) **Se salta** (pedido del 24 de octubre). **A-52, A-53, A-54 y A-56 en espera:** A-52 a A-54 se cierran como «ya no aplica» cuando la .app pase su prueba real, y A-56 igual con el paquete de Windows, que lo reemplaza.
    - (7) **Hecho:** A-51 y A-58 (24 de octubre; pruebas en `packages/realtime/src/ritmo.test.ts` y `apps/server/src/monitor/monitor.test.ts`). **A-50 en espera** (pedido del 24 de octubre): es la animación del trayecto de Polizón por cuartos y se rehace con el estilo nuevo; al rehacerla, que el avatar tarde lo mismo que el servidor.
    - **Hecho:** A-47 con M-02 (24 de octubre): el ajuste «Barra de tareas» en los dos Polizón, con «solo en reuniones» por omisión; prueba en `packages/games/polizon-cuartos/barra.test.ts`.
-3. **Piloto gráfico: Batalla naval** (`docs/PLAN.md` › «Estilo de los juegos»). Primero tu respuesta a las fichas de entorno (las revisas tú); luego 2 o 3 capturas de la dirección (pantalla principal y celular); con tu visto bueno, el entorno completo, con las E2E, la prueba de secretos y lo de reojo pasando.
+3. **Piloto gráfico: Batalla naval** (`docs/PLAN.md` › «Estilo de los juegos»). **Ficha aprobada y capturas de la dirección hechas (24 de octubre); falta tu visto bueno.** Con él, el entorno completo, con las E2E, la prueba de secretos y lo de reojo pasando.
+   - Capturas: `capturas/piloto-naval/principal-batalla.png` (1920 × 1080), `celular-batalla.png` y `celular-colocar.png` (Pixel 7). Se rehacen con `pnpm build` y `PILOTO=1 npx playwright test e2e/piloto-naval.spec.ts --project=cap-pixel`.
+   - Mientras no lo apruebes, el estilo nuevo solo se ve en el navegador que abre `?piloto=naval` (se apaga con `?piloto=no`); sin eso, el juego se ve como antes.
+   - Hecho: entorno en PixiJS 8.22.0 (`naval/ui/escena/dibujo.ts`; celular a 20 fps con el fondo fijo en textura) y capa de juego en SVG (`escena/Piezas.tsx`: red con boyas, barcos distintos por tipo con la bandera del jugador, fuego con humo, salpicadura). Peso: 156.3 KB comprimidos contando los dos motores de PixiJS (tope 600 KB); `tools/peso.ts` ahora mide cada juego y falla si alguno pasa del tope.
+   - Falta para el entorno completo: el cañonazo con arco y humo, la salpicadura y la explosión animadas, el barco hundido que se ladea con restos (hoy se pierde bajo el fuego en la pantalla principal), las transiciones de fase, la pantalla de victoria y el sonido; la flota de «Ver tu flota» con su espejo y la prueba de píxeles si se pasa al lienzo.
+   - De paso se arregló el anillo de foco de Chrome en las casillas (`.cuadricula .casilla:focus`): dentro del SVG escalado se dibujaba como un disco negro y blanco de varias casillas al tocar una (Damas y Batalla naval, en Android).
+   - **Encontrado, sin arreglar:** `e2e/naval.spec.ts`, `damas.spec.ts` y `ocho.spec.ts` todavía inician el juego con el botón «Iniciar «…» (en prueba)», que ya no existe desde que entraron al catálogo (23 de octubre); hoy fallarían al empezar. Arreglo: usar `startGame(host, '…')` como el resto.
 4. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace; películas y series con su título en México).
 5. **Pista rápida** (ficha en el plan), sobre el núcleo de Impostor y ya con el estilo nuevo.
 6. **Paquete para Mac** (aprobado), con el flujo de Actions en macOS que corre solo a mano o con etiqueta de versión; después, el de Windows.
@@ -34,7 +40,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Siguiente paso:** el piloto gráfico de Batalla naval (punto 3), que empieza con tu respuesta a las fichas de entorno de `docs/GUIA-VISUAL.md`.
+**Siguiente paso:** tu visto bueno a las capturas de la dirección de Batalla naval (punto 3); con él, el entorno completo.
 
 ## Juegos rápidos (rama `despues-del-martes`)
 

@@ -33,6 +33,14 @@ Se revisaron y no se guardaron (no hacen falta o repiten lo anterior): Roguelike
 
 El fondo nocturno, el trofeo, la estrella, la nube de la celebración y los personajes que se pintan del color de cada jugador son dibujos SVG del proyecto (`packages/ui/kit/` y las carpetas `ui/` de cada juego).
 
+Batalla naval con el estilo nuevo (piloto, 24 de octubre): el entorno (cielo, sol, nubes, islas, costa con faro, oleaje, gaviotas y los dos barcos de lado) se dibuja con vectores de PixiJS en `packages/games/naval/ui/escena/dibujo.ts`, y la red, los barcos vistos desde arriba, el fuego y la salpicadura son SVG del proyecto en `packages/games/naval/ui/escena/Piezas.tsx`. No usan imágenes.
+
+## Bibliotecas de dibujo
+
+| Biblioteca | Enlace | Licencia | Para qué |
+| --- | --- | --- | --- |
+| PixiJS 8.22.0 (`pixi.js`) | https://pixijs.com · https://github.com/pixijs/pixijs | MIT | Lienzo de los entornos 2D del estilo nuevo; se carga en diferido con cada juego |
+
 ## Cómo agregar un paquete
 
 1. Comprueba que su licencia sea CC0 (o una que permita uso sin restricciones) en su `License.txt` **y** en su página.

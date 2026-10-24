@@ -97,6 +97,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | En espera (lo reemplaza el paquete de Windows) |
 | A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Arreglado |
 | A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Arreglado |
+| A-59 | Bajo | No (solo la prueba) | La prueba de eco «dos celulares que tocan a la vez» (A-06) falla a veces | Pendiente |
 
 ## Errores
 
@@ -644,6 +645,16 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - **Qué pasa:** un aparato que manda errores con nombres distintos agrega entradas que nunca se liberan.
 - **Cómo lo verifiqué:** script fuera del repositorio: 200 000 nombres falsos en `translateStack` hicieron crecer el montículo 35 MB (a 30 por minuto serían unas 110 h).
 - **Arreglo sugerido y riesgo:** guardar solo los archivos que existen dentro de `dist`, o poner un tope. Riesgo nulo.
+
+### A-59 · La prueba de eco «dos celulares que tocan a la vez» (A-06) falla a veces
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** No se sabe todavía: puede ser la prueba o un toque rechazado de verdad. La ráfaga de 8 celulares con 30 ms de latencia (A-06) sigue pasando.
+- **Estado:** Pendiente (anotado el 24 de octubre, sin arreglar, a pedido tuyo).
+- **Archivo:** `apps/server/src/server.test.ts:525-538` (`it('en eco, dos celulares que tocan a la vez sobre la misma vista no se rechazan (A-06)')`).
+- **Qué pasa:** los dos celulares mandan `up` con la misma `seq`, y a veces uno de los dos sale rechazado: `expected [ false, true ] to deeply equal [ true, true ]` (y otra vez `[ true, false ]`). La prueba no imprime la razón del rechazo, así que no se sabe si es «Tu pantalla iba atrasada» u otra.
+- **Cómo lo verifiqué:** 25 corridas seguidas de solo esa prueba (`npx vitest run apps/server/src/server.test.ts -t "dos celulares que tocan a la vez"`) en Linux: 23 pasaron y 2 fallaron (8 %), una con cada asiento.
+- **Arreglo sugerido y riesgo:** primero que la prueba muestre `reason` de la respuesta rechazada; con eso se ve si el servidor rechaza un toque válido (un error de verdad, en la revisión de `seq` con `syncKey` de `apps/server/src/room/match.ts`) o si la prueba lee una `seq` que ya cambió (por ejemplo, una vista de `a` anterior a que `b` quede sentado). Riesgo bajo.
 
 ## Mejoras
 

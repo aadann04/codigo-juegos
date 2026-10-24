@@ -1,13 +1,18 @@
 // Un tablero de Batalla naval: mar de noche, barcos con luz (no contornos), agua y aciertos. Los tiros de la última
-// salva caen con una animación corta; el barco hundido se ilumina.
+// salva caen con una animación corta; el barco hundido se ilumina. Con el piloto prendido, el estilo nuevo: la
+// cuadrícula es una red con boyas sobre el agua del lienzo, y los barcos, el fuego y la salpicadura van en caricatura.
 import { t } from '@recreo/ui'
 import { Cuadricula, type Casilla } from '../../ui/tablero/Cuadricula.tsx'
 import { SIZE, type Ship, type Shot } from '../rules.ts'
+import { usePiloto } from './escena/piloto.ts'
+import { BarcoCaricatura, Red, TiroCaricatura } from './escena/Piezas.tsx'
 
 export type ClaseBarco = 'propio' | 'hundido' | 'revelado' | 'elegido'
 
 export interface BarcoDibujo extends Ship {
   clase: ClaseBarco
+  /** Lugar en la flota (portaaviones, acorazado…), si se sabe. */
+  i?: number
 }
 
 /** Un barco: cápsula de vidrio con luz arriba; el hundido brilla ámbar. */
@@ -42,6 +47,7 @@ export function Mar({
   tocable,
   onCasilla,
   grande = false,
+  color,
 }: {
   etiqueta: string
   testId?: string
@@ -54,7 +60,10 @@ export function Mar({
   tocable?: (c: Casilla) => boolean
   onCasilla?: (c: Casilla) => void
   grande?: boolean
+  /** Color de la bandera de los barcos de este tablero (estilo nuevo). */
+  color?: string
 }) {
+  const piloto = usePiloto()
   const tiro = new Map(tiros.map((s) => [s.y * SIZE + s.x, s]))
   const elegida = new Set(elegidas.map((c) => c.y * SIZE + c.x))
   return (
@@ -63,7 +72,7 @@ export function Mar({
       rows={SIZE}
       etiqueta={etiqueta}
       rotulos
-      className={`naval-mar${grande ? ' grande' : ''}`}
+      className={`naval-mar${grande ? ' grande' : ''}${piloto ? ' piloto' : ''}`}
       testId={testId}
       {...(tocable ? { tocable } : {})}
       {...(onCasilla ? { onCasilla } : {})}
@@ -74,12 +83,15 @@ export function Mar({
         return elegida.has(c.y * SIZE + c.x) ? t('naval.casilla.elegida') : undefined
       }}
     >
-      {barcos.map((b, i) => (
-        <Barco key={i} b={b} />
-      ))}
-      {tiros.map((s) => (
-        <Tiro key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} />
-      ))}
+      {piloto && <Red />}
+      {barcos.map((b, i) => (piloto ? <BarcoCaricatura key={i} b={b} color={color} /> : <Barco key={i} b={b} />))}
+      {tiros.map((s) =>
+        piloto ? (
+          <TiroCaricatura key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} />
+        ) : (
+          <Tiro key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} />
+        ),
+      )}
       {elegidas.map((c) => (
         <circle key={`e${c.x},${c.y}`} className="naval-mira" cx={c.x + 0.5} cy={c.y + 0.5} r={0.3} />
       ))}

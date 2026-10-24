@@ -24,6 +24,7 @@
     "@recreo/realtime": "workspace:*",
     "@recreo/ui": "workspace:*",
     "lucide-react": "1.48.0",
+    "pixi.js": "8.22.0",
     "zod": "4.6.5"
   },
   "peerDependencies": {

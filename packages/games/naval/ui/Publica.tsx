@@ -1,15 +1,22 @@
 // La pantalla principal de Batalla naval: las aguas de cada quien con sus tiros, aciertos y barcos hundidos (nunca la
 // flota a flote), de quién es el turno y qué pasó con la última salva. Al final se revelan las dos flotas.
 import type { ClientView } from '@recreo/engine'
-import { t } from '@recreo/ui'
+import { playerColors, t } from '@recreo/ui'
+import { useState } from 'react'
 import { EstadoFinal, SeatName, useSonido } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { NavalPublic } from '../views.ts'
+import { coloresBandera, Escena } from './escena/Escena.tsx'
+import { Piloto, pilotoActivo } from './escena/piloto.ts'
 import { estadoTexto, ultimaSalva } from './Estado.tsx'
 import { Mar } from './Mar.tsx'
 
+/** Color de bandera de cada asiento (estilo nuevo). */
+export const banderas = (seats: SeatInfo[]) => coloresBandera([0, 1].map((i) => (seats[i]?.color ? (playerColors[seats[i].color] ?? null) : null)))
+
 /** Las aguas de los dos lados, con lo público. También la usa el celular de quien mira sin jugar. */
 export function Tableros({ pub, seats, grande = false }: { pub: NavalPublic; seats: SeatInfo[]; grande?: boolean }) {
+  const colores = banderas(seats)
   return (
     <div className="naval-tableros">
       {[0, 1].map((i) => {
@@ -27,6 +34,7 @@ export function Tableros({ pub, seats, grande = false }: { pub: NavalPublic; sea
               salva={pub.volleys}
               barcos={[...f.sunk.map((b) => ({ ...b, clase: 'hundido' as const })), ...(pub.revealed?.[i as 0 | 1] ?? []).map((b) => ({ ...b, clase: 'revelado' as const }))]}
               grande={grande}
+              color={colores[i]}
             />
             <p className="muted num">{t('naval.aFloteDe', { n: f.afloat })}</p>
           </section>
@@ -37,6 +45,7 @@ export function Tableros({ pub, seats, grande = false }: { pub: NavalPublic; sea
 }
 
 export function Publica({ view }: { view: ClientView }) {
+  const [piloto] = useState(pilotoActivo)
   const match = view.match
   const pub = match?.public as NavalPublic | undefined
   useSonido(pub?.phase === 'over', 'victoria')
@@ -44,7 +53,9 @@ export function Publica({ view }: { view: ClientView }) {
   const seats = seatInfo(view)
   const salva = ultimaSalva(pub, seats)
   return (
-    <section className="naval-public">
+    <Piloto.Provider value={piloto}>
+    <section className={`naval-public${piloto ? ' naval-piloto' : ''}`}>
+      {piloto && <Escena nivel="principal" colores={banderas(seats)} />}
       <h2>{t('naval.nombre')}</h2>
       {pub.phase === 'over' ? (
         <EstadoFinal testId="naval-estado" texto={estadoTexto(pub, seats, null)} tono="gana" particulas />
@@ -60,5 +71,6 @@ export function Publica({ view }: { view: ClientView }) {
       )}
       <Tableros pub={pub} seats={seats} grande />
     </section>
+    </Piloto.Provider>
   )
 }

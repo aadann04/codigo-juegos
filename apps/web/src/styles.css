@@ -2733,6 +2733,12 @@ details.reference[open] summary::before {
   fill: rgba(255, 255, 255, 0.1);
 }
 
+/* Sin el anillo del navegador: dentro del SVG escalado se dibuja del tamaño de varias casillas. El foco de teclado
+   se marca con el trazo ámbar. */
+.cuadricula .casilla:focus {
+  outline: none;
+}
+
 .cuadricula .casilla:focus-visible {
   outline: none;
   stroke: var(--accent);
@@ -2954,6 +2960,270 @@ details.reference[open] summary::before {
   .naval-tiro.nuevo,
   .naval-onda,
   .naval-barco.hundido rect:first-child {
+    animation: none;
+  }
+}
+
+/* ---------- Batalla naval: piloto del estilo nuevo (solo con ?piloto=naval) ---------- */
+/* Capas: (1) el lienzo de PixiJS con el entorno, detrás y sin toques; (2) la red, los barcos y los tiros en SVG;
+   (3) el vidrio de la interfaz. Contornos del tono más oscuro de cada cosa, colores planos y una sombra dura. */
+
+.naval-escena {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.naval-escena canvas {
+  display: block;
+}
+
+.naval-piloto {
+  position: relative;
+  isolation: isolate;
+  --n-borde: 3.5px;
+  --n-detalle: 2px;
+}
+
+.naval-public.naval-piloto {
+  --n-borde: 5px;
+  --n-detalle: 3px;
+}
+
+/* El texto va sobre el cielo: una píldora de vidrio oscuro lo deja leer. */
+.naval-piloto .naval-status:not(.naval-myturn),
+.naval-piloto .naval-salva,
+.naval-piloto > h2,
+.naval-piloto .naval-lado h3,
+.naval-piloto .naval-lado > p,
+.naval-piloto > p.muted {
+  align-self: center;
+  background: rgba(16, 12, 36, 0.5);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+.naval-piloto .naval-salva,
+.naval-piloto .naval-lado > p,
+.naval-piloto > p.muted {
+  color: var(--text-2);
+}
+
+.naval-public.naval-piloto > h2 {
+  margin: 0;
+  padding: 6px 24px;
+}
+
+/* La red flota sobre el agua del lienzo: nada de caja ni de mar dibujado en CSS. */
+.naval-mar.piloto {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
+  overflow: visible;
+}
+
+.naval-lado.blanco .naval-mar.piloto {
+  box-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(242, 196, 109, 0.35));
+}
+
+/* En la pantalla principal la red se acuesta un poco sobre el mar. */
+.naval-public.naval-piloto .naval-mar.grande {
+  width: min(31vw, 58vh, 640px);
+  transform: perspective(1800px) rotateX(16deg);
+  transform-origin: 50% 100%;
+}
+
+.naval-mar.piloto .cuadricula-rotulos text {
+  fill: #fff;
+  stroke: #142a42;
+  stroke-width: 0.09px;
+  paint-order: stroke;
+  font-weight: 600;
+}
+
+.naval-mar.piloto .casilla {
+  fill: rgba(10, 34, 58, 0.22);
+  stroke: none;
+}
+
+.naval-mar.piloto .casilla.tocable:hover {
+  fill: rgba(255, 255, 255, 0.12);
+}
+
+.naval-mar.piloto .casilla:focus-visible {
+  stroke: var(--accent);
+  stroke-width: 0.08;
+}
+
+.naval-mar.piloto .casilla.elegida {
+  fill: rgba(242, 196, 109, 0.3);
+}
+
+.naval-mar.piloto .cuadricula-encima * {
+  vector-effect: non-scaling-stroke;
+}
+
+.naval-red line {
+  stroke: rgba(232, 208, 160, 0.55);
+  stroke-width: 1.5px;
+}
+
+.naval-red-marco-borde {
+  fill: none;
+  stroke: #4f3a22;
+  stroke-width: calc(var(--n-borde) * 2 + 1px);
+}
+
+.naval-red-marco {
+  fill: none;
+  stroke: #e3c992;
+  stroke-width: calc(var(--n-borde) + 0.5px);
+}
+
+.naval-boya circle:first-child {
+  fill: #e2574c;
+  stroke: #6e231e;
+  stroke-width: var(--n-borde);
+}
+
+.naval-boya-brillo {
+  fill: #fff4e8;
+}
+
+/* Barcos vistos desde arriba. */
+.naval-barco.piloto .b-agua {
+  fill: rgba(6, 22, 42, 0.38);
+}
+
+.naval-barco.piloto .b-casco {
+  fill: #8796a5;
+}
+
+.naval-barco.piloto .b-casco.sub {
+  fill: #566575;
+}
+
+.naval-barco.piloto .b-sombra {
+  fill: #66737f;
+}
+
+.naval-barco.piloto .b-borde {
+  stroke: #262e3a;
+  stroke-width: var(--n-detalle);
+  stroke-linejoin: round;
+}
+
+.naval-barco.piloto .b-contorno {
+  fill: none;
+  stroke-width: var(--n-borde);
+}
+
+.naval-barco.piloto .b-torreta rect {
+  fill: #5d6a78;
+}
+
+.naval-barco.piloto .b-torreta circle {
+  fill: #a7b2bd;
+}
+
+.naval-barco.piloto .b-puente {
+  fill: #dfe4e9;
+}
+
+.naval-barco.piloto .b-pista {
+  fill: #5a6470;
+}
+
+.naval-barco.piloto .b-raya {
+  stroke: #f2efe6;
+  stroke-width: var(--n-detalle);
+  stroke-dasharray: 6 5;
+}
+
+.naval-barco.piloto .b-tela {
+  stroke-width: var(--n-detalle);
+  stroke-linejoin: round;
+}
+
+.naval-barco.piloto .b-mastil,
+.naval-barco.piloto .b-periscopio {
+  fill: #262e3a;
+}
+
+.naval-barco.piloto.elegido .b-contorno {
+  stroke: var(--accent);
+  stroke-width: calc(var(--n-borde) + 1.5px);
+}
+
+.naval-barco.piloto.hundido {
+  filter: saturate(0.35) brightness(0.62);
+  animation: none;
+}
+
+.naval-barco.piloto.revelado {
+  opacity: 0.88;
+}
+
+/* Tiros: el acierto arde con humo; el agua deja un aro de espuma. */
+.naval-llama {
+  fill: #ff8a3a;
+  stroke: #9c3a18;
+  stroke-width: var(--n-detalle);
+  stroke-linejoin: round;
+}
+
+.naval-llama-centro {
+  fill: #ffd85e;
+}
+
+.naval-humo {
+  fill: #6b6475;
+  stroke: #37313f;
+  stroke-width: var(--n-detalle);
+}
+
+.naval-fuego {
+  animation: naval-llama 900ms ease-in-out infinite alternate;
+}
+
+@keyframes naval-llama {
+  to {
+    transform: scale(1.08, 0.92);
+  }
+}
+
+.naval-salpicadura-borde {
+  fill: none;
+  stroke: #173452;
+  stroke-width: calc(var(--n-detalle) * 2 + 2px);
+}
+
+.naval-salpicadura-aro {
+  fill: none;
+  stroke: #eef5f6;
+  stroke-width: calc(var(--n-detalle) + 0.5px);
+}
+
+.naval-salpicadura-gota {
+  fill: #eef5f6;
+  stroke: #173452;
+  stroke-width: var(--n-detalle);
+}
+
+.naval-mar.piloto .naval-mira {
+  stroke-width: var(--n-borde);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .naval-fuego {
     animation: none;
   }
 }

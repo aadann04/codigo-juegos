@@ -11,12 +11,14 @@ import { barcoEn, girarBarco, moverBarco } from '../colocacion.ts'
 import { other, SIZE, type Ship } from '../rules.ts'
 import type { NavalPrivate, NavalPublic } from '../views.ts'
 import { estadoTexto, ultimaSalva } from './Estado.tsx'
+import { Escena } from './escena/Escena.tsx'
+import { Piloto, pilotoActivo } from './escena/piloto.ts'
 import { Mar, type BarcoDibujo } from './Mar.tsx'
-import { Tableros } from './Publica.tsx'
+import { banderas, Tableros } from './Publica.tsx'
 
 const sinPos = (ships: Ship[]) => ships.map(({ x, y, horizontal }) => ({ x, y, horizontal }))
 
-function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPrivate; listoRival: boolean; nombreRival: string; busy: boolean; send: (a: unknown) => Promise<boolean> }) {
+function Colocar({ priv, listoRival, nombreRival, busy, send, colores }: { priv: NavalPrivate; listoRival: boolean; nombreRival: string; busy: boolean; send: (a: unknown) => Promise<boolean>; colores: [string, string] }) {
   const [borrador, setBorrador] = useState<Ship[] | null>(null)
   const [elegido, setElegido] = useState<number | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -69,11 +71,12 @@ function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPri
     if (borrador && !(await send({ type: 'place', ships: sinPos(borrador) }))) return
     await send({ type: 'ready' })
   }
-  const barcos: BarcoDibujo[] = ships.map((b, i) => ({ ...b, clase: i === elegido && !priv.ready ? 'elegido' : 'propio' }))
+  const barcos: BarcoDibujo[] = ships.map((b, i) => ({ ...b, i, clase: i === elegido && !priv.ready ? 'elegido' : 'propio' }))
+  const color = colores[priv.seat]
   if (priv.ready) {
     return (
       <>
-        <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} />
+        <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} color={color} />
         <p className="muted center-text">{listoRival ? t('naval.empieza') : t('naval.esperandoA', { nombre: nombreRival })}</p>
       </>
     )
@@ -81,7 +84,7 @@ function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPri
   return (
     <>
       <div className="naval-colocar" onPointerDown={agarrar} onPointerMove={arrastrar} onPointerUp={soltar} onPointerCancel={soltar}>
-        <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} tocable={() => !busy} onCasilla={tocar} />
+        <Mar etiqueta={t('naval.tuFlota')} testId="naval-flota" barcos={barcos} tocable={() => !busy} onCasilla={tocar} color={color} />
       </div>
       <p className="muted center-text" role="status">
         {aviso ?? t('naval.comoColocar')}
@@ -98,7 +101,7 @@ function Colocar({ priv, listoRival, nombreRival, busy, send }: { priv: NavalPri
   )
 }
 
-function Disparar({ priv, pub, busy, send }: { priv: NavalPrivate; pub: NavalPublic; busy: boolean; send: (a: unknown) => Promise<boolean> }) {
+function Disparar({ priv, pub, busy, send, colores }: { priv: NavalPrivate; pub: NavalPublic; busy: boolean; send: (a: unknown) => Promise<boolean>; colores: [string, string] }) {
   const [elegidas, setElegidas] = useState<Casilla[]>([])
   // Al cambiar de turno se limpia la mira.
   useEffect(() => setElegidas([]), [pub.volleys])
@@ -117,13 +120,14 @@ function Disparar({ priv, pub, busy, send }: { priv: NavalPrivate; pub: NavalPub
         tiros={rival.incoming}
         salva={pub.volleys}
         barcos={rival.sunk.map((b) => ({ ...b, clase: 'hundido' }))}
+        color={colores[other(priv.seat)]}
         elegidas={elegidas}
         tocable={(c) => priv.myTurn && !busy && !tirado.has(k(c))}
         onCasilla={tocar}
       />
       <p className="muted center-text num">{t('naval.aFlote', { n: mia.afloat, total: priv.ships.length })}</p>
       <HoldToReveal compacta testId="naval-ver-flota" aviso={t('naval.verFlota')}>
-        <Mar etiqueta={t('naval.tuFlota')} barcos={priv.ships.map((b) => ({ ...b, clase: 'propio' }))} tiros={mia.incoming} salva={pub.volleys} />
+        <Mar etiqueta={t('naval.tuFlota')} barcos={priv.ships.map((b, i) => ({ ...b, i, clase: 'propio' }))} tiros={mia.incoming} salva={pub.volleys} color={colores[priv.seat]} />
       </HoldToReveal>
       <div className="bottom-bar">
         <button className="btn primary" data-testid="naval-disparar" disabled={!listo || busy} onClick={() => void send({ type: 'fire', shots: elegidas })}>
@@ -135,6 +139,7 @@ function Disparar({ priv, pub, busy, send }: { priv: NavalPrivate; pub: NavalPub
 }
 
 export function Celular({ view, act, rematch }: GameUiProps) {
+  const [piloto] = useState(pilotoActivo)
   const { busy, error, send } = useAct(act, view.match?.seq)
   const match = view.match
   const priv = match?.private as NavalPrivate | null
@@ -147,8 +152,11 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const yo = priv?.seat ?? null
   const salva = ultimaSalva(pub, seats)
   const over = pub.phase === 'over'
+  const colores = banderas(seats)
   return (
-    <div className="screen naval-phone">
+    <Piloto.Provider value={piloto}>
+    <div className={`screen naval-phone${piloto ? ' naval-piloto' : ''}`}>
+      {piloto && <Escena nivel="celular" colores={colores} />}
       {over ? (
         <EstadoFinal testId="naval-estado" texto={estadoTexto(pub, seats, yo)} tono={yo === null ? 'neutral' : pub.winner === yo ? 'gana' : 'pierde'} particulas={pub.winner === yo} />
       ) : (
@@ -162,17 +170,18 @@ export function Celular({ view, act, rematch }: GameUiProps) {
         </p>
       )}
       {priv && pub.phase === 'placement' && (
-        <Colocar priv={priv} listoRival={pub.fleets[other(priv.seat) as 0 | 1]!.ready} nombreRival={seats[other(priv.seat)]?.name ?? ''} busy={busy} send={send} />
+        <Colocar priv={priv} listoRival={pub.fleets[other(priv.seat) as 0 | 1]!.ready} nombreRival={seats[other(priv.seat)]?.name ?? ''} busy={busy} send={send} colores={colores} />
       )}
-      {priv && pub.phase === 'battle' && <Disparar priv={priv} pub={pub} busy={busy} send={send} />}
+      {priv && pub.phase === 'battle' && <Disparar priv={priv} pub={pub} busy={busy} send={send} colores={colores} />}
       {!priv && <Tableros pub={pub} seats={seats} />}
       {over && pub.revealed && yo !== null && (
         <>
-          <Mar etiqueta={t('naval.marRival')} testId="naval-mira" tiros={pub.fleets[other(yo) as 0 | 1]!.incoming} barcos={[...pub.fleets[other(yo) as 0 | 1]!.sunk.map((b) => ({ ...b, clase: 'hundido' as const })), ...pub.revealed[other(yo) as 0 | 1].map((b) => ({ ...b, clase: 'revelado' as const }))]} />
+          <Mar etiqueta={t('naval.marRival')} testId="naval-mira" color={colores[other(yo)]} tiros={pub.fleets[other(yo) as 0 | 1]!.incoming} barcos={[...pub.fleets[other(yo) as 0 | 1]!.sunk.map((b) => ({ ...b, clase: 'hundido' as const })), ...pub.revealed[other(yo) as 0 | 1].map((b) => ({ ...b, clase: 'revelado' as const }))]} />
           <RematchBar view={view} rematch={rematch} />
         </>
       )}
       <ActError error={error} />
     </div>
+    </Piloto.Provider>
   )
 }
