@@ -4,6 +4,10 @@ Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIEN
 
 ## Última actualización de PENDIENTES, hasta el 24 de octubre
 
+Antes del entorno completo de Batalla naval (24 de octubre), sin cambios en el texto:
+
+24 de octubre de 2026, rama `despues-del-martes`: punto 3 empezado. Ficha de Batalla naval aprobada; 3 capturas de la dirección en `capturas/piloto-naval/` (estilo nuevo solo con `?piloto=naval`), esperando tu visto bueno; `pnpm build` mide cada juego (naval: 156 KB de 600). A-59 anotado.
+
 Antes del piloto gráfico (24 de octubre), sin cambios en el texto:
 
 24 de octubre de 2026, rama `despues-del-martes`: A-47 hecho con M-02 (ajuste «Barra de tareas» en los dos Polizón, «solo en reuniones» por omisión; prueba que cambia solo el rol en `packages/games/polizon-cuartos/barra.test.ts`; unitarias, secretos y las E2E de los dos Polizón en Android e iPhone pasaron, 18 de 18).

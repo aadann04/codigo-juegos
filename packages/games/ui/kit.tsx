@@ -134,10 +134,15 @@ export function PlayerPicker({ seats, choices, onPick, disabled, selected, testI
  * Tarjeta secreta: se ve solo mientras se mantiene presionada, para que el vecino no la lea. `compacta` la vuelve
  * un botón chico (con el texto `aviso`) que muestra la tarjeta flotando debajo, sin mover lo demás de la pantalla.
  */
-export function HoldToReveal({ children, testId, compacta = false, aviso }: { children: ReactNode; testId?: string; compacta?: boolean; aviso?: string }) {
+export function HoldToReveal({ children, testId, compacta = false, aviso, onCambio }: { children: ReactNode; testId?: string; compacta?: boolean; aviso?: string; onCambio?: (shown: boolean) => void }) {
   const [shown, setShown] = useState(false)
-  const show = () => setShown(true)
-  const hide = () => setShown(false)
+  // `onCambio` sirve para dejar un espejo de lo secreto que se está mostrando (lo revisan las E2E).
+  const cambia = (v: boolean) => {
+    setShown(v)
+    onCambio?.(v)
+  }
+  const show = () => cambia(true)
+  const hide = () => cambia(false)
   return (
     <button
       type="button"

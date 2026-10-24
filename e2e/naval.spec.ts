@@ -1,6 +1,7 @@
 // Batalla naval de punta a punta. Dos celulares colocan (uno
 // mueve un barco tocando y luego arrastrándolo, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
-// ningún celular muestra su flota mientras no se sostiene «Ver tu flota». Y un celular chico contra el bot.
+// ningún celular muestra su flota mientras no se sostiene «Ver tu flota» (ni en su espejo, `data-barcos-propios`).
+// Y un celular chico contra el bot. Con NAVAL_PILOTO=1 corre igual con el estilo nuevo (el piloto gráfico).
 import { expect, test, type Page } from '@playwright/test'
 import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
@@ -15,6 +16,11 @@ async function flota(p: Page): Promise<string[]> {
     const [x, y, o, n] = b.split(',')
     return Array.from({ length: Number(n) }, (_, i) => (o === 'h' ? nombre(Number(x) + i, Number(y)) : nombre(Number(x), Number(y) + i)))
   })
+}
+
+/** Con NAVAL_PILOTO=1, prende el estilo nuevo en la pantalla principal y en los celulares antes de empezar. */
+async function piloto(...ps: Page[]) {
+  if (process.env.NAVAL_PILOTO) for (const p of ps) await p.evaluate(() => localStorage.setItem('recreo.piloto.naval', '1'))
 }
 
 async function iniciar(host: Page) {
@@ -37,6 +43,7 @@ test('2 celulares: colocar, disparar hasta hundir toda la flota y revancha; de r
   await setMode(host, 'Pantalla principal')
   const a = await joinPhone(browser, host, info.project.use, playerName('Nava', info))
   const b = await joinPhone(browser, host, info.project.use, playerName('Navb', info))
+  await piloto(host, a, b)
   await iniciar(host)
   for (const p of [a, b]) await expect(estado(p)).toHaveText('Coloca tu flota')
   await shot(a, 'naval-colocar', info)
@@ -92,13 +99,17 @@ test('2 celulares: colocar, disparar hasta hundir toda la flota y revancha; de r
   // De reojo: en la batalla ningún celular dibuja su flota mientras no se sostiene «Ver tu flota».
   for (const p of [a, b]) {
     await expect(p.locator('.naval-barco.propio')).toHaveCount(0)
+    await expect(p.getByTestId('naval-espejo')).toHaveAttribute('data-barcos-propios', '0')
     await expect(p.getByTestId('naval-ver-flota')).toBeVisible()
     await expect(p.getByTestId('naval-disparar')).toBeVisible()
   }
   await primero.getByTestId('naval-ver-flota').dispatchEvent('pointerdown')
   await expect(primero.locator('.naval-barco.propio')).toHaveCount(5)
+  await expect(primero.getByTestId('naval-espejo')).toHaveAttribute('data-barcos-propios', '5')
+  await expect(segundo.getByTestId('naval-espejo')).toHaveAttribute('data-barcos-propios', '0')
   await primero.getByTestId('naval-ver-flota').dispatchEvent('pointerup')
   await expect(primero.locator('.naval-barco.propio')).toHaveCount(0)
+  await expect(primero.getByTestId('naval-espejo')).toHaveAttribute('data-barcos-propios', '0')
   await shot(host, 'naval-host-colocado', info)
 
   // El primero hunde la flota del otro; el otro tira al agua.
@@ -134,6 +145,7 @@ test('celular chico contra el bot: todo cabe sin desplazarse y el bot contesta',
   await setMode(host, 'Cada celular')
   const chica = { ...info.project.use, viewport: { width: 375, height: 667 } }
   const p = await joinPhone(browser, host, chica, playerName('Navc', info))
+  await piloto(host, p)
   await iniciar(host)
   await expect(estado(p)).toHaveText('Coloca tu flota')
   const dentro = async (testId: string) => {

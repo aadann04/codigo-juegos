@@ -7,7 +7,7 @@ describe('sonidos', () => {
   beforeEach(() => sonados().splice(0))
 
   it('lo de todos solo en la pantalla principal; lo propio solo en el celular', () => {
-    for (const s of ['alarma', 'apagon', 'reunion', 'victoria', 'carta', 'ultima'] as const) {
+    for (const s of ['alarma', 'apagon', 'reunion', 'victoria', 'carta', 'ultima', 'canonazo', 'salpicadura', 'explosion', 'hundido'] as const) {
       expect(suenaEn('principal', s)).toBe(true)
       expect(suenaEn('celular', s)).toBe(false)
     }

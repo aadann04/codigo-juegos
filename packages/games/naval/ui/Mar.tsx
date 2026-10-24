@@ -1,9 +1,10 @@
 // Un tablero de Batalla naval: mar de noche, barcos con luz (no contornos), agua y aciertos. Los tiros de la última
 // salva caen con una animación corta; el barco hundido se ilumina. Con el piloto prendido, el estilo nuevo: la
-// cuadrícula es una red con boyas sobre el agua del lienzo, y los barcos, el fuego y la salpicadura van en caricatura.
+// cuadrícula es una red con boyas sobre el agua del lienzo, y los barcos, el fuego y la salpicadura van en caricatura;
+// el barco hundido se ladea sin fuego encima y, en la pantalla principal (`grande`), deja restos.
 import { t } from '@recreo/ui'
 import { Cuadricula, type Casilla } from '../../ui/tablero/Cuadricula.tsx'
-import { SIZE, type Ship, type Shot } from '../rules.ts'
+import { cellsOf, SIZE, type Ship, type Shot } from '../rules.ts'
 import { usePiloto } from './escena/piloto.ts'
 import { BarcoCaricatura, Red, TiroCaricatura } from './escena/Piezas.tsx'
 
@@ -66,6 +67,9 @@ export function Mar({
   const piloto = usePiloto()
   const tiro = new Map(tiros.map((s) => [s.y * SIZE + s.x, s]))
   const elegida = new Set(elegidas.map((c) => c.y * SIZE + c.x))
+  const ultimos = salva === undefined ? [] : tiros.filter((s) => s.volley === salva)
+  const hundidas = new Map(barcos.filter((b) => b.clase === 'hundido').flatMap((b) => cellsOf(b).map((c) => [c.y * SIZE + c.x, b] as const)))
+  const recienHundidos = new Set(ultimos.flatMap((s) => hundidas.get(s.y * SIZE + s.x) ?? []))
   return (
     <Cuadricula
       cols={SIZE}
@@ -84,10 +88,10 @@ export function Mar({
       }}
     >
       {piloto && <Red />}
-      {barcos.map((b, i) => (piloto ? <BarcoCaricatura key={i} b={b} color={color} /> : <Barco key={i} b={b} />))}
+      {barcos.map((b, i) => (piloto ? <BarcoCaricatura key={i} b={b} color={color} restos={grande} nuevo={recienHundidos.has(b)} /> : <Barco key={i} b={b} />))}
       {tiros.map((s) =>
         piloto ? (
-          <TiroCaricatura key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} />
+          hundidas.has(s.y * SIZE + s.x) ? null : <TiroCaricatura key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} orden={ultimos.indexOf(s)} />
         ) : (
           <Tiro key={`${s.x},${s.y}`} s={s} nuevo={salva !== undefined && s.volley === salva} />
         ),

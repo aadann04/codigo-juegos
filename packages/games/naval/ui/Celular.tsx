@@ -1,8 +1,9 @@
 // El celular de Batalla naval. Al colocar: tu flota en el tablero (arrastrar un barco lo lleva a otro lado; o tocarlo
 // lo escoge, tocar una casilla lo lleva ahí y tocarlo otra vez lo gira), «Al azar» y «Listo». Al disparar: el mar del rival con tus tiros, y tu flota
-// solo mientras sostienes «Ver mi flota» (de reojo, los dos celulares se ven igual). Al final, las dos flotas.
+// solo mientras sostienes «Ver mi flota» (de reojo, los dos celulares se ven igual); `data-barcos-propios` es el espejo
+// de cuántos barcos tuyos se están dibujando, para las E2E. Al final, las dos flotas.
 import { t } from '@recreo/ui'
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { ActError, EstadoFinal, HoldToReveal, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
@@ -11,8 +12,12 @@ import { barcoEn, girarBarco, moverBarco } from '../colocacion.ts'
 import { other, SIZE, type Ship } from '../rules.ts'
 import type { NavalPrivate, NavalPublic } from '../views.ts'
 import { estadoTexto, ultimaSalva } from './Estado.tsx'
+import type { Control } from './escena/dibujo.ts'
 import { Escena } from './escena/Escena.tsx'
 import { Piloto, pilotoActivo } from './escena/piloto.ts'
+import { Transicion, Victoria } from './escena/Rotulos.tsx'
+import { VUELO } from './escena/tiempos.ts'
+import { useSalva } from './escena/useSalva.ts'
 import { Mar, type BarcoDibujo } from './Mar.tsx'
 import { banderas, Tableros } from './Publica.tsx'
 
@@ -103,17 +108,19 @@ function Colocar({ priv, listoRival, nombreRival, busy, send, colores }: { priv:
 
 function Disparar({ priv, pub, busy, send, colores }: { priv: NavalPrivate; pub: NavalPublic; busy: boolean; send: (a: unknown) => Promise<boolean>; colores: [string, string] }) {
   const [elegidas, setElegidas] = useState<Casilla[]>([])
+  const [viendo, setViendo] = useState(false)
   // Al cambiar de turno se limpia la mira.
   useEffect(() => setElegidas([]), [pub.volleys])
   const rival = pub.fleets[other(priv.seat) as 0 | 1]
   const mia = pub.fleets[priv.seat as 0 | 1]
+  const hundidos = new Set(mia.sunk.map((b) => b.i))
   const tirado = new Set(rival.incoming.map((s) => s.y * SIZE + s.x))
   const k = (c: Casilla) => c.y * SIZE + c.x
   const tocar = (c: Casilla) =>
     setElegidas((e) => (e.some((x) => k(x) === k(c)) ? e.filter((x) => k(x) !== k(c)) : priv.shots === 1 ? [c] : e.length < priv.shots ? [...e, c] : e))
   const listo = priv.myTurn && elegidas.length === priv.shots
   return (
-    <>
+    <div className="naval-batalla" data-testid="naval-espejo" data-barcos-propios={viendo ? priv.ships.length : 0}>
       <Mar
         etiqueta={t('naval.marRival')}
         testId="naval-mira"
@@ -126,15 +133,16 @@ function Disparar({ priv, pub, busy, send, colores }: { priv: NavalPrivate; pub:
         onCasilla={tocar}
       />
       <p className="muted center-text num">{t('naval.aFlote', { n: mia.afloat, total: priv.ships.length })}</p>
-      <HoldToReveal compacta testId="naval-ver-flota" aviso={t('naval.verFlota')}>
-        <Mar etiqueta={t('naval.tuFlota')} barcos={priv.ships.map((b, i) => ({ ...b, i, clase: 'propio' }))} tiros={mia.incoming} salva={pub.volleys} color={colores[priv.seat]} />
+      <HoldToReveal compacta testId="naval-ver-flota" aviso={t('naval.verFlota')} onCambio={setViendo}>
+        <span className="naval-tu-flota-titulo">{t('naval.tuFlota')}</span>
+        <Mar etiqueta={t('naval.tuFlota')} barcos={priv.ships.map((b, i) => ({ ...b, i, clase: hundidos.has(i) ? 'hundido' : 'propio' }))} tiros={mia.incoming} salva={pub.volleys} color={colores[priv.seat]} />
       </HoldToReveal>
       <div className="bottom-bar">
         <button className="btn primary" data-testid="naval-disparar" disabled={!listo || busy} onClick={() => void send({ type: 'fire', shots: elegidas })}>
           {priv.shots > 1 ? t('naval.dispararN', { n: priv.shots }) : t('naval.disparar')}
         </button>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -144,8 +152,10 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const match = view.match
   const priv = match?.private as NavalPrivate | null
   const myTurn = priv?.myTurn ?? false
+  const control = useRef<Control | null>(null)
   useBuzz(myTurn)
   useSonido(myTurn, 'turno')
+  useSalva(match?.public as NavalPublic | undefined, control, 'celular', priv?.seat ?? null, piloto)
   if (!match) return null
   const pub = match.public as NavalPublic
   const seats = seatInfo(view)
@@ -155,9 +165,12 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const colores = banderas(seats)
   return (
     <Piloto.Provider value={piloto}>
-    <div className={`screen naval-phone${piloto ? ' naval-piloto' : ''}`}>
-      {piloto && <Escena nivel="celular" colores={colores} />}
-      {over ? (
+    <div className={`screen naval-phone${piloto ? ' naval-piloto' : ''} fase-${pub.phase}`} style={{ '--n-vuelo': `${VUELO.celular}s` } as CSSProperties}>
+      {piloto && <Escena nivel="celular" colores={colores} control={control} ganador={pub.winner as 0 | 1 | null} festejo={pub.winner !== null && pub.winner === yo} />}
+      {piloto && <Transicion fase={pub.phase} />}
+      {over && piloto ? (
+        <Victoria pub={pub} seats={seats} yo={yo} />
+      ) : over ? (
         <EstadoFinal testId="naval-estado" texto={estadoTexto(pub, seats, yo)} tono={yo === null ? 'neutral' : pub.winner === yo ? 'gana' : 'pierde'} particulas={pub.winner === yo} />
       ) : (
         <p className={`naval-status${myTurn ? ' naval-myturn' : ''}`} role="status" data-testid="naval-estado">

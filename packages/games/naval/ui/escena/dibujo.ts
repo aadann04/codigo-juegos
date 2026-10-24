@@ -3,8 +3,13 @@
 // objeto, colores planos y una sola sombra dura; la luz viene de la izquierda.
 // Pantalla principal: además, los dos barcos de las flotas con la bandera de cada jugador, gaviotas y olas al frente.
 // Celular: el mismo mar más simple (sin barcos, gaviotas ni olas al frente), con el fondo fijo en una textura y el
-// ambiente a 20 cuadros por segundo. Con «reducir movimiento», nada se mueve.
+// ambiente a 20 cuadros por segundo; mientras hay un cañonazo en el aire, a ritmo normal (tope de 120).
+// Con «reducir movimiento», nada se mueve y no hay efectos.
+// Encima del entorno van los efectos de las acciones (`fx.ts`): el cañonazo, la salpicadura, la explosión y, al
+// final, el barco del que perdió se hunde y hay fuegos artificiales.
 import { Application, Container, Graphics } from 'pixi.js'
+import { azar, bala, columnaHumo, explosion, fogonazo, fuegos, salpicadura, type Efecto, type Punto } from './fx.ts'
+import { ESCALON, VUELO } from './tiempos.ts'
 
 export type Nivel = 'principal' | 'celular'
 
@@ -55,17 +60,25 @@ function tono(c: number, f: number): number {
   return (canal(16) << 16) | (canal(8) << 8) | canal(0)
 }
 
-/** Azar con semilla para que el mar se vea igual cada vez (no es de las reglas: es solo el dibujo). */
-function azar(semilla: number) {
-  let s = semilla >>> 0
-  return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32
+/** Lo que pasa con los barcos de la pantalla principal: cuándo dispararon, cuándo les dieron y quién ganó. */
+interface Momentos {
+  disparo: [number, number]
+  golpe: [number, number]
+  ganador: 0 | 1 | null
+  final: number
 }
 
 interface Escenario {
   raiz: Container
   W: number
   H: number
-  mover: (t: number) => void
+  mover: (t: number, m: Momentos) => void
+  /** Dónde sale la bala del cañón del barco de `i`, en coordenadas de pantalla (solo en la pantalla principal). */
+  boca: (i: 0 | 1) => Punto | null
+  /** Dónde está el barco de `i`, para el humo cuando se hunde. */
+  barco: (i: 0 | 1) => Punto | null
+  u: number
+  cielo: number
 }
 
 /** Una nube: bolas unidas con un solo contorno por fuera y la sombra abajo. */
@@ -254,14 +267,14 @@ function armar(W: number, H: number, principal: boolean, colores: [number, numbe
         c.scale.set(u * (i ? -1 : 1), u)
         c.x = i ? W - 150 * u : 150 * u
         raiz.addChild(c)
-        return { c, flag, color, base: H - 118 * u, fase: i * 2.1 }
+        return { c, flag, color, x: c.x, base: H - 118 * u, fase: i * 2.1 }
       })
     : []
   const gaviotas = principal ? Array.from({ length: 4 }, (_, i) => ({ x0: rnd() * W, y: hz * (0.25 + rnd() * 0.45), vel: (26 + rnd() * 18) * u, fase: i * 1.7 })) : []
   const frente = new Graphics()
   if (principal) raiz.addChild(frente)
 
-  const mover = (t: number) => {
+  const mover = (t: number, m: Momentos) => {
     for (const n of nubes) n.g.x = ((n.x0 + t * n.vel) % (W + 260 * u)) - 160 * u
     vivo.clear()
     // Reflejo del sol: franjas cortas que tiemblan.
@@ -301,11 +314,26 @@ function armar(W: number, H: number, principal: boolean, colores: [number, numbe
           .stroke({ width: ancho, color, cap: 'round', join: 'round' })
       }
     }
-    for (const b of barcos) {
-      b.c.y = b.base + Math.sin(t * 1.1 + b.fase) * 5 * u
-      b.c.rotation = Math.sin(t * 0.9 + b.fase) * 0.025
+    barcos.forEach((b, i) => {
+      const dir = i ? -1 : 1
+      let y = b.base + Math.sin(t * 1.1 + b.fase) * 5 * u
+      let rot = Math.sin(t * 0.9 + b.fase) * 0.025
+      // Retroceso del cañonazo y sacudida al recibir un acierto.
+      const ed = t - m.disparo[i]!
+      const x = b.x - (ed >= 0 && ed < 0.5 ? dir * 14 * u * Math.sin((ed / 0.5) * Math.PI) * (1 - ed / 0.5) : 0)
+      const eg = t - m.golpe[i]!
+      if (eg >= 0 && eg < 1.2) rot += Math.sin(eg * 16) * 0.07 * (1 - eg / 1.2)
+      // El que perdió se hunde por la popa: la proa se levanta y el barco baja hasta quedar bajo las olas.
+      if (m.ganador !== null && m.ganador !== i) {
+        const k = Math.min(1, Math.max(0, (t - m.final) / 3.6))
+        rot -= dir * 0.5 * k * k
+        y += 190 * u * k ** 1.7
+      }
+      b.c.x = x
+      b.c.y = y
+      b.c.rotation = rot
       bandera(b.flag, b.color, 6, t, b.fase)
-    }
+    })
     if (principal) {
       // Olas al frente: tapan la línea de flotación de los barcos.
       frente.clear()
@@ -321,36 +349,121 @@ function armar(W: number, H: number, principal: boolean, colores: [number, numbe
       }
     }
   }
-  return { raiz, W, H, mover }
+  const boca = (i: 0 | 1) => {
+    const b = barcos[i]
+    return b ? b.c.toGlobal({ x: 140, y: -28 }) : null
+  }
+  const barco = (i: 0 | 1) => {
+    const b = barcos[i]
+    return b ? b.c.toGlobal({ x: 0, y: -10 }) : null
+  }
+  return { raiz, W, H, mover, boca, barco, u, cielo: hz }
 }
 
-/** Pone el lienzo dentro de `el` y anima el entorno. Devuelve cómo quitarlo. */
-export async function montar(el: HTMLElement, { nivel, colores }: { nivel: Nivel; colores: [string, string] }): Promise<() => void> {
+/** Un blanco de la salva, en coordenadas de pantalla, con el tamaño de su casilla. */
+export interface Blanco extends Punto {
+  tam: number
+  acierto: boolean
+  /** Este tiro hundió un barco. */
+  hunde: boolean
+}
+
+export interface Control {
+  /** El asiento `tirador` dispara a cada blanco, uno tras otro. */
+  disparo: (tirador: 0 | 1, blancos: Blanco[]) => void
+  /** La partida terminó (`null`: volvió a empezar). Con `festejo`, fuegos artificiales. */
+  final: (ganador: 0 | 1 | null, festejo: boolean, colores?: string[]) => void
+  quitar: () => void
+}
+
+/** Pone el lienzo dentro de `el` y anima el entorno. Devuelve cómo dispararle y cómo quitarlo. */
+export async function montar(el: HTMLElement, { nivel, colores }: { nivel: Nivel; colores: [string, string] }): Promise<Control> {
   const principal = nivel === 'principal'
   const app = new Application()
   await app.init({ resizeTo: el, backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, principal ? 1.5 : 2), preference: 'webgl' })
   el.appendChild(app.canvas)
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Celular: el ambiente a 20 cuadros por segundo. Quieto: solo se redibuja si cambia el tamaño.
-  app.ticker.maxFPS = quieto ? 2 : principal ? 60 : 20
+  // Ambiente: 60 cuadros en la pantalla principal y 20 en el celular. Quieto: solo se redibuja si cambia el tamaño.
+  const ambiente = quieto ? 2 : principal ? 60 : 20
+  app.ticker.maxFPS = ambiente
   const c: [number, number] = [hex(colores[0]), hex(colores[1])]
   let escena: Escenario | null = null
   let t = 0
+  const m: Momentos = { disparo: [-9, -9], golpe: [-9, -9], ganador: null, final: 0 }
+  const fx = new Graphics()
+  app.stage.addChild(fx)
+  let efectos: Efecto[] = []
+  const rnd = azar(principal ? 31 : 37)
   app.ticker.add((tk) => {
-    if (!quieto) t += tk.deltaMS / 1000
+    // Tiempo real (no el que PixiJS recorta cuando un cuadro tarda): la bala cae cuando la marca aparece en la red.
+    if (!quieto) t += Math.min(tk.elapsedMS, 250) / 1000
     const { width: W, height: H } = app.screen
     if (!escena || escena.W !== W || escena.H !== H) {
       escena?.raiz.destroy({ children: true })
       escena = armar(W, H, principal, c)
-      app.stage.addChild(escena.raiz)
+      app.stage.addChildAt(escena.raiz, 0)
     }
-    escena.mover(t)
+    escena.mover(t, m)
+    fx.clear()
+    efectos = efectos.filter((e) => e(fx, t))
+    // Mientras hay algo en el aire (o un barco hundiéndose), a ritmo normal; luego, de vuelta al ambiente.
+    const hundiendo = m.ganador !== null && t - m.final < 4
+    app.ticker.maxFPS = efectos.length || hundiendo ? (principal ? 60 : 120) : ambiente
   })
   // Con la pantalla apagada o en otra pestaña, no se dibuja.
-  const visible = () => (document.hidden ? app.ticker.stop() : app.ticker.start())
+  // Lo que estaba en el aire se descarta: al volver no se repiten tiros viejos.
+  const visible = () => {
+    if (document.hidden) {
+      app.ticker.stop()
+      efectos = []
+    } else app.ticker.start()
+  }
   document.addEventListener('visibilitychange', visible)
-  return () => {
-    document.removeEventListener('visibilitychange', visible)
-    app.destroy({ removeView: true }, { children: true })
+  const vuelo = VUELO[nivel]
+  return {
+    disparo(tirador, blancos) {
+      if (quieto || !escena) return
+      const { W, H, u } = escena
+      const boca = principal ? escena.boca(tirador) : null
+      const dir = tirador ? -1 : 1
+      blancos.forEach((b, j) => {
+        const t0 = t + j * ESCALON
+        const s = b.tam / 44
+        const desde = boca ?? { x: W / 2 + (j - (blancos.length - 1) / 2) * 30, y: H + 24 }
+        const alto = principal ? Math.max(170 * u, Math.hypot(b.x - desde.x, b.y - desde.y) * 0.42) : H * 0.32
+        if (boca) {
+          efectos.push(fogonazo(boca, dir, t0, u, rnd))
+          m.disparo[tirador] = t0
+        }
+        efectos.push(bala(desde, b, t0, vuelo, principal ? 10 * u : Math.max(6, b.tam * 0.2), alto))
+        const cae = t0 + vuelo
+        if (b.acierto) {
+          efectos.push(explosion(b, cae, s, rnd, b.hunde))
+          if (principal) m.golpe[(1 - tirador) as 0 | 1] = cae
+        } else efectos.push(salpicadura(b, cae, s, rnd))
+      })
+    },
+    final(ganador, festejo, tonos = []) {
+      const antes = m.ganador
+      m.ganador = ganador
+      m.final = t
+      if (quieto || !escena || ganador === null || antes === ganador) return
+      const { W, u, cielo } = escena
+      const hunde = escena.barco((1 - ganador) as 0 | 1)
+      if (hunde) efectos.push(columnaHumo(hunde, t + 0.2, u, rnd, 3.4))
+      if (!festejo) return
+      const paleta = [...tonos.map(hex), 0xffd47e, 0xf7f3ec]
+      const veces = principal ? 9 : 5
+      const s = principal ? u * 1.3 : 0.8
+      const alto = principal ? cielo : app.screen.height * 0.3
+      for (let i = 0; i < veces; i++) {
+        const p = { x: W * (0.15 + rnd() * 0.7), y: alto * (0.2 + rnd() * 0.55) }
+        efectos.push(fuegos(p, t + 0.8 + i * 0.6, s, rnd, paleta))
+      }
+    },
+    quitar() {
+      document.removeEventListener('visibilitychange', visible)
+      app.destroy({ removeView: true }, { children: true })
+    },
   }
 }

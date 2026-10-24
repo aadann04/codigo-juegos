@@ -1,7 +1,9 @@
 // Piezas de la capa de juego de Batalla naval con el estilo nuevo (SVG, encima del lienzo): la red con boyas, los
 // barcos vistos desde arriba y lo que deja cada tiro. Coordenadas de casilla (1 casilla = 1 unidad); los contornos
 // tienen grosor fijo en pantalla (`vector-effect` en el CSS). Las clases y `data-barco` son las mismas que antes:
-// las E2E y lo de reojo no cambian.
+// las E2E y lo de reojo no cambian. El barco hundido se ladea, el agua le cubre la popa, queda quemado y, en la
+// pantalla principal, deja restos flotando.
+import { useId, type CSSProperties } from 'react'
 import { FLEET, SIZE, type Shot } from '../../rules.ts'
 import type { BarcoDibujo } from '../Mar.tsx'
 
@@ -70,14 +72,107 @@ function Bandera({ u, color }: { u: number; color: string }) {
   )
 }
 
+/** Restos que flotan junto a un barco hundido, en sus coordenadas (proa a la derecha). */
+const RESTOS = [
+  { tipo: 'tabla', u: (L: number) => L + 0.22, v: 0.12, giro: 24 },
+  { tipo: 'barril', u: (L: number) => L * 0.36, v: 1.16, giro: 0 },
+  { tipo: 'salvavidas', u: () => -0.24, v: 0.86, giro: 0 },
+  { tipo: 'tabla', u: (L: number) => L * 0.72, v: -0.2, giro: -14 },
+] as const
+
+function Resto({ tipo, giro, i }: { tipo: (typeof RESTOS)[number]['tipo']; giro: number; i: number }) {
+  return (
+    <g className="b-resto" style={{ '--n-resto': i } as CSSProperties}>
+      <g transform={`rotate(${giro})`}>
+        {tipo === 'tabla' && (
+          <>
+            <rect className="b-madera" x={-0.26} y={-0.07} width={0.52} height={0.14} rx={0.03} />
+            <line className="b-veta" x1={-0.16} y1={0} x2={0.12} y2={0} />
+          </>
+        )}
+        {tipo === 'barril' && (
+          <>
+            <rect className="b-madera" x={-0.16} y={-0.12} width={0.32} height={0.24} rx={0.08} />
+            <line className="b-veta" x1={-0.06} y1={-0.12} x2={-0.06} y2={0.12} />
+            <line className="b-veta" x1={0.06} y1={-0.12} x2={0.06} y2={0.12} />
+          </>
+        )}
+        {tipo === 'salvavidas' && (
+          <>
+            <circle className="b-salvavidas" r={0.13} />
+            <circle className="b-salvavidas-franjas" r={0.13} />
+            <circle className="b-salvavidas-hueco" r={0.055} />
+          </>
+        )}
+      </g>
+    </g>
+  )
+}
+
+/** Del sistema del barco (u a lo largo, v a lo ancho) al tablero, para no dejar restos fuera de la red. */
+const enTablero = (b: BarcoDibujo, u: number, v: number) => (b.horizontal ? { x: b.x + u, y: b.y + v } : { x: b.x + 1 - v, y: b.y + u })
+
+/** El barco hundido: casco quemado y roto, el mástil caído y el agua cubriéndole la popa. Va dentro de la escora. */
+function Hundido({ L, a, forma }: { L: number; a: number; forma: string }) {
+  // El agua y la espuma se recortan con la forma del casco: solo cubren la popa, no el mar de alrededor.
+  const recorte = `hundido-${useId().replace(/[^\w-]/g, '')}`
+  const agua = L * 0.4
+  const ola = `M -0.3 -0.3 L ${agua} -0.3 Q ${agua + 0.16} 0.1 ${agua - 0.04} 0.32 Q ${agua - 0.2} 0.5 ${agua + 0.06} 0.7 Q ${agua + 0.22} 0.95 ${agua} 1.3 L -0.3 1.3 Z`
+  const espuma = `M ${agua} -0.02 Q ${agua + 0.16} 0.1 ${agua - 0.04} 0.32 Q ${agua - 0.2} 0.5 ${agua + 0.06} 0.7 Q ${agua + 0.22} 0.95 ${agua + 0.02} 1.02`
+  return (
+    <>
+      <path className="b-casco hundido" d={forma} />
+      <path className="b-sombra hundido" d={sombra(L, a)} />
+      {Array.from({ length: L }, (_, k) => (
+        <circle key={k} className="b-quemado" cx={k + 0.5 + (k % 2 ? 0.08 : -0.06)} cy={0.5 + (k % 2 ? -0.06 : 0.05)} r={k % 2 ? 0.15 : 0.19} />
+      ))}
+      <path className="b-grieta" d={`M ${L * 0.55} ${0.5 - a / 2} L ${L * 0.6} 0.42 L ${L * 0.52} 0.55 L ${L * 0.6} ${0.5 + a / 2}`} />
+      <path className="b-borde b-contorno" d={forma} />
+      <line className="b-mastil-caido" x1={L / 2} y1={0.5} x2={L / 2 + 0.55} y2={0.5 + a / 2 + 0.2} />
+      <clipPath id={recorte}>
+        <path d={forma} />
+      </clipPath>
+      <g clipPath={`url(#${recorte})`}>
+        <path className="b-agua-encima" d={ola} />
+        <path className="b-espuma" d={espuma} />
+      </g>
+    </>
+  )
+}
+
 /** Un barco en caricatura: cada uno de la flota tiene su forma (portaaviones, acorazado, crucero, submarino, destructor). */
-export function BarcoCaricatura({ b, color = '#f4a27a' }: { b: BarcoDibujo; color?: string | undefined }) {
+export function BarcoCaricatura({ b, color = '#f4a27a', restos = false, nuevo = false }: { b: BarcoDibujo; color?: string | undefined; restos?: boolean; nuevo?: boolean }) {
   const L = b.size
   const tipo = b.i ?? FLEET.indexOf(b.size as (typeof FLEET)[number])
   const pos = b.horizontal ? `translate(${b.x} ${b.y})` : `translate(${b.x + 1} ${b.y}) rotate(90)`
   const sub = tipo === 3
   const a = tipo === 0 ? 0.74 : tipo === 4 ? 0.56 : sub ? 0.5 : 0.64
   const forma = casco(L, a, sub)
+  if (b.clase === 'hundido') {
+    return (
+      <g className={`naval-barco hundido piloto${nuevo ? ' nuevo' : ''}`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
+        <g transform={pos}>
+          {restos &&
+            RESTOS.map((r, i) => {
+              const u = r.u(L)
+              const c = enTablero(b, u, r.v)
+              return c.x > 0.15 && c.x < SIZE - 0.15 && c.y > 0.15 && c.y < SIZE - 0.15 ? (
+                <g key={i} transform={`translate(${u} ${r.v})`}>
+                  <Resto tipo={r.tipo} giro={r.giro} i={i} />
+                </g>
+              ) : null
+            })}
+          <g className="b-escora">
+            <Hundido L={L} a={a} forma={forma} />
+          </g>
+          <g className="b-humareda">
+            <circle className="b-humo" cx={L * 0.62} cy={0.32} r={0.16} />
+            <circle className="b-humo" cx={L * 0.62 + 0.18} cy={0.08} r={0.12} />
+          </g>
+        </g>
+      </g>
+    )
+  }
   return (
     <g className={`naval-barco ${b.clase} piloto`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
       <g transform={pos}>
@@ -113,12 +208,15 @@ export function BarcoCaricatura({ b, color = '#f4a27a' }: { b: BarcoDibujo; colo
   )
 }
 
-/** Acierto: fuego con humo. Agua: una salpicadura de espuma. Los de la última salva caen animados. */
-export function TiroCaricatura({ s, nuevo }: { s: Shot; nuevo: boolean }) {
+/**
+ * Acierto: fuego con humo. Agua: una salpicadura de espuma. Los de la última salva aparecen cuando cae su bala
+ * (`orden` en la salva). En un barco hundido no hay fuego: lo que se ve es el barco.
+ */
+export function TiroCaricatura({ s, nuevo, orden = 0 }: { s: Shot; nuevo: boolean; orden?: number }) {
   const cx = s.x + 0.5
   const cy = s.y + 0.5
   return (
-    <g className={`naval-tiro piloto ${s.hit ? 'acierto' : 'agua'}${nuevo ? ' nuevo' : ''}`} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+    <g className={`naval-tiro piloto ${s.hit ? 'acierto' : 'agua'}${nuevo ? ' nuevo' : ''}`} style={{ transformOrigin: `${cx}px ${cy}px`, '--n-orden': orden } as CSSProperties}>
       {s.hit ? (
         <g className="naval-fuego" style={{ transformOrigin: `${cx}px ${cy + 0.3}px` }}>
           <circle className="naval-humo" cx={cx + 0.2} cy={cy - 0.34} r={0.13} />
