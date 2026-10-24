@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 23 de octubre de 2026, rama `despues-del-martes`: A-45 arreglado (Polizón reenvía «terminar tarea» si falla). Antes, el mismo día, la E2E de iPhone pasó completa en este Linux (43 de 43) y Batalla naval, Damas y Ocho locos entraron al catálogo. También el 23 se anotaron tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
+Última actualización: 24 de octubre de 2026, rama `despues-del-martes`: A-48 y A-49 arreglados (la votación y las salidas de Polizón caben y se leen en un iPhone SE; prueba con medidas en `e2e/polizon.spec.ts`, y `polizon.spec.ts` y `polizon-rt.spec.ts` pasaron completas en Android e iPhone, 18 de 18). El 23 se arregló A-45 (Polizón reenvía «terminar tarea» si falla). Antes, ese mismo día, la E2E de iPhone pasó completa en este Linux (43 de 43) y Batalla naval, Damas y Ocho locos entraron al catálogo. También el 23 se anotaron tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -12,7 +12,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
 - **Juegos rápidos:** Batalla naval, Damas y Ocho locos con cierre automático y en el catálogo desde el 23 de octubre (la E2E de iPhone pasó completa: 43 de 43 en 17.5 min); falta su sesión real. Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar.
-- **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44, A-45 y A-46.
+- **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44, A-45, A-46, A-48 y A-49.
 - **Cambios del 18 de octubre:** respondiste el 23 de octubre (`docs/DECISIONES.md` › «Tus respuestas del 23 de octubre»). Aprobados: el paquete para Mac armado en Actions con macOS solo a mano o con etiqueta, el ambiente del celular a 30 fps o menos (acciones a ritmo normal), los topes de 600 KB y 2.5 MB como punto de partida, y vidrio en sala, consola y perfil con los personajes nuevos en la sala. **Falta tu respuesta:** las fichas de entorno de `docs/GUIA-VISUAL.md`, antes del piloto.
 - **E2E de iPhone:** el WebKit de Playwright ya está instalado en este Linux y abre bien (revisado el 23 de octubre), así que se corre aquí, no en Actions. La Mac queda para la prueba real.
 
@@ -21,7 +21,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 1. **Hecho:** A-44 y A-46; el atasco de Batalla naval (reglas de la salva), los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos, y su E2E de iPhone (23 de octubre; entraron al catálogo).
 2. **Arreglos de auditoría 3 a 7**, cada uno con su prueba primero, un commit por hallazgo y push:
    - (3) **Hecho:** A-45 (23 de octubre; prueba en `e2e/polizon.spec.ts`).
-   - (4) A-48 y A-49.
+   - (4) **Hecho:** A-48 y A-49 (24 de octubre; prueba en `e2e/polizon.spec.ts`, con medidas a 375 × 667). Con 10 jugadores la votación aún pide desplazarse en un iPhone SE (5 filas de botones); la prueba cubre 5.
    - (5) A-55 y A-57.
    - (6) A-56. **A-52, A-53 y A-54 en espera:** se cierran como «ya no aplica» cuando la .app pase su prueba real (A-56 igual con el paquete de Windows).
    - (7) A-50, A-51 y A-58.
@@ -34,7 +34,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Siguiente paso:** (4) A-48 y A-49.
+**Siguiente paso:** (5) A-55 y A-57.
 
 ## Juegos rápidos (rama `despues-del-martes`)
 

@@ -539,7 +539,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Sí, en celulares chicos.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (24 de octubre): en el celular, los nombres de la mesa van a letra 26 del `viewBox` (unos 13.5 px en 375 px), recortados a 9 caracteres con «…» (el nombre completo sigue en los botones de voto), y al votar la mesa se achata (alto 290 en lugar de 380). La pantalla principal no cambia. Prueba: `e2e/polizon.spec.ts` (A-48, A-49), con 5 celulares de 375 × 667: ninguna letra de la mesa baja de 13 px y «Saltar voto» termina dentro de la pantalla sin desplazarse y sin nada encima. Con 10 jugadores los botones de voto son 5 filas y en un iPhone SE sí hay que desplazarse; la prueba cubre 5.
 - **Archivo:** `packages/games/polizon-cuartos/ui/escena/Reunion.tsx:52` (`letra={13}` en un `viewBox` de 640 que se reduce a unos 335 px).
 - **Qué pasa:** en la votación, los nombres bajo los avatares de la mesa no se leen y «Saltar voto» queda debajo del borde; hay que desplazarse. Los botones de voto sí tienen el nombre grande.
 - **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-votar.png` (WebKit, 375 × 667): nombres de la mesa a unos 7 px y el botón cortado en el borde inferior.
@@ -549,7 +549,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Sí, en celulares chicos.
-- **Estado:** Arreglado (24 de octubre): las salidas salen de encima del mapa a una franja opaca justo debajo, en varios renglones si no caben, con los nombres cortos del mapa (`shortName`, el mismo que usa `Escuela.tsx`); «Estás en» y «Vas a» siguen con el nombre largo. El recorte ya no deja la franja de 84 abajo, que mostraba la fila siguiente de cuartos. La prueba encontró además las etiquetas del mapa a 11.5 px y los nombres de la escena del cuarto a 12.6 px: el mapa del celular pasa de letra 30 a 35 y la escena de 9 a 10. Prueba: `e2e/polizon.spec.ts` (A-49), en Cafetería, Biblioteca y Patio: la franja no pisa ningún cuarto visible, no se corta, dice lo mismo que el mapa y ninguna letra baja de 13 px (sin contar emojis).
+- **Estado:** Arreglado (24 de octubre): las salidas salen de encima del mapa a una franja opaca justo debajo, en varios renglones si no caben, con los nombres cortos del mapa (`shortName`, el mismo que usa `Escuela.tsx`); «Estás en» y «Vas a» siguen con el nombre largo. El recorte ya no deja la franja de 84 abajo, que mostraba la fila siguiente de cuartos. La prueba encontró además las etiquetas del mapa a 11.5 px y los nombres de la escena del cuarto a 12.6 px: el mapa del celular pasa de letra 30 a 35 y la escena de 9 a 10. Prueba: `e2e/polizon.spec.ts` (A-48, A-49), en Cafetería, Biblioteca y Patio: la franja no pisa ningún cuarto visible, no se corta, dice lo mismo que el mapa y ninguna letra baja de 13 px (sin contar emojis).
 - **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:289-312` (`.pz-salidas` con `roomName`, el nombre largo) y `ui/escena/Escuela.tsx:135` (el mapa usa `polizon.corto.*`).
 - **Qué pasa:** la fila de salidas se dibuja encima de la fila inferior de cuartos (Biblioteca, Laboratorio, Luz) y se corta a la derecha. El mapa dice «Arte», «Luz» y «Radio»; los botones, «Salón de arte», «Cuarto de luz» y «Cabina de radio».
 - **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-celular.png` (las salidas encima del mapa, «Bodega» cortada) y `es-MX.ts:387-408`.

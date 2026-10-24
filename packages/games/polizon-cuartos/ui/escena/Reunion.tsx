@@ -7,18 +7,26 @@ import type { PolizonPublic } from '../../views.ts'
 import { AvatarSvg, DefsEscena } from './AvatarSvg.tsx'
 
 const W = 640
-const H = 380
 const CX = W / 2
-const CY = H / 2 + 6
+
+/** En el celular el nombre completo está en los botones de voto; en la mesa se recorta para no salirse (A-48). */
+const recortar = (nombre: string) => ([...nombre].length > 9 ? `${[...nombre].slice(0, 8).join('')}…` : nombre)
 
 const colorDe = (s?: SeatInfo) => (s?.color ? (playerColors[s.color] ?? '#ffffff') : 'rgba(255,255,255,0.5)')
 const emojiDe = (s?: SeatInfo) => (s?.avatar ? (avatarEmoji[s.avatar] ?? '🙂') : '🤖')
 
 export function Reunion({ pub, seats, principal = false }: { pub: PolizonPublic; seats: SeatInfo[]; principal?: boolean }) {
   const n = seats.length
+  // En el celular el viewBox se reduce a la mitad: 26 da unos 13 px en 375 px de ancho. Al votar, la mesa se
+  // achata para que los botones de voto y «Saltar voto» quepan en un iPhone SE (A-48).
+  const letra = principal ? 13 : 26
+  const baja = !principal && pub.phase === 'voting'
+  const H = baja ? 290 : 380
+  const CY = baja ? H / 2 - 3 : H / 2 + 6
+  const ry = baja ? 82 : 135
   const lugar = (i: number) => {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2
-    return { x: CX + Math.cos(a) * 250, y: CY + Math.sin(a) * 135, a }
+    return { x: CX + Math.cos(a) * 250, y: CY + Math.sin(a) * ry, a }
   }
   const votos = pub.phase === 'result' ? pub.votes : null
   const expulsado = pub.phase === 'result' ? (pub.lastEjection?.seat ?? null) : null
@@ -26,8 +34,8 @@ export function Reunion({ pub, seats, principal = false }: { pub: PolizonPublic;
   return (
     <svg className={`pz-reunion${principal ? ' principal' : ''}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('polizon.reunion')}>
       <DefsEscena />
-      <ellipse cx={CX} cy={CY} rx={190} ry={92} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" />
-      <ellipse cx={CX} cy={CY - 6} rx={170} ry={70} fill="url(#pz-lampara)" />
+      <ellipse cx={CX} cy={CY} rx={190} ry={baja ? 50 : 92} fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" />
+      <ellipse cx={CX} cy={CY - 6} rx={170} ry={baja ? 38 : 70} fill="url(#pz-lampara)" />
       {pub.meeting?.body != null && pub.phase === 'discussion' && (
         <AvatarSvg x={CX} y={CY} r={22} color={colorDe(seats[pub.meeting.body])} emoji={emojiDe(seats[pub.meeting.body])} variante="cuerpo" />
       )}
@@ -49,7 +57,7 @@ export function Reunion({ pub, seats, principal = false }: { pub: PolizonPublic;
         return (
           <g key={i} className={fuera ? 'pz-expulsado' : undefined}>
             {llamo && <circle cx={p.x} cy={p.y} r={34} fill="none" stroke="#f2c46d" strokeWidth={2} opacity={0.8} />}
-            <AvatarSvg x={p.x} y={p.y} r={26} color={colorDe(s)} emoji={emojiDe(s)} nombre={s.name} letra={13} variante={muerto ? 'fantasma' : 'vivo'} />
+            <AvatarSvg x={p.x} y={p.y} r={26} color={colorDe(s)} emoji={emojiDe(s)} nombre={principal ? s.name : recortar(s.name)} letra={letra} variante={muerto ? 'fantasma' : 'vivo'} />
             {pub.phase === 'voting' && pub.voted[i] && (
               <g transform={`translate(${p.x + 20} ${p.y - 20})`}>
                 <circle r={9} fill="#7fdcaa" />

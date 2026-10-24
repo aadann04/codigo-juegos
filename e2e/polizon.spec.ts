@@ -83,7 +83,7 @@ test('pantalla chica (375 × 667, como un iPhone SE): la barra de acciones y lo 
   await clearRoom(host)
 })
 
-test('pantalla chica (375 × 667): las salidas no tapan el mapa y se leen (A-49)', async ({ browser }, info) => {
+test('pantalla chica (375 × 667): las salidas no tapan el mapa y la votación cabe con letra legible (A-48, A-49)', async ({ browser }, info) => {
   test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
   test.setTimeout(150_000)
   const host = await openHost(browser, info)
@@ -91,6 +91,8 @@ test('pantalla chica (375 × 667): las salidas no tapan el mapa y se leen (A-49)
   const chica = { ...info.project.use, viewport: { width: 375, height: 667 } }
   const phones: Page[] = []
   for (let i = 0; i < 5; i++) phones.push(await joinPhone(browser, host, chica, playerName(`S${i}`, info)))
+  const game = await openGame(host, 'Polizón por cuartos')
+  await game.getByLabel('Tiempo de discusión').selectOption({ label: '60 segundos' })
   await startGame(host, 'Polizón por cuartos')
   for (const p of phones) await expect(status(p)).toHaveText(PLAYING)
   const p = phones[0]!
@@ -135,6 +137,22 @@ test('pantalla chica (375 × 667): las salidas no tapan el mapa y se leen (A-49)
   await goTo(p, 'Patio')
   await revisarMapa('Patio')
 
+  // A-48: en la votación, los nombres de la mesa se leen y todo cabe sin desplazarse: «Saltar voto», lo último, a la vista.
+  const emergencia = phones[1]!.getByRole('button', { name: 'Reunión de emergencia' })
+  await expect(emergencia).toBeEnabled({ timeout: 25_000 })
+  await emergencia.click()
+  await expect(status(p)).toHaveText(VOTING, { timeout: 75_000 })
+  await p.waitForTimeout(400)
+  await legible('.pz-reunion')
+  const voto = await p.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => x.textContent!.trim() === 'Saltar voto')!
+    const r = b.getBoundingClientRect()
+    const encima = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return { abajo: r.bottom, libre: !!encima && b.contains(encima), scroll: scrollY }
+  })
+  expect.soft(voto.abajo, '«Saltar voto» termina dentro de la pantalla').toBeLessThanOrEqual(667)
+  expect.soft(voto.libre, 'nada tapa «Saltar voto»').toBe(true)
+  expect.soft(voto.scroll, 'sin desplazarse').toBe(0)
   await clearRoom(host)
 })
 
