@@ -88,7 +88,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
 | A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Arreglado |
 | A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Arreglado |
-| A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | Pendiente |
+| A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | En espera (la animación se rehace con el estilo nuevo) |
 | A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Arreglado |
 | A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | En espera (lo reemplaza la .app) |
 | A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | En espera (lo reemplaza la .app) |
@@ -559,7 +559,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Sí, en cada cambio de cuarto (solo se ve).
-- **Estado:** Pendiente
+- **Estado:** En espera (24 de octubre): la animación del trayecto se va a rehacer con el estilo nuevo; al rehacerla, que el avatar tarde lo mismo que el servidor.
 - **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:141` (pulso de 500 ms), `:154` (`t0 = now()` en cada render) y `:232-235` (`ms`); `ui/escena/Escuela.tsx:79-90` (`dur` de `<animateMotion>`).
 - **Qué pasa:** `EnCamino` no se vuelve a montar, pero cada 500 ms su `dur` baja (3 s, 2.5, 2…) mientras la animación corre; SMIL recalcula el avance con el `dur` nuevo, así que el avatar da saltos y llega antes de que el servidor lo ponga en el cuarto.
 - **Cómo lo verifiqué:** lectura del código; no lo grabé en un navegador.
