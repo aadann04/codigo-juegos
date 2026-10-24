@@ -89,7 +89,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Arreglado |
 | A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Arreglado |
 | A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | Pendiente |
-| A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Pendiente |
+| A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Arreglado |
 | A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | En espera (lo reemplaza la .app) |
 | A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | En espera (lo reemplaza la .app) |
 | A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | En espera (lo reemplaza la .app) |
@@ -569,7 +569,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Sí, en celulares que tardan al abrir Polizón en tiempo real.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (24 de octubre): `Ritmo` vuelve a medir la pantalla cada 5 s con los últimos 60 cuadros. Si sale más rápida, la meta sube por el camino de siempre (5 s holgados), para no oscilar cuando la medida salió lenta porque el dibujo no cabía; si sale más lenta (ahorro de energía), baja al momento. Los niveles ya no son fijos: son la pantalla entre un entero, de 120 a 30 (60 da 60 y 30; 144 da 72, 48 y 36), también con la batería baja. Pruebas: `packages/realtime/src/ritmo.test.ts` (A-51): primer segundo a 33 ms y después 60 Hz llega a meta 60 con 59 o más cuadros reales; una pantalla de 60 Hz que no sostiene 60 baja a 30 (no a 45) y dibuja 30; 144 Hz con batería baja da 48 y luego 36; una pantalla que pasa de 120 a 60 Hz deja la meta en 60. `e2e/polizon-rt.spec.ts` pasó en Android e iPhone (6 de 6).
 - **Archivo:** `packages/realtime/src/ritmo.ts` (mide la pantalla una sola vez, en los primeros 60 cuadros; `NIVELES` incluye 90, 72 y 45).
 - **Qué pasa:** si los primeros 60 cuadros llegan lentos (carga del arte), la pantalla se toma como de 30 Hz y la meta nunca sube de 30, aunque el dibujo tarde 2 ms. Y al bajar un nivel en una pantalla de 60 Hz la meta pasa a 45, que no la divide: da 30 fps reales.
 - **Cómo lo verifiqué:** script fuera del repositorio con el `Ritmo` real: 60 cuadros iniciales de 33 ms → `meta 30`; tras 1800 cuadros a 60 Hz de 2 ms, `meta 30` y 30 fps reales. Una pantalla de 60 Hz que no sostiene la meta baja a `meta 45`, con 30 fps reales.
