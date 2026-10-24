@@ -129,7 +129,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 - Solo en celulares. Uno o dos polizones, según cuántos jueguen; los demás son tripulantes.
 - **Tu rol:** mantén presionado «Ver mi rol»; se ve solo mientras lo sostienes.
 - **Moverse:** el mapa de la escuela va arriba, acercado a tu cuarto. Toca un cuarto vecino (o su nombre, sobre el mapa) y llegas en 3 s. Solo ves a quien está en tu cuarto.
-- **Tripulantes:** completen sus 5 tareas, que son retos dibujados de 10 a 20 s: conectar los cables del proyector, regar plantas, sacar copias, pasar la credencial y borrar el pizarrón. La barra de avance es de todos.
+- **Tripulantes:** completen sus 5 tareas, que son retos dibujados de 10 a 20 s: conectar los cables del proyector, regar plantas, sacar copias, pasar la credencial y borrar el pizarrón. La barra de avance es de todos y, por omisión, solo se actualiza en las reuniones (el ajuste «Barra de tareas» también deja «siempre» o «nunca»).
 - **Polizón:** finge tareas, usa ductos y elimina a quien esté a solas con él. Puede apagar las luces, activar la alarma o cerrar puertas.
 - **Reunión:** al reportar un cuerpo o con el botón de la cafetería. Se discute en persona y se vota en el celular; se puede saltar el voto.
 - **Gana la tripulación** si termina las tareas o expulsa a los polizones. **Ganan los polizones** si igualan en número a la tripulación o si vence la alarma.

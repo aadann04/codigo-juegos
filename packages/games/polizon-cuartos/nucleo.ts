@@ -19,6 +19,12 @@ export const VOTE_MS = 30_000
 export const RESULT_MS = 8_000
 
 export type Role = 'tripulante' | 'polizon'
+/**
+ * Cuándo se mueve la barra común en las vistas (M-02 y A-47): «siempre», al momento, deja ver quién fingió una tarea
+ * porque la del polizón no cuenta; con «solo en reuniones» se ve lo que había al empezar la última reunión.
+ */
+export const TASK_BAR = ['siempre', 'reuniones', 'nunca'] as const
+export type TaskBar = (typeof TASK_BAR)[number]
 export type Phase = 'play' | 'discussion' | 'voting' | 'result' | 'over'
 
 /** Lo que todo jugador tiene en las dos versiones. */
@@ -45,6 +51,10 @@ export interface BaseState<P extends BasePlayer, R extends string> {
   seats: number
   discussMs: number
   revealRole: boolean
+  /** Falta en una partida guardada antes del 24 de octubre: ahí la barra subía siempre. */
+  taskBar?: TaskBar
+  /** Con «solo en reuniones», la barra que se ve: la de al empezar la partida o la última reunión. */
+  shownProgress?: { done: number; total: number }
   phase: Phase
   /** Vencimiento de la fase de reunión, votación o resultado. */
   deadline: number | null
@@ -86,7 +96,7 @@ export function impostorCountFor(seats: number): 1 | 2 {
 }
 
 /** Avance de la barra común: tareas hechas y tareas que hacen falta. */
-export function taskProgress(s: AnyState): { done: number; total: number } {
+export function taskProgress(s: { players: BasePlayer[] }): { done: number; total: number } {
   let done = 0
   let total = 0
   for (const p of s.players) {
@@ -125,6 +135,7 @@ export function startMeeting<S extends AnyState>(s: S, caller: Seat, body: Seat 
     meeting: { caller, body },
     votes: s.players.map(() => null),
     known: s.players.flatMap((p, i) => (p.alive ? [] : [i])),
+    shownProgress: taskProgress(s),
   }
 }
 
@@ -223,7 +234,9 @@ export interface PolizonPublic<R extends string = string> {
   deadline: number | null
   seats: number
   impostorCount: 1 | 2
-  progress: { done: number; total: number }
+  taskBar: TaskBar
+  /** La barra según el ajuste; null con «nunca» hasta el final. */
+  progress: { done: number; total: number } | null
   sabotage: Sabotage<R> | null
   emergencyReadyAt: number
   /** Muertes anunciadas (en reuniones y expulsiones), no las que todavía nadie reporta. */
@@ -239,13 +252,21 @@ export interface PolizonPublic<R extends string = string> {
   roles: Role[] | null
 }
 
+function barraVisible(s: AnyState): { done: number; total: number } | null {
+  const modo = s.taskBar ?? 'siempre'
+  if (s.phase === 'over' || modo === 'siempre') return taskProgress(s)
+  if (modo === 'nunca') return null
+  return s.shownProgress ?? taskProgress(s)
+}
+
 export function publicView<R extends string>(s: BaseState<BasePlayer, R>): PolizonPublic<R> {
   return {
     phase: s.phase,
     deadline: s.deadline,
     seats: s.seats,
     impostorCount: s.players.filter((p) => p.role === 'polizon').length === 2 ? 2 : 1,
-    progress: taskProgress(s),
+    taskBar: s.taskBar ?? 'siempre',
+    progress: barraVisible(s),
     sabotage: s.sabotage,
     emergencyReadyAt: s.emergencyReadyAt,
     dead: s.players.map((_, i) => s.known.includes(i)),

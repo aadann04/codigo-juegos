@@ -1,6 +1,6 @@
 import type { GameModule } from '@recreo/engine'
 import { bot } from './bots.ts'
-import { intercambioDeRoles, onSeatLost } from './nucleo.ts'
+import { intercambioDeRoles, onSeatLost, TASK_BAR } from './nucleo.ts'
 import {
   apply,
   chat,
@@ -47,6 +47,12 @@ export const polizon: GameModule<PolizonState, PolizonAction, PolizonConfig, Pol
           { value: true, labelKey: 'ajuste.si' },
           { value: false, labelKey: 'ajuste.no' },
         ],
+      },
+      {
+        key: 'taskBar',
+        labelKey: 'polizon.ajuste.barra',
+        default: 'reuniones',
+        options: TASK_BAR.map((value) => ({ value, labelKey: `polizon.ajuste.barra.${value}` })),
       },
     ],
   },

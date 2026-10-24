@@ -40,13 +40,15 @@ export function winnerText(pub: PolizonPublic): string {
   return `${t(pub.winner.team === 'polizon' ? (pub.impostorCount === 2 ? 'polizon.gananPolizones' : 'polizon.ganaPolizon') : 'polizon.ganaTripulacion')} · ${t(`polizon.razon.${pub.winner.reason}`)}`
 }
 
-/** Barra común de tareas. */
+/** Barra común de tareas; con «nunca» no se muestra hasta el final (M-02). */
 export function TaskBar({ pub }: { pub: PolizonPublic }) {
+  if (!pub.progress) return null
   const { done, total } = pub.progress
   const pct = total > 0 ? Math.round((done / total) * 100) : 0
+  const label = t(pub.taskBar === 'reuniones' && pub.phase !== 'over' ? 'polizon.barraReuniones' : 'polizon.barra', { pct })
   return (
-    <div className="pz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={t('polizon.barra', { pct })}>
-      <span className="pz-bar-label">{t('polizon.barra', { pct })}</span>
+    <div className="pz-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label}>
+      <span className="pz-bar-label">{label}</span>
       <span className="pz-bar-fill" style={{ width: `${pct}%` }} />
     </div>
   )

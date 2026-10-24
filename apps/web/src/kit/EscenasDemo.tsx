@@ -20,6 +20,7 @@ const reunion = {
   deadline: null,
   seats: 6,
   impostorCount: 1,
+  taskBar: 'reuniones',
   progress: { done: 9, total: 25 },
   sabotage: null,
   emergencyReadyAt: 0,

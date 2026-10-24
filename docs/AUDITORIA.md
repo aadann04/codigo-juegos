@@ -529,7 +529,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Medio · Decisión discutible
 - **¿Afecta una sesión real?:** Sí: en tiempo real, quien ve a otro en una estación sabe si es polizón por la barra; en por cuartos, quien comparte el cuarto.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (24 de octubre), junto con M-02: los dos Polizón tienen el ajuste «Barra de tareas» («siempre», «solo en reuniones» o «nunca»), con «solo en reuniones» por omisión; la barra muestra lo que había al empezar la última reunión y, con «nunca», no sale hasta el final. Las partidas guardadas antes siguen con «siempre». Prueba: `packages/games/polizon-cuartos/barra.test.ts`, en las dos versiones: cambiar solo el rol (sin las tareas) entre el polizón y cada tripulante no cambia la vista pública ni la de otro tripulante con «solo en reuniones» ni con «nunca», y con «siempre» sí (por eso no es la de omisión).
 - **Archivo:** `packages/games/polizon-cuartos/nucleo.ts:88-98` (`taskProgress` solo cuenta tripulantes) y `:248`; `rules.ts:302-306` (el polizón sí marca su tarea como hecha).
 - **Qué pasa:** X se para en una estación, termina y se va; si la barra no se movió, X es polizón. `docs/juegos/polizon-cuartos.md` decidió que el polizón no sube la barra; M-02 pide el ajuste del plan («siempre, solo en reuniones o nunca»), que sigue sin existir (los ajustes de los dos Polizón son solo discusión y revelar rol). Lo que M-02 no dice es que con «siempre» fijo esta deducción queda abierta, y que ninguna prueba intercambia solo el rol para verlo.
 - **Cómo lo verifiqué:** script fuera del repositorio con `setup` y `publicView` reales (5 asientos): al inicio `{"done":0,"total":20}`; termina un tripulante → `{"done":1}`; termina el polizón → `{"done":1}`.
@@ -657,6 +657,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 ### M-02 · Polizón: la barra de tareas siempre sube al momento, y el plan pide poder elegir «siempre, solo en reuniones o nunca»
 
+- **Estado:** Hecho con A-47 (24 de octubre).
 - **Dónde:** `docs/PLAN.md:511` (opción del plan); hoy la barra global sube con cada tarea de tripulante (núcleo compartido `polizon-cuartos/nucleo.ts`). Tampoco se sigue `PLAN.md:510` en tiempo real: el polizón ve 5 mosaicos, no 7 (`polizon/rules.ts:37`).
 - **Caso:** en la pantalla principal, si alguien sale de una estación y la barra no subió, delata que fingía la tarea; con «solo en reuniones» eso deja de verse.
 - **Sugerencia:** agregar el ajuste con «solo en reuniones» por omisión. Riesgo bajo; la vista pública cambia solo al empezar cada reunión.

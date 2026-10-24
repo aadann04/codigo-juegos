@@ -10,7 +10,7 @@ import { cuadro, moverFueraDeVista, privateView } from './views.ts'
 import { camino } from '@recreo/realtime'
 
 const ctx = (now = 0, seed = 's') => ({ ...ctxFor(seed, 1, now) })
-const nuevo = (seats = 6, seed = 's'): PolizonRtState => setup({ ...ctx(0, seed), config: { discussMs: 75_000, revealRole: true }, seats })
+const nuevo = (seats = 6, seed = 's'): PolizonRtState => setup({ ...ctx(0, seed), config: { discussMs: 75_000, revealRole: true, taskBar: 'reuniones' }, seats })
 const en = (s: PolizonRtState, seat: Seat, x: number, y: number): PolizonRtState => ({ ...s, players: s.players.map((p, i) => (i === seat ? { ...p, x, y } : p)) })
 const rol = (s: PolizonRtState, r: 'polizon' | 'tripulante') => s.players.findIndex((p) => p.role === r)
 const joy = (seat: Seat, x: number, y: number) => new Map([[seat, { x, y, n: 1 }]])

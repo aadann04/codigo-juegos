@@ -2,6 +2,12 @@
 
 Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIENTES.md` el 18 de octubre de 2026, sin cambios en el texto. El estado actual y el siguiente paso siguen en `docs/PENDIENTES.md`; las decisiones, en `docs/DECISIONES.md`.
 
+## Última actualización de PENDIENTES, hasta el 24 de octubre
+
+El renglón «Última actualización» de `docs/PENDIENTES.md` tal como estaba antes de A-47, sin cambios en el texto:
+
+24 de octubre de 2026, rama `despues-del-martes`: punto 7 hecho: A-51 y A-58 arreglados (`Ritmo` vuelve a medir la pantalla cada 5 s y solo usa metas que la dividen; la caché de source maps ya no guarda nombres que no existen; pruebas en `packages/realtime/src/ritmo.test.ts` y `apps/server/src/monitor/monitor.test.ts`, y `polizon-rt.spec.ts` pasó en Android e iPhone, 6 de 6). A-50 pasa a espera: la animación del trayecto de Polizón por cuartos se rehace con el estilo nuevo. Antes, ese mismo día, A-55 y A-57 arreglados (Control + C cierra aunque quede un WebSocket ajeno, y con `pnpm dev` `/@fs/` ya no entrega `data/` ni `reportes/`; pruebas en `apps/server/src/arranque.test.ts` y `desarrollo.test.ts`). A-56 pasa a espera con A-52, A-53 y A-54, y el punto 6 se salta. Antes, ese mismo día, A-48 y A-49 arreglados (la votación y las salidas de Polizón caben y se leen en un iPhone SE; prueba con medidas en `e2e/polizon.spec.ts`, y `polizon.spec.ts` y `polizon-rt.spec.ts` pasaron completas en Android e iPhone, 18 de 18). El 23 se arregló A-45 (Polizón reenvía «terminar tarea» si falla). Antes, ese mismo día, la E2E de iPhone pasó completa en este Linux (43 de 43) y Batalla naval, Damas y Ocho locos entraron al catálogo. También el 23 se anotaron tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
+
 ## Correcciones de la auditoría (pedido del 12 de octubre)
 
 - **Bloque 1 (críticos y altos del martes): hecho.** A-01 a A-09, A-28, A-32 y M-09.

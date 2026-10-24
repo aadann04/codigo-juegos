@@ -40,7 +40,7 @@ Una escuela de noche con 11 cuartos. Te mueves tocando un cuarto vecino, y el tr
 - Cada tripulante recibe 5 tareas en cuartos fijos, elegidas al azar entre 13 lugares.
 - Cada tarea es un reto de 10 a 20 s en el celular. El servidor no acepta terminarla antes de su duración mínima.
 - Salir del cuarto la cancela.
-- Hay una barra de progreso común para todos.
+- Hay una barra de progreso común para todos. El ajuste «Barra de tareas» dice cuándo se mueve: «siempre» (al momento), «solo en reuniones» (por omisión: muestra lo que había al empezar la última reunión) o «nunca» (hasta el final). Con «siempre», quien ve a alguien terminar una tarea sin que la barra suba sabe que es polizón (A-47).
 
 | Tipo | Reto en el celular | Duración | Cuartos |
 | --- | --- | --- | --- |

@@ -17,7 +17,9 @@ import {
   SABOTAGE_COOLDOWN_MS,
   setPlayer,
   startMeeting as startMeetingBase,
+  TASK_BAR,
   TASKS_PER_PLAYER,
+  taskProgress,
   validateVote,
   type BaseState,
   type Sabotage as SabotageBase,
@@ -125,6 +127,8 @@ export const polizonConfig = z.object({
   discussMs: z.number().int().min(60_000).max(90_000).default(75_000),
   /** Al expulsar a alguien, decir si era polizón. */
   revealRole: z.boolean().default(true),
+  /** Cuándo se mueve la barra de tareas (M-02): por omisión, solo en las reuniones (A-47). */
+  taskBar: z.enum(TASK_BAR).default('reuniones'),
 })
 export type PolizonConfig = z.infer<typeof polizonConfig>
 
@@ -189,6 +193,8 @@ export function setup(ctx: SetupCtx<PolizonConfig>): PolizonState {
     seats: ctx.seats,
     discussMs: ctx.config.discussMs,
     revealRole: ctx.config.revealRole,
+    taskBar: ctx.config.taskBar,
+    shownProgress: taskProgress({ players }),
     phase: 'play',
     deadline: null,
     players,
