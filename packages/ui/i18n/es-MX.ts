@@ -175,7 +175,7 @@ export const esMX = {
   'naval.ganaste': '¡Ganaste! Hundiste toda su flota',
   'naval.gana': 'Ganó {nombre}',
   'naval.ayuda.placement': 'Tu flota ya está en el tablero, al azar.\nPara moverla: arrastra un barco, o tócalo y luego toca la casilla donde quieres que empiece. Tócalo otra vez para girarlo.\n«Al azar» la acomoda de nuevo.\nCuando te guste, toca «Listo». La batalla empieza cuando los dos están listos.',
-  'naval.ayuda.battle': 'Por turnos, cada quien dispara al mar del rival: toca una casilla y luego «Disparar».\nEl punto pálido es agua; la luz cálida, un acierto. Un barco hundido se ilumina.\nCon «Salva», cada turno lleva un tiro por cada barco que te queda a flote (o menos, si al rival ya le quedan menos casillas sin tiro).\nPara ver tu flota y dónde te han dado, mantén presionado «Ver tu flota».',
+  'naval.ayuda.battle': 'Por turnos, cada quien dispara al mar del rival: toca una casilla y luego «Disparar».\nLa bala vuela hasta la red: si cae al agua, queda un aro de espuma; si da en un barco, se queda ardiendo. Un barco hundido se ladea, quemado.\nCon «Salva», cada turno lleva un tiro por cada barco que te queda a flote (o menos, si al rival ya le quedan menos casillas sin tiro).\nPara ver tu flota y dónde te han dado, mantén presionado «Ver tu flota».',
   'naval.ayuda.over': 'Ganó quien hundió toda la flota del rival.\nLas dos flotas se ven completas.\nPara jugar otra, los dos tocan «Revancha».',
   'naval.ayuda.juego': 'Esconde tu flota de 5 barcos y hunde la del rival a ciegas.\nPor turnos, cada quien dispara a una casilla del mar del rival.\nGana quien hunda toda la flota del otro.',
   'naval.error.terminada': 'La partida ya terminó',
@@ -187,8 +187,6 @@ export const esMX = {
   'naval.trans.colocar': '¡Zarpamos!',
   'naval.trans.batalla': '¡A la batalla!',
   'naval.trans.revancha': '¡Revancha!',
-  'naval.victoria': '¡Victoria!',
-  'naval.derrota': 'Derrota',
   'naval.cuenta.tiros': 'Tiros: {n}',
   'naval.cuenta.punteria': 'Puntería: {n} %',
   'naval.cuenta.hundidos': 'Hundidos: {n}',
@@ -573,6 +571,10 @@ export const esMX = {
   'partida.volverSala': 'Volver a la sala',
 
   'juego.cargando': 'Cargando el juego…',
+
+  'escena.victoria': '¡Victoria!',
+  'escena.derrota': 'Derrota',
+
   'reloj.quedan': 'Quedan {tiempo}',
   'tarjeta.mantener': 'Mantén presionado para ver tu tarjeta',
   'marcador.titulo': 'Marcador',

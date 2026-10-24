@@ -1,7 +1,7 @@
-// Piezas de la capa de juego de Batalla naval con el estilo nuevo (SVG, encima del lienzo): la red con boyas, los
+// Piezas de la capa de juego de Batalla naval (SVG, encima del lienzo): la red con boyas, los
 // barcos vistos desde arriba y lo que deja cada tiro. Coordenadas de casilla (1 casilla = 1 unidad); los contornos
-// tienen grosor fijo en pantalla (`vector-effect` en el CSS). Las clases y `data-barco` son las mismas que antes:
-// las E2E y lo de reojo no cambian. El barco hundido se ladea, el agua le cubre la popa, queda quemado y, en la
+// tienen grosor fijo en pantalla (`vector-effect` en el CSS). Las clases y `data-barco` son las que revisan las E2E
+// y lo de reojo. El barco hundido se ladea, el agua le cubre la popa, queda quemado y, en la
 // pantalla principal, deja restos flotando.
 import { useId, type CSSProperties } from 'react'
 import { FLEET, SIZE, type Shot } from '../../rules.ts'
@@ -150,7 +150,7 @@ export function BarcoCaricatura({ b, color = '#f4a27a', restos = false, nuevo = 
   const forma = casco(L, a, sub)
   if (b.clase === 'hundido') {
     return (
-      <g className={`naval-barco hundido piloto${nuevo ? ' nuevo' : ''}`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
+      <g className={`naval-barco hundido${nuevo ? ' nuevo' : ''}`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
         <g transform={pos}>
           {restos &&
             RESTOS.map((r, i) => {
@@ -174,7 +174,7 @@ export function BarcoCaricatura({ b, color = '#f4a27a', restos = false, nuevo = 
     )
   }
   return (
-    <g className={`naval-barco ${b.clase} piloto`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
+    <g className={`naval-barco ${b.clase}`} data-barco={`${b.x},${b.y},${b.horizontal ? 'h' : 'v'},${b.size}`}>
       <g transform={pos}>
         <path className="b-agua" d={forma} transform="translate(0.06 0.1)" />
         <path className={`b-casco${sub ? ' sub' : ''}`} d={forma} />
@@ -216,7 +216,7 @@ export function TiroCaricatura({ s, nuevo, orden = 0 }: { s: Shot; nuevo: boolea
   const cx = s.x + 0.5
   const cy = s.y + 0.5
   return (
-    <g className={`naval-tiro piloto ${s.hit ? 'acierto' : 'agua'}${nuevo ? ' nuevo' : ''}`} style={{ transformOrigin: `${cx}px ${cy}px`, '--n-orden': orden } as CSSProperties}>
+    <g className={`naval-tiro ${s.hit ? 'acierto' : 'agua'}${nuevo ? ' nuevo' : ''}`} style={{ transformOrigin: `${cx}px ${cy}px`, '--esc-orden': orden } as CSSProperties}>
       {s.hit ? (
         <g className="naval-fuego" style={{ transformOrigin: `${cx}px ${cy + 0.3}px` }}>
           <circle className="naval-humo" cx={cx + 0.2} cy={cy - 0.34} r={0.13} />

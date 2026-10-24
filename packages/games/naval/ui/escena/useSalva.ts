@@ -1,22 +1,23 @@
 // Cuando llega una salva nueva, el lienzo dispara: desde el barco del tirador (pantalla principal) o desde abajo
 // (celular) hasta cada casilla, que se busca en la capa de juego. Al caer, la salpicadura o la explosión, con su
 // sonido en la pantalla principal. Al abrir la página no se repite la última salva.
-import { tocar } from '@recreo/ui/kit'
 import { useEffect, useRef, type RefObject } from 'react'
+import { useProgramados } from '../../../ui/escena/sonidos.ts'
+import { caida, type Nivel } from '../../../ui/escena/tiempos.ts'
 import { nombreCasilla } from '../../../ui/tablero/Cuadricula.tsx'
 import { other } from '../../rules.ts'
 import type { NavalPublic } from '../../views.ts'
-import type { Blanco, Control, Nivel } from './dibujo.ts'
-import { caida } from './tiempos.ts'
+import type { Blanco, Control } from './dibujo.ts'
+import { TIEMPOS } from './tiempos.ts'
 
-export function useSalva(pub: NavalPublic | undefined, control: RefObject<Control | null>, nivel: Nivel, yo: number | null, activo: boolean): void {
+export function useSalva(pub: NavalPublic | undefined, control: RefObject<Control | null>, nivel: Nivel, yo: number | null): void {
   const volleys = pub?.volleys ?? 0
   const antes = useRef(volleys)
-  const relojes = useRef<ReturnType<typeof setTimeout>[]>([])
+  const programar = useProgramados()
   useEffect(() => {
     const previo = antes.current
     antes.current = volleys
-    if (!activo || !pub || volleys <= previo) return
+    if (!pub || volleys <= previo) return
     const tirador = (pub.winner ?? other(pub.turn)) as 0 | 1
     const blanco = other(tirador) as 0 | 1
     const flota = pub.fleets[blanco]
@@ -31,9 +32,8 @@ export function useSalva(pub: NavalPublic | undefined, control: RefObject<Contro
     }
     if (blancos.length) control.current?.disparo(tirador, blancos)
     // Sonido (solo suena en la pantalla principal): el cañonazo ya; cada caída a su tiempo.
-    tocar('canonazo')
-    tiros.forEach((s, j) => relojes.current.push(setTimeout(() => tocar(s.hit ? 'explosion' : 'salpicadura'), caida(nivel, j))))
-    if (tiros.some((s) => s.hit && hunde(s.x, s.y))) relojes.current.push(setTimeout(() => tocar('hundido'), caida(nivel, tiros.length - 1) + 450))
-  }, [volleys, pub, activo, control, nivel, yo])
-  useEffect(() => () => relojes.current.forEach(clearTimeout), [])
+    programar('canonazo')
+    tiros.forEach((s, j) => programar(s.hit ? 'explosion' : 'salpicadura', caida(TIEMPOS, nivel, j)))
+    if (tiros.some((s) => s.hit && hunde(s.x, s.y))) programar('hundido', caida(TIEMPOS, nivel, tiros.length - 1) + 450)
+  }, [volleys, pub, control, nivel, yo, programar])
 }

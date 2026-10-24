@@ -104,7 +104,22 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
 - **Capas:** lienzo de PixiJS abajo (entorno y efectos, sin toques), capa de juego en DOM o SVG encima (casillas, cartas, botones: la que ven las pruebas y el lector de pantalla) y la interfaz de vidrio arriba. Ver el plan.
 - **Peso:** PixiJS (o three.js en 3D) y el arte de cada juego se cargan en diferido con el juego. Tope por juego como punto de partida (23 de octubre): 600 KB comprimidos en el celular y 2.5 MB en la pantalla principal; `pnpm build` lo mide y se ajusta con lo que mida el piloto.
 
-### Antes del 18 de octubre (se conserva hasta pasar cada juego)
+### Receta: pasar un juego al estilo nuevo
+
+Sale del piloto de Batalla naval (aprobado el 24 de octubre). El kit está en `packages/games/ui/escena/` y su CSS en `apps/web/src/styles.css` › «Kit de escenas».
+
+1. **Ficha aprobada primero** (abajo) y 2 o 3 capturas de la dirección antes del entorno completo. Mientras no se aprueba, el estilo nuevo va detrás de un interruptor `?piloto=<juego>` que se recuerda en ese navegador, y las E2E corren con los dos estilos; al aprobarlo, el interruptor y el estilo viejo se borran.
+2. **Raíz del juego** con `escena-juego` (y `escena-principal` en la pantalla principal): da el grosor de los contornos (`--esc-borde`, `--esc-detalle`) y el tamaño de la cinta y la victoria.
+3. **Capa 1, el lienzo:** `<Lienzo cargar={(el) => import('./dibujo.ts').then(...)} />`. El `dibujo.ts` del juego llama a `montarLienzo` con su `armar(W, H)` (el entorno para ese tamaño, con `mover(t)` para el ambiente) y agrega efectos de `fx.ts` (proyectil, fogonazo, salpicadura, explosión, humo, fuegos artificiales). El ritmo, la pestaña oculta y «reducir movimiento» ya los pone el kit. Colores del lienzo con `hex` y `tono` (`color.ts`): contorno y sombra del mismo tono, más oscuro. PixiJS solo se importa desde `dibujo.ts`, nunca desde la interfaz.
+4. **Capa 2, el juego en SVG o DOM**, la de siempre (`Cuadricula`, cartas, botones): es la que tocan los dedos, las E2E y el lector de pantalla. Contornos con `vector-effect: non-scaling-stroke` para que no engorden con la escala. El lienzo busca dónde caer en esta capa (`getBoundingClientRect` de la casilla), así que las dos quedan alineadas solas.
+5. **Tiempos compartidos:** el juego define sus `Tiempos` (cuánto vuela una acción en cada nivel y la separación entre las de una tanda). La raíz lleva `varsTiempos(...)` y cada pieza nueva espera `calc(var(--esc-vuelo) + var(--esc-orden) * var(--esc-escalon))` para aparecer justo cuando llega lo que vuela; los sonidos usan `caida(...)` con `useProgramados()`. Al abrir la página no se repite la última acción: se compara contra lo que ya había.
+6. **Rótulos:** `<Transicion fase aviso>` (la cinta: el juego dice qué texto lleva cada cambio de fase) y `<Victoria titulo cuentas pierde principal testId>` (cinta «¡Victoria!» o «Derrota», título, cuentas; en la pantalla principal, además la pantalla grande con el avatar unos 5 s). El estado que leen las E2E sigue en el `testId` del recuadro.
+7. **Sonidos:** las recetas van en `packages/ui/kit/sonido.ts` (Web Audio, sin archivos). Lo de todos solo suena en la pantalla principal; en el celular, solo lo propio y bajito.
+8. **Secretos:** lo secreto se queda en la capa 2 o deja un espejo (`data-…`) que revisan las E2E; nada secreto entra al lienzo si no es así.
+9. **Lo que aprendimos:** el texto sobre el entorno necesita una píldora de vidrio oscuro para leerse; en el celular, el fondo fijo en una textura y el ambiente a 20 fps bastan; el anillo de foco de Chrome dentro de un SVG escalado se dibuja enorme (ya está corregido en el CSS de `.cuadricula .casilla:focus`); aquí no hay GPU, así que las capturas van a unos 4 cuadros por segundo y los momentos rápidos (una bala en el aire) no siempre salen.
+10. **Al cerrar:** `pnpm build` mide el peso de cada juego (tope 600 KB comprimidos), la E2E del juego en Android e iPhone, capturas con `pnpm capturas` y la ayuda del juego al día con lo que ahora se ve.
+
+### Antes del 18 de octubre (se conserva hasta pasar cada juego; Batalla naval ya pasó)
 
 - **Luz nocturna con brillos suaves** en lugar de contornos: los bordes se marcan con luz (un borde interior claro y una sombra difusa), los objetos importantes con un halo de su color.
 - Misma paleta: pisos y muros en los tonos del cielo; los acentos de la escena son el ámbar, los colores de jugador y el rojo de alarma.

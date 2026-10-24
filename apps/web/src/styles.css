@@ -2749,6 +2749,269 @@ details.reference[open] summary::before {
   pointer-events: none;
 }
 
+/* ---------- Kit de escenas del estilo nuevo (packages/games/ui/escena) ---------- */
+/* Lo que comparten los juegos con el estilo nuevo: la caja del lienzo, la raíz del juego con el grosor de los
+   contornos, la cinta de los cambios de fase y la pantalla de victoria. La receta está en docs/GUIA-VISUAL.md. */
+
+.escena-lienzo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.escena-lienzo canvas {
+  display: block;
+}
+
+/* La raíz de cada juego: `escena-juego`, y además `escena-principal` en la pantalla principal. */
+.escena-juego {
+  position: relative;
+  isolation: isolate;
+  --esc-borde: 3.5px;
+  --esc-detalle: 2px;
+}
+
+.escena-juego.escena-principal {
+  --esc-borde: 5px;
+  --esc-detalle: 3px;
+}
+
+/* La cinta que cruza la pantalla al cambiar de fase, y la de la victoria: tela roja con contorno y sombra dura. */
+.escena-cinta {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.escena-cinta span,
+.ev-cinta span {
+  display: inline-block;
+  padding: 0.18em 1em 0.24em;
+  border: var(--esc-borde) solid #6e231e;
+  border-radius: 0.3em;
+  background: #d8554e;
+  box-shadow: 0 0.12em 0 #6e231e;
+  color: #fff7e6;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0.06em 0 #6e231e;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+
+.escena-cinta span {
+  font-size: clamp(2.4rem, 11vw, 4rem);
+  animation: escena-cinta 2s both;
+}
+
+.escena-principal .escena-cinta span {
+  font-size: 7rem;
+}
+
+@keyframes escena-cinta {
+  0% {
+    transform: translateX(-120vw) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  25% {
+    transform: translateX(0) rotate(-3deg);
+  }
+  80% {
+    transform: translateX(0) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateX(120vw) rotate(-3deg);
+  }
+}
+
+/* Resultado: cinta, quién ganó y las cuentas, en vidrio oscuro sobre el entorno. */
+.escena-victoria {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  background: rgba(16, 12, 36, 0.62);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  text-align: center;
+  animation: escena-sube 600ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes escena-sube {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+}
+
+.escena-victoria .ev-cinta span {
+  font-size: 1.6rem;
+}
+
+.escena-victoria.pierde .ev-cinta span {
+  border-color: #262e3a;
+  background: #66737f;
+  box-shadow: 0 0.12em 0 #262e3a;
+  text-shadow: 0 0.06em 0 #262e3a;
+}
+
+.ev-titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.ev-cuentas {
+  display: grid;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.ev-cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 18px;
+}
+
+.ev-cuenta .seat-name {
+  font-weight: 700;
+}
+
+.ev-cuenta.gano {
+  color: var(--text);
+}
+
+.escena-principal .escena-victoria {
+  flex-direction: row;
+  gap: 28px;
+  padding: 12px 32px;
+}
+
+.escena-principal .escena-victoria .ev-cinta span {
+  font-size: 2.2rem;
+}
+
+.escena-principal .ev-titulo {
+  font-size: 2rem;
+}
+
+.escena-principal .ev-cuentas {
+  font-size: 1.25rem;
+  text-align: left;
+}
+
+.escena-principal .ev-cuenta {
+  justify-content: flex-start;
+}
+
+/* Pantalla de victoria grande: entra con rebote, se queda unos segundos y se va para dejar ver el tablero. */
+.escena-victoria-grande {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 40px 64px 44px;
+  border: 6px solid #e3c992;
+  border-radius: 40px;
+  background: rgba(20, 14, 44, 0.92);
+  box-shadow:
+    0 14px 0 #4f3a22,
+    0 40px 90px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  animation:
+    escena-entra 800ms cubic-bezier(0.3, 1.5, 0.5, 1) both,
+    escena-sale 600ms ease-in 5.5s forwards;
+}
+
+@keyframes escena-entra {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+}
+
+@keyframes escena-sale {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+}
+
+.escena-victoria-grande .ev-cinta span {
+  font-size: 5rem;
+  border-width: 8px;
+}
+
+.escena-victoria-grande .ev-avatar .seat-avatar {
+  width: 150px;
+  height: 150px;
+  font-size: 5.5rem;
+  border-width: 6px;
+  animation: escena-salta 700ms cubic-bezier(0.3, 0, 0.6, 1) infinite alternate;
+}
+
+@keyframes escena-salta {
+  to {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.escena-victoria-grande .ev-titulo {
+  font-size: 3.2rem;
+}
+
+.escena-victoria-grande .ev-cuentas {
+  font-size: 1.7rem;
+}
+
+.escena-victoria-grande .ev-cuenta .seat-avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 1.6rem;
+}
+
+@keyframes escena-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena-victoria-grande .ev-avatar .seat-avatar {
+    animation: none;
+  }
+
+  /* Sin desplazamientos ni rebotes: solo cambios de opacidad. */
+  .escena-cinta span,
+  .escena-victoria {
+    animation: escena-aparece 1ms both;
+  }
+
+  .escena-victoria-grande {
+    animation: escena-sale 1ms 5.5s forwards;
+  }
+}
+
 /* ---------- Batalla naval ---------- */
 
 .naval-phone,
@@ -2797,125 +3060,17 @@ details.reference[open] summary::before {
   font-size: 1.5rem;
 }
 
-/* Mar de noche: azul petróleo con luz de luna arriba y un oleaje muy suave (solo se mueve el dibujo de las olas). */
+/* El tablero: la red flota sobre el agua del lienzo (sin caja ni mar dibujado en CSS). */
 .naval-mar {
   width: min(100%, 420px);
   margin: 0 auto;
-  border-radius: 20px;
-  background:
-    radial-gradient(90% 60% at 50% -10%, rgba(143, 179, 249, 0.16), transparent 70%),
-    repeating-linear-gradient(170deg, rgba(255, 255, 255, 0.025) 0 6px, transparent 6px 22px),
-    linear-gradient(180deg, #12324a, #0d2135);
-  background-size:
-    100% 100%,
-    220px 220px,
-    100% 100%;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 32px rgba(0, 0, 0, 0.36);
-  animation: naval-oleaje 18s linear infinite;
-}
-
-/* Pantalla principal: los dos mares lado a lado; caben en 1920 × 1080 aun con la consola abierta. */
-.naval-mar.grande {
-  width: min(34vw, 60vh, 700px);
-}
-
-@keyframes naval-oleaje {
-  to {
-    background-position:
-      0 0,
-      220px 40px,
-      0 0;
-  }
-}
-
-.naval-mar .casilla {
-  fill: rgba(255, 255, 255, 0.03);
-  stroke: rgba(143, 179, 249, 0.14);
-}
-
-.naval-mar .casilla.elegida {
-  fill: rgba(242, 196, 109, 0.16);
-}
-
-/* Barcos: cápsulas de vidrio con su luz; el elegido y el hundido brillan ámbar. */
-.naval-barco rect:first-child {
-  fill: rgba(220, 230, 255, 0.2);
-  filter: drop-shadow(0 0.08px 0.12px rgba(0, 0, 0, 0.5));
-}
-
-.naval-barco .naval-barco-luz {
-  fill: rgba(255, 255, 255, 0.12);
-}
-
-.naval-barco.elegido rect:first-child {
-  fill: rgba(242, 196, 109, 0.42);
-}
-
-.naval-barco.revelado rect:first-child {
-  fill: rgba(220, 230, 255, 0.14);
-}
-
-.naval-barco.hundido rect:first-child {
-  fill: rgba(242, 196, 109, 0.3);
-  filter: drop-shadow(0 0 0.22px rgba(242, 196, 109, 0.85));
-  animation: naval-hundido 300ms var(--ease) both;
-}
-
-@keyframes naval-hundido {
-  from {
-    opacity: 0.4;
-  }
-}
-
-/* Tiros: el agua es un punto pálido; el acierto, una luz cálida. Los de la última salva caen y abren una onda. */
-.naval-tiro.agua circle:last-child {
-  fill: rgba(255, 255, 255, 0.48);
-}
-
-.naval-tiro.acierto circle:last-child {
-  fill: #f4a27a;
-  filter: drop-shadow(0 0 0.16px rgba(244, 162, 122, 0.9));
-}
-
-.naval-tiro.nuevo {
-  animation: naval-cae 260ms var(--ease) both;
-}
-
-@keyframes naval-cae {
-  from {
-    opacity: 0;
-    transform: translateY(-0.9px) scale(1.6);
-  }
-}
-
-.naval-onda {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
-  stroke-width: 0.04;
-  opacity: 0;
-  animation: naval-onda 300ms var(--ease) 200ms;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes naval-onda {
-  from {
-    opacity: 0.8;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.3);
-  }
+  overflow: visible;
 }
 
 .naval-mira {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 0.06;
+  stroke-width: var(--esc-borde);
 }
 
 /* Al colocar, el dedo arrastra barcos: el tablero no se desplaza ni hace zoom. */
@@ -2944,60 +3099,17 @@ details.reference[open] summary::before {
   font-size: 1.4rem;
 }
 
-.naval-lado.blanco .naval-mar {
-  box-shadow:
-    inset 0 0 0 1px rgba(242, 196, 109, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 32px rgba(242, 196, 109, 0.18);
-}
-
-.naval-phone .hold-card.compacta .naval-mar {
-  width: min(100%, 340px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .naval-mar,
-  .naval-tiro.nuevo,
-  .naval-onda,
-  .naval-barco.hundido rect:first-child {
-    animation: none;
-  }
-}
-
-/* ---------- Batalla naval: piloto del estilo nuevo (solo con ?piloto=naval) ---------- */
-/* Capas: (1) el lienzo de PixiJS con el entorno, detrás y sin toques; (2) la red, los barcos y los tiros en SVG;
+/* ---------- Batalla naval: escena ---------- */
+/* Capas: (1) el lienzo del kit con el entorno, detrás y sin toques; (2) la red, los barcos y los tiros en SVG;
    (3) el vidrio de la interfaz. Contornos del tono más oscuro de cada cosa, colores planos y una sombra dura. */
 
-.naval-escena {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.naval-escena canvas {
-  display: block;
-}
-
-.naval-piloto {
-  position: relative;
-  isolation: isolate;
-  --n-borde: 3.5px;
-  --n-detalle: 2px;
-}
-
-.naval-public.naval-piloto {
-  --n-borde: 5px;
-  --n-detalle: 3px;
-}
-
 /* El texto va sobre el cielo: una píldora de vidrio oscuro lo deja leer. */
-.naval-piloto .naval-status:not(.naval-myturn),
-.naval-piloto .naval-salva,
-.naval-piloto > h2,
-.naval-piloto .naval-lado h3,
-.naval-piloto .naval-lado > p,
-.naval-piloto > p.muted {
+:is(.naval-phone, .naval-public) .naval-status:not(.naval-myturn),
+:is(.naval-phone, .naval-public) .naval-salva,
+:is(.naval-phone, .naval-public) > h2,
+:is(.naval-phone, .naval-public) .naval-lado h3,
+:is(.naval-phone, .naval-public) .naval-lado > p,
+:is(.naval-phone, .naval-public) > p.muted {
   align-self: center;
   background: rgba(16, 12, 36, 0.5);
   backdrop-filter: blur(20px) saturate(140%);
@@ -3009,39 +3121,29 @@ details.reference[open] summary::before {
   padding: 6px 16px;
 }
 
-.naval-piloto .naval-salva,
-.naval-piloto .naval-lado > p,
-.naval-piloto > p.muted {
+:is(.naval-phone, .naval-public) .naval-salva,
+:is(.naval-phone, .naval-public) .naval-lado > p,
+:is(.naval-phone, .naval-public) > p.muted {
   color: var(--text-2);
 }
 
-.naval-public.naval-piloto > h2 {
+.naval-public > h2 {
   margin: 0;
   padding: 6px 24px;
 }
 
-/* La red flota sobre el agua del lienzo: nada de caja ni de mar dibujado en CSS. */
-.naval-mar.piloto {
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-  animation: none;
-  overflow: visible;
-}
-
-.naval-lado.blanco .naval-mar.piloto {
-  box-shadow: none;
+.naval-lado.blanco .naval-mar {
   filter: drop-shadow(0 0 18px rgba(242, 196, 109, 0.35));
 }
 
 /* En la pantalla principal la red se acuesta un poco sobre el mar. */
-.naval-public.naval-piloto .naval-mar.grande {
+.naval-public .naval-mar.grande {
   width: min(31vw, 58vh, 640px);
   transform: perspective(1800px) rotateX(16deg);
   transform-origin: 50% 100%;
 }
 
-.naval-mar.piloto .cuadricula-rotulos text {
+.naval-mar .cuadricula-rotulos text {
   fill: #fff;
   stroke: #142a42;
   stroke-width: 0.09px;
@@ -3049,25 +3151,25 @@ details.reference[open] summary::before {
   font-weight: 600;
 }
 
-.naval-mar.piloto .casilla {
+.naval-mar .casilla {
   fill: rgba(10, 34, 58, 0.22);
   stroke: none;
 }
 
-.naval-mar.piloto .casilla.tocable:hover {
+.naval-mar .casilla.tocable:hover {
   fill: rgba(255, 255, 255, 0.12);
 }
 
-.naval-mar.piloto .casilla:focus-visible {
+.naval-mar .casilla:focus-visible {
   stroke: var(--accent);
   stroke-width: 0.08;
 }
 
-.naval-mar.piloto .casilla.elegida {
+.naval-mar .casilla.elegida {
   fill: rgba(242, 196, 109, 0.3);
 }
 
-.naval-mar.piloto .cuadricula-encima * {
+.naval-mar .cuadricula-encima * {
   vector-effect: non-scaling-stroke;
 }
 
@@ -3079,19 +3181,19 @@ details.reference[open] summary::before {
 .naval-red-marco-borde {
   fill: none;
   stroke: #4f3a22;
-  stroke-width: calc(var(--n-borde) * 2 + 1px);
+  stroke-width: calc(var(--esc-borde) * 2 + 1px);
 }
 
 .naval-red-marco {
   fill: none;
   stroke: #e3c992;
-  stroke-width: calc(var(--n-borde) + 0.5px);
+  stroke-width: calc(var(--esc-borde) + 0.5px);
 }
 
 .naval-boya circle:first-child {
   fill: #e2574c;
   stroke: #6e231e;
-  stroke-width: var(--n-borde);
+  stroke-width: var(--esc-borde);
 }
 
 .naval-boya-brillo {
@@ -3099,133 +3201,133 @@ details.reference[open] summary::before {
 }
 
 /* Barcos vistos desde arriba. */
-.naval-barco.piloto .b-agua {
+.naval-barco .b-agua {
   fill: rgba(6, 22, 42, 0.38);
 }
 
-.naval-barco.piloto .b-casco {
+.naval-barco .b-casco {
   fill: #8796a5;
 }
 
-.naval-barco.piloto .b-casco.sub {
+.naval-barco .b-casco.sub {
   fill: #566575;
 }
 
-.naval-barco.piloto .b-sombra {
+.naval-barco .b-sombra {
   fill: #66737f;
 }
 
-.naval-barco.piloto .b-borde {
+.naval-barco .b-borde {
   stroke: #262e3a;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
   stroke-linejoin: round;
 }
 
-.naval-barco.piloto .b-contorno {
+.naval-barco .b-contorno {
   fill: none;
-  stroke-width: var(--n-borde);
+  stroke-width: var(--esc-borde);
 }
 
-.naval-barco.piloto .b-torreta rect {
+.naval-barco .b-torreta rect {
   fill: #5d6a78;
 }
 
-.naval-barco.piloto .b-torreta circle {
+.naval-barco .b-torreta circle {
   fill: #a7b2bd;
 }
 
-.naval-barco.piloto .b-puente {
+.naval-barco .b-puente {
   fill: #dfe4e9;
 }
 
-.naval-barco.piloto .b-pista {
+.naval-barco .b-pista {
   fill: #5a6470;
 }
 
-.naval-barco.piloto .b-raya {
+.naval-barco .b-raya {
   stroke: #f2efe6;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
   stroke-dasharray: 6 5;
 }
 
-.naval-barco.piloto .b-tela {
-  stroke-width: var(--n-detalle);
+.naval-barco .b-tela {
+  stroke-width: var(--esc-detalle);
   stroke-linejoin: round;
 }
 
-.naval-barco.piloto .b-mastil,
-.naval-barco.piloto .b-periscopio {
+.naval-barco .b-mastil,
+.naval-barco .b-periscopio {
   fill: #262e3a;
 }
 
-.naval-barco.piloto.elegido .b-contorno {
+.naval-barco.elegido .b-contorno {
   stroke: var(--accent);
-  stroke-width: calc(var(--n-borde) + 1.5px);
+  stroke-width: calc(var(--esc-borde) + 1.5px);
 }
 
 /* El hundido: se ladea, el agua le cubre la popa, queda quemado y sin fuego encima; humea y deja restos. */
-.naval-barco.piloto.hundido {
+.naval-barco.hundido {
   animation: none;
 }
 
-.naval-barco.piloto .b-escora {
+.naval-barco .b-escora {
   transform: rotate(-7deg) translate(0.04px, 0.06px);
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.naval-barco.piloto .b-casco.hundido {
+.naval-barco .b-casco.hundido {
   fill: #b07a5e;
 }
 
-.naval-barco.piloto .b-sombra.hundido {
+.naval-barco .b-sombra.hundido {
   fill: #845545;
 }
 
-.naval-barco.piloto .b-quemado {
+.naval-barco .b-quemado {
   fill: #3a2c2a;
   opacity: 0.85;
 }
 
-.naval-barco.piloto .b-grieta,
-.naval-barco.piloto .b-mastil-caido {
+.naval-barco .b-grieta,
+.naval-barco .b-mastil-caido {
   fill: none;
   stroke: #2a1d1a;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.naval-barco.piloto .b-mastil-caido {
-  stroke-width: calc(var(--n-detalle) * 1.6);
+.naval-barco .b-mastil-caido {
+  stroke-width: calc(var(--esc-detalle) * 1.6);
 }
 
-.naval-barco.piloto .b-agua-encima {
+.naval-barco .b-agua-encima {
   fill: #234f78;
   opacity: 0.9;
 }
 
-.naval-barco.piloto .b-espuma {
+.naval-barco .b-espuma {
   fill: none;
   stroke: #eef5f6;
-  stroke-width: calc(var(--n-detalle) + 1px);
+  stroke-width: calc(var(--esc-detalle) + 1px);
   stroke-linecap: round;
 }
 
-.naval-barco.piloto .b-humo {
+.naval-barco .b-humo {
   fill: #6b6475;
   stroke: #37313f;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
   opacity: 0.85;
 }
 
-.naval-public .naval-barco.piloto .b-humo {
+.naval-public .naval-barco .b-humo {
   transform-box: fill-box;
   transform-origin: center;
   animation: naval-humo 3s ease-out infinite;
 }
 
-.naval-public .naval-barco.piloto .b-humo + .b-humo {
+.naval-public .naval-barco .b-humo + .b-humo {
   animation-delay: -1.5s;
 }
 
@@ -3243,37 +3345,37 @@ details.reference[open] summary::before {
   }
 }
 
-.naval-barco.piloto .b-madera {
+.naval-barco .b-madera {
   fill: #a8764a;
   stroke: #4a2e18;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
 }
 
-.naval-barco.piloto .b-veta {
+.naval-barco .b-veta {
   stroke: #6e4526;
   stroke-width: 1px;
 }
 
-.naval-barco.piloto .b-salvavidas {
+.naval-barco .b-salvavidas {
   fill: #f4efe6;
   stroke: #5a1e1a;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
 }
 
-.naval-barco.piloto .b-salvavidas-franjas {
+.naval-barco .b-salvavidas-franjas {
   fill: none;
   stroke: #e2574c;
   stroke-width: 3px;
   stroke-dasharray: 4 4;
 }
 
-.naval-barco.piloto .b-salvavidas-hueco {
+.naval-barco .b-salvavidas-hueco {
   fill: #2c6090;
   stroke: #5a1e1a;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
 }
 
-.naval-barco.piloto .b-resto {
+.naval-barco .b-resto {
   transform-box: fill-box;
   transform-origin: center;
   animation: naval-flota 2.8s ease-in-out calc(var(--n-resto, 0) * -0.7s) infinite alternate;
@@ -3289,8 +3391,8 @@ details.reference[open] summary::before {
 }
 
 /* Recién hundido: espera a que caiga la bala, se ladea con rebote, el agua sube y salen los restos. */
-.naval-barco.piloto.hundido.nuevo .b-escora {
-  animation: naval-escora 1.6s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--n-vuelo, 0s) + 0.3s) both;
+.naval-barco.hundido.nuevo .b-escora {
+  animation: naval-escora 1.6s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--esc-vuelo, 0s) + 0.3s) both;
 }
 
 @keyframes naval-escora {
@@ -3299,15 +3401,15 @@ details.reference[open] summary::before {
   }
 }
 
-.naval-barco.piloto.hundido.nuevo .b-agua-encima,
-.naval-barco.piloto.hundido.nuevo .b-espuma,
-.naval-barco.piloto.hundido.nuevo .b-humareda {
-  animation: naval-aparece 900ms ease calc(var(--n-vuelo, 0s) + 0.7s) both;
+.naval-barco.hundido.nuevo .b-agua-encima,
+.naval-barco.hundido.nuevo .b-espuma,
+.naval-barco.hundido.nuevo .b-humareda {
+  animation: naval-aparece 900ms ease calc(var(--esc-vuelo, 0s) + 0.7s) both;
 }
 
-.naval-barco.piloto.hundido.nuevo .b-resto {
+.naval-barco.hundido.nuevo .b-resto {
   animation:
-    naval-aparece 700ms ease calc(var(--n-vuelo, 0s) + 0.9s) both,
+    naval-aparece 700ms ease calc(var(--esc-vuelo, 0s) + 0.9s) both,
     naval-flota 2.8s ease-in-out calc(var(--n-resto, 0) * -0.7s) infinite alternate;
 }
 
@@ -3317,7 +3419,7 @@ details.reference[open] summary::before {
   }
 }
 
-.naval-barco.piloto.revelado {
+.naval-barco.revelado {
   opacity: 0.88;
 }
 
@@ -3325,7 +3427,7 @@ details.reference[open] summary::before {
 .naval-llama {
   fill: #ff8a3a;
   stroke: #9c3a18;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
   stroke-linejoin: round;
 }
 
@@ -3336,7 +3438,7 @@ details.reference[open] summary::before {
 .naval-humo {
   fill: #6b6475;
   stroke: #37313f;
-  stroke-width: var(--n-detalle);
+  stroke-width: var(--esc-detalle);
 }
 
 .naval-fuego {
@@ -3352,28 +3454,24 @@ details.reference[open] summary::before {
 .naval-salpicadura-borde {
   fill: none;
   stroke: #173452;
-  stroke-width: calc(var(--n-detalle) * 2 + 2px);
+  stroke-width: calc(var(--esc-detalle) * 2 + 2px);
 }
 
 .naval-salpicadura-aro {
   fill: none;
   stroke: #eef5f6;
-  stroke-width: calc(var(--n-detalle) + 0.5px);
+  stroke-width: calc(var(--esc-detalle) + 0.5px);
 }
 
 .naval-salpicadura-gota {
   fill: #eef5f6;
   stroke: #173452;
-  stroke-width: var(--n-detalle);
-}
-
-.naval-mar.piloto .naval-mira {
-  stroke-width: var(--n-borde);
+  stroke-width: var(--esc-detalle);
 }
 
 /* Los tiros de la última salva aparecen cuando cae su bala (el lienzo dibuja el arco), con rebote. */
-.naval-piloto .naval-tiro.piloto.nuevo {
-  animation: naval-impacto 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--n-vuelo, 0s) + var(--n-orden, 0) * 0.14s) both;
+:is(.naval-phone, .naval-public) .naval-tiro.nuevo {
+  animation: naval-impacto 480ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--esc-vuelo, 0s) + var(--esc-orden, 0) * var(--esc-escalon, 0s)) both;
 }
 
 @keyframes naval-impacto {
@@ -3386,237 +3484,20 @@ details.reference[open] summary::before {
   }
 }
 
-.naval-piloto.fase-over .naval-salva {
+:is(.naval-phone, .naval-public).fase-over .naval-salva {
   display: none;
 }
 
-/* La cinta que cruza la pantalla al cambiar de fase, y la de la victoria: tela roja con contorno y sombra dura. */
-.naval-cinta {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.naval-cinta span,
-.nv-cinta span {
-  display: inline-block;
-  padding: 0.18em 1em 0.24em;
-  border: var(--n-borde) solid #6e231e;
-  border-radius: 0.3em;
-  background: #d8554e;
-  box-shadow: 0 0.12em 0 #6e231e;
-  color: #fff7e6;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  text-shadow: 0 0.06em 0 #6e231e;
-  white-space: nowrap;
-  transform: rotate(-3deg);
-}
-
-.naval-cinta span {
-  font-size: clamp(2.4rem, 11vw, 4rem);
-  animation: naval-cinta 2s both;
-}
-
-.naval-public .naval-cinta span {
-  font-size: 7rem;
-}
-
-@keyframes naval-cinta {
-  0% {
-    transform: translateX(-120vw) rotate(-3deg);
-    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-  25% {
-    transform: translateX(0) rotate(-3deg);
-  }
-  80% {
-    transform: translateX(0) rotate(-3deg);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
-  }
-  100% {
-    transform: translateX(120vw) rotate(-3deg);
-  }
-}
-
-/* Resultado: cinta, quién ganó y las cuentas, en vidrio oscuro sobre el mar. */
-.naval-victoria {
-  align-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 20px;
-  border-radius: 22px;
-  background: rgba(16, 12, 36, 0.62);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  text-align: center;
-  animation: naval-sube 600ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-@keyframes naval-sube {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.9);
-  }
-}
-
-.naval-victoria .nv-cinta span {
-  font-size: 1.6rem;
-}
-
-.naval-victoria.pierde .nv-cinta span {
-  border-color: #262e3a;
-  background: #66737f;
-  box-shadow: 0 0.12em 0 #262e3a;
-  text-shadow: 0 0.06em 0 #262e3a;
-}
-
-.nv-titulo {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.nv-cuentas {
-  display: grid;
-  gap: 6px;
-  color: var(--text-2);
-  font-size: 0.95rem;
-}
-
-.nv-cuenta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 2px 18px;
-}
-
-.nv-cuenta .seat-name {
-  font-weight: 700;
-}
-
-.nv-cuenta.gano {
-  color: var(--text);
-}
-
-.naval-public .naval-victoria {
-  flex-direction: row;
-  gap: 28px;
-  padding: 12px 32px;
-}
-
-.naval-public .naval-victoria .nv-cinta span {
-  font-size: 2.2rem;
-}
-
-.naval-public .nv-titulo {
-  font-size: 2rem;
-}
-
-.naval-public .nv-cuentas {
-  font-size: 1.25rem;
-  text-align: left;
-}
-
-.naval-public .nv-cuenta {
-  justify-content: flex-start;
-}
-
-.naval-public.naval-piloto.fase-over .naval-mar.grande {
+.naval-public.fase-over .naval-mar.grande {
   width: min(29vw, 50vh, 600px);
 }
 
-/* Pantalla de victoria grande: entra con rebote, se queda unos segundos y se va para dejar ver las flotas. */
-.naval-victoria-grande {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  padding: 40px 64px 44px;
-  border: 6px solid #e3c992;
-  border-radius: 40px;
-  background: rgba(20, 14, 44, 0.92);
-  box-shadow:
-    0 14px 0 #4f3a22,
-    0 40px 90px rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-  text-align: center;
-  transform: translate(-50%, -50%);
-  animation:
-    nv-entra 800ms cubic-bezier(0.3, 1.5, 0.5, 1) both,
-    nv-sale 600ms ease-in 5.5s forwards;
-}
-
-@keyframes nv-entra {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.3);
-  }
-}
-
-@keyframes nv-sale {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    transform: translate(-50%, -50%) scale(0.6);
-  }
-}
-
-.naval-victoria-grande .nv-cinta span {
-  font-size: 5rem;
-  border-width: 8px;
-}
-
-.naval-victoria-grande .nv-avatar .seat-avatar {
-  width: 150px;
-  height: 150px;
-  font-size: 5.5rem;
-  border-width: 6px;
-  animation: nv-salta 700ms cubic-bezier(0.3, 0, 0.6, 1) infinite alternate;
-}
-
-@keyframes nv-salta {
-  to {
-    transform: translateY(-14px) rotate(4deg);
-  }
-}
-
-.naval-victoria-grande .nv-titulo {
-  font-size: 3.2rem;
-}
-
-.naval-victoria-grande .nv-cuentas {
-  font-size: 1.7rem;
-}
-
-.naval-victoria-grande .nv-cuenta .seat-avatar {
-  width: 48px;
-  height: 48px;
-  font-size: 1.6rem;
-}
-
 /* «Ver tu flota»: asoma un tablero con marco de madera encima de la barra de abajo, mientras lo sostienes. */
-.naval-tu-flota-titulo {
-  display: none;
-}
-
 .naval-batalla {
   display: contents;
 }
 
-.naval-piloto .hold-flotante {
+:is(.naval-phone, .naval-public) .hold-flotante {
   position: fixed;
   top: auto;
   left: 50%;
@@ -3642,39 +3523,32 @@ details.reference[open] summary::before {
   }
 }
 
-.naval-piloto .naval-tu-flota-titulo {
+.naval-tu-flota-titulo {
   display: block;
   color: #fff7e6;
   font-weight: 700;
 }
 
-.naval-piloto .hold-card.compacta .naval-mar {
+:is(.naval-phone, .naval-public) .hold-card.compacta .naval-mar {
   width: 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .naval-fuego,
-  .naval-barco.piloto .b-resto,
-  .naval-public .naval-barco.piloto .b-humo,
-  .naval-victoria-grande .nv-avatar .seat-avatar {
+  .naval-barco .b-resto,
+  .naval-public .naval-barco .b-humo {
     animation: none;
   }
 
   /* Sin desplazamientos ni rebotes: solo cambios de opacidad. */
-  .naval-piloto .naval-tiro.piloto.nuevo,
-  .naval-barco.piloto.hundido.nuevo .b-escora,
-  .naval-barco.piloto.hundido.nuevo .b-agua-encima,
-  .naval-barco.piloto.hundido.nuevo .b-espuma,
-  .naval-barco.piloto.hundido.nuevo .b-humareda,
-  .naval-barco.piloto.hundido.nuevo .b-resto,
-  .naval-cinta span,
-  .naval-victoria,
-  .naval-piloto .hold-flotante {
+  :is(.naval-phone, .naval-public) .naval-tiro.nuevo,
+  .naval-barco.hundido.nuevo .b-escora,
+  .naval-barco.hundido.nuevo .b-agua-encima,
+  .naval-barco.hundido.nuevo .b-espuma,
+  .naval-barco.hundido.nuevo .b-humareda,
+  .naval-barco.hundido.nuevo .b-resto,
+  :is(.naval-phone, .naval-public) .hold-flotante {
     animation: naval-aparece 1ms both;
-  }
-
-  .naval-victoria-grande {
-    animation: nv-sale 1ms 5.5s forwards;
   }
 }
 

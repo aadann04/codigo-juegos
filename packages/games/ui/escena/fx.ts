@@ -1,7 +1,8 @@
-// Efectos de las acciones de Batalla naval en el lienzo: la bala con su arco y estela, el fogonazo con humo del
-// cañón, la salpicadura, la explosión con partículas y los fuegos artificiales del final. Cada efecto se dibuja en
-// una sola capa que se borra cada cuadro y dice si sigue vivo. Mismo trazo que el entorno: contorno oscuro, rellenos
-// planos. Las medidas van por `s` (1 = una casilla de 44 px en pantalla).
+// Efectos del estilo nuevo en el lienzo, para cualquier juego (salieron del piloto de Batalla naval): un proyectil en
+// arco con estela, el fogonazo con humo, la salpicadura, la explosión con partículas, una columna de humo y los fuegos
+// artificiales del final. Cada efecto se dibuja en la capa de efectos de `lienzo.ts`, que se borra cada cuadro, y dice
+// si sigue vivo. Mismo trazo que los entornos: contorno oscuro, rellenos planos. Las medidas van por `s` (1 = una
+// casilla de 44 px en pantalla).
 import type { Graphics } from 'pixi.js'
 
 export interface Punto {
@@ -47,7 +48,7 @@ function estrella(p: Punto, r1: number, r2: number, n: number, giro: number): nu
   return pts
 }
 
-/** La bala en arco de `desde` a `hasta`, con estela de humo; se ve más grande en lo alto (se acerca a la cámara). */
+/** Un proyectil (la bala) en arco de `desde` a `hasta`, con estela de humo; se ve más grande en lo alto (se acerca a la cámara). */
 export function bala(desde: Punto, hasta: Punto, t0: number, dur: number, r: number, alto: number): Efecto {
   const pos = (q: number) => ({ x: desde.x + (hasta.x - desde.x) * q, y: desde.y + (hasta.y - desde.y) * q - alto * 4 * q * (1 - q) })
   return (g, t) => {
@@ -101,7 +102,7 @@ function humo(p: Punto, t0: number, bs: Bocanada[], oscuro: boolean, s: number):
   }
 }
 
-/** El cañón dispara: un fogonazo de estrella y una nube de humo que se va hacia atrás. `dir` es 1 o -1. */
+/** Un disparo: un fogonazo de estrella y una nube de humo que se va hacia atrás. `dir` es 1 o -1. */
 export function fogonazo(p: Punto, dir: number, t0: number, s: number, rnd: () => number): Efecto {
   const nube = humo(
     p,
@@ -194,7 +195,7 @@ export function salpicadura(p: Punto, t0: number, s: number, rnd: () => number):
   }
 }
 
-/** Acierto: destello, estrella de fuego, chispas y astillas que vuelan, y humo oscuro. `grande`: hundió el barco. */
+/** Acierto: destello, estrella de fuego, chispas y astillas que vuelan, y humo oscuro. `grande`: más fuerte (hundió el barco). */
 export function explosion(p: Punto, t0: number, s: number, rnd: () => number, grande: boolean): Efecto {
   const f = grande ? 1.5 : 1
   const chispas = piezas(
@@ -253,7 +254,7 @@ export function fuegos(p: Punto, t0: number, s: number, rnd: () => number, color
   }
 }
 
-/** Humo que sale un rato de un punto (el barco que se hunde). */
+/** Humo que sale un rato de un punto (un barco que se hunde, algo que se quema). */
 export function columnaHumo(p: Punto, t0: number, s: number, rnd: () => number, dur: number): Efecto {
   return humo(
     p,

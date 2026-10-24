@@ -3,8 +3,9 @@
 // solo mientras sostienes «Ver mi flota» (de reojo, los dos celulares se ven igual); `data-barcos-propios` es el espejo
 // de cuántos barcos tuyos se están dibujando, para las E2E. Al final, las dos flotas.
 import { t } from '@recreo/ui'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { ActError, EstadoFinal, HoldToReveal, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { Transicion, Victoria } from '../../ui/escena/index.ts'
+import { ActError, HoldToReveal, RematchBar, useAct, useBuzz, useSonido } from '../../ui/kit.tsx'
 import { seatInfo } from '../../ui/players.ts'
 import type { GameUiProps } from '../../ui/types.ts'
 import type { Casilla } from '../../ui/tablero/Cuadricula.tsx'
@@ -14,10 +15,10 @@ import type { NavalPrivate, NavalPublic } from '../views.ts'
 import { estadoTexto, ultimaSalva } from './Estado.tsx'
 import type { Control } from './escena/dibujo.ts'
 import { Escena } from './escena/Escena.tsx'
-import { Piloto, pilotoActivo } from './escena/piloto.ts'
-import { Transicion, Victoria } from './escena/Rotulos.tsx'
-import { VUELO } from './escena/tiempos.ts'
+import { avisoFase, cuentas } from './escena/Rotulos.tsx'
+import { TIEMPOS } from './escena/tiempos.ts'
 import { useSalva } from './escena/useSalva.ts'
+import { varsTiempos } from '../../ui/escena/tiempos.ts'
 import { Mar, type BarcoDibujo } from './Mar.tsx'
 import { banderas, Tableros } from './Publica.tsx'
 
@@ -147,7 +148,6 @@ function Disparar({ priv, pub, busy, send, colores }: { priv: NavalPrivate; pub:
 }
 
 export function Celular({ view, act, rematch }: GameUiProps) {
-  const [piloto] = useState(pilotoActivo)
   const { busy, error, send } = useAct(act, view.match?.seq)
   const match = view.match
   const priv = match?.private as NavalPrivate | null
@@ -155,7 +155,7 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const control = useRef<Control | null>(null)
   useBuzz(myTurn)
   useSonido(myTurn, 'turno')
-  useSalva(match?.public as NavalPublic | undefined, control, 'celular', priv?.seat ?? null, piloto)
+  useSalva(match?.public as NavalPublic | undefined, control, 'celular', priv?.seat ?? null)
   if (!match) return null
   const pub = match.public as NavalPublic
   const seats = seatInfo(view)
@@ -164,14 +164,11 @@ export function Celular({ view, act, rematch }: GameUiProps) {
   const over = pub.phase === 'over'
   const colores = banderas(seats)
   return (
-    <Piloto.Provider value={piloto}>
-    <div className={`screen naval-phone${piloto ? ' naval-piloto' : ''} fase-${pub.phase}`} style={{ '--n-vuelo': `${VUELO.celular}s` } as CSSProperties}>
-      {piloto && <Escena nivel="celular" colores={colores} control={control} ganador={pub.winner as 0 | 1 | null} festejo={pub.winner !== null && pub.winner === yo} />}
-      {piloto && <Transicion fase={pub.phase} />}
-      {over && piloto ? (
-        <Victoria pub={pub} seats={seats} yo={yo} />
-      ) : over ? (
-        <EstadoFinal testId="naval-estado" texto={estadoTexto(pub, seats, yo)} tono={yo === null ? 'neutral' : pub.winner === yo ? 'gana' : 'pierde'} particulas={pub.winner === yo} />
+    <div className={`screen naval-phone escena-juego fase-${pub.phase}`} style={varsTiempos(TIEMPOS, 'celular')}>
+      <Escena nivel="celular" colores={colores} control={control} ganador={pub.winner as 0 | 1 | null} festejo={pub.winner !== null && pub.winner === yo} />
+      <Transicion fase={pub.phase} aviso={avisoFase} />
+      {over ? (
+        <Victoria testId="naval-estado" titulo={estadoTexto(pub, seats, yo)} cuentas={cuentas(pub, seats)} pierde={yo !== null && pub.winner !== yo} />
       ) : (
         <p className={`naval-status${myTurn ? ' naval-myturn' : ''}`} role="status" data-testid="naval-estado">
           {estadoTexto(pub, seats, yo)}
@@ -195,6 +192,5 @@ export function Celular({ view, act, rematch }: GameUiProps) {
       )}
       <ActError error={error} />
     </div>
-    </Piloto.Provider>
   )
 }

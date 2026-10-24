@@ -2,20 +2,21 @@
 // flota a flote), de quién es el turno y qué pasó con la última salva. Al final se revelan las dos flotas.
 import type { ClientView } from '@recreo/engine'
 import { playerColors, t } from '@recreo/ui'
-import { useRef, useState, type CSSProperties } from 'react'
-import { EstadoFinal, SeatName, useSonido } from '../../ui/kit.tsx'
+import { useRef } from 'react'
+import { Transicion, Victoria } from '../../ui/escena/index.ts'
+import { varsTiempos } from '../../ui/escena/tiempos.ts'
+import { SeatName, useSonido } from '../../ui/kit.tsx'
 import { seatInfo, type SeatInfo } from '../../ui/players.ts'
 import type { NavalPublic } from '../views.ts'
 import type { Control } from './escena/dibujo.ts'
 import { coloresBandera, Escena } from './escena/Escena.tsx'
-import { Piloto, pilotoActivo } from './escena/piloto.ts'
-import { Transicion, Victoria } from './escena/Rotulos.tsx'
-import { VUELO } from './escena/tiempos.ts'
+import { avisoFase, cuentas } from './escena/Rotulos.tsx'
+import { TIEMPOS } from './escena/tiempos.ts'
 import { useSalva } from './escena/useSalva.ts'
 import { estadoTexto, ultimaSalva } from './Estado.tsx'
 import { Mar } from './Mar.tsx'
 
-/** Color de bandera de cada asiento (estilo nuevo). */
+/** Color de bandera de cada asiento. */
 export const banderas = (seats: SeatInfo[]) => coloresBandera([0, 1].map((i) => (seats[i]?.color ? (playerColors[seats[i].color] ?? null) : null)))
 
 /** Las aguas de los dos lados, con lo público. También la usa el celular de quien mira sin jugar. */
@@ -49,25 +50,21 @@ export function Tableros({ pub, seats, grande = false }: { pub: NavalPublic; sea
 }
 
 export function Publica({ view }: { view: ClientView }) {
-  const [piloto] = useState(pilotoActivo)
   const match = view.match
   const pub = match?.public as NavalPublic | undefined
   const control = useRef<Control | null>(null)
   useSonido(pub?.phase === 'over', 'victoria')
-  useSalva(pub, control, 'principal', null, piloto)
+  useSalva(pub, control, 'principal', null)
   if (!match || !pub) return null
   const seats = seatInfo(view)
   const salva = ultimaSalva(pub, seats)
   return (
-    <Piloto.Provider value={piloto}>
-    <section className={`naval-public${piloto ? ' naval-piloto' : ''} fase-${pub.phase}`} style={{ '--n-vuelo': `${VUELO.principal}s` } as CSSProperties}>
-      {piloto && <Escena nivel="principal" colores={banderas(seats)} control={control} ganador={pub.winner as 0 | 1 | null} festejo />}
-      {piloto && <Transicion fase={pub.phase} />}
+    <section className={`naval-public escena-juego principal fase-${pub.phase}`} style={varsTiempos(TIEMPOS, 'principal')}>
+      <Escena nivel="principal" colores={banderas(seats)} control={control} ganador={pub.winner as 0 | 1 | null} festejo />
+      <Transicion fase={pub.phase} aviso={avisoFase} />
       <h2>{t('naval.nombre')}</h2>
-      {pub.phase === 'over' && piloto ? (
-        <Victoria pub={pub} seats={seats} yo={null} principal />
-      ) : pub.phase === 'over' ? (
-        <EstadoFinal testId="naval-estado" texto={estadoTexto(pub, seats, null)} tono="gana" particulas />
+      {pub.phase === 'over' ? (
+        <Victoria testId="naval-estado" titulo={estadoTexto(pub, seats, null)} ganador={seats[pub.winner ?? 0]} cuentas={cuentas(pub, seats)} principal />
       ) : (
         <p className="naval-status" role="status" data-testid="naval-estado">
           {estadoTexto(pub, seats, null)}
@@ -80,6 +77,5 @@ export function Publica({ view }: { view: ClientView }) {
       )}
       <Tableros pub={pub} seats={seats} grande />
     </section>
-    </Piloto.Provider>
   )
 }

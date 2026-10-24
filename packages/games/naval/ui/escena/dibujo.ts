@@ -1,17 +1,17 @@
-// Entorno de Batalla naval con PixiJS (piloto del estilo nuevo): mar abierto al atardecer, con sol, nubes, islas y
-// una costa con faro a lo lejos. Todo se dibuja aquí con vectores: contorno grueso del tono más oscuro de cada
-// objeto, colores planos y una sola sombra dura; la luz viene de la izquierda.
+// Entorno de Batalla naval con PixiJS: mar abierto al atardecer, con sol, nubes, islas y una costa con faro a lo
+// lejos. Todo se dibuja aquí con vectores: contorno grueso del tono más oscuro de cada objeto, colores planos y una
+// sola sombra dura; la luz viene de la izquierda. La aplicación de PixiJS (ritmo, pestaña oculta, «reducir
+// movimiento») la pone el kit (`ui/escena/lienzo.ts`).
 // Pantalla principal: además, los dos barcos de las flotas con la bandera de cada jugador, gaviotas y olas al frente.
-// Celular: el mismo mar más simple (sin barcos, gaviotas ni olas al frente), con el fondo fijo en una textura y el
-// ambiente a 20 cuadros por segundo; mientras hay un cañonazo en el aire, a ritmo normal (tope de 120).
-// Con «reducir movimiento», nada se mueve y no hay efectos.
-// Encima del entorno van los efectos de las acciones (`fx.ts`): el cañonazo, la salpicadura, la explosión y, al
+// Celular: el mismo mar más simple (sin barcos, gaviotas ni olas al frente), con el fondo fijo en una textura.
+// Encima del entorno van los efectos del kit (`ui/escena/fx.ts`): el cañonazo, la salpicadura, la explosión y, al
 // final, el barco del que perdió se hunde y hay fuegos artificiales.
-import { Application, Container, Graphics } from 'pixi.js'
-import { azar, bala, columnaHumo, explosion, fogonazo, fuegos, salpicadura, type Efecto, type Punto } from './fx.ts'
-import { ESCALON, VUELO } from './tiempos.ts'
-
-export type Nivel = 'principal' | 'celular'
+import { Container, Graphics } from 'pixi.js'
+import { hex, tono } from '../../../ui/escena/color.ts'
+import { azar, bala, columnaHumo, explosion, fogonazo, fuegos, salpicadura, type Punto } from '../../../ui/escena/fx.ts'
+import { montarLienzo, type Escenario } from '../../../ui/escena/lienzo.ts'
+import type { Nivel } from '../../../ui/escena/tiempos.ts'
+import { TIEMPOS } from './tiempos.ts'
 
 const P = {
   cielo: [0x2b1d4a, 0x3d2358, 0x572a61, 0x7f3866, 0xae4c67, 0xd86c61, 0xee955d],
@@ -49,17 +49,6 @@ const P = {
   gaviotaBorde: 0x3a2a40,
 }
 
-const hex = (c: string) => Number.parseInt(c.slice(1), 16)
-
-/** El mismo color más oscuro (f < 1) o más claro (f > 1). */
-function tono(c: number, f: number): number {
-  const canal = (s: number) => {
-    const v = (c >> s) & 255
-    return Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))))
-  }
-  return (canal(16) << 16) | (canal(8) << 8) | canal(0)
-}
-
 /** Lo que pasa con los barcos de la pantalla principal: cuándo dispararon, cuándo les dieron y quién ganó. */
 interface Momentos {
   disparo: [number, number]
@@ -68,11 +57,7 @@ interface Momentos {
   final: number
 }
 
-interface Escenario {
-  raiz: Container
-  W: number
-  H: number
-  mover: (t: number, m: Momentos) => void
+interface EscenarioNaval extends Escenario {
   /** Dónde sale la bala del cañón del barco de `i`, en coordenadas de pantalla (solo en la pantalla principal). */
   boca: (i: 0 | 1) => Punto | null
   /** Dónde está el barco de `i`, para el humo cuando se hunde. */
@@ -177,7 +162,7 @@ function bandera(g: Graphics, color: number, b: number, t: number, fase: number)
   g.poly(forma).stroke({ width: b * 0.8, color: tono(color, 0.4), join: 'round' })
 }
 
-function armar(W: number, H: number, principal: boolean, colores: [number, number]): Escenario {
+function armar(W: number, H: number, principal: boolean, colores: [number, number], m: Momentos): EscenarioNaval {
   const raiz = new Container()
   const hz = Math.round(H * (principal ? 0.4 : 0.14))
   const u = principal ? H / 1080 : Math.min(W, 520) / 412
@@ -274,7 +259,7 @@ function armar(W: number, H: number, principal: boolean, colores: [number, numbe
   const frente = new Graphics()
   if (principal) raiz.addChild(frente)
 
-  const mover = (t: number, m: Momentos) => {
+  const mover = (t: number) => {
     for (const n of nubes) n.g.x = ((n.x0 + t * n.vel) % (W + 260 * u)) - 160 * u
     vivo.clear()
     // Reflejo del sol: franjas cortas que tiemblan.
@@ -379,91 +364,60 @@ export interface Control {
 /** Pone el lienzo dentro de `el` y anima el entorno. Devuelve cómo dispararle y cómo quitarlo. */
 export async function montar(el: HTMLElement, { nivel, colores }: { nivel: Nivel; colores: [string, string] }): Promise<Control> {
   const principal = nivel === 'principal'
-  const app = new Application()
-  await app.init({ resizeTo: el, backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, principal ? 1.5 : 2), preference: 'webgl' })
-  el.appendChild(app.canvas)
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Ambiente: 60 cuadros en la pantalla principal y 20 en el celular. Quieto: solo se redibuja si cambia el tamaño.
-  const ambiente = quieto ? 2 : principal ? 60 : 20
-  app.ticker.maxFPS = ambiente
   const c: [number, number] = [hex(colores[0]), hex(colores[1])]
-  let escena: Escenario | null = null
-  let t = 0
   const m: Momentos = { disparo: [-9, -9], golpe: [-9, -9], ganador: null, final: 0 }
-  const fx = new Graphics()
-  app.stage.addChild(fx)
-  let efectos: Efecto[] = []
-  const rnd = azar(principal ? 31 : 37)
-  app.ticker.add((tk) => {
-    // Tiempo real (no el que PixiJS recorta cuando un cuadro tarda): la bala cae cuando la marca aparece en la red.
-    if (!quieto) t += Math.min(tk.elapsedMS, 250) / 1000
-    const { width: W, height: H } = app.screen
-    if (!escena || escena.W !== W || escena.H !== H) {
-      escena?.raiz.destroy({ children: true })
-      escena = armar(W, H, principal, c)
-      app.stage.addChildAt(escena.raiz, 0)
-    }
-    escena.mover(t, m)
-    fx.clear()
-    efectos = efectos.filter((e) => e(fx, t))
-    // Mientras hay algo en el aire (o un barco hundiéndose), a ritmo normal; luego, de vuelta al ambiente.
-    const hundiendo = m.ganador !== null && t - m.final < 4
-    app.ticker.maxFPS = efectos.length || hundiendo ? (principal ? 60 : 120) : ambiente
+  const lz = await montarLienzo(el, {
+    nivel,
+    armar: (W, H) => armar(W, H, principal, c, m),
+    // Mientras un barco se hunde, a ritmo de acción.
+    ocupado: (t) => m.ganador !== null && t - m.final < 4,
   })
-  // Con la pantalla apagada o en otra pestaña, no se dibuja.
-  // Lo que estaba en el aire se descarta: al volver no se repiten tiros viejos.
-  const visible = () => {
-    if (document.hidden) {
-      app.ticker.stop()
-      efectos = []
-    } else app.ticker.start()
-  }
-  document.addEventListener('visibilitychange', visible)
-  const vuelo = VUELO[nivel]
+  const rnd = azar(principal ? 31 : 37)
+  const vuelo = TIEMPOS.vuelo[nivel]
   return {
     disparo(tirador, blancos) {
-      if (quieto || !escena) return
+      const escena = lz.escena()
+      if (lz.quieto || !escena) return
       const { W, H, u } = escena
       const boca = principal ? escena.boca(tirador) : null
       const dir = tirador ? -1 : 1
       blancos.forEach((b, j) => {
-        const t0 = t + j * ESCALON
+        const t0 = lz.ahora() + j * TIEMPOS.escalon
         const s = b.tam / 44
         const desde = boca ?? { x: W / 2 + (j - (blancos.length - 1) / 2) * 30, y: H + 24 }
         const alto = principal ? Math.max(170 * u, Math.hypot(b.x - desde.x, b.y - desde.y) * 0.42) : H * 0.32
         if (boca) {
-          efectos.push(fogonazo(boca, dir, t0, u, rnd))
+          lz.efecto(fogonazo(boca, dir, t0, u, rnd))
           m.disparo[tirador] = t0
         }
-        efectos.push(bala(desde, b, t0, vuelo, principal ? 10 * u : Math.max(6, b.tam * 0.2), alto))
+        lz.efecto(bala(desde, b, t0, vuelo, principal ? 10 * u : Math.max(6, b.tam * 0.2), alto))
         const cae = t0 + vuelo
         if (b.acierto) {
-          efectos.push(explosion(b, cae, s, rnd, b.hunde))
+          lz.efecto(explosion(b, cae, s, rnd, b.hunde))
           if (principal) m.golpe[(1 - tirador) as 0 | 1] = cae
-        } else efectos.push(salpicadura(b, cae, s, rnd))
+        } else lz.efecto(salpicadura(b, cae, s, rnd))
       })
     },
     final(ganador, festejo, tonos = []) {
       const antes = m.ganador
+      const t = lz.ahora()
       m.ganador = ganador
       m.final = t
-      if (quieto || !escena || ganador === null || antes === ganador) return
-      const { W, u, cielo } = escena
+      const escena = lz.escena()
+      if (lz.quieto || !escena || ganador === null || antes === ganador) return
+      const { W, H, u, cielo } = escena
       const hunde = escena.barco((1 - ganador) as 0 | 1)
-      if (hunde) efectos.push(columnaHumo(hunde, t + 0.2, u, rnd, 3.4))
+      if (hunde) lz.efecto(columnaHumo(hunde, t + 0.2, u, rnd, 3.4))
       if (!festejo) return
       const paleta = [...tonos.map(hex), 0xffd47e, 0xf7f3ec]
       const veces = principal ? 9 : 5
       const s = principal ? u * 1.3 : 0.8
-      const alto = principal ? cielo : app.screen.height * 0.3
+      const alto = principal ? cielo : H * 0.3
       for (let i = 0; i < veces; i++) {
         const p = { x: W * (0.15 + rnd() * 0.7), y: alto * (0.2 + rnd() * 0.55) }
-        efectos.push(fuegos(p, t + 0.8 + i * 0.6, s, rnd, paleta))
+        lz.efecto(fuegos(p, t + 0.8 + i * 0.6, s, rnd, paleta))
       }
     },
-    quitar() {
-      document.removeEventListener('visibilitychange', visible)
-      app.destroy({ removeView: true }, { children: true })
-    },
+    quitar: lz.quitar,
   }
 }

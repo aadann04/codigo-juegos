@@ -1,4 +1,4 @@
-// Capturas del piloto gráfico (Batalla naval con el estilo nuevo). No es parte de `pnpm e2e`: corre solo con
+// Capturas de Batalla naval con el estilo nuevo (fue el piloto gráfico; aprobado el 24 de octubre). No es parte de `pnpm e2e`: corre solo con
 // PILOTO=1 y deja las imágenes en capturas/piloto-naval/. La pantalla principal va a 1920 × 1080 y los celulares con
 // el proyecto que se escoja (cap-pixel: Pixel 7). Además de las de la dirección: el cañonazo en el aire, la
 // explosión, la cinta de «¡A la batalla!», «Ver tu flota», la pantalla de victoria y el final de cada celular.
@@ -20,7 +20,7 @@ async function barcos(p: Page): Promise<string[][]> {
 }
 
 async function captura(p: Page, n: string) {
-  await expect(p.locator('.naval-escena canvas')).toBeAttached({ timeout: 10_000 })
+  await expect(p.locator('.escena-lienzo canvas')).toBeAttached({ timeout: 10_000 })
   await p.waitForTimeout(1200)
   await p.evaluate(() => {
     for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) a.finish()
@@ -43,7 +43,6 @@ test('capturas de la dirección: pantalla principal y celular', async ({ browser
   await setMode(host, 'Pantalla principal')
   const a = await joinPhone(browser, host, info.project.use, playerName('Marina', info))
   const b = await joinPhone(browser, host, info.project.use, playerName('Bruno', info))
-  for (const p of [host, a, b]) await p.evaluate(() => localStorage.setItem('recreo.piloto.naval', '1'))
   await startGame(host, 'Batalla naval')
   for (const p of [a, b]) await expect(estado(p)).toHaveText('Coloca tu flota')
   // Escoge el acorazado para que se vea el barco elegido.
