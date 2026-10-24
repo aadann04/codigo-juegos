@@ -8,15 +8,15 @@ const maps = new Map<string, SourceMap | null>()
 
 function mapFor(assetsDir: string, file: string): SourceMap | null {
   if (maps.has(file)) return maps.get(file) ?? null
-  let map: SourceMap | null = null
   const path = join(assetsDir, `${file}.map`)
-  // Solo nombres de archivo de assets, sin rutas: el cliente no elige qué se lee del disco.
-  if (/^[\w.-]+\.js$/.test(file) && existsSync(path)) {
-    try {
-      map = new SourceMap(JSON.parse(readFileSync(path, 'utf8')))
-    } catch {
-      map = null
-    }
+  // Solo nombres de archivo de assets, sin rutas: el cliente no elige qué se lee del disco. Lo que no
+  // existe no se guarda, para que nombres inventados por un cliente no llenen la caché (A-58).
+  if (!/^[\w.-]+\.js$/.test(file) || !existsSync(path)) return null
+  let map: SourceMap | null = null
+  try {
+    map = new SourceMap(JSON.parse(readFileSync(path, 'utf8')))
+  } catch {
+    map = null
   }
   maps.set(file, map)
   return map
@@ -43,4 +43,9 @@ export function translateStack(stack: string, assetsDir: string): string {
 /** Para las pruebas: olvida los mapas ya leídos. */
 export function clearSourceMapCache(): void {
   maps.clear()
+}
+
+/** Para las pruebas: cuántos archivos hay en la caché. */
+export function sourceMapCacheSize(): number {
+  return maps.size
 }

@@ -11,7 +11,7 @@ import rootPackage from '../../../../package.json' with { type: 'json' }
 import { buildApp } from '../app.ts'
 import { Monitor, readEvents, type MonitorEvent } from './monitor.ts'
 import { buildReport } from './report.ts'
-import { clearSourceMapCache, translateStack } from './sourcemaps.ts'
+import { clearSourceMapCache, sourceMapCacheSize, translateStack } from './sourcemaps.ts'
 
 type App = Awaited<ReturnType<typeof buildApp>>
 
@@ -363,5 +363,15 @@ describe('pilas con source maps', () => {
     expect(out).toContain('packages/games/cuatro/ui/Celular.tsx:12:5 (drop)')
     expect(out).toContain('nada.js:1:5')
     expect(out).not.toContain('192.168.1.50')
+  })
+
+  it('no guarda en la caché los nombres que no existen en assets (A-58)', () => {
+    const assets = join(dir, 'assets')
+    mkdirSync(assets)
+    writeFileSync(join(assets, 'index-abc.js.map'), JSON.stringify({ version: 3, file: 'index-abc.js', sources: ['a.ts'], names: [], mappings: 'AAAA' }))
+    clearSourceMapCache()
+    for (let i = 0; i < 1000; i++) translateStack(`at http://192.168.1.50:8080/assets/falso-${i}.js:1:1`, assets)
+    translateStack('at http://192.168.1.50:8080/assets/index-abc.js:1:1', assets)
+    expect(sourceMapCacheSize()).toBe(1)
   })
 })

@@ -96,7 +96,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Arreglado |
 | A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | En espera (lo reemplaza el paquete de Windows) |
 | A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Arreglado |
-| A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Pendiente |
+| A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Arreglado |
 
 ## Errores
 
@@ -639,7 +639,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** No: con el tope de 30 errores por minuto, el efecto es mínimo.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (24 de octubre): solo se guardan en la caché los archivos cuyo `.map` existe en `assets`, que son pocos y fijos; un nombre inventado se revisa con `existsSync` y se olvida. Prueba: `apps/server/src/monitor/monitor.test.ts` (A-58), con 1000 nombres falsos y uno real la caché queda en 1.
 - **Archivo:** `apps/server/src/monitor/sourcemaps.ts:7-22` (cada nombre `*.js` de una pila se guarda en `maps`, aunque no exista, y cada uno cuesta un `existsSync`).
 - **Qué pasa:** un aparato que manda errores con nombres distintos agrega entradas que nunca se liberan.
 - **Cómo lo verifiqué:** script fuera del repositorio: 200 000 nombres falsos en `translateStack` hicieron crecer el montículo 35 MB (a 30 por minuto serían unas 110 h).
