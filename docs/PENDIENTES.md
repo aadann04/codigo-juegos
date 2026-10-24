@@ -39,7 +39,9 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Siguiente paso:** el punto 4 (bancos de palabras con el proceso del plan).
+**Unión a `main` detenida (24 de octubre):** la suite completa dio 89 pasan, 2 saltadas y 1 falla. Falló `e2e/ocho.spec.ts` «2 celulares» en iPhone: se pasó de los 240 s porque el clic en la carta «2 de picas» de la mano siempre caía en la carta de al lado, que la tapa en el abanico. No es A-41 ni A-59, así que no se repitió y no se unió nada. Desde hoy, `main` es lo que corre la Mac (regla en `CLAUDE.md`).
+
+**Siguiente paso:** decidir qué hacer con la falla de Ocho locos en iPhone; después, unir a `main` y seguir con el punto 4 (bancos de palabras con el proceso del plan).
 
 ## Juegos rápidos (rama `despues-del-martes`)
 
