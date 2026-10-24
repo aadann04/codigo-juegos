@@ -226,6 +226,31 @@ export async function mismaTarjeta(a: Page, b: Page, testId: string): Promise<vo
   expect(cajas[1], `la tarjeta de ${testId} mide distinto según el rol`).toEqual(cajas[0])
 }
 
+/** La letra más chica con texto propio dentro de `selector` (sin contar emojis solos), ya escalada en el SVG. */
+export async function letraMinima(page: Page, selector: string): Promise<{ px: number; texto: string } | null> {
+  return page.evaluate((selector) => {
+    const raiz = document.querySelector(selector)
+    if (!raiz) return null
+    let chica = { px: Infinity, texto: '' }
+    for (const el of raiz.querySelectorAll('*')) {
+      const propio = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())
+      if (!propio) continue
+      // Un emoji solo (el animal de un avatar) es un ícono, no texto que leer.
+      if (/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(el.textContent!)) continue
+      const caja = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      if (!caja.width || !caja.height || cs.visibility === 'hidden' || cs.display === 'none') continue
+      let px = parseFloat(cs.fontSize)
+      if (el instanceof SVGElement) {
+        const m = (el as SVGGraphicsElement).getScreenCTM()
+        if (m) px *= Math.hypot(m.a, m.b)
+      }
+      if (px < chica.px) chica = { px, texto: el.textContent!.trim().slice(0, 40) }
+    }
+    return chica
+  }, selector)
+}
+
 /**
  * Criterio 4 del cierre de cada juego: la pantalla principal, a 1920 × 1080, muestra la vista del juego sin
  * desplazarse, ninguna letra de esa vista baja de 18 px (etiquetas) y el texto de estado no baja de 24 px. En el SVG
@@ -234,28 +259,14 @@ export async function mismaTarjeta(a: Page, b: Page, testId: string): Promise<vo
 export async function cabePrincipal(host: Page, vista: string, estado: string): Promise<void> {
   await host.setViewportSize({ width: 1920, height: 1080 })
   await host.waitForTimeout(350)
+  const chica = await letraMinima(host, vista)
   const medida = await host.evaluate(
     ({ vista, estado }) => {
       const raiz = document.querySelector(vista)
       if (!raiz) return null
-      let chica = { px: Infinity, texto: '' }
-      for (const el of raiz.querySelectorAll('*')) {
-        const propio = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())
-        if (!propio) continue
-        const caja = el.getBoundingClientRect()
-        const cs = getComputedStyle(el)
-        if (!caja.width || !caja.height || cs.visibility === 'hidden' || cs.display === 'none') continue
-        let px = parseFloat(cs.fontSize)
-        if (el instanceof SVGElement) {
-          const m = (el as SVGGraphicsElement).getScreenCTM()
-          if (m) px *= Math.hypot(m.a, m.b)
-        }
-        if (px < chica.px) chica = { px, texto: el.textContent!.trim().slice(0, 40) }
-      }
       const e = document.querySelector(estado)
       const fondo = raiz.getBoundingClientRect().bottom
       return {
-        chica,
         estado: e ? parseFloat(getComputedStyle(e).fontSize) : 0,
         cabe: fondo <= innerHeight + 1 && document.scrollingElement!.scrollTop === 0,
       }
@@ -264,6 +275,6 @@ export async function cabePrincipal(host: Page, vista: string, estado: string): 
   )
   expect(medida, `no está ${vista}`).not.toBeNull()
   expect(medida!.cabe, `${vista} se sale de 1920 × 1080`).toBe(true)
-  expect(medida!.chica.px, `letra de ${medida!.chica.px.toFixed(1)} px: «${medida!.chica.texto}»`).toBeGreaterThanOrEqual(18)
+  expect(chica!.px, `letra de ${chica!.px.toFixed(1)} px: «${chica!.texto}»`).toBeGreaterThanOrEqual(18)
   expect(medida!.estado, 'texto de estado').toBeGreaterThanOrEqual(24)
 }

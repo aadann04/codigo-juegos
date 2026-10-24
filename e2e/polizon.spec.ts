@@ -1,6 +1,6 @@
 // Polizón por cuartos de punta a punta: una partida completa con el mínimo (5) y el máximo (10) de celulares.
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test'
-import { clearRoom, closeContexts, joinPhone, mismaBarra, mismaRespuesta, mismaTarjeta, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { clearRoom, closeContexts, joinPhone, letraMinima, mismaBarra, mismaRespuesta, mismaTarjeta, openGame, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
 
 const status = (p: Page) => p.getByTestId('pz-estado')
 const PLAYING = 'Haz tus tareas en silencio'
@@ -80,6 +80,61 @@ test('pantalla chica (375 × 667, como un iPhone SE): la barra de acciones y lo 
   await p.getByTestId('pz-sabotear-boton').click()
   await dentro('pz-respuesta')
   expect(await p.evaluate(() => window.scrollY), 'sin desplazarse').toBe(0)
+  await clearRoom(host)
+})
+
+test('pantalla chica (375 × 667): las salidas no tapan el mapa y se leen (A-49)', async ({ browser }, info) => {
+  test.skip(info.project.name.startsWith('cap-'), 'Las capturas salen de la partida de 5')
+  test.setTimeout(150_000)
+  const host = await openHost(browser, info)
+  await setMode(host, 'Pantalla principal')
+  const chica = { ...info.project.use, viewport: { width: 375, height: 667 } }
+  const phones: Page[] = []
+  for (let i = 0; i < 5; i++) phones.push(await joinPhone(browser, host, chica, playerName(`S${i}`, info)))
+  await startGame(host, 'Polizón por cuartos')
+  for (const p of phones) await expect(status(p)).toHaveText(PLAYING)
+  const p = phones[0]!
+  // Etiqueta del celular en GUIA-VISUAL.md: 13 px.
+  const legible = async (selector: string) => {
+    const l = (await letraMinima(p, selector))!
+    expect.soft(l.px, `letra de ${l.px.toFixed(1)} px en ${selector}: «${l.texto}»`).toBeGreaterThanOrEqual(13)
+  }
+
+  // A-49: la franja de salidas no pisa ningún cuarto que se vea, no se corta y usa los mismos nombres que el mapa.
+  const revisarMapa = async (cuarto: string) => {
+    await p.waitForTimeout(400)
+    const mapa = await p.evaluate(() => {
+      const franja = document.querySelector('[data-testid=pz-salidas]')!
+      const s = franja.getBoundingClientRect()
+      const svg = document.querySelector('[data-testid=pz-cuarto] .pz-escuela')!
+      const v = svg.getBoundingClientRect()
+      const tapados = [...svg.querySelectorAll('.pz-cuarto')].flatMap((g) => {
+        const r = g.querySelector('rect')!.getBoundingClientRect()
+        const x0 = Math.max(r.left, v.left, s.left)
+        const x1 = Math.min(r.right, v.right, s.right)
+        const y0 = Math.max(r.top, v.top, s.top)
+        const y1 = Math.min(r.bottom, v.bottom, s.bottom)
+        return x1 > x0 + 1 && y1 > y0 + 1 ? [g.querySelector('text')!.textContent!] : []
+      })
+      return {
+        tapados,
+        cortada: franja.scrollWidth > franja.clientWidth + 1 || s.right > innerWidth + 1 || s.left < -1,
+        botones: [...franja.querySelectorAll('button')].map((b) => b.textContent!.replace('🔒', '').trim()).sort(),
+        etiquetas: [...svg.querySelectorAll('.pz-cuarto.vecino text')].map((t) => t.textContent!).sort(),
+      }
+    })
+    expect.soft(mapa.tapados, `en ${cuarto}, las salidas tapan cuartos del mapa`).toEqual([])
+    expect.soft(mapa.cortada, `en ${cuarto}, las salidas se cortan`).toBe(false)
+    expect.soft(mapa.botones, `en ${cuarto}, los botones dicen lo mismo que el mapa`).toEqual(mapa.etiquetas)
+    await legible('[data-testid=pz-cuarto]')
+  }
+  await revisarMapa('Cafetería')
+  await goTo(p, 'Biblioteca')
+  await revisarMapa('Biblioteca')
+  await goTo(p, 'Cafetería')
+  await goTo(p, 'Patio')
+  await revisarMapa('Patio')
+
   await clearRoom(host)
 })
 

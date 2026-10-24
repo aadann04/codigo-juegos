@@ -86,8 +86,8 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-45 | Medio | Con Wi-Fi malo | Polizón: si falla el envío de «terminar tarea», no se vuelve a mandar | Arreglado |
 | A-46 | Medio | Sí | Al terminar, la consola se abre sola sobre el resultado y proyecta los dispositivos | Arreglado (2b8c443) |
 | A-47 | Medio · Decisión discutible | Sí | Polizón: la barra de tareas no sube cuando el polizón «termina» una tarea | Pendiente |
-| A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Pendiente |
-| A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Pendiente |
+| A-48 | Bajo | Sí | Reunión de Polizón en el iPhone SE: nombres de 7 px y «Saltar voto» fuera de la pantalla | Arreglado |
+| A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Arreglado |
 | A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | Pendiente |
 | A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Pendiente |
 | A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | Pendiente |
@@ -549,7 +549,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Sí, en celulares chicos.
-- **Estado:** Pendiente
+- **Estado:** Arreglado (24 de octubre): las salidas salen de encima del mapa a una franja opaca justo debajo, en varios renglones si no caben, con los nombres cortos del mapa (`shortName`, el mismo que usa `Escuela.tsx`); «Estás en» y «Vas a» siguen con el nombre largo. El recorte ya no deja la franja de 84 abajo, que mostraba la fila siguiente de cuartos. La prueba encontró además las etiquetas del mapa a 11.5 px y los nombres de la escena del cuarto a 12.6 px: el mapa del celular pasa de letra 30 a 35 y la escena de 9 a 10. Prueba: `e2e/polizon.spec.ts` (A-49), en Cafetería, Biblioteca y Patio: la franja no pisa ningún cuarto visible, no se corta, dice lo mismo que el mapa y ninguna letra baja de 13 px (sin contar emojis).
 - **Archivo:** `packages/games/polizon-cuartos/ui/Celular.tsx:289-312` (`.pz-salidas` con `roomName`, el nombre largo) y `ui/escena/Escuela.tsx:135` (el mapa usa `polizon.corto.*`).
 - **Qué pasa:** la fila de salidas se dibuja encima de la fila inferior de cuartos (Biblioteca, Laboratorio, Luz) y se corta a la derecha. El mapa dice «Arte», «Luz» y «Radio»; los botones, «Salón de arte», «Cuarto de luz» y «Cabina de radio».
 - **Cómo lo verifiqué:** captura `capturas/cap-iphone-se/polizon-celular.png` (las salidas encima del mapa, «Bodega» cortada) y `es-MX.ts:387-408`.

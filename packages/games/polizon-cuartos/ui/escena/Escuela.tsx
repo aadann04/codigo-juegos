@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import type { Sabotage } from '../../rules.ts'
 import type { Room } from '../../rules.ts'
 import { ARTE, PISO, PISO_PASILLO, tile } from './arte.ts'
+import { shortName } from '../Comun.tsx'
 import { AvatarSvg, DefsEscena } from './AvatarSvg.tsx'
 import { ALTO, ANCHO, camino, CUARTOS, DUCTOS, G, PUERTAS, pathDe, rect, celdaRect, PASILLO_LIBRE, type Punto } from './plano.ts'
 
@@ -57,10 +58,9 @@ function recorte(enfoque: Room[] | undefined): string {
   const h = Math.min(ALTO, y1 - y0)
   x0 = Math.max(0, Math.min(ANCHO - w, x0))
   y0 = Math.max(0, Math.min(ALTO - h, y0))
-  // Franja libre arriba y abajo, fuera del plano: ahí van «Estás en» y las salidas, sin tapar cuartos.
+  // Franja libre arriba para «Estás en». Las salidas van en su propia franja, debajo del plano (A-49).
   const arriba = 64
-  const abajo = 84
-  return `${Math.round(x0)} ${Math.round(y0 - arriba)} ${Math.round(w)} ${Math.round(h + arriba + abajo)}`
+  return `${Math.round(x0)} ${Math.round(y0 - arriba)} ${Math.round(w)} ${Math.round(h + arriba)}`
 }
 
 const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -104,7 +104,8 @@ export function Escuela({ principal = false, actual = null, salidas = [], onIr, 
   const vecinos = new Map(salidas.filter((s) => !s.vent).map((s) => [s.room, s]))
   const cerrado = sabotaje?.kind === 'puertas' ? sabotaje.room : null
   const alarma = sabotaje?.kind === 'alarma'
-  const tam = principal ? 26 : 30
+  // En el celular, 35 da 13 px o más con el recorte más ancho en 375 px (A-49).
+  const tam = principal ? 26 : 35
   const libre = celdaRect(PASILLO_LIBRE)
   const trayecto = yo?.trayecto ?? null
   const ruta = trayecto && trayecto.desde ? camino(trayecto.desde, trayecto.hasta, trayecto.ducto) : null
@@ -132,7 +133,7 @@ export function Escuela({ principal = false, actual = null, salidas = [], onIr, 
         const esActual = room === actual
         const salida = vecinos.get(room)
         const tocable = !!salida && !salida.locked && !!onIr
-        const nombre = t(`polizon.corto.${room}`)
+        const nombre = shortName(room)
         return (
           <g
             key={room}

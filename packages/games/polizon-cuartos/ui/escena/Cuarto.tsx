@@ -98,13 +98,13 @@ export function Cuarto({ room, yo, otros, cuantos, cuerpos, cuantosCuerpos, seat
                 <AvatarSvg x={x} y={y} r={15} color={colorDe(info)} emoji={emojiDe(info)} />
               </g>
             )
-          return <AvatarSvg key={`o${i}`} x={x} y={y} r={16} color={colorDe(info)} emoji={emojiDe(info)} nombre={info?.name} letra={9} />
+          return <AvatarSvg key={`o${i}`} x={x} y={y} r={16} color={colorDe(info)} emoji={emojiDe(info)} nombre={info?.name} letra={10} />
         })}
 
         {oscuro && (
           <rect width={CW} height={CH} fill="url(#pz-linterna)" transform={`translate(${mx - CW} ${my - CH}) scale(2)`} className="pz-oscuridad" />
         )}
-        <AvatarSvg x={mx} y={my} r={17} color={colorDe(yo)} emoji={emojiDe(yo)} nombre={t('sala.tu')} letra={9} yo variante={fantasma ? 'fantasma' : 'vivo'} />
+        <AvatarSvg x={mx} y={my} r={17} color={colorDe(yo)} emoji={emojiDe(yo)} nombre={t('sala.tu')} letra={10} yo variante={fantasma ? 'fantasma' : 'vivo'} />
       </g>
       <rect x={0.5} y={0.5} width={CW - 1} height={CH - 1} rx={14} fill="none" stroke="rgba(255,255,255,0.12)" />
     </svg>

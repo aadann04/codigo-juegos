@@ -31,6 +31,7 @@ import {
   name,
   RolesSummary,
   roomName,
+  shortName,
   SabotageAlert,
   statusText,
   TaskBar,
@@ -286,31 +287,31 @@ export function Celular({ view, act, rematch, now }: GameUiProps) {
                       {t("polizon.estasEn", { cuarto: roomName(room ?? "") })}
                     </h3>
                   </div>
-                  <div
-                    className="pz-sobre abajo pz-salidas"
-                    data-testid="pz-salidas"
-                    role="group"
-                    aria-label={t("polizon.irA")}
-                  >
-                    {priv.exits.filter((e) => !e.vent).map((e) => (
-                      <button
-                        key={`${e.room}${e.vent ? "-ducto" : ""}`}
-                        className="choice"
-                        disabled={busy || e.locked}
-                        onClick={() =>
-                          void send({
-                            type: e.vent ? "vent" : "move",
-                            to: e.room,
-                          })
-                        }
-                      >
-                        {e.locked ? "🔒 " : ""}
-                        {e.vent
-                          ? t("polizon.porDucto", { cuarto: roomName(e.room) })
-                          : roomName(e.room)}
-                      </button>
-                    ))}
-                  </div>
+                </div>
+                <div
+                  className="pz-salidas"
+                  data-testid="pz-salidas"
+                  role="group"
+                  aria-label={t("polizon.irA")}
+                >
+                  {priv.exits.filter((e) => !e.vent).map((e) => (
+                    <button
+                      key={`${e.room}${e.vent ? "-ducto" : ""}`}
+                      className="choice"
+                      disabled={busy || e.locked}
+                      onClick={() =>
+                        void send({
+                          type: e.vent ? "vent" : "move",
+                          to: e.room,
+                        })
+                      }
+                    >
+                      {e.locked ? "🔒 " : ""}
+                      {e.vent
+                        ? t("polizon.porDucto", { cuarto: shortName(e.room) })
+                        : shortName(e.room)}
+                    </button>
+                  ))}
                 </div>
                 <RoomPanel
                   priv={priv}

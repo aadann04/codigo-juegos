@@ -6,6 +6,8 @@ import type { PolizonPublic } from '../views.ts'
 
 export const name = (seats: SeatInfo[], i: number | null | undefined) => (i === null || i === undefined ? '—' : (seats[i]?.name ?? '—'))
 export const roomName = (room: string) => t(`polizon.cuarto.${room}`)
+/** El nombre corto, el del mapa: también en los botones de salida, para que digan lo mismo (A-49). */
+export const shortName = (room: string) => t(`polizon.corto.${room}`)
 
 /** Qué está pasando, en una línea. */
 export function statusText(pub: PolizonPublic, seats: SeatInfo[]): string {
