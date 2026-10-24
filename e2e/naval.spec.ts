@@ -1,4 +1,4 @@
-// Batalla naval de punta a punta (oculto del catálogo: se inicia desde /host?pruebas). Dos celulares colocan (uno
+// Batalla naval de punta a punta. Dos celulares colocan (uno
 // mueve un barco tocando y luego arrastrándolo, el otro usa «Al azar»), disparan hasta hundir toda una flota y piden revancha; de reojo,
 // ningún celular muestra su flota mientras no se sostiene «Ver tu flota». Y un celular chico contra el bot.
 import { expect, test, type Page } from '@playwright/test'

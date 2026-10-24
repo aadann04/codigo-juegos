@@ -1,4 +1,4 @@
-// Ocho locos de punta a punta (oculto del catálogo: se inicia desde /host?pruebas). Dos celulares juegan tocando
+// Ocho locos de punta a punta. Dos celulares juegan tocando
 // cartas (y el palo, cuando es un 8), roban y, cuando a alguien le queda una, a los dos les sale el mismo botón
 // «¡Última!» en el mismo lugar; la ronda termina con la tabla de puntos en la pantalla principal. Con 8 celulares,
 // la pantalla principal cabe en 1920 × 1080. Y un celular chico contra el bot: la mano y los botones caben.

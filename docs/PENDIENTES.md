@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 23 de octubre de 2026, rama `despues-del-martes`: anotadas tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
+Última actualización: 23 de octubre de 2026, rama `despues-del-martes`: la E2E de iPhone pasó completa en este Linux (43 de 43) y Batalla naval, Damas y Ocho locos entraron al catálogo. También el 23 se anotaron tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -11,14 +11,14 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
-- **Juegos rápidos:** Batalla naval, Damas y Ocho locos casi cerrados (solo falta la E2E de iPhone, que ya se puede correr en este Linux); Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar. Todos ocultos del catálogo; se inician desde `/host?pruebas`.
+- **Juegos rápidos:** Batalla naval, Damas y Ocho locos con cierre automático y en el catálogo desde el 23 de octubre (la E2E de iPhone pasó completa: 43 de 43 en 17.5 min); falta su sesión real. Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar.
 - **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44 y A-46.
 - **Cambios del 18 de octubre:** respondiste el 23 de octubre (`docs/DECISIONES.md` › «Tus respuestas del 23 de octubre»). Aprobados: el paquete para Mac armado en Actions con macOS solo a mano o con etiqueta, el ambiente del celular a 30 fps o menos (acciones a ritmo normal), los topes de 600 KB y 2.5 MB como punto de partida, y vidrio en sala, consola y perfil con los personajes nuevos en la sala. **Falta tu respuesta:** las fichas de entorno de `docs/GUIA-VISUAL.md`, antes del piloto.
 - **E2E de iPhone:** el WebKit de Playwright ya está instalado en este Linux y abre bien (revisado el 23 de octubre), así que se corre aquí, no en Actions. La Mac queda para la prueba real.
 
 ## Orden de trabajo (pedido del 18 de octubre)
 
-1. **Hecho:** A-44 y A-46; el atasco de Batalla naval (reglas de la salva) y los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos.
+1. **Hecho:** A-44 y A-46; el atasco de Batalla naval (reglas de la salva), los `pnpm sim` de 200 partidas de Batalla naval, Damas y Ocho locos, y su E2E de iPhone (23 de octubre; entraron al catálogo).
 2. **Arreglos de auditoría 3 a 7**, cada uno con su prueba primero, un commit por hallazgo y push:
    - (3) A-45.
    - (4) A-48 y A-49.
@@ -40,11 +40,11 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 Orden original: Batalla naval, Damas, Ocho locos, Golpe, Basta, Onda y Ludo. Cada juego entra oculto del catálogo hasta su cierre automático. Lo que decidí donde el plan no dice está en `docs/DECISIONES.md`, sección «Juegos rápidos», pendiente de tu visto bueno.
 
-| Juego | Reglas y bot | Vistas y secretos | Interfaz | `pnpm sim` (200 partidas, `--chaos --restart`) | E2E (Android) | Estado |
+| Juego | Reglas y bot | Vistas y secretos | Interfaz | `pnpm sim` (200 partidas, `--chaos --restart`) | E2E (Android e iPhone) | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| Batalla naval | `naval/rules.ts` (14 pruebas) y `colocacion.ts` (3); bot que tira solo con lo público: gana el 69 % contra un casual | Flota secreta (`perSeat`), prueba genérica de secretos con cada ajuste y asientos perdidos | Celular (colocar arrastrando o tocando, «Ver tu flota» sostenido) y pantalla principal; ayuda por fase; paquete de tableros | **Pasó** (18 de octubre): 200 en 499 s, 136 reconexiones, 0 errores (tras arreglar la salva) | `e2e/naval.spec.ts`: 2 celulares (colocar, hundir la flota, revancha, de reojo ninguna flota) y celular chico contra el bot | **Casi cerrado:** falta la E2E de iPhone; oculto |
-| Damas | `damas/rules.ts` (11 pruebas, con el bot); bot contra casual: 80 a 48 (72 tablas) | Sin secretos (`none`) | Celular (tablero girado para las oscuras, ficha y cada destino) y pantalla principal; ayuda | **Pasó** (18 de octubre): 200 en 366 s, 101 reconexiones, 0 errores | `e2e/damas.spec.ts`: 2 celulares (16 jugadas, tablero girado) y celular chico contra el bot | **Casi cerrado:** falta la E2E de iPhone; oculto |
-| Ocho locos | `ocho/rules.ts` (16 pruebas) y `cartas/baraja.ts` (2); bot contra casual: 149 a 151 de 300 | Mano secreta (`perSeat`), prueba genérica con cada ajuste; ráfaga de A-06 con 8 celulares sin «Tu pantalla iba atrasada» | Paquete de cartas (dibujo propio, mano en abanico, mazo, pila), «¡Última!» igual para todos, selector de palo, tabla entre rondas; ayuda por fase; dos sonidos nuevos en la pantalla principal | **Pasó** (18 de octubre): 200 en 3673 s con 4 jugadores y `--limite 70`, 1022 reconexiones, 0 errores | `e2e/ocho.spec.ts`: 2 celulares (una ronda completa con «¡Última!»), 8 celulares (pantalla principal en 1920 × 1080) y celular chico contra el bot | **Casi cerrado:** falta la E2E de iPhone; oculto |
+| Batalla naval | `naval/rules.ts` (14 pruebas) y `colocacion.ts` (3); bot que tira solo con lo público: gana el 69 % contra un casual | Flota secreta (`perSeat`), prueba genérica de secretos con cada ajuste y asientos perdidos | Celular (colocar arrastrando o tocando, «Ver tu flota» sostenido) y pantalla principal; ayuda por fase; paquete de tableros | **Pasó** (18 de octubre): 200 en 499 s, 136 reconexiones, 0 errores (tras arreglar la salva) | `e2e/naval.spec.ts`: 2 celulares (colocar, hundir la flota, revancha, de reojo ninguna flota) y celular chico contra el bot | **Cierre automático** (iPhone pasó el 23 de octubre); en el catálogo; falta la sesión real |
+| Damas | `damas/rules.ts` (11 pruebas, con el bot); bot contra casual: 80 a 48 (72 tablas) | Sin secretos (`none`) | Celular (tablero girado para las oscuras, ficha y cada destino) y pantalla principal; ayuda | **Pasó** (18 de octubre): 200 en 366 s, 101 reconexiones, 0 errores | `e2e/damas.spec.ts`: 2 celulares (16 jugadas, tablero girado) y celular chico contra el bot | **Cierre automático** (iPhone pasó el 23 de octubre); en el catálogo; falta la sesión real |
+| Ocho locos | `ocho/rules.ts` (16 pruebas) y `cartas/baraja.ts` (2); bot contra casual: 149 a 151 de 300 | Mano secreta (`perSeat`), prueba genérica con cada ajuste; ráfaga de A-06 con 8 celulares sin «Tu pantalla iba atrasada» | Paquete de cartas (dibujo propio, mano en abanico, mazo, pila), «¡Última!» igual para todos, selector de palo, tabla entre rondas; ayuda por fase; dos sonidos nuevos en la pantalla principal | **Pasó** (18 de octubre): 200 en 3673 s con 4 jugadores y `--limite 70`, 1022 reconexiones, 0 errores | `e2e/ocho.spec.ts`: 2 celulares (una ronda completa con «¡Última!»), 8 celulares (pantalla principal en 1920 × 1080) y celular chico contra el bot | **Cierre automático** (iPhone pasó el 23 de octubre); en el catálogo; falta la sesión real |
 | Golpe | `golpe/rules.ts` escrito, **sin pruebas** | No | No | No | No | **Empezado** (solo reglas; no está registrado) |
 | Basta | — | — | — | — | — | Sin empezar |
 | Onda | — | — | — | — | — | Sin empezar |

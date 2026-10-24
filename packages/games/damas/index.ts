@@ -16,8 +16,6 @@ export const damas: GameModule<DamasState, DamasAction, DamasConfig, DamasPublic
     minutes: [15, 25],
     modes: ['mac', 'phones'],
     difficulty: 2,
-    // Oculto del catálogo hasta pasar su cierre automático.
-    hidden: true,
     settings: [
       {
         key: 'capturaObligatoria',

@@ -26,8 +26,6 @@ export const ocho: GameModule<OchoState, OchoAction, OchoConfig, OchoPublic, Och
     minutes: [5, 10],
     modes: ['mac', 'phones'],
     difficulty: 1,
-    // Oculto del catálogo hasta pasar su cierre automático.
-    hidden: true,
     settings: [
       {
         key: 'robo',

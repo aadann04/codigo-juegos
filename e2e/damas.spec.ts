@@ -1,4 +1,4 @@
-// Damas de punta a punta (oculto del catálogo: se inicia desde /host?pruebas). Dos celulares juegan tocando la ficha
+// Damas de punta a punta. Dos celulares juegan tocando la ficha
 // y luego cada casilla donde cae (también en capturas encadenadas); el celular de las oscuras ve el tablero girado
 // y la pantalla principal no. Y un celular chico contra el bot: todo cabe sin desplazarse.
 import { expect, test, type Page } from '@playwright/test'

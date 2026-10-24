@@ -16,8 +16,6 @@ export const naval: GameModule<NavalState, NavalAction, NavalConfig, NavalPublic
     minutes: [10, 15],
     modes: ['mac', 'phones'],
     difficulty: 1,
-    // Oculto del catálogo hasta pasar su cierre automático.
-    hidden: true,
     settings: [
       {
         key: 'salva',
