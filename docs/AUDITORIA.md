@@ -90,11 +90,11 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-49 | Bajo | Sí | Polizón por cuartos en el iPhone SE: las salidas tapan el mapa y no usan sus nombres | Arreglado |
 | A-50 | Bajo | Sí | Polizón por cuartos: el avatar del trayecto de 3 s acelera y llega antes | Pendiente |
 | A-51 | Bajo | En celulares lentos | `Ritmo` se queda en 30 fps toda la partida si el primer segundo fue lento | Pendiente |
-| A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | Pendiente |
-| A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | Pendiente |
-| A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | Pendiente |
+| A-52 | Bajo | Al instalar en una Mac nueva | nvm dice «Profile not found… run this script again» | En espera (lo reemplaza la .app) |
+| A-53 | Bajo | Al instalar en una Mac nueva | Guía: `xcode-select --install` regresa al instante y no dice que hay que esperar | En espera (lo reemplaza la .app) |
+| A-54 | Bajo | Si cambia la versión de pnpm | `mac-start.sh` se queda esperando la pregunta de corepack | En espera (lo reemplaza la .app) |
 | A-55 | Bajo | Poco probable | Una petición Upgrade a otra ruta deja un socket abierto y Control + C ya no cierra | Arreglado |
-| A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | Pendiente |
+| A-56 | Bajo | En Windows | Actualizar Node con Plato Offline abierto deja la versión mal anotada | En espera (lo reemplaza el paquete de Windows) |
 | A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Arreglado |
 | A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Pendiente |
 
@@ -579,7 +579,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Al instalar en una Mac o cuenta nueva.
-- **Estado:** Pendiente
+- **Estado:** En espera desde el 24 de octubre: se cierra como «ya no aplica» cuando la .app pase su prueba real
 - **Archivo:** `scripts/mac-setup.sh:29-32`.
 - **Qué pasa:** una cuenta nueva de macOS no tiene `~/.zshrc`; el instalador de nvm no escribe nada y deja un mensaje que parece error. `mac-setup.sh` sigue y termina con «Listo», y `mac-start.sh` carga nvm por su cuenta, pero en una Terminal nueva `node` y `pnpm` no existen.
 - **Cómo lo verifiqué:** el instalador de nvm v0.40.8 (el que usa el script) con un HOME vacío y `SHELL=/bin/zsh`: «=> Profile not found. Tried ~/.bashrc, ~/.bash_profile, ~/.zprofile, ~/.zshrc, and ~/.profile. => Create one of them and run this script again»; el HOME quedó solo con `.nvm`.
@@ -589,7 +589,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Al instalar en una Mac nueva.
-- **Estado:** Pendiente
+- **Estado:** En espera desde el 24 de octubre: se cierra como «ya no aplica» cuando la .app pase su prueba real
 - **Archivo:** `docs/INSTALAR-MAC.md:9-15`.
 - **Qué pasa:** el comando abre una ventana y devuelve el control; si la persona sigue al paso 2 antes de que termine (5 a 30 min), `git` y `gh` fallan.
 - **Cómo lo verifiqué:** lectura de la guía: solo dice «Si dice que ya están instaladas, sigue».
@@ -599,7 +599,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** Solo si un `git pull` sube `packageManager`.
-- **Estado:** Pendiente
+- **Estado:** En espera desde el 24 de octubre: se cierra como «ya no aplica» cuando la .app pase su prueba real
 - **Archivo:** `scripts/mac-start.sh:45` (solo `mac-setup.sh:60` y `windows-env.cmd:12` ponen `COREPACK_ENABLE_DOWNLOAD_PROMPT=0`).
 - **Qué pasa:** con otra versión de pnpm en `packageManager`, el `pnpm install` del arranque se queda en «Do you want to continue? [Y/n]», en inglés.
 - **Cómo lo verifiqué:** en una carpeta temporal con `packageManager: pnpm@10.18.0` y una terminal simulada (`script`), `pnpm --version` respondió «! Corepack is about to download …pnpm-10.18.0.tgz ? Do you want to continue? [Y/n]».
@@ -619,7 +619,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 
 - **Severidad:** Bajo
 - **¿Afecta una sesión real?:** En modo portátil, si se corre `windows-setup.cmd` con el servidor abierto.
-- **Estado:** Pendiente
+- **Estado:** En espera desde el 24 de octubre: se cierra como «ya no aplica» cuando el paquete de Windows pase su prueba real
 - **Archivo:** `scripts/windows-setup.cmd:91-99`.
 - **Qué pasa:** con el servidor corriendo, `node.exe` está en uso: `rmdir` borra lo demás y deja la carpeta, `ren` falla, y ninguno revisa `errorlevel`. Aun así se escribe la versión nueva en `node\recreo-version.txt` (de la carpeta vieja, a medio borrar), y las siguientes corridas creen que ya se actualizó.
 - **Cómo lo verifiqué:** lectura del script (aquí no hay Windows).
