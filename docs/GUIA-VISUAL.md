@@ -98,11 +98,11 @@ Animales (32 en el catálogo) dentro de un **círculo de vidrio con un aro de 2 
 - **Color:** rellenos planos con una sola sombra dura del mismo tono, más oscura, y a veces un brillo; nada de degradados fotográficos. Colores más saturados que los de la interfaz, sin pelear con el ámbar de la acción principal.
 - **Profundidad:** fondo, plano medio y primer plano, con luz que viene de un lado claro y sombras que caen al otro.
 - **Algo vivo siempre:** cada entorno tiene al menos un movimiento de ambiente lento (olas, nubes, humo, luces, polvo) y los personajes respiran o parpadean en reposo.
-- **Personajes:** diseño nuestro, simples y expresivos, del color del jugador, con ojos o visor que cambian de gesto (contento, sorprendido, triste). Los animales de la interfaz siguen siendo el avatar fuera del juego mientras no decidas otra cosa.
+- **Personajes:** diseño nuestro, simples y expresivos, del color del jugador, con ojos o visor que cambian de gesto (contento, sorprendido, triste). La sala muestra estos personajes (23 de octubre); la sala, la consola y el perfil siguen con vidrio.
 - **Acciones:** cada acción tiene su animación y su sonido; las fases cambian con una transición; la victoria tiene su pantalla. Aquí sí hay rebote y anticipación, como en una caricatura; con «reducir movimiento» se quitan.
-- **Dos niveles:** la pantalla principal lleva el entorno completo; el celular, el mismo lugar más simple (fondo prerenderizado, sin partículas de ambiente, menos capas) y el ambiente a 30 fps o menos, quieto cuando nada cambia, para cuidar la batería y el tope de 120 fps.
+- **Dos niveles:** la pantalla principal lleva el entorno completo; el celular, el mismo lugar más simple (fondo prerenderizado, sin partículas de ambiente, menos capas) y el ambiente a 30 fps o menos, quieto cuando nada cambia, para cuidar la batería. Las animaciones de las acciones van a ritmo normal, con el tope de 120 fps (23 de octubre).
 - **Capas:** lienzo de PixiJS abajo (entorno y efectos, sin toques), capa de juego en DOM o SVG encima (casillas, cartas, botones: la que ven las pruebas y el lector de pantalla) y la interfaz de vidrio arriba. Ver el plan.
-- **Peso:** PixiJS (o three.js en 3D) y el arte de cada juego se cargan en diferido con el juego. Propuesta de tope por juego, para tu visto bueno: 600 KB comprimidos en el celular y 2.5 MB en la pantalla principal; `pnpm build` lo mide.
+- **Peso:** PixiJS (o three.js en 3D) y el arte de cada juego se cargan en diferido con el juego. Tope por juego como punto de partida (23 de octubre): 600 KB comprimidos en el celular y 2.5 MB en la pantalla principal; `pnpm build` lo mide y se ajusta con lo que mida el piloto.
 
 ### Antes del 18 de octubre (se conserva hasta pasar cada juego)
 

@@ -14,6 +14,18 @@ Solo se documentaron; nada se implementó todavía.
 - **PENDIENTES más corto:** lo de pruebas reales pasó a `docs/PRUEBAS-REALES.md` y lo ya hecho a `docs/HISTORIAL.md`, sin borrar nada.
 - **Orden de trabajo:** los arreglos de auditoría 3 a 7, el piloto gráfico, los bancos, Pista rápida, el paquete para Mac, y luego Golpe, Basta, Trivia, Onda y Ludo con el estilo nuevo.
 
+### Tus respuestas del 23 de octubre
+
+1. **Golpe en pausa** tal como está, y Pista rápida antes, en el orden de arriba (excepción a «un juego a la vez», decidida por ti).
+2. **Pista rápida fuera de la lista de cierre de la Fase 1.**
+3. **Celular:** el ambiente a 30 fps o menos y quieto cuando nada cambia; **las animaciones de las acciones** (cañonazo, cartas y demás) **van a ritmo normal**, con el tope de 120 fps. Los topes de 600 KB (celular) y 2.5 MB (pantalla principal) por juego son un punto de partida y se ajustan con lo que mida el piloto.
+4. **Paquete para Mac: aprobado, armado en GitHub Actions con macOS**, pero el flujo **solo corre cuando lo pides**: a mano (`workflow_dispatch`) o al subir una etiqueta de versión. **Nunca en cada push**, porque los minutos de macOS cuestan unas diez veces más que los de Linux. Lo de la contraseña de administrador (Gatekeeper y firewall) se confirma en la prueba real.
+5. **E2E de iPhone: no va en macOS de Actions.** Revisado aquí el 23 de octubre: el WebKit de Playwright 1.64 (WebKit 27.2, `webkit-2370`) **ya estaba instalado** en este Linux (Ubuntu 26.04) desde el 9 de octubre, en `~/.cache/ms-playwright/webkit-2370` (269 MB, solo en tu carpeta personal; no usó sudo). Sus dependencias ya estaban validadas y abre bien sin ventana. Por eso no hizo falta instalar nada ni usar Actions con Linux: la E2E de iPhone se corre aquí. Es el WebKit de Playwright, no Safari, así que la Mac y los iPhone de verdad quedan para la prueba real. Si algún día faltara, `pnpm exec playwright install webkit` lo baja a esa carpeta sin sudo; lo que sí pide sudo es `playwright install-deps` (instala bibliotecas del sistema con apt), y aquí no hace falta.
+6. **Sala, consola y perfil con vidrio**, con los personajes nuevos en la sala.
+7. **Las fichas de entorno las revisas tú** y respondes antes del piloto.
+
+**Consecuencia para A-52, A-53 y A-54:** como la E2E de iPhone ya no necesita la Mac y la .app reemplaza el camino de nvm, `xcode-select` y corepack, se cierran como «ya no aplica» cuando la .app pase su prueba real. Hasta entonces siguen en espera y `mac-setup.sh` y `mac-start.sh` se quedan como plan B.
+
 ## Correcciones de la auditoría (decisiones del 12 de octubre)
 
 La auditoría (`docs/AUDITORIA.md`) dejó varias decisiones de diseño; las tomaste tú el 12 de octubre y se aplican así:

@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 18 de octubre de 2026, rama `despues-del-martes`: se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
+Última actualización: 23 de octubre de 2026, rama `despues-del-martes`: anotadas tus respuestas a los cambios del 18 de octubre. Antes, el 18, se documentaron los cambios de plan del 18 de octubre (sin regla de marcas, estilo de caricatura en las escenas, bancos de fuentes abiertas, Pista rápida y paquete para Mac y Windows) y se adelgazó este archivo. Nada de eso está implementado.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -11,9 +11,10 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
-- **Juegos rápidos:** Batalla naval, Damas y Ocho locos casi cerrados (solo falta la E2E de iPhone, que en la nube no corre); Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar. Todos ocultos del catálogo; se inician desde `/host?pruebas`.
+- **Juegos rápidos:** Batalla naval, Damas y Ocho locos casi cerrados (solo falta la E2E de iPhone, que ya se puede correr en este Linux); Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar. Todos ocultos del catálogo; se inician desde `/host?pruebas`.
 - **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44 y A-46.
-- **Cambios del 18 de octubre, por aprobar tú:** las fichas de entorno de `docs/GUIA-VISUAL.md`, el tope de peso por juego, la propuesta del paquete para Mac y Windows (`docs/PLAN.md` › «Paquete para Mac»), y si la sala, la consola y el perfil acompañan el estilo nuevo.
+- **Cambios del 18 de octubre:** respondiste el 23 de octubre (`docs/DECISIONES.md` › «Tus respuestas del 23 de octubre»). Aprobados: el paquete para Mac armado en Actions con macOS solo a mano o con etiqueta, el ambiente del celular a 30 fps o menos (acciones a ritmo normal), los topes de 600 KB y 2.5 MB como punto de partida, y vidrio en sala, consola y perfil con los personajes nuevos en la sala. **Falta tu respuesta:** las fichas de entorno de `docs/GUIA-VISUAL.md`, antes del piloto.
+- **E2E de iPhone:** el WebKit de Playwright ya está instalado en este Linux y abre bien (revisado el 23 de octubre), así que se corre aquí, no en Actions. La Mac queda para la prueba real.
 
 ## Orden de trabajo (pedido del 18 de octubre)
 
@@ -22,18 +23,18 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
    - (3) A-45.
    - (4) A-48 y A-49.
    - (5) A-55 y A-57.
-   - (6) A-56. **A-52, A-53 y A-54 en espera** hasta decidir el paquete para Mac (si se aprueba, se cierran como «ya no aplica»; A-56 igual con el de Windows).
+   - (6) A-56. **A-52, A-53 y A-54 en espera:** se cierran como «ya no aplica» cuando la .app pase su prueba real (A-56 igual con el paquete de Windows).
    - (7) A-50, A-51 y A-58.
    - A-47: el ajuste de M-02 («siempre», «solo en reuniones» o «nunca») con «solo en reuniones» por omisión, y una prueba que cambie solo el rol.
-3. **Piloto gráfico: Batalla naval** (`docs/PLAN.md` › «Estilo de los juegos»). Primero tu visto bueno a su ficha de entorno; luego 2 o 3 capturas de la dirección (pantalla principal y celular); con tu visto bueno, el entorno completo, con las E2E, la prueba de secretos y lo de reojo pasando.
+3. **Piloto gráfico: Batalla naval** (`docs/PLAN.md` › «Estilo de los juegos»). Primero tu respuesta a las fichas de entorno (las revisas tú); luego 2 o 3 capturas de la dirección (pantalla principal y celular); con tu visto bueno, el entorno completo, con las E2E, la prueba de secretos y lo de reojo pasando.
 4. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace; películas y series con su título en México).
 5. **Pista rápida** (ficha en el plan), sobre el núcleo de Impostor y ya con el estilo nuevo.
-6. **Paquete para Mac**, si apruebas la propuesta; después, el de Windows.
+6. **Paquete para Mac** (aprobado), con el flujo de Actions en macOS que corre solo a mano o con etiqueta de versión; después, el de Windows.
 7. **Golpe, Basta, Trivia, Onda y Ludo**, con el estilo nuevo, uno a la vez.
 
-**Ojo con el orden:** Golpe está empezado (solo `rules.ts`) y Pista rápida va antes; CLAUDE.md pide un juego a la vez, así que Golpe queda en pausa tal como está hasta su turno.
+**Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Siguiente paso:** (3) A-45, salvo que pidas otra cosa antes.
+**Siguiente paso:** (3) A-45, cuando lo pidas (el 23 de octubre pediste no empezarlo todavía).
 
 ## Juegos rápidos (rama `despues-del-martes`)
 
