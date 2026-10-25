@@ -16,7 +16,9 @@
     "./polizon/bots": "./polizon/bots.ts",
     "./naval/ui": "./naval/ui/index.ts",
     "./damas/ui": "./damas/ui/index.ts",
-    "./ocho/ui": "./ocho/ui/index.ts"
+    "./ocho/ui": "./ocho/ui/index.ts",
+    "./ui/cartas": "./ui/cartas/Mano.tsx",
+    "./cartas/baraja": "./cartas/baraja.ts"
   },
   "dependencies": {
     "@recreo/content": "workspace:*",

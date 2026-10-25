@@ -39,9 +39,15 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Unión a `main` detenida (24 de octubre):** la suite completa dio 89 pasan, 2 saltadas y 1 falla. Falló `e2e/ocho.spec.ts` «2 celulares» en iPhone: se pasó de los 240 s porque el clic en la carta «2 de picas» de la mano siempre caía en la carta de al lado, que la tapa en el abanico. No es A-41 ni A-59, así que no se repitió y no se unió nada. Desde hoy, `main` es lo que corre la Mac (regla en `CLAUDE.md`).
+**Unión a `main` detenida otra vez (24 de octubre).**
+- **Arreglado: la mano de Ocho locos.** La falla de la primera suite era de la prueba y también de la interfaz. La prueba tocaba el centro de la carta, que en un abanico apretado queda debajo de la de al lado. La interfaz dejaba ver muy poco: en el iPhone SE (mano de 335 px), 20 px con 10 cartas y 8 px con 40. Ahora cada fila lleva solo las cartas que dejan unos 32 px de paso y el resto se reparte en filas parejas; desde 3 filas, las filas se enciman y de cada una se ve el índice. Además, la caja de la fila ya no recibe toques (tapaba las cartas de la fila de arriba). Con eso, de 7 a 40 cartas quedan 32 px o más a la vista. La E2E mide en cada turno que cada carta deje un cuadro de 24 px que solo la toque a ella (`zonasTocables` en `e2e/helpers.ts`), toca esa parte y prueba manos de 10, 16, 24 y 40 cartas en el iPhone SE con la mano de muestra de la guía (`/kit?mano=N`). `ocho.spec.ts` pasó 3 veces en Android e iPhone (18 de 18).
+- **La segunda suite completa dio 88 pasan, 2 saltadas y 2 fallas, las dos en iPhone, y ninguna es A-41 ni A-59:**
+  - `polizon-rt.spec.ts` «5 celulares»: a los 40 s, «Eliminar» seguía abriendo la hoja de espera en lugar de eliminar.
+  - `retos.spec.ts` «los 5 retos se completan con el dedo»: se pasó de los 90 s en el reto de las copias (clic en la hoja).
+  - Las dos pasaron en la primera suite y no tocan lo que cambió, pero según la regla no se repitieron ni se unió nada.
+- Unitarias 411; `pnpm build` pasó (carga inicial 243.6 KB de 300).
 
-**Siguiente paso:** decidir qué hacer con la falla de Ocho locos en iPhone; después, unir a `main` y seguir con el punto 4 (bancos de palabras con el proceso del plan).
+**Siguiente paso:** decidir qué hacer con las dos fallas de iPhone (Polizón en tiempo real y retos); después, unir a `main` y seguir con el punto 4 (bancos de palabras con el proceso del plan).
 
 ## Juegos rápidos (rama `despues-del-martes`)
 

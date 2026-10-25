@@ -3,6 +3,8 @@ import { avatarEmoji, kitColors, playerColors, t } from '@recreo/ui'
 import { Celebracion, VidrioLiquido } from '@recreo/ui/kit'
 import { MessageCircle, Play, Settings, Users } from 'lucide-react'
 import { lazy, Suspense, useState, type CSSProperties } from 'react'
+import { baraja } from '@recreo/games/cartas/baraja'
+import { Mano } from '@recreo/games/ui/cartas'
 import { PlayerBadge } from '../components/PlayerBadge.tsx'
 
 const EscenasDemo = lazy(() => import('./EscenasDemo.tsx'))
@@ -12,6 +14,23 @@ const textos: [string, string][] = [
   ['72 %', 'rgba(255,255,255,0.72)'],
   ['56 %', 'rgba(255,255,255,0.56)'],
 ]
+
+/** La mano en abanico con `?mano=N` cartas (12 si no se dice): así las E2E miden manos grandes sin jugar una partida. */
+function ManoMuestra() {
+  const n = Math.min(52, Math.max(1, Number(new URLSearchParams(location.search).get('mano')) || 12))
+  // De 7 en 7 por la baraja: n cartas distintas de varios palos.
+  const todas = baraja(1)
+  const cartas = Array.from({ length: n }, (_, i) => todas[(i * 7) % 52]!)
+  const [elegida, setElegida] = useState<number | null>(null)
+  return (
+    <section className="card guia-ancho" aria-labelledby="g-mano">
+      <h3 id="g-mano">{t('guia.mano', { n })}</h3>
+      <div data-testid="guia-mano-caja">
+        <Mano cartas={cartas} jugables={new Set(cartas.map((c) => c.id))} elegida={elegida} onTocar={(c) => setElegida(c.id)} testId="guia-mano" />
+      </div>
+    </section>
+  )
+}
 
 export default function GuiaVisual() {
   const [vuelta, setVuelta] = useState(0)
@@ -134,6 +153,8 @@ export default function GuiaVisual() {
           </button>
         </VidrioLiquido>
       </section>
+
+      <ManoMuestra />
 
       <h2 className="guia-ancho guia-seccion">{t('guia.escenas')}</h2>
       <Suspense fallback={null}>

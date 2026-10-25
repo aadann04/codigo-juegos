@@ -1,9 +1,11 @@
 // Ocho locos de punta a punta. Dos celulares juegan tocando
 // cartas (y el palo, cuando es un 8), roban y, cuando a alguien le queda una, a los dos les sale el mismo botón
 // «¡Última!» en el mismo lugar; la ronda termina con la tabla de puntos en la pantalla principal. Con 8 celulares,
-// la pantalla principal cabe en 1920 × 1080. Y un celular chico contra el bot: la mano y los botones caben.
+// la pantalla principal cabe en 1920 × 1080. Y un celular chico contra el bot: la mano y los botones caben. En cada
+// turno, cada carta de la mano deja a la vista al menos 24 px para el dedo, y la prueba toca esa parte (no el centro,
+// que en un abanico apretado queda debajo de la carta de al lado); con manos grandes (hasta 40), en el iPhone SE.
 import { expect, test, type Page } from '@playwright/test'
-import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame } from './helpers.ts'
+import { cabePrincipal, clearRoom, closeContexts, joinPhone, openConsole, openHost, playerName, setMode, shot, startGame, zonasTocables, type ZonaTocable } from './helpers.ts'
 
 const estado = (p: Page) => p.getByTestId('ocho-estado')
 const jugadas = async (p: Page) => Number(await p.locator('.ocho-phone').getAttribute('data-jugadas'))
@@ -15,14 +17,40 @@ async function iniciar(host: Page) {
   await startGame(host, 'Ocho locos')
 }
 
+/** Lo mínimo que una carta debe dejar a la vista para que el dedo le atine. */
+const DEDO = 24
+
+/**
+ * Cada carta de la mano (`raiz`) deja a la vista un cuadro de `DEDO` px o más; devuelve dónde tocar cada una. Espera a
+ * que terminen de llegar las cartas repartidas o robadas.
+ */
+async function zonasMano(p: Page, raiz: string): Promise<ZonaTocable[]> {
+  await p.locator(raiz).evaluate((el) => el.scrollIntoView({ block: 'nearest' }))
+  // Las cartas se miden quietas: mientras llegan del mazo, el toque caería donde ya no están.
+  await p.locator(raiz).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))))
+  let zonas: ZonaTocable[] = []
+  await expect(async () => {
+    zonas = await zonasTocables(p, raiz, 'button.carta')
+    for (const z of zonas) expect(z.lado, `la carta ${z.id} deja ${z.lado} px a la vista`).toBeGreaterThanOrEqual(DEDO)
+  }).toPass({ timeout: 5000 })
+  return zonas
+}
+
+/** Toca una carta en la parte que se ve, como un dedo. */
+async function tocarCarta(p: Page, zonas: ZonaTocable[], codigo: string) {
+  const z = zonas.find((q) => q.id === codigo)!
+  await p.touchscreen.tap(z.x, z.y)
+}
+
 /** Juega el turno: la primera carta que sirve (si es un 8, pide corazones); si no hay, roba o pasa. */
 async function jugarTurno(p: Page) {
   const antes = await jugadas(p)
   const jugable = p.getByTestId('ocho-mano').locator('button.carta:not([disabled])')
+  const zonas = await zonasMano(p, '[data-testid="ocho-mano"]')
   if ((await jugable.count()) > 0) {
     const carta = jugable.first()
     const codigo = (await carta.getAttribute('data-carta'))!
-    await carta.click()
+    await tocarCarta(p, zonas, codigo)
     await expect(carta).toHaveClass(/elegida/)
     await p.getByTestId('ocho-jugar').click()
     if (codigo.startsWith('8')) await p.getByTestId('ocho-palo-corazones').click()
@@ -146,5 +174,19 @@ test('celular chico contra el bot: la mano, la mesa y los botones caben sin desp
   await jugarTurno(p)
   // El bot contesta.
   await expect(estado(p)).toContainText(/¡Te toca!|le queda una|Te queda una/, { timeout: 20_000 })
+
+  // Manos grandes, que en una partida casi nunca salen: la misma mano en la guía visual, al ancho que tiene en el juego.
+  const ancho = await p.getByTestId('ocho-mano').evaluate((el) => el.clientWidth)
+  const guia = await p.context().newPage()
+  for (const n of [10, 16, 24, 40]) {
+    await guia.goto(`/kit?mano=${n}`)
+    await guia.getByTestId('guia-mano-caja').evaluate((el, w) => ((el as HTMLElement).style.width = `${w}px`), ancho)
+    await expect(guia.getByTestId('guia-mano').locator('.carta')).toHaveCount(n)
+    const zonas = await zonasMano(guia, '[data-testid="guia-mano"]')
+    // Y el toque en la parte que se ve escoge esa carta, también en la que menos se ve.
+    const chica = zonas.reduce((a, b) => (b.lado < a.lado ? b : a))
+    await tocarCarta(guia, zonas, chica.id)
+    await expect(guia.locator(`[data-carta="${chica.id}"]`)).toHaveClass(/elegida/)
+  }
   await clearRoom(host)
 })

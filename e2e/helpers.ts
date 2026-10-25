@@ -278,3 +278,48 @@ export async function cabePrincipal(host: Page, vista: string, estado: string): 
   expect(chica!.px, `letra de ${chica!.px.toFixed(1)} px: «${chica!.texto}»`).toBeGreaterThanOrEqual(18)
   expect(medida!.estado, 'texto de estado').toBeGreaterThanOrEqual(24)
 }
+
+/** Lo que un dedo alcanza de una pieza: el lado del cuadro más grande que solo la toca a ella, y su centro. */
+export interface ZonaTocable {
+  id: string
+  lado: number
+  x: number
+  y: number
+}
+
+/**
+ * Para cada pieza `pieza` dentro de `raiz` (por ejemplo, las cartas de una mano en abanico, que se enciman): el cuadro
+ * más grande de la pantalla donde un toque cae en ella y no en otra cosa (la carta de al lado, la barra de abajo).
+ * Se revisa con `elementFromPoint` cada 2 px, así que cuenta los giros, lo que tapa y lo que queda fuera de la pantalla.
+ */
+export async function zonasTocables(page: Page, raiz: string, pieza: string): Promise<ZonaTocable[]> {
+  return page.evaluate(
+    ({ raiz, pieza }) => {
+      const PASO = 2
+      return [...document.querySelectorAll(`${raiz} ${pieza}`)].map((el, i) => {
+        const r = el.getBoundingClientRect()
+        const x0 = Math.max(0, r.left)
+        const y0 = Math.max(0, r.top)
+        const cols = Math.max(0, Math.floor((Math.min(innerWidth, r.right) - x0) / PASO))
+        const filas = Math.max(0, Math.floor((Math.min(innerHeight, r.bottom) - y0) / PASO))
+        // El cuadro más grande de puntos que caen en la pieza: cada casilla guarda el lado del cuadro que termina ahí.
+        let mejor = { k: 0, f: 0, c: 0 }
+        let arriba: number[] = new Array(cols).fill(0)
+        for (let f = 0; f < filas; f++) {
+          const fila: number[] = new Array(cols).fill(0)
+          for (let c = 0; c < cols; c++) {
+            const toca = document.elementFromPoint(x0 + c * PASO + 1, y0 + f * PASO + 1)?.closest(pieza) === el
+            if (!toca) continue
+            fila[c] = 1 + Math.min(arriba[c]!, fila[c - 1] ?? 0, arriba[c - 1] ?? 0)
+            if (fila[c]! > mejor.k) mejor = { k: fila[c]!, f, c }
+          }
+          arriba = fila
+        }
+        // El cuadro va de la muestra (f - k + 1, c - k + 1) a la (f, c).
+        const medio = (mejor.k - 1) / 2
+        return { id: el.getAttribute('data-carta') ?? String(i), lado: Math.max(0, (mejor.k - 1) * PASO), x: x0 + (mejor.c - medio) * PASO + 1, y: y0 + (mejor.f - medio) * PASO + 1 }
+      })
+    },
+    { raiz, pieza },
+  )
+}

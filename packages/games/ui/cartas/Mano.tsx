@@ -1,12 +1,17 @@
-// Paquete de cartas: la mano en abanico, el mazo y la pila. La mano se acomoda al ancho (las cartas se enciman
-// más cuantas más hay; con más de 10, dos filas), la carta escogida sube y las que llegan (repartidas o robadas)
-// bajan desde el mazo una tras otra. La carta nueva de la pila llega desde quien la jugó.
+// Paquete de cartas: la mano en abanico, el mazo y la pila. La mano se acomoda al ancho: las cartas se enciman más
+// cuantas más hay, pero cada una deja a la vista una franja que el dedo alcanza (24 px o más, medido en las E2E); si
+// no caben así en una fila, se reparten en filas parejas, y de 3 filas en adelante las filas también se enciman. La
+// carta escogida sube y las que llegan (repartidas o robadas) bajan desde el mazo una tras otra. La carta nueva de la
+// pila llega desde quien la jugó.
 import { t } from '@recreo/ui'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { Carta as CartaDatos, Palo } from '../../cartas/baraja.ts'
 import { Carta } from './Carta.tsx'
 
 const ORDEN_PALOS: Palo[] = ['picas', 'corazones', 'treboles', 'diamantes']
+
+/** Separación mínima entre cartas de una fila, en px: con el giro, deja unos 28 px a la vista de cada una. */
+const PASO_MIN = 32
 
 /** Por palo (alternando colores) y por valor; los 8 al final. */
 export function ordenarMano(cartas: CartaDatos[]): CartaDatos[] {
@@ -60,8 +65,12 @@ export function Mano({
   const margen = 22
   const util = Math.max(0, ancho - 2 * margen)
   const cw = Math.round(Math.min(maxAncho, Math.max(56, util * 0.2)))
-  const mitad = Math.ceil(orden.length / 2)
-  const filas = orden.length > 10 ? [orden.slice(0, mitad), orden.slice(mitad)] : [orden]
+  const porFila = Math.max(1, Math.min(10, Math.floor((util - cw) / PASO_MIN) + 1))
+  const enFila = Math.ceil(orden.length / Math.ceil(orden.length / porFila))
+  const filas = Array.from({ length: Math.ceil(orden.length / enFila) }, (_, f) => orden.slice(f * enFila, (f + 1) * enFila))
+  const alto = Math.round(cw * 1.4 + 26)
+  // De 3 filas en adelante, cada fila tapa la parte de abajo de la anterior: de esa se ve la franja con el índice.
+  const encima = filas.length > 2 ? alto - Math.round(cw * 0.8) : 0
   return (
     <div ref={ref} className="mano" data-testid={testId} role="group" aria-label={t('cartas.tuMano', { n: cartas.length })} style={{ '--carta-w': `${cw}px` } as CSSProperties}>
       {ancho > 0 &&
@@ -72,7 +81,7 @@ export function Mano({
           const medio = (n - 1) / 2
           const giro = Math.min(3, 16 / Math.max(n, 1))
           return (
-            <div key={f} className="mano-fila" style={{ height: Math.round(cw * 1.4 + 26) }}>
+            <div key={f} className="mano-fila" style={{ height: alto, marginTop: f ? -encima : 0 }}>
               {fila.map((c, i) => {
                 const lejos = medio ? (i - medio) / medio : 0
                 const llega = nuevas.indexOf(c.id)

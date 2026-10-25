@@ -3926,13 +3926,16 @@ button.carta:focus-visible {
   overflow-y: visible;
 }
 
+/* La fila no recibe toques: si no, su caja (transparente) tapa las cartas de la fila de arriba que asoman. */
 .mano-fila {
   position: relative;
+  pointer-events: none;
 }
 
 .mano-lugar {
   position: absolute;
   transform-origin: 50% 130%;
+  pointer-events: auto;
 }
 
 .llega-mano {

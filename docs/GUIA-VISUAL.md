@@ -154,7 +154,7 @@ Una ficha corta por juego: dónde ocurre, qué detalles lleva y qué se mueve. *
 ## Accesibilidad
 
 - Contraste AA: axe revisa cada pantalla en las E2E (`shot()`). Con vidrio, el texto nunca baja del 72 % sobre el relleno.
-- Áreas táctiles de 44 px o más.
+- Áreas táctiles de 44 px o más. En piezas encimadas (la mano en abanico), cada una deja a la vista un cuadro de 24 px o más que solo la toca a ella; lo mide `zonasTocables` (`e2e/helpers.ts`), también con manos de hasta 40 cartas en el iPhone SE (24 de octubre).
 - Color siempre con forma, animal o texto.
 - Foco visible: anillo de 2 px en `--accent` con separación de 2 px.
 

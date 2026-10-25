@@ -743,6 +743,7 @@ export const esMX = {
   'guia.ej.nombre': 'Nico',
   'guia.ej.nombre2': 'Olga',
   'guia.ej.nombre3': 'Rafa',
+  'guia.mano': 'Mano de cartas ({n})',
 } as const
 
 export type TextKey = keyof typeof esMX
