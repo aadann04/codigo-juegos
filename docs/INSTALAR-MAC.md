@@ -4,6 +4,8 @@ La app se llama **Plato Offline**; el repositorio privado en GitHub se llama **c
 
 Todo se hace una sola vez. Después, jugar es un clic.
 
+> **Desde el 25 de octubre de 2026 hay otra forma: «Plato Offline.app»**, que trae su propio Node y se instala arrastrándola a Aplicaciones, sin Homebrew, nvm, Xcode ni Terminal. Sus pasos están en `docs/PRUEBAS-REALES.md` › «Prueba M». Esta guía se queda como plan B hasta que la .app pase su prueba real en la Mac, y después solo para desarrollo.
+
 ## 1. Herramientas básicas
 
 Abre la app **Terminal** y corre:

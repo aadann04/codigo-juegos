@@ -4,6 +4,10 @@ Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIEN
 
 ## Última actualización de PENDIENTES, hasta el 24 de octubre
 
+Antes del paquete para Mac (25 de octubre), sin cambios en el texto:
+
+25 de octubre de 2026: `despues-del-martes` unida a `main` con todo en verde (unitarias 411; E2E 90 de 90 en Android e iPhone). Antes, la mano de Ocho locos deja 24 px o más de cada carta para el dedo; A-60 anotado. Lo anterior está en `docs/HISTORIAL.md`.
+
 Antes de unir `despues-del-martes` a `main` (25 de octubre), sin cambios en el texto:
 
 24 de octubre de 2026, rama `despues-del-martes`: Batalla naval con el estilo nuevo para todos (sin `?piloto=naval`, estilo viejo borrado, ayuda al día); lo compartido pasó al kit `packages/games/ui/escena/` y la receta está en `docs/GUIA-VISUAL.md`. E2E de naval 4 de 4 en Android e iPhone; `pnpm build` pasó (naval 160.7 KB de 600). Lo anterior está en `docs/HISTORIAL.md`.

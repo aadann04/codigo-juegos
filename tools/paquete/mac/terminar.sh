@@ -26,7 +26,7 @@ for arch in arm64 x64; do
   app="$entrada/$arch/Plato Offline.app"
   destino_swift="$arch"
   [ "$arch" = "x64" ] && destino_swift="x86_64"
-  swiftc -O -target "$destino_swift-apple-macos13.5" "$aqui/Lanzador.swift" -o "$app/Contents/MacOS/Plato Offline"
+  swiftc -O -parse-as-library -target "$destino_swift-apple-macos13.5" "$aqui/Lanzador.swift" -o "$app/Contents/MacOS/Plato Offline"
   cp "$(dirname "$iconos")/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
   rm -f "$app/Contents/Resources/icono-512.png"
   # Sin --deep: firma el lanzador y sella los recursos, pero deja el Node con su propia firma.

@@ -281,6 +281,39 @@ Se generan con `pnpm capturas` (salen en `capturas/<celular>/`). Las revisé con
 
 1. Las pruebas del martes 13 de octubre, en el orden de la sección «Para el martes».
 2. La prueba en Windows, cuando tengas una computadora con Windows a la mano (no tiene fecha y no bloquea el cierre de la Fase 0).
+3. La prueba M (la .app en la Mac), cuando tú decidas. Cuando pase, reemplaza a la prueba 1 del martes («Instalar en la Mac desde cero») y A-52, A-53 y A-54 se cierran como «ya no aplica».
+
+### Prueba M · «Plato Offline.app» en la Mac (25 de octubre)
+
+La app trae su propio Node: no hace falta Homebrew, nvm, Xcode, la Terminal ni contraseña de administrador. Repórtala con la misma plantilla, como «Prueba M · .app».
+
+**Antes:** si en esa Mac quedó abierto Plato Offline desde la Terminal (`mac-start.sh`), ciérralo con Control + C; los dos usan el puerto 8080. Los datos de la .app son otros (van en `~/Library/Application Support/Plato Offline`), así que la sala y los jugadores de `mac-start.sh` no aparecen en la app.
+
+1. **Bajar.** En GitHub: pestaña **Actions** › «Paquete para Mac» › la corrida más reciente con palomita verde › abajo, en **Artifacts**, «Plato-Offline-mac». Baja un ZIP que trae dos: `…-mac-arm64.zip` para Mac con chip Apple (M1, M2, M3…) y `…-mac-x64.zip` para Mac con Intel. Cuál tienes: menú Apple › Acerca de esta Mac › «Chip» o «Procesador». Si Safari ya descomprimió el primero, solo abre el que te toca con doble clic.
+2. **Instalar.** Arrastra «Plato Offline» a **Aplicaciones**. Si te pide contraseña de administrador y no la tienes, usa la carpeta `Aplicaciones` de tu carpeta personal (en Finder: Ir › Inicio, y crea la carpeta `Applications` si no existe). También corre desde Descargas.
+3. **Abrir la primera vez.** Doble clic. macOS dirá que no puede verificar la app (no lleva firma de Apple): elige «Listo» o «Cancelar», no «Trasladar a la Papelera». Luego ve a Ajustes del Sistema › Privacidad y seguridad, baja hasta «Plato Offline se bloqueó…» y elige **Abrir de todos modos**; confirma con tu contraseña. En macOS 14 o anterior también funciona clic derecho sobre la app › Abrir › Abrir.
+4. **Firewall.** Si sale «¿Quieres que la aplicación "node" acepte conexiones entrantes?», elige **Permitir**.
+5. **Se abre sola la consola.** El navegador abre `http://localhost:8080/host` con el QR, y aparece el ícono de Plato Offline en el Dock (con su puntito de abierta).
+6. **Jugar.** Con tu celular en el mismo Wi-Fi, escanea el QR, entra y acéptate. Inicia «eco» desde la consola y sube y baja tu número; luego juega una partida corta de Cuatro en línea contra un bot (o con otra persona).
+7. **Volver a abrir.** Cierra la pestaña del navegador y haz clic en el ícono del Dock: debe abrir `/host` otra vez, sin una segunda copia de la app. Prueba también clic derecho en el ícono › «Abrir la consola».
+8. **Suspensión.** Deja la Mac sin tocar, con la app abierta y el cargador puesto, más tiempo del que tarda en dormirse normalmente. Al volver, el celular debe seguir conectado (o reconectarse solo).
+9. **Cerrar con Comando + Q.** Con la app al frente (haz clic en su ícono), Comando + Q, o clic derecho en el ícono › Salir. El celular debe mostrar que se perdió la conexión, y en el navegador `/host` deja de responder.
+10. **Cerrar desde la consola.** Abre la app otra vez (desde Aplicaciones o el Dock). Tu celular vuelve a entrar sin pedir permiso y la sala tiene el mismo código. En la consola, al final, «Salir» › **Cerrar Plato Offline** › «Sí, cerrar». La pestaña dice «Plato Offline se cerró» y el ícono se va del Dock.
+11. **Actualizar.** Cuando haya otra versión (o con el mismo ZIP, para probar el trámite): bájala, descomprímela y arrástrala a Aplicaciones encima de la vieja, eligiendo **Reemplazar**. Ábrela: la sala, el código y tu jugador deben seguir ahí. macOS volverá a pedir «Abrir de todos modos» (paso 3) porque es otra descarga; anota si el firewall volvió a preguntar.
+12. **Desinstalar.** Abre la app; en la consola, «Salir» › **Borrar los datos y cerrar** › «Sí, borrar todo y cerrar». La pestaña dice que se borraron los datos. Luego arrastra «Plato Offline» de Aplicaciones a la Papelera y vacíala. Para revisar que no quedó nada: en Finder, Ir › Ir a la carpeta… y escribe `~/Library/Application Support/Plato Offline`; lo esperado es que diga que no existe.
+
+Anota:
+- El modelo de la Mac, el chip (Apple o Intel) y la versión de macOS (menú Apple › Acerca de esta Mac). Si tu cuenta es de administrador.
+- Cómo llegó el ZIP (descargado con Safari, con Chrome o por USB) y si salió el aviso de «no se puede verificar». Si llegó por USB y no salió aviso, anótalo: es lo que esperaba el plan.
+- En «Abrir de todos modos»: qué contraseña pidió (la de tu usuario o una de administrador) o si pidió Touch ID.
+- Si salió el aviso del firewall y si pidió contraseña.
+- Si el navegador abrió `/host` solo, cuánto tardó más o menos, y si el ícono apareció en el Dock.
+- Si el celular entró, si «eco» y Cuatro en línea funcionaron.
+- Si la Mac se durmió en el paso 8 o si el celular se desconectó.
+- Si Comando + Q y «Cerrar Plato Offline» cerraron la app y el ícono se fue del Dock. Si algo se quedó abierto, revisa en Monitor de Actividad si hay un proceso llamado «node».
+- En el paso 11: si los datos siguieron y si el firewall volvió a preguntar.
+- En el paso 12: si la carpeta de datos ya no existe.
+- Si algo falló: el texto exacto del aviso y el archivo `~/Library/Application Support/Plato Offline/servidor.log` (lo escribe la app; ahí queda lo que dijo el servidor).
 
 ### Prueba en Windows (modo portátil, sin probar)
 

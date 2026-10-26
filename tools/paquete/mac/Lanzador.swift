@@ -159,8 +159,13 @@ final class Lanzador: NSObject, NSApplicationDelegate {
   }
 }
 
-let app = NSApplication.shared
-let lanzador = Lanzador()
-app.delegate = lanzador
-app.setActivationPolicy(.regular)
-app.run()
+@main
+struct Principal {
+  @MainActor static func main() {
+    let app = NSApplication.shared
+    let lanzador = Lanzador()
+    app.delegate = lanzador
+    app.setActivationPolicy(.regular)
+    app.run()
+  }
+}
