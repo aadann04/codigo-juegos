@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 25 de octubre de 2026, rama `paquete-mac`: paquete para Mac adelantado (punto 4): servidor en un archivo, lanzador en Swift, botones «Cerrar Plato Offline» y «Borrar los datos y cerrar»; el flujo de Actions pasó (ZIP de 44 MB por tipo de Mac). Falta tu prueba M en la Mac. Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 26 de octubre de 2026: `paquete-mac` unida a `main` con todo en verde (unitarias 418; E2E 92 de 92 en Android e iPhone, a la primera). Antes, el paquete para Mac quedó armado y probado en Actions; falta tu prueba M. Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -10,7 +10,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 ## Estado actual
 
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
-- **Paquete para Mac:** «Plato Offline.app» armada en Actions y probada ahí (rama `paquete-mac`, 25 de octubre); falta tu prueba M en la Mac y unirla a `main`.
+- **Paquete para Mac:** «Plato Offline.app» armada en Actions y probada ahí; en `main` desde el 26 de octubre. Falta tu prueba M en la Mac; la etiqueta `v0.1` se pone cuando la pase (pedido del 26 de octubre).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
 - **Juegos rápidos:** Batalla naval, Damas y Ocho locos con cierre automático y en el catálogo desde el 23 de octubre (la E2E de iPhone pasó completa: 43 de 43 en 17.5 min); falta su sesión real. Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar.
 - **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44, A-45, A-46, A-48, A-49, A-51, A-55, A-57 y A-58; A-52, A-53, A-54 y A-56 en espera (los reemplazan los paquetes para Mac y Windows), y A-50 también (la animación del trayecto se rehace con el estilo nuevo). A-47 quedó el 24 de octubre, con M-02: fuera de lo que está en espera, la auditoría rescatada está cerrada.
@@ -50,9 +50,10 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 - **Probado en la Mac de Actions** (corrida 40258418499, etiqueta `v0.1.0-prueba.3`): compiló para Apple e Intel, el Node conserva la firma de sus autores (TeamIdentifier HX7739G8FX), la .app abrió, `/host` respondió, la base quedó en `~/Library/Application Support/Plato Offline`, «Salir» cerró app y servidor, al cerrarse el servidor solo la app también se cerró, y el Node de Intel arrancó con Rosetta. Tardó 44 s en Linux y 51 s en macOS: 1 minuto de Linux más 1 de macOS, que cuenta como 10, o sea 11 minutos de la cuota por corrida. Con las dos corridas que fallaron antes (la carpeta tapada por el `.gitignore` y un error de Swift) se gastaron unos 23.
 - **Cómo correrlo:** mientras el flujo no esté en `main`, GitHub no deja correrlo a mano; se corre subiendo una etiqueta `v…` (`git tag v0.1.0-prueba.4 && git push origin v0.1.0-prueba.4`). Ya en `main`: Actions › «Paquete para Mac» › Run workflow. El ZIP se baja en Artifacts («Plato-Offline-mac», trae los dos ZIP; dura 30 días) o con `gh run download <corrida> -n Plato-Offline-mac`.
 - **Del plan:** no hay workers de tiempo real que llevar aparte todavía (ningún juego usa `worker_threads`); cuando lleguen billar, bolos, minigolf, Torre o Ciudad, `mac.ts` tendrá que empaquetar cada worker como otro archivo. El esbuild se instala con su script de instalación negado (`allowBuilds` en `pnpm-workspace.yaml`): no le hace falta y, sin negarlo, `pnpm install` salía con error.
-- **Falta:** tu prueba M en la Mac; unir `paquete-mac` a `main` cuando pase la suite completa (unitarias y E2E en Android e iPhone). Mientras tanto, `mac-setup.sh` y `mac-start.sh` siguen como plan B, y A-52, A-53 y A-54 en espera.
+- **Unida a `main` (26 de octubre)** con la suite completa a la primera: unitarias 418 (2 saltadas), `pnpm build` (carga inicial 244.2 KB de 300) y E2E 92 pasan y 2 saltadas en Android e iPhone (36.2 min). Ya en `main`, el flujo se corre a mano: Actions › «Paquete para Mac» › Run workflow.
+- **Falta:** tu prueba M en la Mac; cuando pase, la etiqueta `v0.1` (no antes: pedido del 26 de octubre). Mientras tanto, `mac-setup.sh` y `mac-start.sh` siguen como plan B, y A-52, A-53 y A-54 en espera.
 
-**Siguiente paso:** unir `paquete-mac` a `main` con la suite completa en verde (te explico los comandos antes) y luego el punto 5 (bancos de palabras con el proceso del plan), en una rama nueva.
+**Siguiente paso:** el punto 5 (bancos de palabras con el proceso del plan), en una rama nueva.
 
 ## Juegos rápidos (rama `despues-del-martes`)
 

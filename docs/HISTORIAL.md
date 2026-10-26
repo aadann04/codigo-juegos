@@ -4,6 +4,10 @@ Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIEN
 
 ## Última actualización de PENDIENTES, hasta el 24 de octubre
 
+Antes de unir `paquete-mac` a `main` (26 de octubre), sin cambios en el texto:
+
+Última actualización: 25 de octubre de 2026, rama `paquete-mac`: paquete para Mac adelantado (punto 4): servidor en un archivo, lanzador en Swift, botones «Cerrar Plato Offline» y «Borrar los datos y cerrar»; el flujo de Actions pasó (ZIP de 44 MB por tipo de Mac). Falta tu prueba M en la Mac. Lo anterior está en `docs/HISTORIAL.md`.
+
 Antes del paquete para Mac (25 de octubre), sin cambios en el texto:
 
 **Unida a `main` (25 de octubre).** Con la regla nueva de `CLAUDE.md` (lo que toca el código cambiado pasa a la primera; lo demás que falla y había pasado antes se repite solo 3 veces):
