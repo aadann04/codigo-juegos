@@ -45,6 +45,10 @@ export interface ServiceOptions {
   monitor?: Monitor
   /** Reloj acelerado (solo simulador y pruebas): cuántas veces más rápido corre `now` que el reloj real. */
   timeScale?: number
+  /** Cierra el servidor (botón «Cerrar Plato Offline»); con `borrarDatos`, borra además su carpeta de datos. */
+  salir?: (borrarDatos: boolean) => void
+  /** Si se puede usar «Borrar los datos y cerrar»: solo cuando el servidor sabe cuál es su carpeta de datos. */
+  borrarDatos?: boolean
 }
 
 export class RoomService {
@@ -79,6 +83,9 @@ export class RoomService {
   private rtSavedAt = 0
   private rtKey = ''
   private readonly frameListeners = new Set<() => void>()
+  private readonly salir: ((borrarDatos: boolean) => void) | null
+  private readonly puedeBorrarDatos: boolean
+  private cerrando = false
 
   constructor(store: Store, opts: ServiceOptions) {
     this.store = store
@@ -88,6 +95,8 @@ export class RoomService {
     this.botDelayMs = opts.botDelayMs ?? 700
     this.timeScale = opts.timeScale ?? 1
     this.monitor = opts.monitor ?? new Monitor({ dir: null, enabled: false })
+    this.salir = opts.salir ?? null
+    this.puedeBorrarDatos = !!opts.salir && !!opts.borrarDatos
     this.room = store.latestRoom() ?? store.createRoom(this.now())
     const active = store.activeMatch(this.room.id)
     if (active) {
@@ -473,6 +482,21 @@ export class RoomService {
     this.online.clear()
     this.latency.clear()
     this.changed()
+    return ok(undefined)
+  }
+
+  /**
+   * «Cerrar Plato Offline» y «Borrar los datos y cerrar». Solo desde la propia computadora: desde un celular, aunque
+   * tenga la clave de anfitrión, no se apaga el servidor ni se borra la carpeta. Responde antes de cerrar.
+   */
+  cerrar(borrarDatos: boolean, desdeLaMaquina: boolean): Outcome {
+    if (!this.salir) return fail('error.cerrarNoDisponible')
+    if (!desdeLaMaquina) return fail('error.soloEnLaComputadora')
+    if (borrarDatos && !this.puedeBorrarDatos) return fail('error.cerrarNoDisponible')
+    if (this.cerrando) return ok(undefined)
+    this.cerrando = true
+    const salir = this.salir
+    setTimeout(() => salir(borrarDatos), 100)
     return ok(undefined)
   }
 
@@ -1006,6 +1030,7 @@ export class RoomService {
       eventLoopDelayMs: this.eventLoopDelayMs,
       monitor: this.monitor.status(),
       version: APP_VERSION,
+      salida: { cerrar: !!this.salir, borrarDatos: this.puedeBorrarDatos },
       chatMuted: this.chat.mutedList(),
     }
   }

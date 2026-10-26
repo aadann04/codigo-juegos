@@ -2,16 +2,20 @@
 //   pnpm dev    → con Vite en modo desarrollo y recarga en caliente
 //   pnpm start  → sirve la interfaz compilada (apps/web/dist)
 // Variables: PORT, RECREO_DB, RECREO_HOST_IP, RECREO_NO_WEB=1, RECREO_QR_TERMINAL=1 (QR en la terminal),
-//            RECREO_REPORTES (carpeta del monitor de pruebas; por omisión reportes/ en la raíz del repo).
+//            RECREO_REPORTES (carpeta del monitor de pruebas; por omisión reportes/ en la raíz del repo),
+//            RECREO_DATOS (carpeta de datos aparte: la base y los reportes van ahí y la consola puede borrarla),
+//            RECREO_WEB (la interfaz compilada, si no está en apps/web/dist; la usa el paquete para Mac).
+import { rmSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import QRCode from 'qrcode'
 import { buildApp } from './app.ts'
+import { carpetaBorrable, rutas } from './datos.ts'
 
 const dev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 8080)
-const dbPath = process.env.RECREO_DB ?? join(import.meta.dirname, '../../../data/recreo.db')
-const reportsDir = process.env.RECREO_REPORTES ?? join(import.meta.dirname, '../../../reportes')
+const { db: dbPath, reportes: reportsDir, datos } = rutas(process.env, join(import.meta.dirname, '../../..'))
+const borrable = carpetaBorrable(datos, dbPath)
 
 // RECREO_TIME_SCALE (solo simulador): el reloj de los juegos corre más rápido. RECREO_BOT_DELAY_MS: pausa de los bots.
 const timeScale = Number(process.env.RECREO_TIME_SCALE ?? 1) || 1
@@ -34,7 +38,9 @@ if (ocupado) {
   process.exit(1)
 }
 
-const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir, timeScale, ...(timeOrigin ? { timeOrigin } : {}), ...(botDelayMs !== undefined ? { botDelayMs } : {}) })
+// «Cerrar Plato Offline» y «Borrar los datos y cerrar», desde la consola de la propia computadora.
+const salir = (borrarDatos: boolean) => void shutdown('cierre', borrarDatos)()
+const server = await buildApp({ dbPath, port, dev, web: process.env.RECREO_NO_WEB !== '1', reportsDir, timeScale, salir, borrarDatos: borrable, ...(timeOrigin ? { timeOrigin } : {}), ...(botDelayMs !== undefined ? { botDelayMs } : {}) })
 
 // Errores que nadie atrapó: quedan en el monitor y el servidor sigue atendiendo a los demás. Si el monitor también
 // fallara, se ignora: aquí nada puede lanzar, o Node termina (A-29).
@@ -60,15 +66,24 @@ console.log(`  Sala: ${server.service.room.code}`)
 if (process.env.RECREO_QR_TERMINAL === '1') console.log(await QRCode.toString(server.url, { type: 'terminal', small: true }))
 
 let closing = false
-const shutdown = (motivo: 'ctrlc' | 'cierre') => async () => {
-  if (closing) return
-  closing = true
-  const report = server.monitor.close(motivo)
-  if (report) console.log(`Reporte de la sesión: ${report}`)
-  // Si algún socket no deja cerrar (A-55), se sale a los 3 s de todos modos: el reporte ya quedó escrito.
-  setTimeout(() => process.exit(0), 3000).unref()
-  await server.close()
-  process.exit(0)
+function shutdown(motivo: 'ctrlc' | 'cierre', borrarDatos = false) {
+  return async () => {
+    if (closing) return
+    closing = true
+    const report = server.monitor.close(motivo)
+    if (report && !borrarDatos) console.log(`Reporte de la sesión: ${report}`)
+    // Si algún socket no deja cerrar (A-55), se sale a los 3 s de todos modos: el reporte ya quedó escrito.
+    const terminar = () => {
+      if (borrarDatos && datos && borrable) {
+        rmSync(datos, { recursive: true, force: true })
+        console.log(`Datos borrados: ${datos}`)
+      }
+      process.exit(0)
+    }
+    setTimeout(terminar, 3000).unref()
+    await server.close().catch(() => {})
+    terminar()
+  }
 }
 process.on('SIGINT', shutdown('ctrlc'))
 process.on('SIGTERM', shutdown('cierre'))

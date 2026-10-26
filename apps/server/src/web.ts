@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import type { FastifyInstance } from 'fastify'
 
 const webRoot = join(import.meta.dirname, '../../web')
+/** La interfaz compilada. El paquete para Mac la lleva aparte del servidor y la indica con RECREO_WEB. */
+export const webDist = process.env.RECREO_WEB || join(webRoot, 'dist')
 
 function isAppPath(url: string | undefined): boolean {
   return !!url && !url.startsWith('/api/') && !url.startsWith('/socket.io/')
@@ -23,7 +25,7 @@ export async function registerWeb(app: FastifyInstance, dev: boolean): Promise<(
     return () => vite.close()
   }
 
-  const dist = join(webRoot, 'dist')
+  const dist = webDist
   if (!existsSync(join(dist, 'index.html'))) {
     app.log.warn('No hay interfaz compilada; corre «pnpm build». Solo responde la API.')
     return async () => {}

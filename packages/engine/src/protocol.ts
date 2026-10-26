@@ -102,6 +102,10 @@ export const hostEvents = {
   'host:endMatch': z.object({}),
   /** Borrar todos los datos de jugadores. La palabra obliga a confirmar a propósito. */
   'host:wipe': z.object({ confirm: z.literal('BORRAR') }),
+  /** «Cerrar Plato Offline»: apaga el servidor. Solo desde la propia computadora. */
+  'host:cerrar': z.object({}),
+  /** «Borrar los datos y cerrar»: apaga el servidor y borra su carpeta de datos. Igual que `host:wipe`, pide la palabra. */
+  'host:borrarYCerrar': z.object({ confirm: z.literal('BORRAR') }),
 } as const
 
 export type PlayerEvent = keyof typeof playerEvents
@@ -225,6 +229,8 @@ export interface HostPanel {
   eventLoopDelayMs: number
   monitor: { enabled: boolean; file: string | null; events: number; errors: number }
   version: string
+  /** Qué botones de salida tiene la consola: cerrar el servidor y, si conoce su carpeta de datos, borrarla al cerrar. */
+  salida: { cerrar: boolean; borrarDatos: boolean }
   /** Dispositivos que el anfitrión silenció en el chat. */
   chatMuted: string[]
 }

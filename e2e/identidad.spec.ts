@@ -110,3 +110,16 @@ test('borrar todo desde la Mac regresa a todos a la entrada', async ({ browser }
   await expect(host.locator('.console .device-list > li')).toHaveCount(0)
   await expect(host.getByTestId('codigo-sala')).toHaveText(code!)
 })
+
+test('la consola ofrece «Cerrar Plato Offline» con confirmación, y sin carpeta de datos propia no ofrece borrarla', async ({ browser }) => {
+  const host = await openHost(browser)
+  await openConsole(host)
+  // El servidor de las E2E corre con RECREO_DB (sin RECREO_DATOS): «Borrar los datos y cerrar» no sale.
+  await expect(host.getByRole('button', { name: 'Borrar los datos y cerrar' })).toHaveCount(0)
+  await host.getByRole('button', { name: 'Cerrar Plato Offline' }).click()
+  await expect(host.getByText('Los celulares se desconectan')).toBeVisible()
+  await expect(host.getByRole('button', { name: 'Sí, cerrar' })).toBeVisible()
+  // Se cancela: cerrar de verdad apagaría el servidor de todas las pruebas (eso lo prueba tools/paquete/paquete.test.ts).
+  await host.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(host.getByRole('button', { name: 'Cerrar Plato Offline' })).toBeVisible()
+})

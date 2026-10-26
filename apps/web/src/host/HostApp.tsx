@@ -21,6 +21,8 @@ export function HostApp() {
   const connectError = useRoom((s) => s.connectError)
   const [consoleOpen, setConsoleOpen] = useState(true)
   const [keyInput, setKeyInput] = useState('')
+  // Tras «Cerrar Plato Offline» (o «Borrar los datos y cerrar») la pestaña ya no tiene servidor: se queda este aviso.
+  const [cerrado, setCerrado] = useState<'cerrado' | 'borrado' | null>(null)
   const hayPartida = !!view?.match
   const enJuego = hayPartida && view.match!.result == null
   usePartida(enJuego)
@@ -78,6 +80,15 @@ export function HostApp() {
     return () => window.removeEventListener('keydown', onKey)
   }, [emit])
 
+  if (cerrado) {
+    return (
+      <main className="screen center" data-testid="cerrado">
+        <h1>{t('host.cerradoTitulo')}</h1>
+        <p>{t(cerrado === 'borrado' ? 'host.cerradoBorrado' : 'host.cerradoTexto')}</p>
+      </main>
+    )
+  }
+
   const needsKey = !view && (connectError === 'error.claveAnfitrion' || connectError === 'error.demasiadosIntentos')
   if (needsKey) {
     return (
@@ -133,7 +144,14 @@ export function HostApp() {
         </div>
       )}
       {consoleOpen ? (
-        <Consola view={view} onClose={() => setConsoleOpen(false)} />
+        <Consola
+          view={view}
+          onClose={() => setConsoleOpen(false)}
+          onCerrado={(borrado) => {
+            disconnect()
+            setCerrado(borrado ? 'borrado' : 'cerrado')
+          }}
+        />
       ) : (
         <button className="btn icon console-abrir" aria-label={t('host.abrirConsola')} title={t('host.abrirConsola')} onClick={() => setConsoleOpen(true)}>
           <PanelRightOpen aria-hidden="true" />

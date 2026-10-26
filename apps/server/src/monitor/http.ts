@@ -4,11 +4,12 @@ import { APP_VERSION, monitorErrorBody, monitorReportBody } from '@recreo/engine
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { hashSecret, parseCookies, TOKEN_COOKIE } from '../identity/tokens.ts'
 import { isLoopback } from '../net/ip.ts'
+import { webDist } from '../web.ts'
 import type { RoomService } from '../room/service.ts'
 import { HOST_PHONE, HOST_SCREEN } from './monitor.ts'
 import { translateStack } from './sourcemaps.ts'
 
-const ASSETS = join(import.meta.dirname, '../../../web/dist/assets')
+const ASSETS = join(webDist, 'assets')
 
 /** Anfitrión: la propia computadora (dirección del socket) o la clave de anfitrión en la cabecera. Nunca X-Forwarded-For. */
 function isHost(req: FastifyRequest, service: RoomService): boolean {

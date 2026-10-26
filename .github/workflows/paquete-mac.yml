@@ -1,0 +1,63 @@
+# Arma «Plato Offline.app» (un ZIP por tipo de Mac). Corre solo a mano (Actions › Paquete para Mac › Run workflow)
+# o al subir una etiqueta de versión (v0.2.0, por ejemplo); nunca en cada push, porque los minutos de macOS cuestan
+# unas diez veces más que los de Linux. Por eso lo pesado (instalar, compilar la interfaz, empaquetar el servidor y
+# bajar Node) va en Linux, y la Mac solo compila el lanzador, firma sin cuenta, prueba y comprime.
+name: Paquete para Mac
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paquete-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    name: Armar en Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node tools/paquete/mac.ts --salida paquete
+      # Un .tgz para que no se pierdan los permisos de ejecución del Node entre un paso y otro.
+      - run: tar -czf paquete-mac.tgz -C paquete .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-sin-lanzador
+          path: paquete-mac.tgz
+          retention-days: 1
+
+  mac:
+    name: Terminar en macOS
+    needs: armar
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/paquete/mac
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquete-sin-lanzador
+      - run: mkdir paquete && tar -xzf paquete-mac.tgz -C paquete
+      - run: bash tools/paquete/mac/terminar.sh paquete salida
+      - run: bash tools/paquete/mac/probar.sh salida/*-mac-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Plato-Offline-mac
+          path: salida/*.zip
+          compression-level: 0
+          retention-days: 30

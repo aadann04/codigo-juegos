@@ -13,6 +13,8 @@ import { useRoom } from '../net/room.ts'
 import { HOST_KEY, load } from '../net/storage.ts'
 
 const CLAVE_VISIBLE_MS = 30_000
+// Cerrar el servidor y borrar su carpeta solo se ofrece en la propia computadora; el servidor también lo revisa.
+const EN_LA_MAQUINA = typeof location !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
 const PRUEBAS = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pruebas')
 
 /** Baja el reporte .md con fetch (así lleva la clave de anfitrión si la consola está en un celular). */
@@ -30,12 +32,13 @@ async function downloadReport(): Promise<string | null> {
   return null
 }
 
-export function Consola({ view, onClose }: { view: ClientView; onClose: () => void }) {
+export function Consola({ view, onClose, onCerrado }: { view: ClientView; onClose: () => void; onCerrado: (borrado: boolean) => void }) {
   const emit = useRoom((s) => s.emit)
   // La clave se ve 30 s y luego se oculta sola: la consola puede estar proyectada para todo el salón (A-44).
   const [key, setKey] = useState<{ clave: string; hasta: number } | null>(null)
   const [ahora, setAhora] = useState(() => Date.now())
   const [confirmWipe, setConfirmWipe] = useState(false)
+  const [confirmSalir, setConfirmSalir] = useState<'cerrar' | 'borrar' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const host = view.host!
@@ -241,6 +244,43 @@ export function Consola({ view, onClose }: { view: ClientView; onClose: () => vo
           </button>
         )}
       </section>
+
+      {EN_LA_MAQUINA && host.salida.cerrar && (
+        <section className="danger-zone">
+          <h3>{t('host.salir')}</h3>
+          {confirmSalir ? (
+            <>
+              <p className="small">{t(confirmSalir === 'borrar' ? 'host.borrarYCerrarAviso' : 'host.cerrarAviso')}</p>
+              <div className="actions small">
+                <button
+                  className={confirmSalir === 'borrar' ? 'btn danger' : 'btn primary'}
+                  onClick={async () => {
+                    const borrar = confirmSalir === 'borrar'
+                    const r = await run(borrar ? 'host:borrarYCerrar' : 'host:cerrar', borrar ? { confirm: 'BORRAR' } : {})
+                    if (r.ok) onCerrado(borrar)
+                  }}
+                >
+                  {t(confirmSalir === 'borrar' ? 'host.borrarYCerrarConfirmar' : 'host.cerrarConfirmar')}
+                </button>
+                <button className="btn secondary" onClick={() => setConfirmSalir(null)}>
+                  {t('host.cancelar')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="actions">
+              <button className="btn secondary" onClick={() => setConfirmSalir('cerrar')}>
+                {t('host.cerrar')}
+              </button>
+              {host.salida.borrarDatos && (
+                <button className="btn danger" onClick={() => setConfirmSalir('borrar')}>
+                  {t('host.borrarYCerrar')}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {error && <p className="error">{error}</p>}
       <p className="muted small">{t('host.cicloEventos', { ms: host.eventLoopDelayMs })}</p>

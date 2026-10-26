@@ -31,3 +31,6 @@ reportes/
 
 # Capturas de pantalla de `pnpm capturas`
 capturas/
+
+# Paquete para Mac armado en casa (`node tools/paquete/mac.ts`)
+paquete/

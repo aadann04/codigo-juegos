@@ -941,6 +941,41 @@ describe('borrar datos', () => {
   })
 })
 
+describe('cerrar Plato Offline desde la consola', () => {
+  it('sin forma de cerrar (como en estas pruebas) no hace nada', async () => {
+    const host = client({ host: true })
+    const v = await host.waitFor((x) => !!x.host)
+    expect(v.host!.salida).toEqual({ cerrar: false, borrarDatos: false })
+    expect((await host.emit('host:cerrar')).reason).toBe('error.cerrarNoDisponible')
+  })
+
+  it('solo desde la propia computadora; ni un celular con la clave ni un jugador lo apagan', async () => {
+    await stop()
+    const llamadas: boolean[] = []
+    server = await buildApp({ dbPath, port: 0, web: false, now: () => clock, botDelayMs, salir: (b) => llamadas.push(b), borrarDatos: true })
+    server.app.server.prependListener('connection', (sock) => {
+      if (fakeIp) Object.defineProperty(sock, 'remoteAddress', { value: fakeIp, configurable: true })
+    })
+    port = await server.listen()
+    const local = client({ host: true })
+    await local.waitFor((x) => !!x.host)
+    const clave = ((await local.emit('host:newKey')).data as { key: string }).key
+    fakeIp = '192.168.1.50'
+    const celular = client({ host: true, hostKey: clave })
+    expect((await celular.waitFor((x) => !!x.host)).host!.salida).toEqual({ cerrar: true, borrarDatos: true })
+    expect((await celular.emit('host:cerrar')).reason).toBe('error.soloEnLaComputadora')
+    expect((await celular.emit('host:borrarYCerrar', { confirm: 'BORRAR' })).reason).toBe('error.soloEnLaComputadora')
+    fakeIp = null
+    const a = await seated(local, 'Pepe')
+    await expect(a.player.emit('host:cerrar')).rejects.toThrow()
+    await new Promise((r) => setTimeout(r, 200))
+    expect(llamadas).toEqual([])
+    expect(await local.emit('host:borrarYCerrar', { confirm: 'BORRAR' })).toEqual({ ok: true })
+    await new Promise((r) => setTimeout(r, 200))
+    expect(llamadas).toEqual([true])
+  })
+})
+
 describe('cuatro en línea en la sala', () => {
   type Pub = { columns: number[][]; turn: number; winner: number | null }
   type Priv = { seat: number; myTurn: boolean; playable: number[] }

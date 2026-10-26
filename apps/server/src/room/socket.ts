@@ -207,6 +207,8 @@ export function attachSockets(io: Server, service: RoomService): SocketLayer {
         return r
       })
       handle('host:endSession', hostEvents['host:endSession'], () => service.endSession())
+      handle('host:cerrar', hostEvents['host:cerrar'], () => service.cerrar(false, isLoopback(socket.data.ip)))
+      handle('host:borrarYCerrar', hostEvents['host:borrarYCerrar'], () => service.cerrar(true, isLoopback(socket.data.ip)))
     }
 
     socket.on('disconnect', (reason) => {

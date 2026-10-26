@@ -25,6 +25,7 @@
     "@types/node": "^24",
     "@vitejs/plugin-react": "6.1.2",
     "axe-core": "4.13.0",
+    "esbuild": "0.25.12",
     "fast-check": "4.10.2",
     "socket.io-client": "4.8.4",
     "socket.io-msgpack-parser": "3.0.2",

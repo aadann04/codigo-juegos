@@ -31,6 +31,10 @@ export interface AppOptions {
   timeScale?: number
   /** Origen del reloj acelerado; el simulador lo fija para que el reloj siga igual tras un reinicio. */
   timeOrigin?: number
+  /** Cierra el proceso desde la consola («Cerrar Plato Offline»); `index.ts` lo pasa, las pruebas casi nunca. */
+  salir?: (borrarDatos: boolean) => void
+  /** Si «Borrar los datos y cerrar» está disponible (el servidor conoce su carpeta de datos). */
+  borrarDatos?: boolean
 }
 
 /** Si un nombre de host es esta misma máquina: localhost o una de sus direcciones (o la de RECREO_HOST_IP). */
@@ -84,6 +88,7 @@ export async function buildApp(opts: AppOptions) {
     ...(opts.timeScale ? { timeScale: opts.timeScale } : {}),
     ...(opts.now ? { now: opts.now } : {}),
     ...(opts.botDelayMs !== undefined ? { botDelayMs: opts.botDelayMs } : {}),
+    ...(opts.salir ? { salir: opts.salir, borrarDatos: opts.borrarDatos ?? false } : {}),
   })
   names = () => service.knownNames()
 
