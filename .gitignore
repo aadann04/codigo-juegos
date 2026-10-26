@@ -33,4 +33,4 @@ reportes/
 capturas/
 
 # Paquete para Mac armado en casa (`node tools/paquete/mac.ts`)
-paquete/
+/paquete/
