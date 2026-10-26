@@ -6,6 +6,12 @@ Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIEN
 
 Antes del paquete para Mac (25 de octubre), sin cambios en el texto:
 
+**Unida a `main` (25 de octubre).** Con la regla nueva de `CLAUDE.md` (lo que toca el código cambiado pasa a la primera; lo demás que falla y había pasado antes se repite solo 3 veces):
+- **La mano de Ocho locos** deja a la vista 24 px o más de cada carta para el dedo. Antes, en el iPhone SE quedaban 20 px con 10 cartas y 8 con 40. Ahora cada fila lleva solo las cartas que dejan unos 32 px de paso, el resto se reparte en filas parejas (encimadas desde 3 filas) y la caja de la fila ya no se roba los toques. La E2E lo mide en cada turno con `zonasTocables` (`e2e/helpers.ts`), toca esa parte y prueba manos de 10, 16, 24 y 40 cartas en el iPhone SE con `/kit?mano=N`. `ocho.spec.ts` pasó 3 veces en Android e iPhone (18 de 18).
+- **Polizón en tiempo real «5 celulares» (iPhone)** falló una vez en la suite y pasó 3 de 3 sola: anotado como **A-60** (intermitente) en `docs/AUDITORIA.md`.
+- **«Los 5 retos» (iPhone)** falló 3 de 3 solo, y sí era de este cambio: la mano de muestra hacía el doble de lenta la guía en el WebKit sin GPU (de 48 a 98 s) y se pasaba de los 90 s. Ahora la mano solo sale con `?mano=N`.
+- Suite final: unitarias 411; `pnpm build` pasó (carga inicial 243.6 KB de 300); E2E 90 pasan y 2 saltadas, sin fallas.
+
 25 de octubre de 2026: `despues-del-martes` unida a `main` con todo en verde (unitarias 411; E2E 90 de 90 en Android e iPhone). Antes, la mano de Ocho locos deja 24 px o más de cada carta para el dedo; A-60 anotado. Lo anterior está en `docs/HISTORIAL.md`.
 
 Antes de unir `despues-del-martes` a `main` (25 de octubre), sin cambios en el texto:

@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 25 de octubre de 2026: `despues-del-martes` unida a `main` con todo en verde (unitarias 411; E2E 90 de 90 en Android e iPhone). Antes, la mano de Ocho locos deja 24 px o más de cada carta para el dedo; A-60 anotado. Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 25 de octubre de 2026, rama `paquete-mac`: paquete para Mac adelantado (punto 4): servidor en un archivo, lanzador en Swift, botones «Cerrar Plato Offline» y «Borrar los datos y cerrar»; el flujo de Actions pasó (ZIP de 44 MB por tipo de Mac). Falta tu prueba M en la Mac. Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -10,6 +10,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 ## Estado actual
 
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
+- **Paquete para Mac:** «Plato Offline.app» armada en Actions y probada ahí (rama `paquete-mac`, 25 de octubre); falta tu prueba M en la Mac y unirla a `main`.
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
 - **Juegos rápidos:** Batalla naval, Damas y Ocho locos con cierre automático y en el catálogo desde el 23 de octubre (la E2E de iPhone pasó completa: 43 de 43 en 17.5 min); falta su sesión real. Golpe solo tiene `rules.ts`; Basta, Onda y Ludo sin empezar.
 - **Auditoría:** las correcciones del 12 de octubre están cerradas en `main` (42 de 43 y A-41 anotado). De la auditoría rescatada (A-44 a A-58) ya están A-44, A-45, A-46, A-48, A-49, A-51, A-55, A-57 y A-58; A-52, A-53, A-54 y A-56 en espera (los reemplazan los paquetes para Mac y Windows), y A-50 también (la animación del trayecto se rehace con el estilo nuevo). A-47 quedó el 24 de octubre, con M-02: fuera de lo que está en espera, la auditoría rescatada está cerrada.
@@ -32,20 +33,26 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
    - **Receta** para pasar un juego, en `docs/GUIA-VISUAL.md` › «Receta: pasar un juego al estilo nuevo».
    - Pruebas: unitarias 411; `e2e/naval.spec.ts` 4 de 4 en Android e iPhone; `pnpm build` pasó (carga inicial 243.6 KB de 300; naval 160.7 KB de 600). Las 11 capturas se rehicieron con `PILOTO=1 npx playwright test e2e/piloto-naval.spec.ts --project=cap-pixel` y se ven igual que las aprobadas.
    - Pendiente de este punto: **A-50** (la animación del trayecto de Polizón) se rehace cuando Polizón pase al estilo nuevo.
-4. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace; películas y series con su título en México).
-5. **Pista rápida** (ficha en el plan), sobre el núcleo de Impostor y ya con el estilo nuevo.
-6. **Paquete para Mac** (aprobado), con el flujo de Actions en macOS que corre solo a mano o con etiqueta de versión; después, el de Windows.
-7. **Golpe, Basta, Trivia, Onda y Ludo**, con el estilo nuevo, uno a la vez.
+4. **Paquete para Mac** (aprobado; adelantado el 25 de octubre, rama `paquete-mac`). **Hecho en casa; falta la prueba M** (`docs/PRUEBAS-REALES.md` › «Prueba M»), que haces tú cuando decidas. Detalle en «Paquete para Mac» abajo.
+5. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace; películas y series con su título en México).
+6. **Pista rápida** (ficha en el plan), sobre el núcleo de Impostor y ya con el estilo nuevo.
+7. **Paquete para Windows** (`docs/PLAN.md` › «Paquete para Windows»), sobre lo que deja el de Mac.
+8. **Golpe, Basta, Trivia, Onda y Ludo**, con el estilo nuevo, uno a la vez.
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Unida a `main` (25 de octubre).** Con la regla nueva de `CLAUDE.md` (lo que toca el código cambiado pasa a la primera; lo demás que falla y había pasado antes se repite solo 3 veces):
-- **La mano de Ocho locos** deja a la vista 24 px o más de cada carta para el dedo. Antes, en el iPhone SE quedaban 20 px con 10 cartas y 8 con 40. Ahora cada fila lleva solo las cartas que dejan unos 32 px de paso, el resto se reparte en filas parejas (encimadas desde 3 filas) y la caja de la fila ya no se roba los toques. La E2E lo mide en cada turno con `zonasTocables` (`e2e/helpers.ts`), toca esa parte y prueba manos de 10, 16, 24 y 40 cartas en el iPhone SE con `/kit?mano=N`. `ocho.spec.ts` pasó 3 veces en Android e iPhone (18 de 18).
-- **Polizón en tiempo real «5 celulares» (iPhone)** falló una vez en la suite y pasó 3 de 3 sola: anotado como **A-60** (intermitente) en `docs/AUDITORIA.md`.
-- **«Los 5 retos» (iPhone)** falló 3 de 3 solo, y sí era de este cambio: la mano de muestra hacía el doble de lenta la guía en el WebKit sin GPU (de 48 a 98 s) y se pasaba de los 90 s. Ahora la mano solo sale con `?mano=N`.
-- Suite final: unitarias 411; `pnpm build` pasó (carga inicial 243.6 KB de 300); E2E 90 pasan y 2 saltadas, sin fallas.
+## Paquete para Mac (rama `paquete-mac`, 25 de octubre)
 
-**Siguiente paso:** el punto 4 (bancos de palabras con el proceso del plan), en una rama nueva.
+- **Cómo se arma.** `node tools/paquete/mac.ts` (en Linux o en Actions) deja «Plato Offline.app» sin lanzador, una por tipo de Mac: el servidor en un solo archivo con esbuild (`Resources/servidor/servidor.mjs`, 3.7 MB, con su mapa y las licencias), la interfaz compilada (`Resources/web`) y el Node 24 oficial para macOS (solo `bin/node` y su licencia, comprobado con `SHASUMS256.txt`). La Mac de Actions corre `tools/paquete/mac/terminar.sh` (compila `Lanzador.swift`, hace el ícono, firma local sin cuenta y sin `--deep`, comprime con `ditto`) y `probar.sh` (prueba de humo).
+- **El lanzador** arranca el servidor con `RECREO_DATOS`, `RECREO_DB`, `RECREO_REPORTES` y `RECREO_WEB`, abre `/host` cuando el servidor dice «escuchando», se queda en el Dock (menú «Abrir la consola» y «Salir de Plato Offline»), evita la suspensión por inactividad mientras corre y deja lo que dice el servidor en `~/Library/Application Support/Plato Offline/servidor.log`. Con Comando + Q manda SIGTERM y espera hasta 5 s; si el servidor se cierra solo, la app también; si el puerto 8080 está ocupado, lo avisa.
+- **Consola:** sección «Salir» con **Cerrar Plato Offline** y **Borrar los datos y cerrar**, cada uno con su confirmación. Solo salen en la propia computadora (`localhost`) y el servidor también lo revisa: un celular con la clave de anfitrión recibe «Esto solo se puede hacer desde la consola de la computadora…». «Borrar los datos y cerrar» solo aparece cuando hay `RECREO_DATOS` (la .app) y solo borra esa carpeta si guarda la base y no es la raíz ni la carpeta personal (`apps/server/src/datos.ts`). Con `pnpm dev`, `mac-start.sh` y Windows sale solo «Cerrar Plato Offline».
+- **Probado en Linux:** el servidor empaquetado corre desde una carpeta sin `node_modules`, con los datos aparte; cerrar no borra nada y al reabrir la sala es la misma; «Borrar los datos y cerrar» pide la palabra y borra la carpeta (`tools/paquete/paquete.test.ts`). Más `apps/server/src/datos.test.ts`, el permiso en `server.test.ts` y la confirmación en `e2e/identidad.spec.ts`. Unitarias 418 (2 saltadas); `e2e/identidad.spec.ts` 10 de 10 en Android e iPhone.
+- **Probado en la Mac de Actions** (corrida 40258418499, etiqueta `v0.1.0-prueba.3`): compiló para Apple e Intel, el Node conserva la firma de sus autores (TeamIdentifier HX7739G8FX), la .app abrió, `/host` respondió, la base quedó en `~/Library/Application Support/Plato Offline`, «Salir» cerró app y servidor, al cerrarse el servidor solo la app también se cerró, y el Node de Intel arrancó con Rosetta. Tardó 44 s en Linux y 51 s en macOS: 1 minuto de Linux más 1 de macOS, que cuenta como 10, o sea 11 minutos de la cuota por corrida. Con las dos corridas que fallaron antes (la carpeta tapada por el `.gitignore` y un error de Swift) se gastaron unos 23.
+- **Cómo correrlo:** mientras el flujo no esté en `main`, GitHub no deja correrlo a mano; se corre subiendo una etiqueta `v…` (`git tag v0.1.0-prueba.4 && git push origin v0.1.0-prueba.4`). Ya en `main`: Actions › «Paquete para Mac» › Run workflow. El ZIP se baja en Artifacts («Plato-Offline-mac», trae los dos ZIP; dura 30 días) o con `gh run download <corrida> -n Plato-Offline-mac`.
+- **Del plan:** no hay workers de tiempo real que llevar aparte todavía (ningún juego usa `worker_threads`); cuando lleguen billar, bolos, minigolf, Torre o Ciudad, `mac.ts` tendrá que empaquetar cada worker como otro archivo. El esbuild se instala con su script de instalación negado (`allowBuilds` en `pnpm-workspace.yaml`): no le hace falta y, sin negarlo, `pnpm install` salía con error.
+- **Falta:** tu prueba M en la Mac; unir `paquete-mac` a `main` cuando pase la suite completa (unitarias y E2E en Android e iPhone). Mientras tanto, `mac-setup.sh` y `mac-start.sh` siguen como plan B, y A-52, A-53 y A-54 en espera.
+
+**Siguiente paso:** unir `paquete-mac` a `main` con la suite completa en verde (te explico los comandos antes) y luego el punto 5 (bancos de palabras con el proceso del plan), en una rama nueva.
 
 ## Juegos rápidos (rama `despues-del-martes`)
 
@@ -89,7 +96,8 @@ El código está terminado y probado en casa con pruebas automáticas. **La fase
 | SQLite con bitácora, instantáneas y restauración | Terminado |
 | Contrato `GameModule`, azar con semilla, prueba genérica de secretos (con `secrets` declarado) | Terminado |
 | Módulo interno «eco» y simulador `pnpm sim` (`--chaos`, `--restart`) | Terminado |
-| `scripts/mac-start.sh` y `scripts/mac-setup.sh` | Probados en Linux; **falta la Mac** (prueba 1) |
+| `scripts/mac-start.sh` y `scripts/mac-setup.sh` | Probados en Linux; **falta la Mac** (prueba 1). Plan B mientras la .app pasa su prueba |
+| **«Plato Offline.app»** (`tools/paquete/`, flujo «Paquete para Mac») | Probada en Linux y en la Mac de Actions el 25 de octubre; **falta la prueba M** en tu Mac |
 | Atajo Espacio (pausa) | Falta; depende de juegos con pausa |
 | Estadísticas en el Perfil | Falta; no hay partidas que contar todavía |
 | Modo túnel | Solo el ajuste en la base; sin interfaz. Ver la condición en `docs/DECISIONES.md` («Decisiones confirmadas el 10 de octubre») |

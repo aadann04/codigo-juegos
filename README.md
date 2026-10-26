@@ -187,7 +187,11 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 
 ## Instalar
 
-### En Mac
+### En Mac, con la app (en prueba)
+
+«Plato Offline.app» trae su propio Node: se baja de **Actions › Paquete para Mac › Artifacts**, se arrastra a Aplicaciones y se abre con doble clic. Abre la consola en el navegador y se cierra con Comando + Q o con «Cerrar Plato Offline» en la consola. Sus datos van en `~/Library/Application Support/Plato Offline`. Pasos completos en `docs/PRUEBAS-REALES.md` › «Prueba M». Hasta que pase esa prueba, el camino de abajo queda como plan B.
+
+### En Mac, desde la Terminal
 
 Guía completa: [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md). En la app **Terminal**:
 
