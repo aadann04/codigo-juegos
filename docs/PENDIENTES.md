@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 24 de octubre de 2026, rama `despues-del-martes`: Batalla naval con el estilo nuevo para todos (sin `?piloto=naval`, estilo viejo borrado, ayuda al día); lo compartido pasó al kit `packages/games/ui/escena/` y la receta está en `docs/GUIA-VISUAL.md`. E2E de naval 4 de 4 en Android e iPhone; `pnpm build` pasó (naval 160.7 KB de 600). Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 25 de octubre de 2026: `despues-del-martes` unida a `main` con todo en verde (unitarias 411; E2E 90 de 90 en Android e iPhone). Antes, la mano de Ocho locos deja 24 px o más de cada carta para el dedo; A-60 anotado. Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -39,15 +39,13 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 **Golpe en pausa** tal como está (solo `rules.ts`) hasta su turno, y Pista rápida va antes: lo confirmaste el 23 de octubre. Pista rápida no entra a la lista de cierre de la Fase 1.
 
-**Unión a `main` detenida otra vez (24 de octubre).**
-- **Arreglado: la mano de Ocho locos.** La falla de la primera suite era de la prueba y también de la interfaz. La prueba tocaba el centro de la carta, que en un abanico apretado queda debajo de la de al lado. La interfaz dejaba ver muy poco: en el iPhone SE (mano de 335 px), 20 px con 10 cartas y 8 px con 40. Ahora cada fila lleva solo las cartas que dejan unos 32 px de paso y el resto se reparte en filas parejas; desde 3 filas, las filas se enciman y de cada una se ve el índice. Además, la caja de la fila ya no recibe toques (tapaba las cartas de la fila de arriba). Con eso, de 7 a 40 cartas quedan 32 px o más a la vista. La E2E mide en cada turno que cada carta deje un cuadro de 24 px que solo la toque a ella (`zonasTocables` en `e2e/helpers.ts`), toca esa parte y prueba manos de 10, 16, 24 y 40 cartas en el iPhone SE con la mano de muestra de la guía (`/kit?mano=N`). `ocho.spec.ts` pasó 3 veces en Android e iPhone (18 de 18).
-- **La segunda suite completa dio 88 pasan, 2 saltadas y 2 fallas, las dos en iPhone, y ninguna es A-41 ni A-59:**
-  - `polizon-rt.spec.ts` «5 celulares»: a los 40 s, «Eliminar» seguía abriendo la hoja de espera en lugar de eliminar.
-  - `retos.spec.ts` «los 5 retos se completan con el dedo»: se pasó de los 90 s en el reto de las copias (clic en la hoja).
-  - Las dos pasaron en la primera suite y no tocan lo que cambió, pero según la regla no se repitieron ni se unió nada.
-- Unitarias 411; `pnpm build` pasó (carga inicial 243.6 KB de 300).
+**Unida a `main` (25 de octubre).** Con la regla nueva de `CLAUDE.md` (lo que toca el código cambiado pasa a la primera; lo demás que falla y había pasado antes se repite solo 3 veces):
+- **La mano de Ocho locos** deja a la vista 24 px o más de cada carta para el dedo. Antes, en el iPhone SE quedaban 20 px con 10 cartas y 8 con 40. Ahora cada fila lleva solo las cartas que dejan unos 32 px de paso, el resto se reparte en filas parejas (encimadas desde 3 filas) y la caja de la fila ya no se roba los toques. La E2E lo mide en cada turno con `zonasTocables` (`e2e/helpers.ts`), toca esa parte y prueba manos de 10, 16, 24 y 40 cartas en el iPhone SE con `/kit?mano=N`. `ocho.spec.ts` pasó 3 veces en Android e iPhone (18 de 18).
+- **Polizón en tiempo real «5 celulares» (iPhone)** falló una vez en la suite y pasó 3 de 3 sola: anotado como **A-60** (intermitente) en `docs/AUDITORIA.md`.
+- **«Los 5 retos» (iPhone)** falló 3 de 3 solo, y sí era de este cambio: la mano de muestra hacía el doble de lenta la guía en el WebKit sin GPU (de 48 a 98 s) y se pasaba de los 90 s. Ahora la mano solo sale con `?mano=N`.
+- Suite final: unitarias 411; `pnpm build` pasó (carga inicial 243.6 KB de 300); E2E 90 pasan y 2 saltadas, sin fallas.
 
-**Siguiente paso:** decidir qué hacer con las dos fallas de iPhone (Polizón en tiempo real y retos); después, unir a `main` y seguir con el punto 4 (bancos de palabras con el proceso del plan).
+**Siguiente paso:** el punto 4 (bancos de palabras con el proceso del plan), en una rama nueva.
 
 ## Juegos rápidos (rama `despues-del-martes`)
 

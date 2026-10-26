@@ -15,9 +15,12 @@ const textos: [string, string][] = [
   ['56 %', 'rgba(255,255,255,0.56)'],
 ]
 
-/** La mano en abanico con `?mano=N` cartas (12 si no se dice): así las E2E miden manos grandes sin jugar una partida. */
-function ManoMuestra() {
-  const n = Math.min(52, Math.max(1, Number(new URLSearchParams(location.search).get('mano')) || 12))
+/**
+ * La mano en abanico con `?mano=N` cartas: así las E2E miden manos grandes sin jugar una partida. Solo sale cuando se
+ * pide: en el WebKit sin GPU de las pruebas, una docena de cartas más hace lenta toda la guía (y los retos se pasaban
+ * de su tiempo).
+ */
+function ManoMuestra({ n }: { n: number }) {
   // De 7 en 7 por la baraja: n cartas distintas de varios palos.
   const todas = baraja(1)
   const cartas = Array.from({ length: n }, (_, i) => todas[(i * 7) % 52]!)
@@ -37,6 +40,7 @@ export default function GuiaVisual() {
   const colores = Object.keys(playerColors)
   const avatares = Object.keys(avatarEmoji)
   const principal = typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches
+  const mano = Number(new URLSearchParams(location.search).get('mano')) || 0
   return (
     <main className="guia">
       <header className="guia-head">
@@ -154,7 +158,7 @@ export default function GuiaVisual() {
         </VidrioLiquido>
       </section>
 
-      <ManoMuestra />
+      {mano > 0 && <ManoMuestra n={Math.min(52, mano)} />}
 
       <h2 className="guia-ancho guia-seccion">{t('guia.escenas')}</h2>
       <Suspense fallback={null}>

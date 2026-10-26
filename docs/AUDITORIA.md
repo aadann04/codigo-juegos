@@ -98,6 +98,7 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 | A-57 | Bajo | No (solo `pnpm dev`) | Con `pnpm dev`, `/@fs/` entrega cualquier archivo del repositorio | Arreglado |
 | A-58 | Bajo | No | La caché de source maps del monitor crece con nombres que manda el cliente | Arreglado |
 | A-59 | Bajo | No (solo la prueba) | La prueba de eco «dos celulares que tocan a la vez» (A-06) falla a veces | Pendiente |
+| A-60 | Bajo | No se sabe | La E2E «5 celulares» de Polizón en tiempo real falla a veces en iPhone: «Eliminar» sigue abriendo la hoja de espera | Pendiente (intermitente) |
 
 ## Errores
 
@@ -655,6 +656,16 @@ Lo más grave para el martes: los tres críticos que delatan al polizón o al im
 - **Qué pasa:** los dos celulares mandan `up` con la misma `seq`, y a veces uno de los dos sale rechazado: `expected [ false, true ] to deeply equal [ true, true ]` (y otra vez `[ true, false ]`). La prueba no imprime la razón del rechazo, así que no se sabe si es «Tu pantalla iba atrasada» u otra.
 - **Cómo lo verifiqué:** 25 corridas seguidas de solo esa prueba (`npx vitest run apps/server/src/server.test.ts -t "dos celulares que tocan a la vez"`) en Linux: 23 pasaron y 2 fallaron (8 %), una con cada asiento.
 - **Arreglo sugerido y riesgo:** primero que la prueba muestre `reason` de la respuesta rechazada; con eso se ve si el servidor rechaza un toque válido (un error de verdad, en la revisión de `seq` con `syncKey` de `apps/server/src/room/match.ts`) o si la prueba lee una `seq` que ya cambió (por ejemplo, una vista de `a` anterior a que `b` quede sentado). Riesgo bajo.
+
+### A-60 · La E2E «5 celulares» de Polizón en tiempo real falla a veces en iPhone
+
+- **Severidad:** Bajo
+- **¿Afecta una sesión real?:** No se sabe: puede ser la prueba o un «Eliminar» que de verdad no se habilita a tiempo en el iPhone.
+- **Estado:** Pendiente, intermitente (anotado el 25 de octubre con la regla de unión de `CLAUDE.md`).
+- **Archivo:** `e2e/polizon-rt.spec.ts:138-155` (el polizón toca «Eliminar» hasta que actúa).
+- **Qué pasa:** a los 25 s de partida, el polizón ya debería poder eliminar a quien tiene junto en la mesa de la cafetería. En una corrida, durante 40 s el toque siguió abriendo la hoja de espera en lugar de eliminar: `expect(received).toBe(expected)`, `Expected: true`, `Received: false`.
+- **Cómo lo verifiqué:** falló una vez en la suite completa del 24 de octubre (solo en iPhone; en Android pasó). En la suite anterior había pasado. Repetida sola 3 veces (`npx playwright test e2e/polizon-rt.spec.ts -g "5 celulares: caminar" --project=iphone --repeat-each=3`): 3 de 3 pasaron.
+- **Arreglo sugerido y riesgo:** que la prueba anote el texto de la hoja (cuántos segundos faltan) y la distancia al tripulante cuando falla. Con eso se ve si es la espera o la distancia (el tripulante se movió, o el bot cubrió a alguien). Riesgo bajo.
 
 ## Mejoras
 

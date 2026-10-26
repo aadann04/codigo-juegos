@@ -4,6 +4,10 @@ Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIEN
 
 ## Última actualización de PENDIENTES, hasta el 24 de octubre
 
+Antes de unir `despues-del-martes` a `main` (25 de octubre), sin cambios en el texto:
+
+24 de octubre de 2026, rama `despues-del-martes`: Batalla naval con el estilo nuevo para todos (sin `?piloto=naval`, estilo viejo borrado, ayuda al día); lo compartido pasó al kit `packages/games/ui/escena/` y la receta está en `docs/GUIA-VISUAL.md`. E2E de naval 4 de 4 en Android e iPhone; `pnpm build` pasó (naval 160.7 KB de 600). Lo anterior está en `docs/HISTORIAL.md`.
+
 Antes de aprobar el estilo nuevo de Batalla naval (24 de octubre), sin cambios en el texto:
 
 24 de octubre de 2026, rama `despues-del-martes`: entorno completo de Batalla naval hecho (todavía solo con `?piloto=naval`); 11 capturas en `capturas/piloto-naval/` esperando tu visto bueno. Antes, las E2E de naval, Damas y Ocho locos pasaron a `startGame` (14 de 14). Lo anterior está en `docs/HISTORIAL.md`.
