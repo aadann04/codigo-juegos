@@ -1,0 +1,32 @@
+# Revisa tipos, compila y corre las pruebas unitarias y de integración en cada push y en cada pull request. Las E2E
+# (Android e iPhone emulados) se siguen corriendo en la computadora de desarrollo antes de unir a main: tardan y piden
+# WebKit.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Tipos, compilación y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
