@@ -12,11 +12,14 @@
 
 <p align="center">Juegos de fiesta y de mesa en la red de tu casa: una computadora es el servidor y cada quien juega desde el navegador de su celular.</p>
 
+<p align="center"><a href="README.md">English</a> · Español</p>
+
 <p align="center">
   <img alt="Node 24" src="https://img.shields.io/badge/Node-24-339933">
   <img alt="pnpm 12" src="https://img.shields.io/badge/pnpm-12-F69220">
   <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178C6">
   <img alt="Red local" src="https://img.shields.io/badge/red-local-2EA44F">
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue">
 </p>
 
 ## Índice
@@ -28,6 +31,7 @@
 - [Jugar](#jugar)
 - [Para desarrollar](#para-desarrollar)
 - [Privacidad](#privacidad)
+- [Licencia](#licencia)
 
 ## Qué es
 
@@ -199,15 +203,8 @@ Guía completa: [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md). En la app **Termin
 # Instala git y las herramientas básicas de Apple
 xcode-select --install
 
-# Instala Homebrew, para poder instalar gh (pide la contraseña de la Mac)
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# Instala gh y entra a GitHub (el repo es privado)
-brew install gh
-gh auth login
-
-# Descarga el repo en la carpeta codigo-juegos
-gh repo clone aadann04/codigo-juegos ~/codigo-juegos
+# Descarga el repo en la carpeta codigo-juegos (es público: sin Homebrew, gh ni cuenta)
+git clone https://github.com/aadann04/lan-party-hub ~/codigo-juegos
 
 # Instala Node 24, pnpm y las dependencias (una sola vez)
 ~/codigo-juegos/scripts/mac-setup.sh
@@ -217,7 +214,7 @@ gh repo clone aadann04/codigo-juegos ~/codigo-juegos
 
 No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md).
 
-1. **Descargar:** en GitHub, con tu cuenta, botón **Code › Download ZIP**.
+1. **Descargar:** en https://github.com/aadann04/lan-party-hub, botón **Code › Download ZIP** (no hace falta cuenta).
 2. **Desbloquear:** clic derecho en el ZIP › Propiedades › marca **Desbloquear**.
 3. **Descomprimir** en una carpeta corta fuera de OneDrive, como `C:\Users\<usuario>\plato-offline`.
 4. **Abrir** con doble clic `scripts\windows-setup.cmd` (una sola vez) y luego `scripts\windows-start.cmd`.
@@ -257,6 +254,7 @@ pnpm build                 # revisión de tipos y compilación
 - [docs/GUIA-VISUAL.md](docs/GUIA-VISUAL.md): la guía visual (vidrio y degradados); en vivo en `/kit`.
 - [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md) y [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md): instalación en el servidor.
 - [CLAUDE.md](CLAUDE.md): reglas de trabajo del proyecto.
+- [CONTRIBUTING.md](CONTRIBUTING.md) y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cómo está hecho y cómo agregar un juego (en inglés).
 
 ## Privacidad
 
@@ -265,3 +263,7 @@ pnpm build                 # revisión de tipos y compilación
 - **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Plato Offline.
 - **El chat no se guarda:** vive en la memoria del servidor (los últimos 100 mensajes por canal) y se borra al reiniciarlo. El reporte de pruebas solo cuenta cuántos mensajes hubo, nunca qué decían.
 - **Cada jugador puede borrar sus datos** desde su perfil, y el anfitrión puede borrar todo.
+
+## Licencia
+
+El código es libre, con licencia [MIT](LICENSE). El arte, los sonidos y las letras conservan sus propias licencias libres (CC0, SIL OFL e ISC); el detalle está en [CREDITOS.md](CREDITOS.md).
