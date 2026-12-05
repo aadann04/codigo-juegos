@@ -2,14 +2,19 @@
 # o al subir una etiqueta de versión (v0.2.0, por ejemplo); nunca en cada push, porque los minutos de macOS cuestan
 # unas diez veces más que los de Linux. Por eso lo pesado (instalar, compilar la interfaz, empaquetar el servidor y
 # bajar Node) va en Linux, y la Mac solo compila el lanzador, firma sin cuenta, prueba y comprime.
-# Con una etiqueta, el último paso publica la versión en GitHub con los dos ZIP. Las etiquetas con guion (v0.1.0-beta.1)
-# salen como versión de prueba, y las que dicen «prueba» (v0.1.0-prueba.4) solo arman, sin publicar.
+# Con una etiqueta, el último paso publica la versión en GitHub con los dos ZIP (o se los sube, si la versión ya se creó
+# en la página). Las etiquetas con guion (v0.1.0-beta.1) salen como versión de prueba, y las que dicen «prueba»
+# (v0.1.0-prueba.4) solo arman, sin publicar.
 name: Paquete para Mac
 
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+  # También al publicar una versión desde la página de GitHub (Releases › Draft a new release): arma la app y le sube
+  # los ZIP a esa versión.
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -88,4 +93,8 @@ jobs:
           opciones=(--title "Plato Offline ${GITHUB_REF_NAME}")
           if [ -f "$notas" ]; then opciones+=(--notes-file "$notas"); else opciones+=(--generate-notes); fi
           case "$GITHUB_REF_NAME" in *-*) opciones+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" salida/*.zip --repo "$GITHUB_REPOSITORY" "${opciones[@]}"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" salida/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" salida/*.zip --repo "$GITHUB_REPOSITORY" "${opciones[@]}"
+          fi
