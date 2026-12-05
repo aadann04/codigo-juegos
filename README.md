@@ -1,6 +1,6 @@
 # Plato Offline
 
-<p align="center">Party and board games for a room full of people: one computer runs the server on the local network, and everyone plays from their phone's browser. No internet, no app installs, no accounts.</p>
+<p align="center">Party and board games for people in the same room. One computer runs the server on the local network and everyone plays from their phone's browser, with no internet connection and nothing to install.</p>
 
 <p align="center">English · <a href="README.es.md">Español</a></p>
 
@@ -12,7 +12,7 @@
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
-> **Status:** a personal project in active development. The interface is in Mexican Spanish. Seven games are playable and tested with simulated players; real sessions with groups are still pending. See [docs/PENDIENTES.md](docs/PENDIENTES.md) (Spanish) for the current state.
+> Plato Offline is a personal project in active development, with its interface in Mexican Spanish. Seven games can be played today. They have been tested with simulated players and emulated phones, and sessions with real groups are next. The current state is tracked in [docs/PENDIENTES.md](docs/PENDIENTES.md) (Spanish).
 
 ## Contents
 
@@ -28,13 +28,13 @@
 
 ## Why
 
-Most party-game apps need every player to install something, sign in, or reach a server on the internet. That fails on school or office Wi-Fi with captive portals, on a trip, or with a group that just wants to play now. Plato Offline turns any laptop into the game server: players scan a QR code and play in the phone browser they already have, over the local network only.
+Online party-game apps ask every player to install an app or sign in, and they need the internet. On a campus network with a login page, or with a group that just wants to play, that is where the evening stalls. Plato Offline needs one laptop. The host starts it, players scan a QR code, and the games run in the phone browser they already have, over the local Wi-Fi.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  subgraph lan["Same Wi-Fi (or a travel router, no internet needed)"]
+  subgraph lan["Same Wi-Fi (a travel router works too, no internet needed)"]
     PC["Host computer<br/>Node server · /host<br/>(QR code, host console)"]
     A["Phone · /play"]
     B["Phone · /play"]
@@ -45,14 +45,14 @@ flowchart LR
   C <-- "Socket.IO" --> PC
 ```
 
-1. **Start.** The host starts Plato Offline on a Mac or Windows laptop. The host console opens in the browser with a QR code and the local address.
-2. **Scan.** Each player scans the QR code and types a name. Nothing to install.
-3. **Approve.** The host approves each new phone once; after that it rejoins by itself.
-4. **Play.** The host picks a game. Two screen modes, switchable mid-game:
-   - **Main screen:** the computer shows the board to the whole room; phones are private controllers.
-   - **Each phone:** every phone shows the full game.
+1. The host starts Plato Offline on a Mac or a Windows laptop. The host console opens in the browser with a QR code and the local address.
+2. Each player scans the code and types a name.
+3. The host approves each new phone once. After that, the phone rejoins by itself.
+4. The host picks a game.
 
-The server is the single source of truth. Each phone receives only its own view of the game: hidden information (your cards, your role, your fleet) never reaches another phone. If a phone locks or drops the connection, it returns to the same seat; after 60 seconds a bot covers that seat until the player comes back. Matches are saved, so a server restart resumes them where they were.
+There are two screen modes, and the host can switch between them in the middle of a match. In *main screen* mode the computer shows the board to the room and the phones work as private controllers. In *each phone* mode every phone shows the whole game.
+
+The server holds the game state. Each phone receives only its own view, so your cards, your role or your fleet never reach another phone. A phone that locks or loses the connection gets its seat back when it returns; after 60 seconds away, a bot plays for it in the meantime. Matches are saved as they go, and a server restart picks them up at the same move.
 
 ## Games
 
@@ -62,91 +62,90 @@ The server is the single source of truth. Each phone receives only its own view 
 | --- | --- | --- |
 | 🧪 Cuatro en línea | 2 (or 1 vs. bot) | Drop discs into a vertical grid and line up four |
 | 🧪 Impostor | 3–12 | Everyone knows the secret word or place except one player |
-| 🧪 Polizón por cuartos | 5–10 | A night-time school: do tasks room by room and find the stowaway |
+| 🧪 Polizón por cuartos | 5–10 | A school at night: do tasks room by room and find the stowaway |
 | 🧪 Polizón | 5–10 | The same school in real time, with a joystick and a limited field of view |
 | 🧪 Batalla naval | 2 (or 1 vs. bot) | Hide your fleet and sink your opponent's |
 | 🧪 Damas | 2 (or 1 vs. bot) | Checkers, with mandatory capture and short or flying kings |
-| 🧪 Ocho locos | 2–8 (or 1 vs. bots) | Crazy eights, with house rules and a "last card!" race |
+| 🧪 Ocho locos | 2–8 (or 1 vs. bots) | Crazy eights, with optional house rules and a race to call your last card |
 
-About twenty more are planned (word, drawing, trivia, card, board, 3D sports and action games). The full list, with rules, is in [README.es.md](README.es.md#juegos) and [docs/PLAN.md](docs/PLAN.md) (Spanish).
+The plan has 21 more: word, drawing, trivia, card, board, 3D sports and action games. The full list and the rules of each game are in [README.es.md](README.es.md#juegos) and [docs/PLAN.md](docs/PLAN.md), both in Spanish.
 
 ## Run it
 
-The host computer and the phones must be on the same Wi-Fi network. Internet is only needed to install or update.
+The host computer and the phones must be on the same Wi-Fi network. Internet is needed only to install and update.
 
 ### macOS
 
-- **App (in testing):** `Plato Offline.app` bundles its own Node. It is built by the GitHub Actions workflow *Paquete para Mac* (download it from the run's artifacts). A tagged release will follow once it passes a real-device test.
-- **From the Terminal:** see [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md) (Spanish). In short:
+`Plato Offline.app` carries its own copy of Node. The GitHub Actions workflow *Paquete para Mac* builds it, and it can be downloaded from that workflow's artifacts. It is still being tested on a real Mac; the first tagged release will include it.
 
-  ```sh
-  git clone https://github.com/aadann04/lan-party-hub ~/codigo-juegos
-  ~/codigo-juegos/scripts/mac-setup.sh   # installs Node 24 (nvm), pnpm and dependencies, once
-  ~/codigo-juegos/scripts/mac-start.sh   # builds, starts the server and opens the host console
-  ```
+From the Terminal ([full guide in Spanish](docs/INSTALAR-MAC.md)):
 
-### Windows (portable mode, not yet tested on real hardware)
+```sh
+git clone https://github.com/aadann04/lan-party-hub ~/codigo-juegos
+~/codigo-juegos/scripts/mac-setup.sh   # once: Node 24 with nvm, pnpm and the dependencies
+~/codigo-juegos/scripts/mac-start.sh   # builds, starts the server and opens the host console
+```
 
-Installs nothing system-wide; everything stays inside the folder. See [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md) (Spanish).
+### Windows
 
-1. Download the ZIP from **Code › Download ZIP** and unblock it (right click › Properties › Unblock).
+Portable mode installs nothing outside its own folder. It has not been tried on real Windows hardware yet ([guide in Spanish](docs/INSTALAR-WINDOWS.md)).
+
+1. Download the ZIP from **Code › Download ZIP**, then unblock it in its properties (right click › Properties › Unblock).
 2. Extract it to a short path outside OneDrive, such as `C:\Users\<you>\plato-offline`.
-3. Run `scripts\windows-setup.cmd` once, then `scripts\windows-start.cmd`.
+3. Run `scripts\windows-setup.cmd` once, and `scripts\windows-start.cmd` every time you want to play.
 
 ### Linux
 
-Linux is the development platform (see below). `pnpm build` and then `pnpm start` run the same server the Mac uses.
+Development happens on Linux. `pnpm build` followed by `pnpm start` runs the same server the Mac uses.
 
 ## Development
 
-Requires Node 24 (via [nvm](https://github.com/nvm-sh/nvm)) and pnpm (via corepack).
+You need Node 24 ([nvm](https://github.com/nvm-sh/nvm) reads `.nvmrc`) and pnpm through corepack.
 
 ```sh
 nvm install                       # Node version from .nvmrc
 corepack enable pnpm              # pinned pnpm version
 pnpm install
-pnpm dev                          # server + web app with hot reload on port 8080
+pnpm dev                          # server and web app with hot reload, port 8080
 pnpm test                         # unit and integration tests (Vitest)
 pnpm e2e                          # end-to-end tests on emulated Android and iPhone (Playwright)
 pnpm sim --game impostor --players 8 --matches 200 --chaos --restart
-                                  # bot simulator: random disconnects and a server restart mid-run
-pnpm sim --ensayo                 # 30-minute rehearsal: 8 bots rotating through the games
+                                  # 200 bot matches with random disconnects and a server restart
+pnpm sim --ensayo                 # 30-minute run: 8 bots taking turns through the games
 pnpm capturas                     # screenshots of every screen on three phones and the main screen
-pnpm build                        # type check, build and initial-load size check
+pnpm build                        # type check, production build and initial-load size check
 ```
 
-Then open `http://localhost:8080/host` on the computer and the address it shows on a phone.
+Then open `http://localhost:8080/host` on the computer, and on a phone the address it shows.
 
 ## Architecture
 
-A pnpm monorepo in TypeScript:
+A pnpm monorepo written in TypeScript.
 
-| Path | What it holds |
+| Path | Contents |
 | --- | --- |
-| `apps/server` | Fastify + Socket.IO server: rooms, device identity, host permissions, match runner, bots, SQLite storage (`node:sqlite`), test monitor |
-| `apps/web` | React app: `/host` (console and main screen) and `/play` (phones) |
-| `packages/engine` | The game contract, seeded RNG, protocol schemas (Zod) and test helpers |
-| `packages/games` | One folder per game (`rules.ts`, `views.ts`, `bots.ts`, `ui/`) plus shared card and board kits |
+| `apps/server` | Fastify and Socket.IO server: rooms, device identity, host permissions, the match runner, bots, storage in SQLite (`node:sqlite`) and the session monitor |
+| `apps/web` | React app with two parts: `/host` (console and main screen) and `/play` (phones) |
+| `packages/engine` | The game contract, a seeded random generator, the protocol schemas (Zod) and test helpers |
+| `packages/games` | One folder per game (`rules.ts`, `views.ts`, `bots.ts`, `ui/`) and the shared card and board kits |
 | `packages/realtime` | Helpers for real-time games: input, interpolation, grids and frame pacing |
 | `packages/ui` | Visual kit, sounds and the Spanish (es-MX) strings |
 | `packages/content` | Word and place banks |
-| `tools/sim` | Bot simulator used to stress the server |
-| `e2e` | Playwright tests, with accessibility checks (axe) on every captured screen |
+| `tools/sim` | Bot simulator that puts load on the server |
+| `e2e` | Playwright tests; each captured screen also goes through an axe accessibility check |
 
-Every game is a module with pure rules (`setup`, `validate`, `apply`), per-seat views (`publicView`, `privateView`), a bot, and a declaration of its secrets that a generic test uses to prove that no phone can see another seat's hidden information. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+A game is a module with pure rules (`setup`, `validate`, `apply`), one view for the room and one per seat (`publicView`, `privateView`), a bot, and a description of what it keeps secret. A generic test uses that description to check, for every game and every setting, that no phone can see another seat's hidden information. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) goes into detail.
 
 ## Add a game
 
-[CONTRIBUTING.md](CONTRIBUTING.md) walks through adding a game: the files to create, where to register it, and the tests it must pass.
+[CONTRIBUTING.md](CONTRIBUTING.md) lists the files a new game needs, where to register it and the tests it has to pass.
 
 ## Privacy
 
-- **Everything stays on the host computer**, in `data/recreo.db`: names, avatars, permissions, matches and each phone's local IP.
-- **Nothing goes to the internet while playing.** No external services, analytics or ads; fonts and images are served by the host computer.
-- **No accounts and no browser fingerprinting.** Each phone is recognized by its own Plato Offline cookie.
-- **Chat is not stored.** It lives in server memory and is lost on restart.
-- **Players can delete their data** from their profile, and the host can wipe everything.
+Data stays on the host computer, in `data/recreo.db`: names, avatars, permissions, matches and the local IP of each phone. Nothing is sent to the internet while playing. There are no external services, analytics or ads, and the fonts and images are served by the host computer itself.
+
+There are no accounts. Each phone is recognized by a Plato Offline cookie, with no browser fingerprinting. Chat lives in the server's memory and is gone after a restart. Players can delete their own data from their profile, and the host can wipe everything.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Bundled art, sounds and fonts keep their own free licenses (CC0, SIL OFL, ISC); see [CREDITOS.md](CREDITOS.md).
+The code is released under the [MIT License](LICENSE). The bundled art, sounds and fonts keep their own free licenses (CC0, SIL OFL and ISC), listed in [CREDITOS.md](CREDITOS.md).

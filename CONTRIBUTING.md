@@ -1,19 +1,19 @@
 # Contributing
 
-Thanks for your interest. Plato Offline is a small personal project: the maintainer works in Spanish (Mexico), and issues and pull requests are welcome in English or Spanish. The interface itself is Spanish-only for now, and every visible string lives in `packages/ui/i18n/es-MX.ts`.
+Plato Offline is a small personal project maintained in Spanish (Mexico). Issues and pull requests are welcome in English or Spanish. The interface is in Spanish only for now, and every visible string lives in `packages/ui/i18n/es-MX.ts`.
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first; it explains the game contract this guide builds on.
+Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), which describes the game contract used below.
 
 *En español:* las reglas de trabajo del proyecto están en [CLAUDE.md](CLAUDE.md) y el estado actual en [docs/PENDIENTES.md](docs/PENDIENTES.md).
 
 ## Ground rules
 
-- **Rules are pure.** No `Math.random` or `Date.now` in rules: use `ctx.rng` and `ctx.now`. `apply` returns a new state and never mutates the old one.
-- **No leaks.** `privateView(s, seat)` never includes another seat's secrets. Declare your secrets in `secrets` so the generic test can check it.
-- **Validate everything.** Each action type goes in a Zod schema (`actionSchema`).
-- **No native dependencies.** Packages that need a compiler are not accepted (pre-built binaries such as esbuild are fine). The server must run on macOS and Windows, not only Linux.
-- **Free assets only.** Art, sounds and fonts must have a free license (CC0 preferred), recorded in [CREDITOS.md](CREDITOS.md). No third-party brands, characters or commercial game art.
-- **Branches.** `main` is what the host computer runs. Work on a branch; it is merged only when unit tests and end-to-end tests (Android and iPhone) pass.
+- Rules use `ctx.rng` and `ctx.now`, never `Math.random` or `Date.now`. `apply` returns a new state and leaves the old one untouched.
+- `privateView(s, seat)` never includes another seat's secrets. Declare them in `secrets` so the generic test can check it.
+- Every action type has a Zod schema (`actionSchema`).
+- No dependencies that need a compiler. Pre-built binaries such as esbuild are fine. The server has to run on macOS and Windows as well as Linux.
+- Art, sounds and fonts need a free license (CC0 preferred) and an entry in [CREDITOS.md](CREDITOS.md). Third-party brands, characters and art from commercial games are not accepted.
+- `main` is what the host computer runs. Work happens on branches, which are merged only after the unit tests and the end-to-end tests on Android and iPhone pass.
 
 ## Add a game
 
@@ -68,4 +68,4 @@ When everything passes, set `hidden: false` and add the game to the tables in `R
 
 ## Reporting problems
 
-Open an issue with what you did, what you expected and what happened. If it happened during a game, the host console can download a Markdown session report (Esc › «Registro de errores»); check it for names before attaching it.
+Open an issue describing the steps, what you expected and what you saw instead. If it happened during a game, the host console can download a Markdown session report (Esc › «Registro de errores»); check it for names before attaching it.

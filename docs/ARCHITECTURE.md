@@ -1,6 +1,6 @@
 # Architecture
 
-How Plato Offline is put together. The rest of the documentation is in Spanish; this file and [CONTRIBUTING.md](../CONTRIBUTING.md) are in English for outside readers.
+How Plato Offline is put together. Most of the documentation is in Spanish; this file and [CONTRIBUTING.md](../CONTRIBUTING.md) are in English.
 
 ## The big picture
 
@@ -22,10 +22,11 @@ flowchart LR
   S --> R --> DB
 ```
 
-- **One process, one port.** Fastify serves the built web app (pre-compressed) and the Socket.IO endpoint on port 8080. In development (`pnpm dev`), Vite runs as middleware inside the same Fastify server, so there is never a proxy in between.
-- **One room per server.** The host console (`/host`) controls it; phones join at `/play`.
-- **Identity without accounts.** A phone gets an opaque cookie the first time; the host approves it once (or "always"). Host rights come only from the host computer itself (or a host key typed on another device), never from headers such as `X-Forwarded-For`.
-- **Server-authoritative.** Phones send intents; the server validates them, applies them and sends each phone its own view.
+Everything runs in one Node process on port 8080. Fastify serves the built web app, pre-compressed, and the Socket.IO endpoint. During development (`pnpm dev`) Vite runs as middleware inside that same Fastify server, so no proxy sits in between.
+
+Each server holds one room. The host console at `/host` controls it, and phones join at `/play`. A phone gets an opaque cookie on its first visit and the host approves it once (or "always"). Host rights come from the host computer itself, or from a host key typed on another device; headers such as `X-Forwarded-For` are never trusted for that.
+
+Phones only send intents. The server validates each one, applies it and sends every phone its own view of the result.
 
 ## The game contract
 
@@ -47,7 +48,7 @@ Every game is a `GameModule` (`packages/engine/src/contract.ts`). The important 
 | `onSeatLost(s, seat, ctx)` | Optional: a player has been gone for 60 s and a bot now covers the seat |
 | `tick` + `realtime` | Only for real-time games (see below) |
 
-**Rules are pure functions.** They never call `Math.random` or `Date.now`; they use `ctx.rng` (a seeded generator) and `ctx.now`. That makes every match reproducible from its seed and its action log.
+Rules never call `Math.random` or `Date.now`. They use `ctx.rng`, a seeded generator, and `ctx.now`, so any match can be rebuilt from its seed and its action log.
 
 ## A match from start to end
 
@@ -57,7 +58,7 @@ Every game is a `GameModule` (`packages/engine/src/contract.ts`). The important 
 4. Bot seats act on a 700 ms rhythm through `bot()`. A human who disconnects keeps the seat; after 60 seconds a bot covers it (games can make that bot neutral, for example so it does not give away a hidden role), and the human takes over again on return.
 5. When `result` is not `null`, the match ends; players can ask for a rematch.
 
-**Persistence and restarts.** The server stores a snapshot and every action after it. On start-up it rebuilds the active match by replaying the actions on the snapshot with the same seed, so a crash or a restart resumes the game at the same move.
+The server stores a snapshot of each match and every action after it. On start-up it replays those actions on the snapshot with the same seed, and the match continues from the same move after a crash or a restart.
 
 ## Real-time games
 

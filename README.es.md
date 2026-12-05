@@ -35,7 +35,7 @@
 
 ## Qué es
 
-Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local, y los demás entran desde el navegador del celular, sin instalar nada. El plan son 28 juegos de fiesta, de mesa, de cartas, de deportes en 3D y de acción.
+Plato Offline es una app web para jugar en grupo, en el mismo lugar. Una computadora (Mac, o Windows en modo portátil) corre el servidor en la red local y los demás entran desde el navegador del celular, sin instalar nada. Hoy hay siete juegos listos para probar, de los 28 que tiene el plan.
 
 ## Cómo funciona
 
@@ -52,10 +52,10 @@ flowchart LR
   C <--> PC
 ```
 
-1. **Arrancar.** El anfitrión abre Plato Offline en la computadora. Aparecen un QR y la dirección.
-2. **Escanear el QR.** Cada quien lo escanea con su celular y escribe su nombre.
-3. **El anfitrión acepta.** A cada celular nuevo se le acepta una vez desde la computadora. Después, ese celular entra solo.
-4. **Elegir juego.** Desde la consola del anfitrión.
+1. El anfitrión abre Plato Offline en la computadora y aparecen un QR y la dirección.
+2. Cada quien escanea el QR con su celular y escribe su nombre.
+3. El anfitrión acepta una vez a cada celular nuevo; después, ese celular entra solo.
+4. El anfitrión escoge el juego en su consola.
 
 Hay dos modos, y se cambian a media partida sin perder nada:
 
@@ -221,16 +221,16 @@ No instala nada en Windows: todo queda dentro de la carpeta. Guía completa: [do
 
 ## Jugar
 
-1. **Arranca Plato Offline.** En Mac, `~/codigo-juegos/scripts/mac-start.sh`. En Windows, doble clic en `scripts\windows-start.cmd`. Se abre la consola del anfitrión en el navegador.
-2. **Entra desde el celular.** Escanea el QR o escribe la dirección que aparece, por ejemplo `http://192.168.1.50:8080/play`.
-3. **Acepta a cada jugador** en la tarjeta que aparece en la computadora: **Aceptar**, **Aceptar siempre** o **Rechazar**.
-4. **Elige un juego** en la pantalla de juegos y toca **Iniciar**. Durante la partida la consola se pliega; se abre con **Esc** o con el botón de arriba a la derecha. La tecla **M** cambia de modo.
+1. Arranca Plato Offline: en la Mac, con `~/codigo-juegos/scripts/mac-start.sh`; en Windows, con doble clic en `scripts\windows-start.cmd`. La consola del anfitrión se abre en el navegador.
+2. En el celular, escanea el QR o escribe la dirección que aparece, por ejemplo `http://192.168.1.50:8080/play`.
+3. En la computadora, acepta a cada jugador en su tarjeta: **Aceptar**, **Aceptar siempre** o **Rechazar**.
+4. En la pantalla de juegos, escoge uno y toca **Iniciar**. Durante la partida la consola se pliega; se abre con **Esc** o con el botón de arriba a la derecha, y la tecla **M** cambia de modo.
 
 La computadora y los celulares deben estar en el mismo Wi-Fi. La primera vez, permite las conexiones en el aviso del firewall.
 
-**En el celular,** la barra de cada juego tiene tres botones: el chat, la bandera para **Reportar un problema** y **?** para la ayuda de la fase en que van.
+En el celular, la barra de cada juego tiene tres botones: el chat, la bandera para **Reportar un problema** y **?** con la ayuda de la fase en que van.
 
-**Chat:** cada celular tiene un botón **Chat** con dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Los mensajes llegan tal como se escriben; solo los enlaces no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
+El chat tiene dos canales, **Sala** y **Partida**, y reacciones que se ven en la pantalla principal. Los mensajes llegan como se escriben, menos los enlaces, que no se mandan. Desde la consola, el anfitrión puede dejar solo reacciones, apagar el chat, silenciar a alguien y borrar mensajes.
 
 ## Para desarrollar
 
@@ -250,20 +250,18 @@ pnpm build                 # revisión de tipos y compilación
 ```
 
 - [docs/PLAN.md](docs/PLAN.md): el plan completo, con fases, juegos y arquitectura.
-- [docs/PENDIENTES.md](docs/PENDIENTES.md): en qué va el trabajo, qué sigue y las pruebas del martes.
+- [docs/PENDIENTES.md](docs/PENDIENTES.md): en qué va el trabajo y qué sigue. Las pruebas con celulares reales están en [docs/PRUEBAS-REALES.md](docs/PRUEBAS-REALES.md).
 - [docs/GUIA-VISUAL.md](docs/GUIA-VISUAL.md): la guía visual (vidrio y degradados); en vivo en `/kit`.
 - [docs/INSTALAR-MAC.md](docs/INSTALAR-MAC.md) y [docs/INSTALAR-WINDOWS.md](docs/INSTALAR-WINDOWS.md): instalación en el servidor.
 - [CLAUDE.md](CLAUDE.md): reglas de trabajo del proyecto.
-- [CONTRIBUTING.md](CONTRIBUTING.md) y [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cómo está hecho y cómo agregar un juego (en inglés).
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [CONTRIBUTING.md](CONTRIBUTING.md), en inglés: cómo está hecho por dentro y cómo agregar un juego.
 
 ## Privacidad
 
-- **Todo se queda en la computadora del anfitrión**, en `data/recreo.db`: nombres, avatares, permisos, partidas y la IP local de cada celular.
-- **Nada sale a internet mientras se juega.** La app no usa servicios externos, analíticas ni anuncios, y las fuentes e imágenes salen de la propia computadora. Solo hace falta internet para instalar y actualizar.
-- **Sin cuentas ni huella del navegador.** Cada celular se reconoce con una cookie propia de Plato Offline.
-- **El chat no se guarda:** vive en la memoria del servidor (los últimos 100 mensajes por canal) y se borra al reiniciarlo. El reporte de pruebas solo cuenta cuántos mensajes hubo, nunca qué decían.
-- **Cada jugador puede borrar sus datos** desde su perfil, y el anfitrión puede borrar todo.
+Los datos se quedan en la computadora del anfitrión, en `data/recreo.db`: nombres, avatares, permisos, partidas y la IP local de cada celular. Mientras se juega no sale nada a internet. La app no usa servicios externos, analíticas ni anuncios, y las fuentes y las imágenes las sirve la propia computadora; internet solo hace falta para instalar y actualizar.
+
+No hay cuentas. Cada celular se reconoce con una cookie de Plato Offline, sin huella del navegador. El chat vive en la memoria del servidor (los últimos 100 mensajes por canal) y se borra al reiniciarlo; el reporte de pruebas solo anota cuántos mensajes hubo. Cada jugador puede borrar sus datos desde su perfil, y el anfitrión puede borrar todo.
 
 ## Licencia
 
-El código es libre, con licencia [MIT](LICENSE). El arte, los sonidos y las letras conservan sus propias licencias libres (CC0, SIL OFL e ISC); el detalle está en [CREDITOS.md](CREDITOS.md).
+El código tiene licencia [MIT](LICENSE). El arte, los sonidos y las letras conservan sus licencias libres (CC0, SIL OFL e ISC), anotadas en [CREDITOS.md](CREDITOS.md).
