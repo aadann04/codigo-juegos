@@ -15,6 +15,7 @@
 <p align="center"><a href="README.md">English</a> · Español</p>
 
 <p align="center">
+  <a href="https://github.com/aadann04/lan-party-hub/actions/workflows/pruebas.yml"><img alt="Pruebas" src="https://github.com/aadann04/lan-party-hub/actions/workflows/pruebas.yml/badge.svg"></a>
   <img alt="Node 24" src="https://img.shields.io/badge/Node-24-339933">
   <img alt="pnpm 12" src="https://img.shields.io/badge/pnpm-12-F69220">
   <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-3178C6">
@@ -204,7 +205,7 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 
 ### En Mac, con la app (en prueba)
 
-«Plato Offline.app» trae su propio Node: se baja de **Actions › Paquete para Mac › Artifacts**, se arrastra a Aplicaciones y se abre con doble clic. Abre la consola en el navegador y se cierra con Comando + Q o con «Cerrar Plato Offline» en la consola. Sus datos van en `~/Library/Application Support/Plato Offline`. Pasos completos en `docs/PRUEBAS-REALES.md` › «Prueba M». Hasta que pase esa prueba, el camino de abajo queda como plan B.
+«Plato Offline.app» trae su propio Node. Se baja de [Releases](https://github.com/aadann04/lan-party-hub/releases) (`arm64` para Mac con chip de Apple y `x64` para Intel), se arrastra a Aplicaciones y se abre con doble clic. La primera vez, macOS pide permitirla en Ajustes del Sistema › Privacidad y seguridad, porque no está firmada con una cuenta de desarrollador de Apple. Abre la consola en el navegador y se cierra con Comando + Q o con «Cerrar Plato Offline» en la consola. Sus datos van en `~/Library/Application Support/Plato Offline`. La versión publicada es de prueba hasta que pase la prueba M en una Mac real (`docs/PRUEBAS-REALES.md` › «Prueba M»); mientras, el camino de abajo queda como plan B.
 
 ### En Mac, desde la Terminal
 

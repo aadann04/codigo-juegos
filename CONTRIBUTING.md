@@ -64,6 +64,8 @@ pnpm e2e
 pnpm build
 ```
 
+GitHub Actions runs `pnpm build` and `pnpm test` on every push and pull request (workflow `Pruebas`). The end-to-end tests stay local, because they take a while and need WebKit for the iPhone runs.
+
 When everything passes, set `hidden: false` and add the game to the tables in `README.md` and `README.es.md`.
 
 ## Reporting problems

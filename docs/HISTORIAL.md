@@ -2,6 +2,10 @@
 
 Lo que ya pasó y ya no hace falta leer en cada sesión. Salió de `docs/PENDIENTES.md` el 18 de octubre de 2026, sin cambios en el texto. El estado actual y el siguiente paso siguen en `docs/PENDIENTES.md`; las decisiones, en `docs/DECISIONES.md`.
 
+## Última actualización de PENDIENTES del 5 de diciembre (mañana)
+
+5 de diciembre de 2026: el repo pasó a `aadann04/lan-party-hub`, público y de código abierto (MIT), con README en inglés, `CONTRIBUTING.md` y `docs/ARCHITECTURE.md`, en la rama `codigo-abierto` (detalle en `docs/DECISIONES.md` › «Código abierto»). Lo anterior está en `docs/HISTORIAL.md`.
+
 ## Última actualización de PENDIENTES del 26 de octubre
 
 26 de octubre de 2026: `paquete-mac` unida a `main` con todo en verde (unitarias 418; E2E 92 de 92 en Android e iPhone, a la primera). Antes, el paquete para Mac quedó armado y probado en Actions; falta tu prueba M. Lo anterior está en `docs/HISTORIAL.md`.

@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 5 de diciembre de 2026: el repo pasó a `aadann04/lan-party-hub`, público y de código abierto (MIT), con README en inglés, `CONTRIBUTING.md` y `docs/ARCHITECTURE.md`, en la rama `codigo-abierto` (detalle en `docs/DECISIONES.md` › «Código abierto»). Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 5 de diciembre de 2026 (tarde): pruebas automáticas en GitHub Actions (`pruebas.yml`), versión de prueba `v0.1.0-beta.1` publicada con la app para Mac, plantillas para issues y pull requests, código de conducta, política de seguridad e issues para colaboradores. Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -10,6 +10,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 ## Estado actual
 
 - **Código abierto (5 de diciembre):** licencia MIT, regla de nombres, arte y textos propios de vuelta en `CLAUDE.md` y documentación en inglés para quien llegue de fuera. La primera versión publicada sigue esperando la prueba M.
+- **Versión de prueba (5 de diciembre):** `v0.1.0-beta.1` en Releases, con la app para Mac armada en Actions. La `v0.1` definitiva sale cuando pase tu prueba M. Las pruebas unitarias corren solas en cada push (`pruebas.yml`); las E2E siguen en tu Linux antes de unir.
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
 - **Paquete para Mac:** «Plato Offline.app» armada en Actions y probada ahí; en `main` desde el 26 de octubre. Falta tu prueba M en la Mac; la etiqueta `v0.1` se pone cuando la pase (pedido del 26 de octubre).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
@@ -35,7 +36,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
    - Pruebas: unitarias 411; `e2e/naval.spec.ts` 4 de 4 en Android e iPhone; `pnpm build` pasó (carga inicial 243.6 KB de 300; naval 160.7 KB de 600). Las 11 capturas se rehicieron con `PILOTO=1 npx playwright test e2e/piloto-naval.spec.ts --project=cap-pixel` y se ven igual que las aprobadas.
    - Pendiente de este punto: **A-50** (la animación del trayecto de Polizón) se rehace cuando Polizón pase al estilo nuevo.
 4. **Paquete para Mac** (aprobado; adelantado el 25 de octubre, rama `paquete-mac`). **Hecho en casa; falta la prueba M** (`docs/PRUEBAS-REALES.md` › «Prueba M»), que haces tú cuando decidas. Detalle en «Paquete para Mac» abajo.
-5. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace; películas y series con su título en México).
+5. **Bancos de palabras** con el proceso del plan (el de Impostor se escribió a mano y se rehace). Desde el 5 de diciembre, sin películas, series, personajes, famosos ni marcas (código abierto).
 6. **Pista rápida** (ficha en el plan), sobre el núcleo de Impostor y ya con el estilo nuevo.
 7. **Paquete para Windows** (`docs/PLAN.md` › «Paquete para Windows»), sobre lo que deja el de Mac.
 8. **Golpe, Basta, Trivia, Onda y Ludo**, con el estilo nuevo, uno a la vez.

@@ -1,0 +1,38 @@
+name: Something does not work · Algo no funciona
+description: A bug in a game, the host console or the phone screens.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Spanish are both fine. / Puedes escribir en español o en inglés.
+  - type: textarea
+    id: pasos
+    attributes:
+      label: What did you do? · ¿Qué hiciste?
+      description: Steps to reproduce it, including the game and the screen mode (main screen or each phone).
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: What did you expect, and what happened? · ¿Qué esperabas y qué pasó?
+    validations:
+      required: true
+  - type: input
+    id: equipos
+    attributes:
+      label: Devices · Equipos
+      description: Host computer and operating system, phone models and browsers.
+      placeholder: MacBook Air M2 with macOS 15; iPhone 13 with Safari; Pixel 7 with Chrome
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit · Versión o commit
+      placeholder: v0.1.0-beta.1
+  - type: textarea
+    id: reporte
+    attributes:
+      label: Session report · Reporte de la sesión
+      description: Optional. The host console can download a Markdown report (Esc › «Registro de errores»). Remove player names before pasting it.
+      render: markdown

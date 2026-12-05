@@ -1,0 +1,27 @@
+name: Game idea or change · Idea o cambio de un juego
+description: Propose a new game or a change to the rules of an existing one.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Games use their own names, art and texts: no brands, characters or art from commercial games. Mechanics can be borrowed. / Los juegos llevan nombre, arte y textos propios.
+  - type: input
+    id: juego
+    attributes:
+      label: Game · Juego
+      placeholder: Ocho locos, or a new game
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea · La idea
+      description: How it plays, how many players, how long a match takes, and what the phone and the main screen show.
+    validations:
+      required: true
+  - type: textarea
+    id: secretos
+    attributes:
+      label: Hidden information · Información oculta
+      description: What must stay secret from other players (cards, roles, positions), if anything.

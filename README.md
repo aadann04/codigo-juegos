@@ -5,6 +5,7 @@
 <p align="center">English · <a href="README.es.md">Español</a></p>
 
 <p align="center">
+  <a href="https://github.com/aadann04/lan-party-hub/actions/workflows/pruebas.yml"><img alt="Tests" src="https://github.com/aadann04/lan-party-hub/actions/workflows/pruebas.yml/badge.svg"></a>
   <img alt="Node 24" src="https://img.shields.io/badge/Node-24-339933">
   <img alt="pnpm 12" src="https://img.shields.io/badge/pnpm-12-F69220">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6">
@@ -87,7 +88,7 @@ The host computer and the phones must be on the same Wi-Fi network. Internet is 
 
 ### macOS
 
-`Plato Offline.app` carries its own copy of Node. The GitHub Actions workflow *Paquete para Mac* builds it, and it can be downloaded from that workflow's artifacts. It is still being tested on a real Mac; the first tagged release will include it.
+`Plato Offline.app` carries its own copy of Node. Download it from [Releases](https://github.com/aadann04/lan-party-hub/releases): `arm64` for Apple Silicon, `x64` for Intel. The current build is a beta that passed the automated checks in GitHub Actions and is waiting for a test on a real Mac. The app is not signed with an Apple developer account, so the first time macOS asks you to allow it in System Settings › Privacy & Security.
 
 From the Terminal ([full guide in Spanish](docs/INSTALAR-MAC.md)):
 
