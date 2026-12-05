@@ -2,6 +2,19 @@
 
 Registro de decisiones y de lo que se hizo en cada punto. Se lee solo cuando hace falta; el estado y el siguiente paso están en `docs/PENDIENTES.md`.
 
+## Código abierto (decisión tuya, 5 de diciembre de 2026)
+
+El repo se renombró a `aadann04/lan-party-hub` y es público. Escogiste hacerlo código abierto de verdad, así que **cambia la decisión del 18 de octubre «Sin regla de marcas»**, que valía porque el repo era privado:
+
+- **Licencia MIT** para el código (`LICENSE`). El arte, los sonidos y las letras conservan sus licencias libres (CC0, SIL OFL, ISC), anotadas en `CREDITOS.md`.
+- **Vuelve la regla de nombres, arte y textos propios** (`CLAUDE.md`): nada de marcas, títulos de obras, personajes ni famosos en bancos, textos y juegos. Los juegos pueden tomar la mecánica de otros, no su nombre, arte ni textos. Al decidirlo no había nada que quitar: el banco de Impostor ya era sin marcas, el arte es de Kenney (CC0) y las menciones a los juegos que inspiran cada uno en `docs/PLAN.md` son solo referencias.
+- **Bancos de palabras:** del plan del 18 de octubre salen las categorías de famosos, personajes, marcas y títulos (Wikidata y TMDB para esas); siguen las fuentes abiertas de palabras comunes, con licencia compatible con MIT.
+- **Escenas:** el estilo de caricatura que se aprobó el 18 de octubre sigue, siempre con dibujo propio, sin copiar personajes ni arte de otro juego.
+- **Documentación para quien llegue de fuera:** `README.md` en inglés (qué es, cómo funciona, instalación, desarrollo y arquitectura), el README en español pasa a `README.es.md`, y nuevos `CONTRIBUTING.md` (cómo agregar un juego) y `docs/ARCHITECTURE.md`. Las guías de instalación clonan el repo público sin Homebrew, `gh` ni cuenta.
+- **Versiones publicadas:** la primera (`v0.1`, con «Plato Offline.app») sigue esperando la prueba M en la Mac, como ya estaba decidido; no se publica antes.
+- **Tu correo en los commits** (`aadann04@gmail.com`) se ve en el historial público. Para los siguientes: en GitHub, Settings › Emails › «Keep my email addresses private», y en cada computadora `git config --global user.email <tu dirección noreply de GitHub>`. Lo que ya está en el historial se queda.
+- **Programa «Claude for Open Source»:** el proyecto no cumple sus criterios (dependientes, descargas, colaboradores externos o PRs en proyectos ajenos); si se manda la solicitud, que sea con datos reales, sin inflar el alcance.
+
 ## Cambios de plan del 18 de octubre (decisiones tuyas)
 
 Solo se documentaron; nada se implementó todavía.

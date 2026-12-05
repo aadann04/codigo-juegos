@@ -1,7 +1,7 @@
 # Plato Offline
 
 ## Contexto
-- La app se llama Plato Offline; recreo es solo el nombre interno del código y codigo-juegos el del repo. El alcance @recreo/*, data/recreo.db, las variables RECREO_* y las carpetas no cambian.
+- La app se llama Plato Offline; recreo es solo el nombre interno del código y lan-party-hub el del repo (antes codigo-juegos; en la Mac se sigue clonando en ~/codigo-juegos). El alcance @recreo/*, data/recreo.db, las variables RECREO_* y las carpetas no cambian.
 - El plan completo está en `docs/PLAN.md`. No lo leas completo: busca solo la sección del juego o tema que vas a trabajar (con grep) y síguela. Si algo del plan no se puede hacer o conviene cambiarlo, dilo y espera respuesta antes de desviarte.
 - Al iniciar cada sesión, lee docs/PENDIENTES.md antes que nada. Las decisiones viven en docs/DECISIONES.md: léelo solo cuando haga falta.
 - Corre las pruebas con salida corta: solo fallas y resumen.
@@ -16,7 +16,7 @@
 - Explica cada comando en lenguaje sencillo antes de ejecutarlo y di qué cambia en el sistema.
 - Un juego a la vez. No empieces otro hasta que el actual pase sus pruebas y una sesión real.
 - Orden por juego: rules.ts con pruebas, views.ts, interfaz, pruebas e2e.
-- Cuando un juego cambie de estado, actualiza su fila en README.md.
+- Cuando un juego cambie de estado, actualiza su fila en README.es.md y, si entra o sale del catálogo, en la tabla en inglés de README.md.
 - Responde en español de México.
 
 ## Reglas del motor
@@ -32,9 +32,9 @@
 
 ## Texto
 - Toda la interfaz en español de México, desde packages/ui/i18n/es-MX.ts.
-- Plato Offline es un proyecto personal y privado: no se publica ni se distribuye, y el repo es privado. Se valen marcas, títulos, nombres de personajes y de famosos en los bancos de palabras, los textos y los juegos, y los juegos pueden inspirarse abiertamente en otros (cambio del 18 de octubre).
+- Plato Offline es de código abierto (licencia MIT, repo público desde el 5 de diciembre de 2026). Nombres, arte y textos propios: nada de marcas, títulos de obras, personajes ni famosos en los bancos de palabras, los textos y los juegos. Los juegos pueden tomar la mecánica de otros, pero no su nombre, su arte ni sus textos.
 - El arte de los juegos sale de paquetes libres (Kenney y parecidos) o se hace aquí, con su licencia anotada en CREDITOS.md.
-- Las palabras de los bancos no las inventa Claude: salen de fuentes abiertas con el proceso de «Bancos de palabras en español» del plan.
+- Las palabras de los bancos no las inventa Claude: salen de fuentes abiertas con licencia compatible con MIT, con el proceso de «Bancos de palabras en español» del plan.
 - El modo de pantalla compartida se llama «Pantalla principal» (antes «Pantalla Mac»), porque el servidor también corre en Windows.
 
 ## Comandos (se crean en la Fase 0)

@@ -308,7 +308,7 @@ El servidor es el único que conoce el estado completo; la pantalla de la Mac y 
 | Escenas 2D de los juegos | PixiJS, cargado en diferido con cada juego | Entornos ilustrados y efectos (cambio del 18 de octubre; ver «Estilo de los juegos») |
 | Física | Rapier en WASM (3D y 2D) | Corre en el servidor |
 | Pruebas | Vitest, fast-check, Playwright | Reglas, propiedades y flujos completos |
-| Recursos gráficos y de audio | Kenney (CC0) y otros paquetes libres, más arte hecho aquí | Licencia de cada paquete en `CREDITOS.md`. Desde el 18 de octubre se valen marcas, títulos, personajes y famosos en textos y bancos |
+| Recursos gráficos y de audio | Kenney (CC0) y otros paquetes libres, más arte hecho aquí | Licencia de cada paquete en `CREDITOS.md`. Desde el 5 de diciembre (código abierto) no se valen marcas, títulos, personajes ni famosos en textos y bancos |
 
 ### Estructura del repo
 
@@ -430,7 +430,7 @@ Son 28 juegos; 17 se pueden jugar desde 2 personas. Cinco se inspiran en éxitos
 | 27 | Ciudad | Mundo 3D | 4 a 12 | 10 min | Ambos, mejor Pantalla principal | 2 | 4/10 | 6 |
 | 28 | Pista rápida (nombre de trabajo) | Fiesta | 4 a 12 | 5 a 8 min | Ambos | 1 | 9/10 | Aparte, como los juegos rápidos (18 de octubre) |
 
-Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. **Cambio del 18 de octubre:** Plato Offline es un proyecto personal y privado (no se publica ni se distribuye, y el repo es privado), así que los juegos pueden inspirarse abiertamente en otros y se valen marcas, títulos, nombres de personajes y de famosos en los bancos, los textos y los juegos. Los nombres de los juegos de esta tabla se quedan como están mientras no decidas otra cosa. El arte sigue saliendo de paquetes libres o se hace aquí. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
+Golpe se basa en Coup, Polizón en Among Us, Palabras clave en Codenames, Onda en Wavelength, Bombas en Bomberman, Asesino en Murder Mystery 2, Fuga en Flee the Facility, Pasarela en Dress to Impress, Torre en Tower of Hell y Ciudad en Jailbreak. ~~**Cambio del 18 de octubre:** Plato Offline es un proyecto personal y privado (no se publica ni se distribuye, y el repo es privado), así que los juegos pueden inspirarse abiertamente en otros y se valen marcas, títulos, nombres de personajes y de famosos en los bancos, los textos y los juegos.~~ **Cambio del 5 de diciembre:** el repo es público y de código abierto (MIT): los juegos pueden tomar la mecánica de otros, pero con nombre, arte y textos propios, y sin marcas, títulos, personajes ni famosos en los bancos, los textos y los juegos (`docs/DECISIONES.md` › «Código abierto»). Los nombres de los juegos de esta tabla se quedan como están mientras no decidas otra cosa. El arte sigue saliendo de paquetes libres o se hace aquí. Plato, la app que tomas de referencia, tiene más de 50 juegos, entre ellos billar, bolos, minigolf, ludo y Hombre lobo ([App Store](https://apps.apple.com/us/app/1054747306)); este catálogo cubre esos y agrega los de fiesta en persona.
 
 ## Juegos de fiesta
 
@@ -458,7 +458,7 @@ Va como juego aparte en el catálogo, pero reutiliza el núcleo de Impostor (rep
 
 - **Jugadores.** De 4 a 12. Al empezar, la app elige al impostor; dos desde 7 jugadores (ajustable).
 - **Reparto.** Los inocentes ven la palabra con «mantén presionado»; el impostor ve que es el impostor. La tarjeta mide lo mismo para todos.
-- **Palabra.** Sale del banco por categorías (películas, series, personajes, famosos, marcas, cosas, animales, comida y otras); el anfitrión escoge cuáles.
+- **Palabra.** Sale del banco por categorías (cosas, animales, comida, lugares, oficios y otras; desde el 5 de diciembre, sin películas, series, personajes, famosos ni marcas); el anfitrión escoge cuáles.
 - **Turnos.** Orden al azar, fijo toda la partida. En su turno, cada quien escribe una palabra relacionada y la envía: 15 s por omisión (ajuste de 10, 15 o 20). Si se acaba el tiempo, queda «sin palabra».
 - **Pista del impostor.** Si al impostor le toca primero en la primera ronda, ve la categoría como pista.
 - **Qué se vale.** Una sola palabra; no se vale la secreta, una que la contenga ni una ya dicha.
@@ -868,9 +868,9 @@ No encontré un banco abierto en español de México que sirva tal cual para Bas
 | [Díez-Álamo et al. 2018](https://norare.clld.org/contributions/DiezAlamo-2018-750) en NoRaRe | 750 conceptos concretos con categoría semántica, concreción e imaginabilidad | CC BY 4.0 | Semilla de palabras fáciles de dibujar |
 | [Guasch et al. 2016](https://norare.clld.org/contributions/Guasch-2016-AffectiveRatings) en NoRaRe | 1,400 palabras con concreción e imaginabilidad | CC BY 4.0 | Separar lo dibujable de lo abstracto |
 | [Spyfall](https://github.com/tannerkrewson/spyfall) | Lugares y traducciones | MIT | Punto de partida para Impostor |
-| Wikidata | Países, estados, ciudades, animales, frutas, equipos, cantantes, con etiqueta en español | Dominio público (CC0) | Listas de validación de Basta |
-| Wikidata, otra vez (agregado el 18 de octubre) | Famosos, personajes de ficción, marcas, películas y series, con su popularidad aproximada (enlaces de Wikipedia) | Dominio público (CC0) | Categorías de Pista rápida, Impostor y Basta. La etiqueta `es` suele ser la de España: el título mexicano se toma de la fuente de abajo |
-| [TMDB](https://developer.themoviedb.org), títulos con `language=es-MX` (agregado el 18 de octubre) | Películas y series como se conocen en México, ordenadas por popularidad | Gratis para uso no comercial con cuenta y clave; pide dar crédito. Revisar sus condiciones antes de bajar nada | Películas y series de todos los bancos. Si no hay título `es-MX`, la palabra se descarta o se revisa a mano |
+| Wikidata | Países, estados, ciudades, animales y frutas, con etiqueta en español | Dominio público (CC0) | Listas de validación de Basta. Desde el 5 de diciembre, sin equipos ni cantantes: esas categorías, si se juegan, van al voto del grupo |
+| ~~Wikidata, otra vez (agregado el 18 de octubre)~~ Fuera desde el 5 de diciembre (código abierto) | Famosos, personajes de ficción, marcas, películas y series, con su popularidad aproximada (enlaces de Wikipedia) | Dominio público (CC0) | Categorías de Pista rápida, Impostor y Basta. La etiqueta `es` suele ser la de España: el título mexicano se toma de la fuente de abajo |
+| ~~[TMDB](https://developer.themoviedb.org), títulos con `language=es-MX` (agregado el 18 de octubre)~~ Fuera desde el 5 de diciembre (código abierto) | Películas y series como se conocen en México, ordenadas por popularidad | Gratis para uso no comercial con cuenta y clave; pide dar crédito. Revisar sus condiciones antes de bajar nada | Películas y series de todos los bancos. Si no hay título `es-MX`, la palabra se descarta o se revisa a mano |
 | [rla-es](https://github.com/sbosio/rla-es), variante `es_MX` (agregado el 18 de octubre) | Listas del corrector ortográfico con la variante de México: sustantivos, adjetivos, verbos y topónimos | Multilicencia (GPL, LGPL y MPL; ver su `LICENSE.md`) | Validar en Basta con el español de México; candidatos de «cosas» |
 | [lemarios](https://github.com/olea/lemarios) (agregado el 18 de octubre) | Lemario general, nombres propios, apellidos y topónimos | Dominio público | Nombres y apellidos de Basta; respaldo del lemario |
 | [adrianocola/spyfall](https://github.com/adrianocola/spyfall), `es-ES.json` (agregado el 18 de octubre) | Lugares y roles traducidos | MIT | Segunda semilla de lugares para Impostor, ajustada a México |
@@ -885,7 +885,7 @@ Complementos: el paquete `profanities/es` de wooorm para filtrar groserías del 
 4. **Dificultad por frecuencia.** Fácil entre las 5,000 más usadas, media entre 5,000 y 15,000, difícil entre 15,000 y 30,000. Lo que queda fuera de 30,000 se descarta.
 5. **Puntaje de dibujo.** Concreción e imaginabilidad donde existan. Donde no, la categoría da una base (objetos y animales alto, ideas abstractas bajo) y Claude propone una clasificación con su motivo. Claude clasifica, no agrega palabras (regla del 18 de octubre: toda palabra sale de una fuente abierta y lleva anotada de cuál).
 6. **Ajuste a México.** Se cambian términos peninsulares (ordenador por computadora, zumo por jugo, gafas por lentes, móvil por celular, piso por departamento) y se agregan objetos locales: elote, tamal, piñata, molcajete, trajinera, alebrije, pesero, tianguis, chamarra, popote. Cada regionalismo lleva una etiqueta. Los objetos locales también salen de una fuente (la variante `es_MX` de rla-es o Wikidata) o los apruebas tú en la revisión humana.
-7. **Filtros.** Groserías y temas sensibles fuera. Desde el 18 de octubre se valen marcas, personajes y famosos en todos los bancos, el de dibujo incluido. Películas y series van con su título como se conoce en México.
+7. **Filtros.** Groserías y temas sensibles fuera. Desde el 5 de diciembre (código abierto), fuera también marcas, títulos de obras, personajes y famosos en todos los bancos, el de dibujo incluido.
 8. **Frases.** Plantillas del tipo «sujeto + acción + lugar» con listas curadas (cambio del 18 de octubre: ya no hay frases escritas por Claude). Las plantillas generan decenas de miles de combinaciones.
 9. **Revisión humana.** Una herramienta en la Mac muestra cada palabra con atajos de teclado: aceptar, rechazar o editar. Revisar 1,500 frases toma de 2 a 3 horas.
 10. **Salida.** JSON por banco con versión y créditos. Las fuentes CC BY aparecen en la pantalla Créditos de la app.
@@ -896,7 +896,7 @@ Complementos: el paquete `profanities/es` de wooorm para filtrar groserías del 
 | --- | --- |
 | Teléfono dibujado | 3,000 palabras dibujables en 3 niveles y 1,500 frases |
 | Impostor | 150 lugares con 6 a 8 roles, 1,200 palabras en 60 categorías, 400 pares cercanos |
-| Pista rápida | Las mismas palabras de Impostor más películas, series, personajes, famosos y marcas: unas 150 por categoría para empezar, cada una con sus opciones de adivinanza de la misma categoría |
+| Pista rápida | Las mismas palabras de Impostor (desde el 5 de diciembre, sin películas, series, personajes, famosos ni marcas): unas 150 por categoría para empezar, cada una con sus opciones de adivinanza de la misma categoría |
 | Basta | 30 categorías; listas de validación para países (\~200), estados de México (32), ciudades de México (500 o más), animales (2,000 o más), frutas y verduras (400), colores (150), nombres (3,000), apellidos (2,000) y profesiones (600) |
 | Palabras clave | 600 palabras con varios significados |
 | Onda | 350 pares de extremos |

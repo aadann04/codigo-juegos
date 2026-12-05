@@ -1,6 +1,6 @@
 # Pendientes
 
-Última actualización: 26 de octubre de 2026: `paquete-mac` unida a `main` con todo en verde (unitarias 418; E2E 92 de 92 en Android e iPhone, a la primera). Antes, el paquete para Mac quedó armado y probado en Actions; falta tu prueba M. Lo anterior está en `docs/HISTORIAL.md`.
+Última actualización: 5 de diciembre de 2026: el repo pasó a `aadann04/lan-party-hub`, público y de código abierto (MIT), con README en inglés, `CONTRIBUTING.md` y `docs/ARCHITECTURE.md`, en la rama `codigo-abierto` (detalle en `docs/DECISIONES.md` › «Código abierto»). Lo anterior está en `docs/HISTORIAL.md`.
 Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las decisiones están en `docs/DECISIONES.md` (leerlo solo cuando haga falta).
 
 **Dónde quedó lo que salió de aquí (18 de octubre, sin borrar nada):**
@@ -9,6 +9,7 @@ Se lee completo al iniciar cada sesión y se actualiza al cerrar cada punto. Las
 
 ## Estado actual
 
+- **Código abierto (5 de diciembre):** licencia MIT, regla de nombres, arte y textos propios de vuelta en `CLAUDE.md` y documentación en inglés para quien llegue de fuera. La primera versión publicada sigue esperando la prueba M.
 - **Fase 0:** código terminado; el cierre espera las pruebas 1 a 4 con la Mac y celulares reales (`docs/PRUEBAS-REALES.md`).
 - **Paquete para Mac:** «Plato Offline.app» armada en Actions y probada ahí; en `main` desde el 26 de octubre. Falta tu prueba M en la Mac; la etiqueta `v0.1` se pone cuando la pase (pedido del 26 de octubre).
 - **Fase 1:** Cuatro en línea, Impostor y las dos versiones de Polizón con cierre automático; faltan Basta, Trivia y la sesión real.
