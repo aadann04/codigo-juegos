@@ -1,6 +1,6 @@
 # Instalar Plato Offline en la Mac
 
-La app se llama **Plato Offline**; el repositorio privado en GitHub se llama **codigo-juegos**. En la Mac se clona en `~/codigo-juegos`, sin espacios en la ruta.
+La app se llama **Plato Offline**; el repositorio público en GitHub se llama **lan-party-hub** (antes **codigo-juegos**). En la Mac se clona en `~/codigo-juegos`, sin espacios en la ruta.
 
 Todo se hace una sola vez. Después, jugar es un clic.
 
@@ -16,26 +16,15 @@ xcode-select --install
 
 Instala git y otras herramientas de Apple. Si dice que ya están instaladas, sigue.
 
-## 2. Homebrew y gh (para clonar el repo privado)
+## 2. Clonar el repo
 
-Instala Homebrew siguiendo las instrucciones de [brew.sh](https://brew.sh); pide la contraseña de la Mac. **Necesitas una cuenta de administrador** (Ajustes del Sistema › Usuarios y grupos): con una cuenta estándar, Homebrew se detiene con «Need sudo access».
-
-Al terminar, Homebrew muestra unos «Next steps». **Cierra la ventana de Terminal y abre otra**: en la misma ventana, `brew` todavía no existe y sale `zsh: command not found: brew`. En la ventana nueva:
+El repo es público desde el 5 de diciembre de 2026: ya no hacen falta Homebrew, `gh` ni entrar a GitHub. El `git` del paso 1 basta:
 
 ```sh
-brew install gh
-gh auth login
+git clone https://github.com/aadann04/lan-party-hub ~/codigo-juegos
 ```
 
-En `gh auth login` elige **GitHub.com**, **HTTPS** y **Login with a web browser**, y acepta que configure git.
-
-## 3. Clonar el repo
-
-```sh
-gh repo clone aadann04/codigo-juegos ~/codigo-juegos
-```
-
-## 4. Instalar Node, pnpm y dependencias
+## 3. Instalar Node, pnpm y dependencias
 
 ```sh
 ~/codigo-juegos/scripts/mac-setup.sh
@@ -50,7 +39,7 @@ El script:
 
 Se puede volver a correr cuando quieras; no rompe nada.
 
-## 5. Arrancar Plato Offline
+## 4. Arrancar Plato Offline
 
 ```sh
 ~/codigo-juegos/scripts/mac-start.sh
@@ -79,9 +68,9 @@ Para jugar donde la red no sirve (o no deja que los aparatos se vean), la Mac y 
 - **iPhone:** si la página no carga, **apaga los datos celulares** (Ajustes › Celular) y vuelve a escanear el QR.
 - **Varias redes a la vez:** si la computadora está en la Wi-Fi del router y además conectada por cable a otra red, el QR usa la **Wi-Fi**. Debajo del QR aparece un botón por cada red con el nombre de su adaptador (por ejemplo «Wi-Fi (en0)» o «Ethernet»); un toque cambia el QR a esa red.
 - **Sin internet todo sigue igual:** los juegos, los dibujos y las letras vienen en la propia app; ni la computadora ni los celulares piden nada afuera.
-- **La primera vez, permite las conexiones entrantes** en el firewall de la Mac: cuando macOS pregunte si **node** puede aceptar conexiones entrantes, elige **Permitir** (ver el paso 5). Si ya lo permitiste en otra red, sirve igual en el router.
+- **La primera vez, permite las conexiones entrantes** en el firewall de la Mac: cuando macOS pregunte si **node** puede aceptar conexiones entrantes, elige **Permitir** (ver el paso 4). Si ya lo permitiste en otra red, sirve igual en el router.
 
-## 6. Acceso directo en el Dock
+## 5. Acceso directo en el Dock
 
 1. Abre **Automator** y elige **Nuevo documento › Aplicación**.
 2. Busca la acción **Ejecutar script de shell** y arrástrala.

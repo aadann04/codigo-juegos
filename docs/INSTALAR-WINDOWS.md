@@ -2,7 +2,7 @@
 
 > **Sin probar.** Esta guía y los scripts se escribieron en Linux y todavía no se han corrido en una computadora con Windows. La prueba está en «Lo que te toca a ti» de [`PENDIENTES.md`](PENDIENTES.md). Si algo falla, copia las últimas 20 líneas de la ventana.
 
-La app se llama **Plato Offline**; el repositorio privado en GitHub se llama **codigo-juegos**.
+La app se llama **Plato Offline**; el repositorio público en GitHub se llama **lan-party-hub** (antes **codigo-juegos**).
 
 **Modo portátil:** no se instala nada en Windows. Nada de winget, instaladores ni permisos de administrador, y tampoco cambios al PATH, al registro o a la configuración de energía. Todo vive dentro de la carpeta de Plato Offline, y borrarla deja Windows como estaba. La única excepción es el permiso del firewall: está explicado en el paso 5.
 
@@ -10,9 +10,8 @@ La app se llama **Plato Offline**; el repositorio privado en GitHub se llama **c
 
 ## 1. Descargar el ZIP
 
-1. En el navegador, entra a GitHub con la cuenta que tiene acceso al repo privado.
-2. Abre `https://github.com/aadann04/codigo-juegos`.
-3. Toca el botón verde **Code** y luego **Download ZIP**. Se descarga `codigo-juegos-main.zip`.
+1. En el navegador, abre `https://github.com/aadann04/lan-party-hub` (es público: no hace falta cuenta).
+2. Toca el botón verde **Code** y luego **Download ZIP**. Se descarga `lan-party-hub-main.zip`.
 
 ## 2. Desbloquear el ZIP
 
@@ -27,7 +26,7 @@ Si no aparece la casilla, el archivo ya está desbloqueado.
 
 1. Clic derecho sobre el ZIP › **Extraer todo…**
 2. Como destino escribe `C:\Users\<tu usuario>\` y toca **Extraer**.
-3. Cambia el nombre de la carpeta `codigo-juegos-main` a **`plato-offline`**.
+3. Cambia el nombre de la carpeta `lan-party-hub-main` a **`plato-offline`**.
 
 Debe quedar así: `C:\Users\<tu usuario>\plato-offline\package.json`.
 

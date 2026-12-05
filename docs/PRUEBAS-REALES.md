@@ -24,7 +24,7 @@ Anota:
 - Si `mac-start.sh` abrió el navegador en `/host` y mostró el QR.
 - Si apareció el aviso del firewall y qué elegiste.
 - Cuánto tardó la instalación completa, más o menos.
-- Si después de instalar Homebrew la guía te pidió abrir otra Terminal y si `brew` funcionó en la nueva (A-22).
+- (Ya no aplica desde el 5 de diciembre: el repo es público y la guía clona con `git`, sin Homebrew ni `gh`.)
 - Si `mac-start.sh` dijo «No se pudo instalar…» o «No se pudo compilar…»: copia esas líneas y las 20 de arriba. Ya no arranca con lo viejo si algo falló (A-24). Después de `mac-setup.sh`, el primer `mac-start.sh` no debe volver a instalar.
 - Durante todas las pruebas: si la pantalla de la Mac se oscureció o se apagó sola con `/host` abierto (A-05).
 
