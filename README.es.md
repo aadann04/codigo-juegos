@@ -22,6 +22,8 @@
   <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue">
 </p>
 
+<p align="center"><img src="docs/img/principal-batalla-naval.jpg" alt="Batalla naval en la pantalla principal: las aguas de los dos jugadores, de noche, con los tiros de la partida" width="100%"></p>
+
 ## Índice
 
 - [Qué es](#qué-es)
@@ -56,6 +58,13 @@ flowchart LR
 2. Cada quien escanea el QR con su celular y escribe su nombre.
 3. El anfitrión acepta una vez a cada celular nuevo; después, ese celular entra solo.
 4. El anfitrión escoge el juego en su consola.
+
+<p align="center">
+  <img src="docs/img/celular-entrada.jpg" alt="Entrada desde el celular: escribir el nombre y escoger un animal" width="23%">
+  <img src="docs/img/celular-batalla-naval.jpg" alt="Batalla naval en el celular: colocar la flota" width="23%">
+  <img src="docs/img/celular-ocho-locos.jpg" alt="Ocho locos en el celular: la mano, el mazo y la pila" width="23%">
+  <img src="docs/img/celular-damas.jpg" alt="Damas en el celular, con el tablero girado para las oscuras" width="23%">
+</p>
 
 Hay dos modos, y se cambian a media partida sin perder nada:
 
@@ -100,6 +109,8 @@ Si se te bloquea el celular o se cae la conexión, vuelves a tu asiento sin perd
 | 🗓️ Fiesta de tablero | 2 a 8 | 20 a 40 min | Dados, casillas con sorpresas y un minijuego por ronda |
 | 🗓️ Torre | 2 a 12 | 6 a 8 min | Una torre de obstáculos al azar y un reloj; gana quien llegue arriba |
 | 🗓️ Ciudad | 4 a 12 | 10 min | Un barrio en 3D con carros: unos roban y otros persiguen |
+
+<p align="center"><img src="docs/img/principal-polizon.jpg" alt="Polizón en la pantalla principal: el mapa de la escuela, la barra de tareas y los jugadores, sin mostrar dónde está nadie" width="100%"></p>
 
 <details>
 <summary><strong>Cómo se juega Cuatro en línea</strong></summary>

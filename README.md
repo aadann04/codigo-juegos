@@ -14,6 +14,8 @@
 
 > Plato Offline is a personal project in active development, with its interface in Mexican Spanish. Seven games can be played today. They have been tested with simulated players and emulated phones, and sessions with real groups are next. The current state is tracked in [docs/PENDIENTES.md](docs/PENDIENTES.md) (Spanish).
 
+<p align="center"><img src="docs/img/principal-batalla-naval.jpg" alt="Batalla naval on the main screen: both players' waters at night, with the shots fired so far" width="100%"></p>
+
 ## Contents
 
 - [Why](#why)
@@ -50,6 +52,13 @@ flowchart LR
 3. The host approves each new phone once. After that, the phone rejoins by itself.
 4. The host picks a game.
 
+<p align="center">
+  <img src="docs/img/celular-entrada.jpg" alt="Joining from a phone: type a name and pick an animal" width="23%">
+  <img src="docs/img/celular-batalla-naval.jpg" alt="Batalla naval on a phone: placing the fleet" width="23%">
+  <img src="docs/img/celular-ocho-locos.jpg" alt="Ocho locos on a phone: the hand, the deck and the discard pile" width="23%">
+  <img src="docs/img/celular-damas.jpg" alt="Damas on a phone, with the board turned for the dark pieces" width="23%">
+</p>
+
 There are two screen modes, and the host can switch between them in the middle of a match. In *main screen* mode the computer shows the board to the room and the phones work as private controllers. In *each phone* mode every phone shows the whole game.
 
 The server holds the game state. Each phone receives only its own view, so your cards, your role or your fleet never reach another phone. A phone that locks or loses the connection gets its seat back when it returns; after 60 seconds away, a bot plays for it in the meantime. Matches are saved as they go, and a server restart picks them up at the same move.
@@ -67,6 +76,8 @@ The server holds the game state. Each phone receives only its own view, so your 
 | 🧪 Batalla naval | 2 (or 1 vs. bot) | Hide your fleet and sink your opponent's |
 | 🧪 Damas | 2 (or 1 vs. bot) | Checkers, with mandatory capture and short or flying kings |
 | 🧪 Ocho locos | 2–8 (or 1 vs. bots) | Crazy eights, with optional house rules and a race to call your last card |
+
+<p align="center"><img src="docs/img/principal-polizon.jpg" alt="Polizón on the main screen: the school map, the task bar and the players, without showing where anyone is" width="100%"></p>
 
 The plan has 21 more: word, drawing, trivia, card, board, 3D sports and action games. The full list and the rules of each game are in [README.es.md](README.es.md#juegos) and [docs/PLAN.md](docs/PLAN.md), both in Spanish.
 
