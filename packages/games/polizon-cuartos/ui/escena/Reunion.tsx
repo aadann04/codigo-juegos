@@ -21,9 +21,10 @@ export function Reunion({ pub, seats, principal = false }: { pub: PolizonPublic;
   // achata para que los botones de voto y «Saltar voto» quepan en un iPhone SE (A-48).
   const letra = principal ? 13 : 26
   const baja = !principal && pub.phase === 'voting'
-  const H = baja ? 290 : 380
+  // Achatada para que la mesa, los botones de voto y «Saltar voto» quepan en un iPhone SE con 10 jugadores (A-48).
+  const H = baja ? 210 : 380
   const CY = baja ? H / 2 - 3 : H / 2 + 6
-  const ry = baja ? 82 : 135
+  const ry = baja ? 68 : 135
   const lugar = (i: number) => {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2
     return { x: CX + Math.cos(a) * 250, y: CY + Math.sin(a) * ry, a }
