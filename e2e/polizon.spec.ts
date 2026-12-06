@@ -90,7 +90,8 @@ test('pantalla chica (375 × 667): las salidas no tapan el mapa y la votación c
   await setMode(host, 'Pantalla principal')
   const chica = { ...info.project.use, viewport: { width: 375, height: 667 } }
   const phones: Page[] = []
-  for (let i = 0; i < 5; i++) phones.push(await joinPhone(browser, host, chica, playerName(`S${i}`, info)))
+  // Con 10 jugadores la votación muestra nueve botones: también deben caber sin desplazarse (A-48).
+  for (let i = 0; i < 10; i++) phones.push(await joinPhone(browser, host, chica, playerName(`S${i}`, info)))
   const game = await openGame(host, 'Polizón por cuartos')
   await game.getByLabel('Tiempo de discusión').selectOption({ label: '60 segundos' })
   await startGame(host, 'Polizón por cuartos')

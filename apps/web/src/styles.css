@@ -2543,6 +2543,17 @@ details.reference[open] summary::before {
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 
+/* Votación en el celular: más columnas y botones compactos para que los 10 jugadores
+   quepan en un iPhone SE (375 × 667) sin desplazarse; mínimo táctil de 44 px (A-48). */
+.pz-phone .player-picker {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.pz-phone .pick-player {
+  min-height: 44px;
+  padding: 6px 8px;
+}
+
 .pz-phone .pz-respuesta,
 .pz-phone .pz-task {
   position: fixed;
